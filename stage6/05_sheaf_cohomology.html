@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>层上同调 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段6</a><span>›</span>层上同调
+</div>
+
+<h1>6.6 层上同调</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong><a href="../stage3.5/05_homological_intro.html">3.5 同调代数</a>，<a href="04_coherent_sheaves.html">6.5 凝聚层</a>，阶段6.1–6.5（概形与层的基础）。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol>
+  <li><a href="#global-sections">全局截面函子与左正合性</a></li>
+  <li><a href="#derived-functor">层上同调：右导出函子</a></li>
+  <li><a href="#cech">Cech 上同调</a></li>
+  <li><a href="#long-exact">长正合列</a></li>
+  <li><a href="#computation">具体计算：射影空间上的上同调</a></li>
+  <li><a href="#vanishing">上同调的消灭定理</a></li>
+  <li><a href="#exercises">练习</a></li>
+</ol></div>
+
+<main>
+
+<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
+  <strong>上同调是代数几何最强大的计算工具。</strong>层的全局截面函子不是正合的——这看似一个缺陷，实则是丰富信息的来源。通过对全局截面函子取右导出函子，我们得到层上同调群 $H^i(X, \mathcal{F})$，它们精确地度量了"局部数据粘合为全局数据时的障碍"。这些障碍蕴含了几何体的深层拓扑和代数信息。
+</p>
+
+<!-- ========== 1. 全局截面函子 ========== -->
+<h2 id="global-sections">全局截面函子与左正合性</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 6.6.1（全局截面函子 / Global Sections Functor）</div>
+  <p>设 $X$ 是一个拓扑空间（或概形）。<strong>全局截面函子</strong>是从 $X$ 上阿贝尔层的范畴到阿贝尔群范畴的函子：</p>
+  $$\Gamma(X, -): \mathbf{Ab}(X) \to \mathbf{Ab}, \quad \mathcal{F} \mapsto \Gamma(X, \mathcal{F}) = \mathcal{F}(X)$$
+  <p>它将每个层 $\mathcal{F}$ 映射到其在整个空间 $X$ 上的截面集合。</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 6.6.1（$\Gamma(X,-)$ 的左正合性）</div>
+  <p>全局截面函子 $\Gamma(X, -)$ 是<strong>左正合</strong>（Left Exact）的。即若</p>
+  $$0 \to \mathcal{F}' \xrightarrow{\alpha} \mathcal{F} \xrightarrow{\beta} \mathcal{F}'' \to 0$$
+  <p>是阿贝尔层的短正合列，则</p>
+  $$0 \to \Gamma(X, \mathcal{F}') \xrightarrow{\alpha_X} \Gamma(X, \mathcal{F}) \xrightarrow{\beta_X} \Gamma(X, \mathcal{F}'')$$
+  <p>是正合的。但 $\beta_X$ <strong>不一定是满射</strong>——这正是上同调存在的根本原因。</p>
+  <details><summary>展开证明思路</summary><div>
+    <p>$\alpha_X$ 的单射性来自层态射 $\alpha$ 在每个茎上的单射性。$\mathrm{Im}(\alpha_X) = \ker(\beta_X)$ 来自层的正合性在每个茎上的正合性加上层公理（粘合公理保证局部正合可以提升为全局截面的正合）。但 $\beta_X$ 不满射是因为：即使 $\beta$ 在每个茎上都是满射，一个全局截面 $s'' \in \Gamma(X, \mathcal{F}'')$ 在局部可以提升到 $\mathcal{F}$，但这些局部提升可能无法粘合成全局截面。</p>
+  </div></details>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 6.6.1（左正合但不正合的经典例子）</div>
+  <p>考虑 $X = \mathbb{P}^1_\mathbb{C}$（复射影直线）上的<strong>指数层序列</strong>：</p>
+  $$0 \to \underline{\mathbb{Z}} \xrightarrow{2\pi i} \mathcal{O}_X \xrightarrow{\exp} \mathcal{O}_X^* \to 0$$
+  <p>取全局截面后，$\exp: \Gamma(X, \mathcal{O}_X) \to \Gamma(X, \mathcal{O}_X^*)$ 不是满射。在 $\mathbb{P}^1$ 上，全局正则函数只有常数（由 Liouville 定理），但 $\mathcal{O}_X^*$ 的全局截面包括所有不为零的常数。更本质的是，局部的对数函数无法粘合为全局对数函数——这个障碍正是 $H^1(X, \underline{\mathbb{Z}}) \neq 0$ 的体现。</p>
+</div>
+
+<!-- ========== 2. 导出函子 ========== -->
+<h2 id="derived-functor">层上同调：右导出函子</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 6.6.2（层上同调 / Sheaf Cohomology）</div>
+  <p>设 $X$ 是一个拓扑空间，$\mathcal{F}$ 是 $X$ 上的阿贝尔层。$\mathcal{F}$ 的第 $i$ 个<strong>层上同调群</strong>定义为全局截面函子 $\Gamma(X, -)$ 的第 $i$ 个<strong>右导出函子</strong>（Right Derived Functor）：</p>
+  $$H^i(X, \mathcal{F}) = R^i\Gamma(X, \mathcal{F})$$
+  <p>具体构造如下：</p>
+  <ol>
+    <li>取 $\mathcal{F}$ 的一个<strong>内射消解</strong>（Injective Resolution）：$0 \to \mathcal{F} \to \mathcal{I}^0 \to \mathcal{I}^1 \to \mathcal{I}^2 \to \cdots$</li>
+    <li>对此消解施加全局截面函子（去掉 $\mathcal{F}$）：$0 \to \Gamma(X, \mathcal{I}^0) \to \Gamma(X, \mathcal{I}^1) \to \Gamma(X, \mathcal{I}^2) \to \cdots$</li>
+    <li>取得到的复形的上同调：$H^i(X, \mathcal{F}) = H^i(\Gamma(X, \mathcal{I}^\bullet))$</li>
+  </ol>
+  <p>特别地，$H^0(X, \mathcal{F}) = \Gamma(X, \mathcal{F})$——第零个上同调就是全局截面。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="700" height="360" viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-coh" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+      <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#4A90D9"/></marker>
+      <marker id="arr-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#E74C3C"/></marker>
+      <marker id="arr-green" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#27AE60"/></marker>
+    </defs>
+    <rect x="5" y="5" width="690" height="350" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="350" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">导出函子构造流程：层上同调 H^i(X, F)</text>
+
+    <!-- Step 1: Sheaf -->
+    <rect x="30" y="55" width="120" height="40" rx="6" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
+    <text x="90" y="80" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">层 F</text>
+
+    <!-- Arrow to resolution -->
+    <line x1="155" y1="75" x2="195" y2="75" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr-coh)"/>
+    <text x="175" y="65" text-anchor="middle" font-size="10" fill="#666">步骤1</text>
+
+    <!-- Step 2: Injective Resolution -->
+    <rect x="200" y="50" width="470" height="50" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="220" y="72" font-size="12" fill="#2C3E50">0</text>
+    <line x1="232" y1="72" x2="255" y2="72" stroke="#27AE60" stroke-width="1.5" marker-end="url(#arr-green)"/>
+    <text x="268" y="78" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">F</text>
+    <line x1="282" y1="72" x2="310" y2="72" stroke="#27AE60" stroke-width="1.5" marker-end="url(#arr-green)"/>
+    <text x="335" y="78" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">I⁰</text>
+    <line x1="355" y1="72" x2="385" y2="72" stroke="#27AE60" stroke-width="1.5" marker-end="url(#arr-green)"/>
+    <text x="413" y="78" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">I¹</text>
+    <line x1="433" y1="72" x2="463" y2="72" stroke="#27AE60" stroke-width="1.5" marker-end="url(#arr-green)"/>
+    <text x="490" y="78" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">I²</text>
+    <line x1="510" y1="72" x2="540" y2="72" stroke="#27AE60" stroke-width="1.5" marker-end="url(#arr-green)"/>
+    <text x="560" y="78" font-size="13" fill="#27AE60">···</text>
+    <text x="620" y="78" font-size="11" fill="#666">（内射消解）</text>
+
+    <!-- Arrow down: apply Gamma -->
+    <line x1="350" y1="105" x2="350" y2="145" stroke="#4A90D9" stroke-width="2" marker-end="url(#arr-blue)"/>
+    <text x="400" y="130" font-size="12" fill="#4A90D9" font-weight="bold">步骤2: 施加 Γ(X, -)</text>
+
+    <!-- Step 3: Complex of global sections -->
+    <rect x="120" y="150" width="550" height="50" rx="6" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+    <text x="140" y="172" font-size="12" fill="#2C3E50">0</text>
+    <line x1="155" y1="172" x2="185" y2="172" stroke="#E67E22" stroke-width="1.5" marker-end="url(#arr-coh)"/>
+    <text x="225" y="178" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">Γ(X,I⁰)</text>
+    <line x1="267" y1="172" x2="305" y2="172" stroke="#E67E22" stroke-width="1.5" marker-end="url(#arr-coh)"/>
+    <text x="348" y="178" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">Γ(X,I¹)</text>
+    <line x1="390" y1="172" x2="428" y2="172" stroke="#E67E22" stroke-width="1.5" marker-end="url(#arr-coh)"/>
+    <text x="470" y="178" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">Γ(X,I²)</text>
+    <line x1="512" y1="172" x2="550" y2="172" stroke="#E67E22" stroke-width="1.5" marker-end="url(#arr-coh)"/>
+    <text x="570" y="178" font-size="12" fill="#E67E22">···</text>
+    <text x="625" y="178" font-size="11" fill="#666">（不再正合!）</text>
+
+    <!-- Arrow down: take cohomology -->
+    <line x1="350" y1="205" x2="350" y2="245" stroke="#E74C3C" stroke-width="2" marker-end="url(#arr-red)"/>
+    <text x="440" y="230" font-size="12" fill="#E74C3C" font-weight="bold">步骤3: 取上同调 ker/im</text>
+
+    <!-- Step 4: Cohomology groups -->
+    <rect x="60" y="250" width="600" height="55" rx="6" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <text x="360" y="272" text-anchor="middle" font-size="13" fill="#8E44AD" font-weight="bold">层上同调群</text>
+    <text x="110" y="293" font-size="13" fill="#2C3E50" font-weight="bold">H⁰(X,F)</text>
+    <text x="240" y="293" font-size="13" fill="#2C3E50" font-weight="bold">H¹(X,F)</text>
+    <text x="370" y="293" font-size="13" fill="#2C3E50" font-weight="bold">H²(X,F)</text>
+    <text x="500" y="293" font-size="13" fill="#2C3E50" font-weight="bold">H³(X,F) ···</text>
+    <text x="110" y="298" text-anchor="middle" font-size="10" fill="#666">= Γ(X,F)</text>
+
+    <!-- Key insight -->
+    <rect x="120" y="315" width="460" height="30" rx="5" fill="#FCE4EC" stroke="#E74C3C" stroke-width="1"/>
+    <text x="350" y="335" text-anchor="middle" font-size="12" fill="#E74C3C">H^i 度量了 Γ(X,-) 偏离正合性的程度 — 局部到全局的障碍</text>
+  </svg>
+  <p class="svg-caption">图1: 导出函子构造流程——从层到内射消解，施加全局截面函子，取上同调</p>
+</div>
+
+<p>关键事实：层上同调群与内射消解的选择<strong>无关</strong>（直到典范同构）。这是导出函子理论的深层保证。</p>
+
+<!-- ========== 3. Čech 上同调 ========== -->
+<h2 id="cech">Cech 上同调</h2>
+
+<p>内射消解虽然理论上优美，但在实际计算中几乎不可用（内射层太"大"了）。<strong>Cech 上同调</strong>（Cech Cohomology）提供了一种用开覆盖直接计算的方法。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 6.6.3（Cech 复形 / Cech Complex）</div>
+  <p>设 $\mathfrak{U} = \{U_i\}_{i \in I}$ 是 $X$ 的一个开覆盖，$\mathcal{F}$ 是 $X$ 上的层。<strong>Cech 复形</strong> $\check{C}^\bullet(\mathfrak{U}, \mathcal{F})$ 定义如下：</p>
+  <ul>
+    <li>$\check{C}^0(\mathfrak{U}, \mathcal{F}) = \prod_{i} \mathcal{F}(U_i)$——每个开集上的截面</li>
+    <li>$\check{C}^1(\mathfrak{U}, \mathcal{F}) = \prod_{i &lt; j} \mathcal{F}(U_i \cap U_j)$——两两交集上的截面</li>
+    <li>$\check{C}^p(\mathfrak{U}, \mathcal{F}) = \prod_{i_0 &lt; \cdots &lt; i_p} \mathcal{F}(U_{i_0} \cap \cdots \cap U_{i_p})$</li>
+  </ul>
+  <p>共边算子（Coboundary）$\delta^p: \check{C}^p \to \check{C}^{p+1}$ 定义为：</p>
+  $$(\delta^p \sigma)_{i_0 \cdots i_{p+1}} = \sum_{k=0}^{p+1} (-1)^k \sigma_{i_0 \cdots \hat{i}_k \cdots i_{p+1}} \big|_{U_{i_0} \cap \cdots \cap U_{i_{p+1}}}$$
+  <p>其中 $\hat{i}_k$ 表示省略第 $k$ 个指标。<strong>Cech 上同调</strong>定义为此复形的上同调：</p>
+  $$\check{H}^p(\mathfrak{U}, \mathcal{F}) = \ker(\delta^p) / \mathrm{Im}(\delta^{p-1})$$
+</div>
+
+<div class="svg-container">
+  <svg width="720" height="420" viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-cech" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+    </defs>
+    <rect x="5" y="5" width="710" height="410" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <text x="360" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Cech 上同调的计算过程</text>
+
+    <!-- Row 1: Open cover -->
+    <text x="30" y="60" font-size="13" fill="#8E44AD" font-weight="bold">步骤1: 开覆盖</text>
+    <!-- Three overlapping circles -->
+    <circle cx="200" cy="100" r="55" fill="rgba(74,144,217,0.15)" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="175" y="80" font-size="14" fill="#4A90D9" font-weight="bold">U₀</text>
+    <circle cx="280" cy="100" r="55" fill="rgba(231,76,60,0.15)" stroke="#E74C3C" stroke-width="1.5"/>
+    <text x="305" y="80" font-size="14" fill="#E74C3C" font-weight="bold">U₁</text>
+    <circle cx="240" cy="160" r="55" fill="rgba(39,174,96,0.15)" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="240" y="195" font-size="14" fill="#27AE60" font-weight="bold">U₂</text>
+    <!-- Intersection labels -->
+    <text x="237" y="90" text-anchor="middle" font-size="10" fill="#666">U₀₁</text>
+    <text x="207" y="142" font-size="10" fill="#666">U₀₂</text>
+    <text x="265" y="142" font-size="10" fill="#666">U₁₂</text>
+    <text x="237" y="122" text-anchor="middle" font-size="9" fill="#333">U₀₁₂</text>
+
+    <!-- Arrow to Cech complex -->
+    <line x1="350" y1="120" x2="390" y2="120" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr-cech)"/>
+
+    <!-- Row 1: Cech complex diagram -->
+    <rect x="395" y="55" width="310" height="115" rx="6" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
+    <text x="550" y="75" text-anchor="middle" font-size="12" fill="#F39C12" font-weight="bold">Cech 复形</text>
+
+    <!-- C^0 -->
+    <rect x="410" y="90" width="55" height="30" rx="4" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
+    <text x="437" y="110" text-anchor="middle" font-size="11" fill="#4A90D9">C⁰</text>
+    <!-- Arrow -->
+    <line x1="468" y1="105" x2="498" y2="105" stroke="#2C3E50" stroke-width="1.2" marker-end="url(#arr-cech)"/>
+    <text x="483" y="98" text-anchor="middle" font-size="10" fill="#666">δ⁰</text>
+    <!-- C^1 -->
+    <rect x="502" y="90" width="55" height="30" rx="4" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
+    <text x="529" y="110" text-anchor="middle" font-size="11" fill="#E67E22">C¹</text>
+    <!-- Arrow -->
+    <line x1="560" y1="105" x2="590" y2="105" stroke="#2C3E50" stroke-width="1.2" marker-end="url(#arr-cech)"/>
+    <text x="575" y="98" text-anchor="middle" font-size="10" fill="#666">δ¹</text>
+    <!-- C^2 -->
+    <rect x="594" y="90" width="55" height="30" rx="4" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1"/>
+    <text x="621" y="110" text-anchor="middle" font-size="11" fill="#8E44AD">C²</text>
+
+    <!-- Content descriptions -->
+    <text x="437" y="145" text-anchor="middle" font-size="9" fill="#666">截面(U_i)</text>
+    <text x="529" y="145" text-anchor="middle" font-size="9" fill="#666">截面(U_i∩U_j)</text>
+    <text x="621" y="145" text-anchor="middle" font-size="9" fill="#666">截面(三重交)</text>
+
+    <!-- Row 2: Detailed computation -->
+    <text x="30" y="205" font-size="13" fill="#8E44AD" font-weight="bold">步骤2: 截面与共边算子</text>
+    <rect x="30" y="215" width="660" height="80" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
+    <!-- C^0 detail -->
+    <text x="50" y="240" font-size="11" fill="#2C3E50" font-weight="bold">C⁰:</text>
+    <text x="80" y="240" font-size="11" fill="#2C3E50">(s₀, s₁, s₂) 其中 sᵢ ∈ F(Uᵢ)</text>
+    <!-- delta^0 -->
+    <text x="50" y="260" font-size="11" fill="#E74C3C" font-weight="bold">δ⁰:</text>
+    <text x="80" y="260" font-size="11" fill="#2C3E50">(s₀, s₁, s₂) ↦ (s₁|_{U₀₁} - s₀|_{U₀₁},  s₂|_{U₀₂} - s₀|_{U₀₂},  s₂|_{U₁₂} - s₁|_{U₁₂})</text>
+    <!-- ker/im -->
+    <text x="50" y="285" font-size="11" fill="#4A90D9" font-weight="bold">ker δ⁰:</text>
+    <text x="110" y="285" font-size="11" fill="#2C3E50">局部截面在交集上一致 = 可以粘合 = 全局截面！所以 H⁰ = Γ(X, F)</text>
+
+    <!-- Row 3: Cohomology extraction -->
+    <text x="30" y="325" font-size="13" fill="#8E44AD" font-weight="bold">步骤3: 提取上同调</text>
+    <rect x="30" y="335" width="660" height="70" rx="6" fill="#FCE4EC" stroke="#E74C3C" stroke-width="1"/>
+    <text x="50" y="358" font-size="12" fill="#2C3E50" font-weight="bold">H⁰ = ker δ⁰ = Γ(X, F)</text>
+    <text x="360" y="358" font-size="12" fill="#2C3E50">（全局截面）</text>
+    <text x="50" y="378" font-size="12" fill="#E74C3C" font-weight="bold">H¹ = ker δ¹ / Im δ⁰</text>
+    <text x="260" y="378" font-size="12" fill="#2C3E50">（余圈/共边 = 粘合障碍）</text>
+    <text x="450" y="378" font-size="12" fill="#8E44AD" font-weight="bold">H² = ker δ² / Im δ¹</text>
+  </svg>
+  <p class="svg-caption">图2: Cech 上同调的计算过程——从开覆盖出发，构造截面、取交集的截面、计算共边算子</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 6.6.2（Leray 定理 / Cech 上同调与层上同调的比较）</div>
+  <p>设 $\mathfrak{U} = \{U_i\}$ 是 $X$ 的一个开覆盖。若覆盖对于层 $\mathcal{F}$ 是<strong>Leray 覆盖</strong>（即所有有限交集 $U_{i_0} \cap \cdots \cap U_{i_p}$ 上 $\mathcal{F}$ 的高阶上同调消灭：$H^q(U_{i_0} \cap \cdots \cap U_{i_p}, \mathcal{F}) = 0$ 对所有 $q &gt; 0$），则</p>
+  $$\check{H}^p(\mathfrak{U}, \mathcal{F}) \cong H^p(X, \mathcal{F})$$
+  <p>特别地，对于 $\mathrm{Spec}(A)$ 上的准凝聚层和标准仿射开覆盖，这个条件自动满足。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 6.6.2（$\mathbb{P}^1$ 上 $\mathcal{O}(d)$ 的 Cech 计算）</div>
+  <p>取 $\mathbb{P}^1 = U_0 \cup U_1$，其中 $U_0 = \mathrm{Spec}(k[t])$，$U_1 = \mathrm{Spec}(k[t^{-1}])$，$U_{01} = \mathrm{Spec}(k[t, t^{-1}])$。</p>
+  <p>对于线丛 $\mathcal{O}(d)$，Cech 复形为：</p>
+  $$\check{C}^0 = k[t] \oplus k[t^{-1}] \xrightarrow{\delta^0} \check{C}^1 = k[t, t^{-1}]$$
+  <p>其中 $\delta^0(f, g) = t^{-d}g - f$（转换函数为 $t^d$）。</p>
+</div>
+
+<!-- ========== 4. 长正合列 ========== -->
+<h2 id="long-exact">长正合列</h2>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 6.6.3（上同调长正合列 / Long Exact Sequence in Cohomology）</div>
+  <p>设 $0 \to \mathcal{F}' \to \mathcal{F} \to \mathcal{F}'' \to 0$ 是 $X$ 上阿贝尔层的短正合列。则存在<strong>连接同态</strong>（Connecting Homomorphism）$\delta^i: H^i(X, \mathcal{F}'') \to H^{i+1}(X, \mathcal{F}')$，使得以下序列正合：</p>
+  $$0 \to H^0(X, \mathcal{F}') \to H^0(X, \mathcal{F}) \to H^0(X, \mathcal{F}'') \xrightarrow{\delta^0} H^1(X, \mathcal{F}') \to H^1(X, \mathcal{F}) \to H^1(X, \mathcal{F}'') \xrightarrow{\delta^1} \cdots$$
+  <p>一般地：</p>
+  $$\cdots \to H^i(X, \mathcal{F}') \to H^i(X, \mathcal{F}) \to H^i(X, \mathcal{F}'') \xrightarrow{\delta^i} H^{i+1}(X, \mathcal{F}') \to \cdots$$
+  <p>这是导出函子理论的核心结论——短正合列诱导长正合列。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="700" height="300" viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-les" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+      <marker id="arr-les-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#E74C3C"/></marker>
+    </defs>
+    <rect x="5" y="5" width="690" height="290" rx="8" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
+    <text x="350" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">上同调长正合列</text>
+
+    <!-- Short exact sequence at top -->
+    <text x="200" y="55" font-size="12" fill="#666">短正合列: 0 → F' → F → F'' → 0</text>
+
+    <!-- Row i=0 -->
+    <rect x="30" y="70" width="70" height="30" rx="4" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.2"/>
+    <text x="65" y="90" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">H⁰(F')</text>
+    <line x1="103" y1="85" x2="133" y2="85" stroke="#2C3E50" stroke-width="1.2" marker-end="url(#arr-les)"/>
+    <rect x="137" y="70" width="65" height="30" rx="4" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.2"/>
+    <text x="169" y="90" text-anchor="middle" font-size="11" fill="#E67E22" font-weight="bold">H⁰(F)</text>
+    <line x1="205" y1="85" x2="235" y2="85" stroke="#2C3E50" stroke-width="1.2" marker-end="url(#arr-les)"/>
+    <rect x="239" y="70" width="70" height="30" rx="4" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.2"/>
+    <text x="274" y="90" text-anchor="middle" font-size="11" fill="#8E44AD" font-weight="bold">H⁰(F'')</text>
+
+    <!-- Connecting homomorphism delta^0 -->
+    <path d="M 312 85 Q 360 85 360 115 Q 360 140 50 140 Q 27 140 27 155" fill="none" stroke="#E74C3C" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arr-les-red)"/>
+    <text x="370" y="118" font-size="13" fill="#E74C3C" font-weight="bold">δ⁰</text>
+
+    <!-- Row i=1 -->
+    <rect x="30" y="158" width="70" height="30" rx="4" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.2"/>
+    <text x="65" y="178" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">H¹(F')</text>
+    <line x1="103" y1="173" x2="133" y2="173" stroke="#2C3E50" stroke-width="1.2" marker-end="url(#arr-les)"/>
+    <rect x="137" y="158" width="65" height="30" rx="4" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.2"/>
+    <text x="169" y="178" text-anchor="middle" font-size="11" fill="#E67E22" font-weight="bold">H¹(F)</text>
+    <line x1="205" y1="173" x2="235" y2="173" stroke="#2C3E50" stroke-width="1.2" marker-end="url(#arr-les)"/>
+    <rect x="239" y="158" width="70" height="30" rx="4" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.2"/>
+    <text x="274" y="178" text-anchor="middle" font-size="11" fill="#8E44AD" font-weight="bold">H¹(F'')</text>
+
+    <!-- Connecting homomorphism delta^1 -->
+    <path d="M 312 173 Q 360 173 360 203 Q 360 228 50 228 Q 27 228 27 243" fill="none" stroke="#E74C3C" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arr-les-red)"/>
+    <text x="370" y="206" font-size="13" fill="#E74C3C" font-weight="bold">δ¹</text>
+
+    <!-- Row i=2 -->
+    <rect x="30" y="246" width="70" height="30" rx="4" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.2"/>
+    <text x="65" y="266" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">H²(F')</text>
+    <line x1="103" y1="261" x2="133" y2="261" stroke="#2C3E50" stroke-width="1.2" marker-end="url(#arr-les)"/>
+    <rect x="137" y="246" width="65" height="30" rx="4" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.2"/>
+    <text x="169" y="266" text-anchor="middle" font-size="11" fill="#E67E22" font-weight="bold">H²(F)</text>
+    <line x1="205" y1="261" x2="235" y2="261" stroke="#2C3E50" stroke-width="1.2" marker-end="url(#arr-les)"/>
+    <rect x="239" y="246" width="70" height="30" rx="4" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.2"/>
+    <text x="274" y="266" text-anchor="middle" font-size="11" fill="#8E44AD" font-weight="bold">H²(F'')</text>
+    <line x1="312" y1="261" x2="340" y2="261" stroke="#2C3E50" stroke-width="1.2"/>
+    <text x="355" y="266" font-size="12" fill="#2C3E50">···</text>
+
+    <!-- Key insight box -->
+    <rect x="400" y="70" width="280" height="120" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.2"/>
+    <text x="540" y="92" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">连接同态的直觉</text>
+    <text x="415" y="115" font-size="11" fill="#2C3E50">s'' ∈ H⁰(X, F'') 无法提升</text>
+    <text x="415" y="135" font-size="11" fill="#2C3E50">到 H⁰(X, F) 的全局截面时，</text>
+    <text x="415" y="155" font-size="11" fill="#E74C3C" font-weight="bold">δ⁰(s'') ∈ H¹(X, F') 度量</text>
+    <text x="415" y="175" font-size="11" fill="#E74C3C" font-weight="bold">这个提升失败的障碍。</text>
+  </svg>
+  <p class="svg-caption">图3: 长正合列——短正合列的上同调展开，连接同态 $\delta^i$ 将第 $i$ 层的"商"连接到第 $i+1$ 层的"子"</p>
+</div>
+
+<!-- ========== 5. 具体计算 ========== -->
+<h2 id="computation">具体计算：射影空间上的上同调</h2>
+
+<p>最基本也最重要的上同调计算是射影空间 $\mathbb{P}^n$ 上扭转层 $\mathcal{O}(d)$ 的上同调。</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 6.6.4（$\mathbb{P}^n$ 上 $\mathcal{O}(d)$ 的上同调）</div>
+  <p>设 $k$ 是一个域，$n \geq 1$。则：</p>
+  $$H^i(\mathbb{P}^n_k, \mathcal{O}(d)) = \begin{cases} k[x_0, \ldots, x_n]_d & \text{若 } i = 0 \text{ 且 } d \geq 0 \\[4pt] 0 & \text{若 } i = 0 \text{ 且 } d < 0 \\[4pt] 0 & \text{若 } 0 < i < n \\[4pt] k[x_0, \ldots, x_n]_{-d-n-1}^\vee & \text{若 } i = n \\[4pt] 0 & \text{若 } i > n \end{cases}$$
+  <p>其中 $k[x_0, \ldots, x_n]_d$ 表示 $d$ 次齐次多项式的 $k$-向量空间，维数为 $\binom{n+d}{n}$。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="680" height="380" viewBox="0 0 680 380" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="670" height="370" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="340" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">P¹ 上 O(d) 的上同调 — 完整图示</text>
+
+    <!-- Number line for d -->
+    <line x1="80" y1="70" x2="620" y2="70" stroke="#2C3E50" stroke-width="2"/>
+    <text x="50" y="75" font-size="12" fill="#2C3E50" font-weight="bold">d:</text>
+    <!-- Tick marks -->
+    <line x1="130" y1="65" x2="130" y2="75" stroke="#2C3E50" stroke-width="1.5"/>
+    <text x="130" y="58" text-anchor="middle" font-size="11" fill="#2C3E50">-3</text>
+    <line x1="210" y1="65" x2="210" y2="75" stroke="#2C3E50" stroke-width="1.5"/>
+    <text x="210" y="58" text-anchor="middle" font-size="11" fill="#2C3E50">-2</text>
+    <line x1="290" y1="65" x2="290" y2="75" stroke="#2C3E50" stroke-width="1.5"/>
+    <text x="290" y="58" text-anchor="middle" font-size="11" fill="#2C3E50">-1</text>
+    <line x1="370" y1="65" x2="370" y2="75" stroke="#2C3E50" stroke-width="1.5"/>
+    <text x="370" y="58" text-anchor="middle" font-size="11" fill="#E74C3C" font-weight="bold">0</text>
+    <line x1="450" y1="65" x2="450" y2="75" stroke="#2C3E50" stroke-width="1.5"/>
+    <text x="450" y="58" text-anchor="middle" font-size="11" fill="#2C3E50">1</text>
+    <line x1="530" y1="65" x2="530" y2="75" stroke="#2C3E50" stroke-width="1.5"/>
+    <text x="530" y="58" text-anchor="middle" font-size="11" fill="#2C3E50">2</text>
+    <line x1="610" y1="65" x2="610" y2="75" stroke="#2C3E50" stroke-width="1.5"/>
+    <text x="610" y="58" text-anchor="middle" font-size="11" fill="#2C3E50">3</text>
+
+    <!-- H^0 row -->
+    <text x="30" y="115" font-size="13" fill="#4A90D9" font-weight="bold">H⁰:</text>
+    <!-- d<0: 0 -->
+    <rect x="100" y="95" width="250" height="30" rx="4" fill="#FFF0F0" stroke="#E74C3C" stroke-width="1"/>
+    <text x="225" y="115" text-anchor="middle" font-size="12" fill="#E74C3C">0  (没有全局截面)</text>
+    <!-- d>=0 -->
+    <rect x="355" y="95" width="275" height="30" rx="4" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
+    <text x="492" y="115" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">dim = d + 1</text>
+
+    <!-- dimension values -->
+    <text x="370" y="145" text-anchor="middle" font-size="11" fill="#27AE60">1</text>
+    <text x="450" y="145" text-anchor="middle" font-size="11" fill="#27AE60">2</text>
+    <text x="530" y="145" text-anchor="middle" font-size="11" fill="#27AE60">3</text>
+    <text x="610" y="145" text-anchor="middle" font-size="11" fill="#27AE60">4</text>
+
+    <!-- H^1 row -->
+    <text x="30" y="185" font-size="13" fill="#E67E22" font-weight="bold">H¹:</text>
+    <!-- d>=-2: 0 -->
+    <rect x="180" y="165" width="450" height="30" rx="4" fill="#FFF0F0" stroke="#E74C3C" stroke-width="1"/>
+    <text x="405" y="185" text-anchor="middle" font-size="12" fill="#E74C3C">0</text>
+    <!-- d<-2 -->
+    <rect x="100" y="165" width="75" height="30" rx="4" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
+    <text x="137" y="185" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">-d-1</text>
+
+    <!-- dimension values for H^1 -->
+    <text x="130" y="215" text-anchor="middle" font-size="11" fill="#4A90D9">2</text>
+
+    <!-- Serre duality visual -->
+    <rect x="30" y="240" width="620" height="120" rx="6" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+    <text x="340" y="265" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">Serre 对偶的体现（P¹ 的典范层 ω = O(-2)）</text>
+
+    <!-- Duality arrows -->
+    <text x="160" y="295" text-anchor="middle" font-size="12" fill="#4A90D9">H⁰(P¹, O(d))</text>
+    <text x="480" y="295" text-anchor="middle" font-size="12" fill="#8E44AD">H¹(P¹, O(-d-2))</text>
+    <line x1="250" y1="290" x2="380" y2="290" stroke="#E74C3C" stroke-width="2"/>
+    <text x="315" y="285" text-anchor="middle" font-size="14" fill="#E74C3C" font-weight="bold">≅</text>
+    <text x="315" y="305" text-anchor="middle" font-size="11" fill="#666">(Serre 对偶)</text>
+
+    <text x="340" y="340" text-anchor="middle" font-size="12" fill="#2C3E50">例: dim H⁰(O(2)) = 3 = dim H¹(O(-4)) — 对偶!</text>
+  </svg>
+  <p class="svg-caption">图4: $\mathbb{P}^1$ 上 $\mathcal{O}(d)$ 的上同调——$H^0$ 和 $H^1$ 的维数随 $d$ 的变化，以及 Serre 对偶的体现</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 6.6.3（$\mathbb{P}^1$ 上 $\mathcal{O}(d)$ 的 Cech 计算详解）</div>
+  <p>用标准覆盖 $\mathfrak{U} = \{U_0, U_1\}$，其中 $U_0 = \{x_0 \neq 0\} \cong \mathbb{A}^1$，$U_1 = \{x_1 \neq 0\} \cong \mathbb{A}^1$。设 $t = x_1/x_0$。</p>
+  <p><strong>Cech 复形：</strong></p>
+  $$\check{C}^0 = \mathcal{O}(d)(U_0) \oplus \mathcal{O}(d)(U_1) = k[t] \oplus t^{-d} k[t^{-1}]$$
+  $$\check{C}^1 = \mathcal{O}(d)(U_{01}) = k[t, t^{-1}]$$
+  <p><strong>共边算子：</strong>$\delta^0(f(t), g(t^{-1})) = g(t^{-1}) - f(t) \in k[t, t^{-1}]$。</p>
+  <ul>
+    <li>$H^0 = \ker(\delta^0)$：$f(t) = g(t^{-1})$ 在 $k[t, t^{-1}]$ 中相等，意味着两者都是 $\leq d$ 次多项式（当 $d \geq 0$），维数 $= d + 1$。</li>
+    <li>$H^1 = \mathrm{coker}(\delta^0) = k[t, t^{-1}] / (k[t] + t^{-d}k[t^{-1}])$。当 $d \geq -1$ 时为 $0$；当 $d \leq -2$ 时，维数 $= -d - 1$（由 $t^{-1}, t^{-2}, \ldots, t^{d+1}$ 张成）。</li>
+  </ul>
+</div>
+
+<!-- ========== 6. 消灭定理 ========== -->
+<h2 id="vanishing">上同调的消灭定理</h2>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 6.6.5（Grothendieck 消灭定理）</div>
+  <p>设 $X$ 是一个 Noetherian 拓扑空间，$\dim X = n$。则对任何阿贝尔层 $\mathcal{F}$：</p>
+  $$H^i(X, \mathcal{F}) = 0 \quad \text{对所有 } i > n$$
+  <p>即上同调消灭在维数之上。</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 6.6.6（Serre 消灭定理 / Serre's Vanishing Theorem）</div>
+  <p>设 $X$ 是 Noetherian 概形上的射影概形，$\mathcal{F}$ 是 $X$ 上的凝聚层，$\mathcal{O}(1)$ 是一个丰沛线丛。则存在 $d_0 \in \mathbb{Z}$，使得</p>
+  $$H^i(X, \mathcal{F}(d)) = 0 \quad \text{对所有 } i > 0 \text{ 且 } d \geq d_0$$
+  <p>其中 $\mathcal{F}(d) = \mathcal{F} \otimes \mathcal{O}(d)$。直觉上：<strong>充分扭转后，高阶上同调消灭</strong>。</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 6.6.7（仿射概形上的消灭）</div>
+  <p>设 $X = \mathrm{Spec}(A)$ 是仿射概形，$\mathcal{F}$ 是准凝聚层。则</p>
+  $$H^i(X, \mathcal{F}) = 0 \quad \text{对所有 } i > 0$$
+  <p>这是仿射概形的基本性质——上同调障碍不存在。反过来，Serre 证明了：如果 $X$ 是 Noetherian 概形且所有准凝聚层的高阶上同调消灭，则 $X$ 是仿射的。</p>
+</div>
+
+<div class="side-note ag-link">
+  <strong>代数几何联系：上同调是代数几何的核心计算工具</strong>
+  <p>层上同调不仅是抽象的同调代数的应用。在代数几何中，$H^0$ 计算全局截面（即全局函数或全局正则映射），$H^1$ 度量变形和扩张的障碍，$H^2$ 与障碍理论（Obstruction Theory）相关。Riemann-Roch 定理将 $H^0$ 和 $H^1$ 联系起来；Serre 对偶将 $H^i$ 和 $H^{n-i}$ 联系起来。上同调的消灭定理则是证明嵌入定理和存在性定理的关键工具。</p>
+</div>
+
+<div class="side-note dl-link">
+  <strong>深度学习联系：上同调与拓扑数据分析</strong>
+  <p>层上同调的计算思想在拓扑数据分析（TDA）中有深刻的类似物。持续同调（Persistent Homology）通过在不同尺度上计算单纯复形的同调群来提取数据的拓扑特征。这与 Cech 上同调通过开覆盖的交集来捕捉拓扑信息的思路本质上一致。近年来，层论在图神经网络和信号处理中的应用（Sheaf Neural Networks）也引起了广泛关注。</p>
+</div>
+
+<!-- ========== 7. 练习 ========== -->
+<h2 id="exercises">练习</h2>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.6.1</div>
+  <p>设 $X = \mathbb{A}^1_k = \mathrm{Spec}(k[t])$。用仿射消灭定理说明为什么 $H^i(X, \mathcal{O}_X) = 0$ 对所有 $i > 0$。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.6.2</div>
+  <p>利用短正合列 $0 \to \mathcal{O}_{\mathbb{P}^1}(-1) \to \mathcal{O}_{\mathbb{P}^1}^{\oplus 2} \to \mathcal{O}_{\mathbb{P}^1}(1) \to 0$（Euler 序列的对偶）和长正合列，计算 $H^i(\mathbb{P}^1, \mathcal{O}(-1))$。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.6.3</div>
+  <p>验证 $\mathbb{P}^1$ 上 $\mathcal{O}(d)$ 的 Cech 上同调计算。特别地，当 $d = -1$ 时，说明 $H^0 = H^1 = 0$。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.6.4</div>
+  <p>（Euler 特征）定义 $\chi(\mathcal{F}) = \sum_i (-1)^i \dim_k H^i(X, \mathcal{F})$。证明若 $0 \to \mathcal{F}' \to \mathcal{F} \to \mathcal{F}'' \to 0$ 正合，则 $\chi(\mathcal{F}) = \chi(\mathcal{F}') + \chi(\mathcal{F}'')$。计算 $\chi(\mathcal{O}_{\mathbb{P}^1}(d))$。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.6.5</div>
+  <p>设 $C$ 是亏格 $g$ 的光滑射影曲线。利用结构层序列 $0 \to \mathcal{I}_p \to \mathcal{O}_C \to k(p) \to 0$（其中 $p \in C$ 是闭点，$\mathcal{I}_p \cong \mathcal{O}_C(-p)$），证明 $\dim H^1(C, \mathcal{O}_C) = g$。</p>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="04_coherent_sheaves.html">&larr; 上一章: 凝聚层</a>
+  <a href="06_serre_duality.html">下一章: Serre 对偶 &rarr;</a>
+</div>
+
+</div>
+</body>
+</html>

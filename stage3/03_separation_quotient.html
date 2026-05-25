@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>分离公理与商空间 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段3</a><span>›</span>分离公理与商空间
+</div>
+
+<h1>3.4 分离公理与商空间</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong>3.3 紧致性与连通性。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol></ol></div>
+
+<main>
+
+<!-- ============================================================ -->
+<h2 id="separation-axioms">分离公理</h2>
+
+<p>在度量空间中，任意两个不同的点都可以被不相交的开球分离。但在一般的拓扑空间中，这并不总是成立。<strong>分离公理</strong>（Separation Axioms）描述了拓扑空间"区分点"的能力，形成了一个由弱到强的层级。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.4.1（分离公理层级）</div>
+  <p>设 $(X, \mathcal{T})$ 是拓扑空间：</p>
+  <ul>
+    <li><strong>$T_0$（Kolmogorov）</strong>：任意两个不同点 $x \neq y$，至少有一个有开邻域不含另一个。即 $\exists U \in \mathcal{T}$，$x \in U, y \notin U$ 或 $y \in U, x \notin U$。</li>
+    <li><strong>$T_1$（Frechet）</strong>：任意两个不同点 $x \neq y$，各自有一个不含对方的开邻域。即 $\exists U, V \in \mathcal{T}$，$x \in U, y \notin U$ 且 $y \in V, x \notin V$。等价条件：每个单点集 $\{x\}$ 是闭集。</li>
+    <li><strong>$T_2$（Hausdorff）</strong>：任意两个不同点 $x \neq y$，存在<strong>不相交的</strong>开邻域。即 $\exists U, V \in \mathcal{T}$，$x \in U, y \in V, U \cap V = \emptyset$。</li>
+    <li><strong>$T_3$（正则，Regular）</strong>：$T_1$ + 任意闭集 $F$ 与点 $x \notin F$ 可以用不相交开集分离。</li>
+    <li><strong>$T_4$（正规，Normal）</strong>：$T_1$ + 任意两个不相交闭集可以用不相交开集分离。</li>
+  </ul>
+  <p>蕴含关系：$T_4 \Rightarrow T_3 \Rightarrow T_2 \Rightarrow T_1 \Rightarrow T_0$。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="700" height="280" viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="690" height="265" rx="8" fill="#FAFBFC" stroke="#E8ECF1" stroke-width="1"/>
+    <text x="350" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Hausdorff 条件：两点可被不相交开集分离</text>
+    <!-- 空间 X -->
+    <ellipse cx="350" cy="155" rx="250" ry="100" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+    <text x="590" y="85" font-size="14" fill="#4A90D9" font-weight="bold">X</text>
+    <!-- 点 x -->
+    <circle cx="200" cy="145" r="5" fill="#E74C3C"/>
+    <text x="188" y="135" font-size="13" fill="#E74C3C" font-weight="bold">x</text>
+    <!-- 点 y -->
+    <circle cx="500" cy="145" r="5" fill="#E74C3C"/>
+    <text x="512" y="135" font-size="13" fill="#E74C3C" font-weight="bold">y</text>
+    <!-- U 开邻域 -->
+    <ellipse cx="200" cy="150" rx="80" ry="55" fill="#E8FEF0" stroke="#27AE60" stroke-width="2.5" opacity="0.7"/>
+    <text x="200" y="185" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">U</text>
+    <!-- V 开邻域 -->
+    <ellipse cx="500" cy="150" rx="80" ry="55" fill="#FFF9E8" stroke="#E67E22" stroke-width="2.5" opacity="0.7"/>
+    <text x="500" y="185" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">V</text>
+    <!-- 分离标记 -->
+    <line x1="330" y1="95" x2="330" y2="210" stroke="#E74C3C" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <text x="350" y="240" text-anchor="middle" font-size="13" fill="#E74C3C" font-weight="bold">U ∩ V = ∅</text>
+  </svg>
+  <p class="svg-caption">图1: Hausdorff 条件——任意两个不同点可以被不相交的开邻域分离</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 3.4.1（Hausdorff 空间的重要性质）</div>
+  <ol>
+    <li><strong>极限的唯一性：</strong>在 Hausdorff 空间中，序列（或更一般的网）如果收敛，则极限唯一。</li>
+    <li><strong>紧致子集是闭集：</strong>Hausdorff 空间中的紧致子集一定是闭集。</li>
+    <li><strong>紧 Hausdorff 到 Hausdorff 的连续双射是同胚：</strong>若 $X$ 紧致 Hausdorff，$Y$ Hausdorff，$f: X \to Y$ 连续双射，则 $f$ 是同胚。</li>
+  </ol>
+  <details><summary>展开证明（性质1）</summary><div>
+    <p>反证法。设序列 $x_n \to a$ 且 $x_n \to b$，$a \neq b$。由 Hausdorff 条件，存在不相交开集 $U \ni a$, $V \ni b$。由 $x_n \to a$，存在 $N_1$ 使得 $n > N_1$ 时 $x_n \in U$。由 $x_n \to b$，存在 $N_2$ 使得 $n > N_2$ 时 $x_n \in V$。取 $n > \max(N_1, N_2)$，则 $x_n \in U \cap V = \emptyset$——矛盾。</p>
+  </div></details>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.4.1</div>
+  <p>几种拓扑的分离性：</p>
+  <ul>
+    <li><strong>度量空间：</strong>总是 Hausdorff（取 $\varepsilon = d(x,y)/2$ 的开球即可分离）。因此 $\mathbb{R}^n$ 是 $T_4$。</li>
+    <li><strong>余有限拓扑</strong>（无穷集上）：$T_1$（单点集闭），但不是 $T_2$（任意两个非空开集都相交——它们的补是有限的，而全集无穷）。</li>
+    <li><strong>平凡拓扑</strong>（多于一点时）：不满足 $T_0$。</li>
+  </ul>
+</div>
+
+<div class="side-note ag-link">
+  <strong>代数几何联系：Zariski 拓扑不是 Hausdorff 的！</strong>
+  <p>这是代数几何中最重要的拓扑事实之一。在 Zariski 拓扑下，任意两个非空开集都相交——因为开集的补是"小的"代数集，而开集是"大的"。具体来说：</p>
+  <ul>
+    <li>在 $\mathbb{A}^1_k$ 上，Zariski 拓扑就是余有限拓扑（$k$ 代数封闭时），满足 $T_1$ 但不满足 $T_2$。</li>
+    <li>在 $\mathrm{Spec}(\mathbb{Z})$ 中更极端：一般点 $(0)$ 的闭包是整个空间！这意味着 $(0)$ 不是闭点（不满足 $T_1$），只满足 $T_0$。</li>
+  </ul>
+  <p>由于 Hausdorff 条件失效，代数几何用<strong>分离态射</strong>（Separated Morphism）来替代：态射 $f: X \to Y$ 是分离的，如果对角映射 $\Delta: X \to X \times_Y X$ 是闭嵌入。这是 Hausdorff 条件的"概形版本"。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="quotient-topology">商拓扑</h2>
+
+<p>商空间是通过"粘合"或"等价关系"从已有空间构造新空间的基本方法。直觉上，我们把某些点"视为相同"。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.4.2（商拓扑）</div>
+  <p>设 $(X, \mathcal{T})$ 是拓扑空间，$\sim$ 是 $X$ 上的等价关系。商集 $X/{\sim}$ 上的<strong>商拓扑</strong>（Quotient Topology）定义为：</p>
+  $$\mathcal{T}_{X/\sim} = \{U \subseteq X/{\sim} : \pi^{-1}(U) \in \mathcal{T}\}$$
+  <p>其中 $\pi: X \to X/{\sim}$，$\pi(x) = [x]$ 是自然的<strong>商映射</strong>（Quotient Map）。</p>
+  <p>换言之：$X/{\sim}$ 中的一个集合是开集，当且仅当它在 $\pi$ 下的原像在 $X$ 中是开集。这是使 $\pi$ 连续的最细拓扑。</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 3.4.2（商空间的泛性质）</div>
+  <p>设 $\pi: X \to X/{\sim}$ 是商映射。映射 $g: X/{\sim} \to Y$ 连续，当且仅当 $g \circ \pi: X \to Y$ 连续。</p>
+  <details><summary>展开证明</summary><div>
+    <p>($\Rightarrow$) 连续映射的复合仍连续。</p>
+    <p>($\Leftarrow$) 设 $V \subseteq Y$ 是开集，则 $(g \circ \pi)^{-1}(V) = \pi^{-1}(g^{-1}(V))$ 是 $X$ 中的开集。由商拓扑的定义，$g^{-1}(V)$ 是 $X/{\sim}$ 中的开集。因此 $g$ 连续。</p>
+  </div></details>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="classic-constructions">经典商空间构造</h2>
+
+<p>商空间最精彩的应用是从简单的空间（如正方形）出发，通过"粘合边"构造出各种有趣的曲面。</p>
+
+<div class="math-block example">
+  <div class="block-title">例 3.4.2（圆柱、环面、Mobius 带、Klein 瓶）</div>
+  <p>从单位正方形 $[0,1] \times [0,1]$ 出发：</p>
+  <ul>
+    <li><strong>圆柱</strong>（Cylinder）：粘合 $(0, y) \sim (1, y)$（左右边同向粘合）</li>
+    <li><strong>环面</strong>（Torus, $T^2$）：粘合 $(0, y) \sim (1, y)$ 且 $(x, 0) \sim (x, 1)$（上下左右都同向粘合）</li>
+    <li><strong>Mobius 带</strong>（Mobius Band）：粘合 $(0, y) \sim (1, 1-y)$（左右边反向粘合）</li>
+    <li><strong>Klein 瓶</strong>（Klein Bottle）：粘合 $(0, y) \sim (1, 1-y)$ 且 $(x, 0) \sim (x, 1)$（左右反向 + 上下同向）</li>
+    <li><strong>射影平面</strong>（$\mathbb{R}P^2$）：粘合 $(0, y) \sim (1, 1-y)$ 且 $(x, 0) \sim (1-x, 1)$（两对边都反向）</li>
+  </ul>
+</div>
+
+<div class="svg-container">
+  <svg width="700" height="400" viewBox="0 0 700 400" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-torus" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L8,3 L0,6 Z" fill="#4A90D9"/>
+      </marker>
+      <marker id="arr-torus-r" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L8,3 L0,6 Z" fill="#E67E22"/>
+      </marker>
+    </defs>
+    <text x="350" y="25" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">正方形粘合 → 曲面</text>
+    <!-- 环面构造 -->
+    <g transform="translate(20, 40)">
+      <rect x="5" y="5" width="310" height="160" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+      <text x="160" y="25" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">环面 T²</text>
+      <!-- 正方形 -->
+      <rect x="30" y="40" width="100" height="100" fill="#FFF9E8" stroke="#2C3E50" stroke-width="1.5"/>
+      <!-- 粘合箭头 -->
+      <line x1="30" y1="90" x2="30" y2="55" stroke="#4A90D9" stroke-width="3" marker-end="url(#arr-torus)"/>
+      <line x1="130" y1="90" x2="130" y2="55" stroke="#4A90D9" stroke-width="3" marker-end="url(#arr-torus)"/>
+      <text x="22" y="73" font-size="10" fill="#4A90D9" font-weight="bold">a</text>
+      <text x="135" y="73" font-size="10" fill="#4A90D9" font-weight="bold">a</text>
+      <line x1="65" y1="40" x2="110" y2="40" stroke="#E67E22" stroke-width="3" marker-end="url(#arr-torus-r)"/>
+      <line x1="65" y1="140" x2="110" y2="140" stroke="#E67E22" stroke-width="3" marker-end="url(#arr-torus-r)"/>
+      <text x="80" y="35" font-size="10" fill="#E67E22" font-weight="bold">b</text>
+      <text x="80" y="155" font-size="10" fill="#E67E22" font-weight="bold">b</text>
+      <!-- 箭头 → 环面 -->
+      <text x="160" y="95" font-size="20" fill="#95A5A6">→</text>
+      <!-- 环面 -->
+      <ellipse cx="240" cy="90" rx="55" ry="40" fill="#FFF9E8" stroke="#2C3E50" stroke-width="2"/>
+      <ellipse cx="240" cy="90" rx="18" ry="14" fill="#E8F0FE" stroke="#2C3E50" stroke-width="1.5"/>
+    </g>
+    <!-- Mobius 带构造 -->
+    <g transform="translate(360, 40)">
+      <rect x="5" y="5" width="310" height="160" rx="6" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="160" y="25" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">Mobius 带</text>
+      <!-- 正方形 -->
+      <rect x="30" y="40" width="100" height="100" fill="#FFF9E8" stroke="#2C3E50" stroke-width="1.5"/>
+      <!-- 同向 -->
+      <line x1="30" y1="100" x2="30" y2="60" stroke="#4A90D9" stroke-width="3" marker-end="url(#arr-torus)"/>
+      <!-- 反向（箭头朝下） -->
+      <line x1="130" y1="70" x2="130" y2="115" stroke="#E74C3C" stroke-width="3" marker-end="url(#arr-torus-r)"/>
+      <text x="22" y="80" font-size="10" fill="#4A90D9" font-weight="bold">a</text>
+      <text x="135" y="95" font-size="10" fill="#E74C3C" font-weight="bold">a</text>
+      <text x="80" y="95" text-anchor="middle" font-size="9" fill="#666">反向!</text>
+      <!-- 箭头 → Mobius -->
+      <text x="160" y="95" font-size="20" fill="#95A5A6">→</text>
+      <!-- Mobius 带简图 -->
+      <path d="M 210 70 Q 250 50 280 80 Q 300 110 270 120 Q 240 130 220 110 Q 200 90 210 70 Z" fill="#FEF3E8" stroke="#2C3E50" stroke-width="2"/>
+      <text x="250" y="100" text-anchor="middle" font-size="10" fill="#E67E22">半扭</text>
+    </g>
+    <!-- $\mathbb{R}/\mathbb{Z} ≅ S¹ -->
+    <g transform="translate(20, 220)">
+      <rect x="5" y="5" width="660" height="160" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+      <text x="340" y="28" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">经典商空间：ℝ/ℤ ≅ S¹</text>
+      <!-- 实数轴 -->
+      <line x1="30" y1="80" x2="350" y2="80" stroke="#2C3E50" stroke-width="2"/>
+      <!-- 整数点标记 -->
+      <line x1="60" y1="75" x2="60" y2="85" stroke="#E74C3C" stroke-width="2"/>
+      <text x="60" y="100" text-anchor="middle" font-size="11" fill="#E74C3C">-1</text>
+      <line x1="140" y1="75" x2="140" y2="85" stroke="#E74C3C" stroke-width="2"/>
+      <text x="140" y="100" text-anchor="middle" font-size="11" fill="#E74C3C">0</text>
+      <line x1="220" y1="75" x2="220" y2="85" stroke="#E74C3C" stroke-width="2"/>
+      <text x="220" y="100" text-anchor="middle" font-size="11" fill="#E74C3C">1</text>
+      <line x1="300" y1="75" x2="300" y2="85" stroke="#E74C3C" stroke-width="2"/>
+      <text x="300" y="100" text-anchor="middle" font-size="11" fill="#E74C3C">2</text>
+      <!-- 等价类标记 -->
+      <text x="190" y="65" text-anchor="middle" font-size="10" fill="#4A90D9">x ~ x+1 (整数差的点等价)</text>
+      <!-- 区间 [0,1) 高亮 -->
+      <rect x="140" y="72" width="80" height="16" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5" opacity="0.5" rx="3"/>
+      <text x="180" y="125" text-anchor="middle" font-size="10" fill="#27AE60">基本域 [0,1)</text>
+      <!-- 箭头 -->
+      <text x="400" y="87" font-size="18" fill="#95A5A6">→</text>
+      <text x="400" y="110" text-anchor="middle" font-size="10" fill="#95A5A6">粘合 0 和 1</text>
+      <!-- 圆 -->
+      <circle cx="530" cy="85" r="45" fill="none" stroke="#27AE60" stroke-width="2.5"/>
+      <circle cx="575" cy="85" r="4" fill="#E74C3C"/>
+      <text x="590" y="89" font-size="11" fill="#E74C3C">[0]</text>
+      <text x="530" y="40" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">S¹</text>
+      <text x="530" y="150" text-anchor="middle" font-size="11" fill="#666">ℝ/ℤ ≅ S¹（卷起来！）</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图2: 商空间构造——正方形粘合为环面和 Mobius 带，实数线模整数得到圆</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.4.3（$\mathbb{R}/\mathbb{Z} \cong S^1$）</div>
+  <p>在 $\mathbb{R}$ 上定义等价关系 $x \sim y \iff x - y \in \mathbb{Z}$。商空间 $\mathbb{R}/\mathbb{Z}$ 同胚于单位圆 $S^1$。</p>
+  <p>映射 $\varphi: \mathbb{R} \to S^1$，$\varphi(t) = e^{2\pi i t} = (\cos 2\pi t, \sin 2\pi t)$ 将等价类 $[t]$ 映到圆上的一点。这个映射诱导了商空间到 $S^1$ 的同胚。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="700" height="320" viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg">
+    <!-- Hausdorff 条件对比 -->
+    <text x="350" y="25" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Hausdorff 与非 Hausdorff 拓扑对比</text>
+    <!-- 欧氏拓扑 (Hausdorff) -->
+    <g transform="translate(20, 40)">
+      <rect x="5" y="5" width="310" height="260" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+      <text x="160" y="30" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">欧氏拓扑 (Hausdorff) ✓</text>
+      <!-- 数轴 -->
+      <line x1="30" y1="100" x2="280" y2="100" stroke="#2C3E50" stroke-width="2"/>
+      <!-- 两点 -->
+      <circle cx="100" cy="100" r="4" fill="#E74C3C"/>
+      <text x="100" y="120" text-anchor="middle" font-size="11" fill="#E74C3C">x</text>
+      <circle cx="220" cy="100" r="4" fill="#E74C3C"/>
+      <text x="220" y="120" text-anchor="middle" font-size="11" fill="#E74C3C">y</text>
+      <!-- 不相交邻域 -->
+      <line x1="60" y1="85" x2="140" y2="85" stroke="#4A90D9" stroke-width="3"/>
+      <circle cx="60" cy="85" r="3" fill="white" stroke="#4A90D9" stroke-width="1.5"/>
+      <circle cx="140" cy="85" r="3" fill="white" stroke="#4A90D9" stroke-width="1.5"/>
+      <text x="100" y="78" text-anchor="middle" font-size="10" fill="#4A90D9">U</text>
+      <line x1="180" y1="85" x2="260" y2="85" stroke="#E67E22" stroke-width="3"/>
+      <circle cx="180" cy="85" r="3" fill="white" stroke="#E67E22" stroke-width="1.5"/>
+      <circle cx="260" cy="85" r="3" fill="white" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="220" y="78" text-anchor="middle" font-size="10" fill="#E67E22">V</text>
+      <text x="160" y="155" text-anchor="middle" font-size="11" fill="#27AE60">U ∩ V = ∅ ✓</text>
+      <text x="160" y="180" text-anchor="middle" font-size="10" fill="#666">• 极限唯一</text>
+      <text x="160" y="200" text-anchor="middle" font-size="10" fill="#666">• 紧致集是闭集</text>
+      <text x="160" y="220" text-anchor="middle" font-size="10" fill="#666">• 拓扑学的"好空间"</text>
+    </g>
+    <!-- Zariski 拓扑 (非 Hausdorff) -->
+    <g transform="translate(360, 40)">
+      <rect x="5" y="5" width="310" height="260" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="160" y="30" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">Zariski 拓扑 (非 Hausdorff) ✗</text>
+      <!-- 数轴 -->
+      <line x1="30" y1="100" x2="280" y2="100" stroke="#2C3E50" stroke-width="2"/>
+      <!-- 两点 -->
+      <circle cx="100" cy="100" r="4" fill="#E74C3C"/>
+      <text x="100" y="120" text-anchor="middle" font-size="11" fill="#E74C3C">x</text>
+      <circle cx="220" cy="100" r="4" fill="#E74C3C"/>
+      <text x="220" y="120" text-anchor="middle" font-size="11" fill="#E74C3C">y</text>
+      <!-- 开集都很大，必相交 -->
+      <line x1="40" y1="80" x2="260" y2="80" stroke="#4A90D9" stroke-width="3" opacity="0.5"/>
+      <text x="150" y="75" text-anchor="middle" font-size="9" fill="#4A90D9">U (去掉有限点)</text>
+      <line x1="50" y1="90" x2="270" y2="90" stroke="#E67E22" stroke-width="3" opacity="0.5"/>
+      <text x="160" y="65" text-anchor="middle" font-size="9" fill="#E67E22">V (去掉有限点)</text>
+      <text x="160" y="155" text-anchor="middle" font-size="11" fill="#E74C3C">U ∩ V ≠ ∅ (总是相交！) ✗</text>
+      <text x="160" y="180" text-anchor="middle" font-size="10" fill="#666">• 开集"太大"</text>
+      <text x="160" y="200" text-anchor="middle" font-size="10" fill="#666">• 需要"分离态射"替代</text>
+      <text x="160" y="220" text-anchor="middle" font-size="10" fill="#666">• 代数几何的标准拓扑</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图3: 欧氏拓扑 vs Zariski 拓扑——Hausdorff 与非 Hausdorff 的根本差异</p>
+</div>
+
+<div class="side-note ag-link">
+  <strong>代数几何联系：射影空间是商空间</strong>
+  <p><strong>射影空间</strong> $\mathbb{P}^n_k$ 是代数几何中最重要的空间之一，它正是通过商空间构造的。在 $k^{n+1} \setminus \{0\}$ 上定义等价关系：</p>
+  $$(x_0, x_1, \ldots, x_n) \sim (\lambda x_0, \lambda x_1, \ldots, \lambda x_n), \quad \lambda \in k^*$$
+  <p>射影空间 $\mathbb{P}^n_k = (k^{n+1} \setminus \{0\}) / {\sim}$ 中的点 $[x_0 : x_1 : \cdots : x_n]$ 称为<strong>齐次坐标</strong>（Homogeneous Coordinates）。射影直线 $\mathbb{P}^1_k \cong \mathbb{A}^1_k \cup \{\infty\}$，即在仿射直线上添加一个"无穷远点"。</p>
+  <p>射影簇的关键优势在于其<strong>完备性</strong>——类似于紧致性，使得 Bezout 定理等交点计数公式成立。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="600" height="240" viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg">
+    <!-- 射影空间构造 -->
+    <rect x="5" y="5" width="590" height="225" rx="8" fill="#F0E8FE" stroke="#9B59B6" stroke-width="1.5"/>
+    <text x="300" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">射影空间 ℙ¹ = (k² \ {0}) / ~</text>
+    <!-- 原点和射线 -->
+    <circle cx="200" cy="140" r="4" fill="#2C3E50"/>
+    <text x="200" y="160" text-anchor="middle" font-size="11" fill="#2C3E50">原点 O</text>
+    <!-- 多条射线 -->
+    <line x1="200" y1="140" x2="380" y2="60" stroke="#4A90D9" stroke-width="2"/>
+    <line x1="200" y1="140" x2="390" y2="100" stroke="#E67E22" stroke-width="2"/>
+    <line x1="200" y1="140" x2="400" y2="140" stroke="#27AE60" stroke-width="2"/>
+    <line x1="200" y1="140" x2="380" y2="200" stroke="#9B59B6" stroke-width="2"/>
+    <line x1="200" y1="140" x2="300" y2="220" stroke="#E74C3C" stroke-width="2"/>
+    <!-- 射线上的等价类点 -->
+    <circle cx="290" cy="100" r="3" fill="#4A90D9"/>
+    <circle cx="340" cy="78" r="3" fill="#4A90D9"/>
+    <text x="350" y="55" font-size="10" fill="#4A90D9" font-weight="bold">[1:a]</text>
+    <circle cx="300" cy="120" r="3" fill="#E67E22"/>
+    <circle cx="350" cy="110" r="3" fill="#E67E22"/>
+    <text x="400" y="95" font-size="10" fill="#E67E22" font-weight="bold">[1:b]</text>
+    <!-- 标注 -->
+    <text x="440" y="150" font-size="11" fill="#2C3E50">每条过原点的直线</text>
+    <text x="440" y="168" font-size="11" fill="#2C3E50">= ℙ¹ 中的一个点</text>
+    <text x="440" y="195" font-size="11" fill="#9B59B6" font-weight="bold">同一直线上的点 ~ 等价</text>
+  </svg>
+  <p class="svg-caption">图4: 射影空间的构造——过原点的每条直线对应射影空间中的一个点</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.4.1</div>
+  <p>证明：余有限拓扑（在无穷集上）满足 $T_1$ 但不满足 $T_2$。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.4.2</div>
+  <p>设 $X = [0, 1]$，定义 $0 \sim 1$（其余点只与自身等价）。证明商空间 $X/{\sim}$ 同胚于 $S^1$。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.4.3</div>
+  <p>考虑 $\mathbb{R}^2$ 上的等价关系 $(x_1, y_1) \sim (x_2, y_2)$ 当且仅当 $x_1 - x_2 \in \mathbb{Z}$ 且 $y_1 - y_2 \in \mathbb{Z}$。证明商空间 $\mathbb{R}^2 / {\sim}$ 同胚于环面 $T^2 = S^1 \times S^1$。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.4.4</div>
+  <p>射影直线 $\mathbb{P}^1_{\mathbb{R}}$ 同胚于哪个熟悉的空间？（提示：考虑 $S^1$ 上的对径点等价。）</p>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="02_compactness_connectedness.html">← 上一章: 紧致性与连通性</a>
+  <a href="04_algebraic_topology_intro.html">下一章: 代数拓扑初步 →</a>
+</div>
+
+</div>
+</body>
+</html>

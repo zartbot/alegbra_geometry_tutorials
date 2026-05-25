@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hilbert 零点定理 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段4</a><span>›</span>Hilbert 零点定理
+</div>
+
+<h1>4.5 Hilbert 零点定理 — 代数几何的基石</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong><a href="00_prime_maximal_ideals.html">4.1 素理想与极大理想</a>，<a href="01_localization.html">4.2 局部化</a>，<a href="02_modules.html">4.3 模论</a>，<a href="03_noetherian.html">4.4 Noether 环与 Hilbert 定理</a>。本章是阶段4的高潮，需要前面所有章节的知识。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol>
+  <li><a href="#prelude">前奏：代数与几何的对话</a></li>
+  <li><a href="#v-and-i">$V$ 和 $I$：两个基本操作</a></li>
+  <li><a href="#weak-form">弱形式零点定理</a></li>
+  <li><a href="#radical">根理想</a></li>
+  <li><a href="#strong-form">强形式零点定理</a></li>
+  <li><a href="#galois-connection">反变对应</a></li>
+  <li><a href="#coordinate-ring">坐标环</a></li>
+  <li><a href="#dictionary">代数-几何字典</a></li>
+  <li><a href="#concrete-examples">具体例子</a></li>
+  <li><a href="#exercises">练习</a></li>
+</ol></div>
+
+<main>
+
+<p style="background: linear-gradient(135deg, #FEF3E8, #FFF9E8, #E8FEF0); border-left: 4px solid #E74C3C; padding: 16px 20px; border-radius: 4px; margin: 20px 0; font-size: 1.05em;">
+  <strong>这是整个教程中最重要的定理。</strong>Hilbert 零点定理（Nullstellensatz，德语"零点的定理"）在"解多项式方程"（代数）和"几何图形"（几何）之间架起了一座精确的桥梁。它是代数几何的起点，也是我们从阶段0一路走来的终极汇合点：高中数学中的"曲线方程"、多项式环、理想、素理想、极大理想、Noether 性——所有这些概念，在这里汇聚成一幅壮丽的图景。
+</p>
+
+<!-- ========== 1. 前奏 ========== -->
+<h2 id="prelude">前奏：代数与几何的对话</h2>
+
+<p>让我们回到最初的问题。在高中数学中，我们学过：</p>
+<ul>
+  <li>直线 $y = 2x + 1$ 是方程 $2x - y + 1 = 0$ 的解集；</li>
+  <li>圆 $x^2 + y^2 = 1$ 是方程 $x^2 + y^2 - 1 = 0$ 的解集；</li>
+  <li>两条直线的交点就是联立方程组的解。</li>
+</ul>
+
+<p>这里隐含着一个深刻的对应：<strong>几何图形</strong>（点、直线、圆、曲线）$\leftrightarrow$ <strong>多项式方程</strong>（代数对象）。Hilbert 零点定理正是对这个对应的精确表述和完善。</p>
+
+<p>但要注意：这个对应并非完美的一一对应。例如，理想 $(x^2)$ 和理想 $(x)$ 定义的零点集都是 $\{0\}$——即同一个几何对象。零点定理的强形式精确地告诉我们如何处理这种"冗余"。</p>
+
+<!-- ========== 2. V 和 I ========== -->
+<h2 id="v-and-i">$V$ 和 $I$：两个基本操作</h2>
+
+<p>在整个本章中，设 $k$ 是<strong>代数闭域</strong>（Algebraically Closed Field），例如 $\mathbb{C}$。这个条件是零点定理成立的关键。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 4.5.1（从理想到零点集：$V$）</div>
+  <p>设 $J \trianglelefteq k[x_1, \ldots, x_n]$ 是理想。$J$ 的<strong>零点集</strong>（Vanishing Set / Variety）定义为：</p>
+  $$V(J) = \{(a_1, \ldots, a_n) \in k^n \mid f(a_1, \ldots, a_n) = 0, \forall f \in J\}$$
+  <p>即 $k^n$ 中使 $J$ 中每个多项式同时为零的点的集合。$V(J)$ 称为<strong>仿射代数集</strong>（Affine Algebraic Set）。</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 4.5.2（从零点集到理想：$I$）</div>
+  <p>设 $W \subseteq k^n$ 是子集。$W$ 的<strong>消失理想</strong>（Vanishing Ideal）定义为：</p>
+  $$I(W) = \{f \in k[x_1, \ldots, x_n] \mid f(a) = 0, \forall a \in W\}$$
+  <p>即所有在 $W$ 上恒为零的多项式构成的理想。</p>
+</div>
+
+<p>$V$ 和 $I$ 是方向相反的两个操作：$V$ 从代数走向几何（理想 $\to$ 零点集），$I$ 从几何走向代数（零点集 $\to$ 理想）。核心问题是：<strong>它们互为逆操作吗？</strong></p>
+
+<div class="svg-container">
+  <svg width="650" height="320" viewBox="0 0 650 320" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="640" height="310" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="325" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">V 和 I：代数与几何之间的桥梁</text>
+    <!-- 代数侧 -->
+    <rect x="30" y="50" width="240" height="240" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+    <text x="150" y="75" text-anchor="middle" font-size="14" fill="#E67E22" font-weight="bold">代数世界</text>
+    <text x="150" y="95" text-anchor="middle" font-size="11" fill="#2C3E50">k[x₁,...,xₙ] 的理想</text>
+    <!-- 理想例子 -->
+    <rect x="50" y="110" width="200" height="25" rx="4" fill="white" stroke="#E67E22" stroke-width="1"/>
+    <text x="150" y="127" text-anchor="middle" font-size="10" fill="#E67E22">J = (x² + y² - 1)</text>
+    <rect x="50" y="145" width="200" height="25" rx="4" fill="white" stroke="#E67E22" stroke-width="1"/>
+    <text x="150" y="162" text-anchor="middle" font-size="10" fill="#E67E22">J = (x, y)</text>
+    <rect x="50" y="180" width="200" height="25" rx="4" fill="white" stroke="#E67E22" stroke-width="1"/>
+    <text x="150" y="197" text-anchor="middle" font-size="10" fill="#E67E22">J = (x²)</text>
+    <rect x="50" y="215" width="200" height="25" rx="4" fill="white" stroke="#E67E22" stroke-width="1"/>
+    <text x="150" y="232" text-anchor="middle" font-size="10" fill="#E67E22">J = (xy)</text>
+    <text x="150" y="268" text-anchor="middle" font-size="10" fill="#7F8C8D">⚠ (x²) 和 (x) 有相同零点集</text>
+    <!-- 几何侧 -->
+    <rect x="380" y="50" width="240" height="240" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="500" y="75" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="bold">几何世界</text>
+    <text x="500" y="95" text-anchor="middle" font-size="11" fill="#2C3E50">k^n 的代数子集</text>
+    <!-- 几何例子 -->
+    <rect x="400" y="110" width="200" height="25" rx="4" fill="white" stroke="#27AE60" stroke-width="1"/>
+    <text x="500" y="127" text-anchor="middle" font-size="10" fill="#27AE60">单位圆 ○</text>
+    <rect x="400" y="145" width="200" height="25" rx="4" fill="white" stroke="#27AE60" stroke-width="1"/>
+    <text x="500" y="162" text-anchor="middle" font-size="10" fill="#27AE60">原点 (0,0)</text>
+    <rect x="400" y="180" width="200" height="25" rx="4" fill="white" stroke="#27AE60" stroke-width="1"/>
+    <text x="500" y="197" text-anchor="middle" font-size="10" fill="#27AE60">y 轴 {x=0}</text>
+    <rect x="400" y="215" width="200" height="25" rx="4" fill="white" stroke="#27AE60" stroke-width="1"/>
+    <text x="500" y="232" text-anchor="middle" font-size="10" fill="#27AE60">两条坐标轴 ✕</text>
+    <!-- 箭头 V（上） -->
+    <path d="M 275 130 Q 325 100 375 130" fill="none" stroke="#4A90D9" stroke-width="2.5" marker-end="url(#arrNSV)"/>
+    <text x="325" y="100" text-anchor="middle" font-size="14" fill="#4A90D9" font-weight="bold">V</text>
+    <text x="325" y="88" text-anchor="middle" font-size="9" fill="#4A90D9">理想 → 零点集</text>
+    <defs>
+      <marker id="arrNSV" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#4A90D9"/>
+      </marker>
+      <marker id="arrNSI" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#E74C3C"/>
+      </marker>
+    </defs>
+    <!-- 箭头 I（下） -->
+    <path d="M 375 235 Q 325 270 275 235" fill="none" stroke="#E74C3C" stroke-width="2.5" marker-end="url(#arrNSI)"/>
+    <text x="325" y="270" text-anchor="middle" font-size="14" fill="#E74C3C" font-weight="bold">I</text>
+    <text x="325" y="283" text-anchor="middle" font-size="9" fill="#E74C3C">零点集 → 理想</text>
+    <!-- 关键问题 -->
+    <text x="325" y="308" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">核心问题：V(I(W)) = W? I(V(J)) = J? → Nullstellensatz!</text>
+  </svg>
+  <p class="svg-caption">图1: $V$ 和 $I$ 的反变对应——代数与几何之间的桥梁</p>
+</div>
+
+<!-- ========== 3. 弱形式 ========== -->
+<h2 id="weak-form">弱形式零点定理</h2>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 4.5.1（弱形式 Nullstellensatz，Weak Nullstellensatz）</div>
+  <p>设 $k$ 是代数闭域。则 $k[x_1, \ldots, x_n]$ 的极大理想恰好是：</p>
+  $$\mathfrak{m}_{(a_1, \ldots, a_n)} = (x_1 - a_1, x_2 - a_2, \ldots, x_n - a_n), \quad (a_1, \ldots, a_n) \in k^n$$
+  <p>等价表述：$k[x_1, \ldots, x_n]$ 的每个极大理想都形如 $(x_1 - a_1, \ldots, x_n - a_n)$。</p>
+  <p>因此 $\mathrm{MaxSpec}(k[x_1, \ldots, x_n]) \cong k^n$——极大理想谱与仿射空间一一对应。</p>
+</div>
+
+<p><strong>为什么需要代数闭？</strong>考虑 $\mathbb{R}[x]$：$(x^2 + 1)$ 是极大理想（$\mathbb{R}[x]/(x^2+1) \cong \mathbb{C}$ 是域），但它不是 $(x - a)$ 的形式，因为 $x^2 + 1$ 在 $\mathbb{R}$ 上没有根。代数闭正好排除了这种情况。</p>
+
+<div class="math-block theorem">
+  <div class="block-title">推论 4.5.1（弱零点定理的等价形式）</div>
+  <p>设 $k$ 是代数闭域，$J \trianglelefteq k[x_1, \ldots, x_n]$ 是真理想。则 $V(J) \neq \varnothing$——$J$ 必有公共零点。</p>
+  <p>等价地：$V(J) = \varnothing$ 当且仅当 $J = k[x_1, \ldots, x_n]$（即 $1 \in J$）。</p>
+  <details><summary>展开证明</summary><div>
+    <p>$J$ 是真理想 $\Rightarrow$ $J$ 包含在某个极大理想 $\mathfrak{m}$ 中（由 Zorn 引理）$\Rightarrow$ $\mathfrak{m} = (x_1 - a_1, \ldots, x_n - a_n)$（弱零点定理）$\Rightarrow$ $(a_1, \ldots, a_n) \in V(\mathfrak{m}) \subseteq V(J)$。</p>
+  </div></details>
+</div>
+
+<div class="svg-container">
+  <svg width="600" height="280" viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="590" height="270" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+    <text x="300" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">弱零点定理：k^n 中的点 ↔ 极大理想</text>
+    <!-- k^n 平面 -->
+    <rect x="30" y="45" width="240" height="200" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="150" y="68" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">k² = 仿射平面</text>
+    <!-- 坐标系 -->
+    <line x1="60" y1="210" x2="250" y2="210" stroke="#2C3E50" stroke-width="1"/>
+    <line x1="60" y1="210" x2="60" y2="70" stroke="#2C3E50" stroke-width="1"/>
+    <!-- 点 -->
+    <circle cx="120" cy="150" r="6" fill="#E74C3C" stroke="#2C3E50" stroke-width="1.5"/>
+    <text x="135" y="148" font-size="10" fill="#E74C3C">(a₁,a₂)</text>
+    <circle cx="180" cy="110" r="6" fill="#E74C3C" stroke="#2C3E50" stroke-width="1.5"/>
+    <text x="195" y="108" font-size="10" fill="#E74C3C">(b₁,b₂)</text>
+    <circle cx="100" cy="100" r="6" fill="#E74C3C" stroke="#2C3E50" stroke-width="1.5"/>
+    <text x="80" y="95" font-size="10" fill="#E74C3C">(c₁,c₂)</text>
+    <!-- 双向箭头 -->
+    <text x="300" y="145" text-anchor="middle" font-size="18" fill="#4A90D9" font-weight="bold">⟷</text>
+    <text x="300" y="165" text-anchor="middle" font-size="10" fill="#4A90D9">1:1 对应</text>
+    <!-- MaxSpec -->
+    <rect x="330" y="45" width="240" height="200" rx="6" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <text x="450" y="68" text-anchor="middle" font-size="12" fill="#8E44AD" font-weight="bold">MaxSpec(k[x₁,x₂])</text>
+    <!-- 极大理想 -->
+    <rect x="350" y="135" width="200" height="25" rx="4" fill="white" stroke="#8E44AD" stroke-width="1"/>
+    <text x="450" y="152" text-anchor="middle" font-size="10" fill="#8E44AD">(x₁-a₁, x₂-a₂)</text>
+    <rect x="350" y="95" width="200" height="25" rx="4" fill="white" stroke="#8E44AD" stroke-width="1"/>
+    <text x="450" y="112" text-anchor="middle" font-size="10" fill="#8E44AD">(x₁-b₁, x₂-b₂)</text>
+    <rect x="350" y="175" width="200" height="25" rx="4" fill="white" stroke="#8E44AD" stroke-width="1"/>
+    <text x="450" y="192" text-anchor="middle" font-size="10" fill="#8E44AD">(x₁-c₁, x₂-c₂)</text>
+    <!-- 连线 -->
+    <line x1="126" y1="150" x2="345" y2="147" stroke="#95A5A6" stroke-width="1" stroke-dasharray="3,3"/>
+    <line x1="186" y1="110" x2="345" y2="107" stroke="#95A5A6" stroke-width="1" stroke-dasharray="3,3"/>
+    <line x1="106" y1="100" x2="345" y2="187" stroke="#95A5A6" stroke-width="1" stroke-dasharray="3,3"/>
+    <!-- 底部 -->
+    <text x="300" y="262" text-anchor="middle" font-size="11" fill="#2C3E50" font-weight="bold">关键条件：k 必须是代数闭域（如 ℂ）</text>
+  </svg>
+  <p class="svg-caption">图2: 弱零点定理——$k^n$ 中的每个点对应唯一的极大理想</p>
+</div>
+
+<!-- ========== 4. 根理想 ========== -->
+<h2 id="radical">根理想</h2>
+
+<p>在陈述强形式零点定理之前，我们需要一个关键概念。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 4.5.3（根理想）</div>
+  <p>设 $J \trianglelefteq R$。$J$ 的<strong>根</strong>（Radical）定义为：</p>
+  $$\sqrt{J} = \{f \in R \mid f^m \in J \text{ 对某个 } m \geq 1\}$$
+  <p>$\sqrt{J}$ 是一个理想，且 $\sqrt{J} \supseteq J$。若 $\sqrt{J} = J$，则称 $J$ 为<strong>根理想</strong>（Radical Ideal）。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 4.5.1</div>
+  <ul>
+    <li>$\sqrt{(x^2)} = (x)$，因为 $x^2 \in (x^2)$，所以 $x \in \sqrt{(x^2)}$。而 $(x)$ 已经是根理想。</li>
+    <li>$\sqrt{(x^2, xy)} = (x)$。</li>
+    <li>$\sqrt{(x^2 y, xy^2)} = (xy)$。</li>
+    <li>每个素理想都是根理想（若 $f^m \in \mathfrak{p}$，由素性可推出 $f \in \mathfrak{p}$）。</li>
+    <li>$\sqrt{(0)}$ 是 $R$ 的所有幂零元组成的理想，称为 $R$ 的<strong>幂零根</strong>（Nilradical）。</li>
+  </ul>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 4.5.2（根理想的刻画）</div>
+  <p>$\sqrt{J} = \bigcap_{\mathfrak{p} \supseteq J} \mathfrak{p}$，即 $J$ 的根等于所有包含 $J$ 的素理想的交集。</p>
+</div>
+
+<p>几何直觉：$J$ 和 $\sqrt{J}$ 定义<strong>相同的零点集</strong>（$V(J) = V(\sqrt{J})$），但 $\sqrt{J}$ 是定义该零点集的"最精简的"理想——它去掉了所有"重数"信息。</p>
+
+<!-- ========== 5. 强形式 ========== -->
+<h2 id="strong-form">强形式零点定理</h2>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 4.5.3（强形式 Nullstellensatz，Hilbert's Nullstellensatz）</div>
+  <p>设 $k$ 是代数闭域，$J \trianglelefteq k[x_1, \ldots, x_n]$。则：</p>
+  $$\boxed{I(V(J)) = \sqrt{J}}$$
+  <p>即：先取零点集 $V(J)$，再取消失理想 $I(V(J))$，结果恰好等于 $J$ 的根理想 $\sqrt{J}$。</p>
+</div>
+
+<p>这个定理完美地回答了"$V$ 和 $I$ 是否互逆"的问题：它们<strong>几乎</strong>互逆——唯一的误差是取根。</p>
+
+<div class="svg-container">
+  <svg width="650" height="300" viewBox="0 0 650 300" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="640" height="290" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="325" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">强零点定理：I(V(J)) = √J</text>
+    <!-- 理想 J -->
+    <rect x="40" y="60" width="120" height="50" rx="6" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
+    <text x="100" y="82" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">J</text>
+    <text x="100" y="100" text-anchor="middle" font-size="10" fill="#E67E22">例: (x²)</text>
+    <!-- 箭头 V -->
+    <line x1="165" y1="85" x2="255" y2="85" stroke="#4A90D9" stroke-width="2.5" marker-end="url(#arrNSV)"/>
+    <text x="210" y="75" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">V</text>
+    <!-- V(J) -->
+    <rect x="260" y="60" width="130" height="50" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
+    <text x="325" y="82" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">V(J)</text>
+    <text x="325" y="100" text-anchor="middle" font-size="10" fill="#27AE60">例: {0}</text>
+    <!-- 箭头 I -->
+    <line x1="395" y1="85" x2="475" y2="85" stroke="#E74C3C" stroke-width="2.5" marker-end="url(#arrNSI)"/>
+    <text x="435" y="75" text-anchor="middle" font-size="12" fill="#E74C3C" font-weight="bold">I</text>
+    <!-- I(V(J)) = √J -->
+    <rect x="480" y="60" width="140" height="50" rx="6" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
+    <text x="550" y="82" text-anchor="middle" font-size="13" fill="#8E44AD" font-weight="bold">I(V(J)) = √J</text>
+    <text x="550" y="100" text-anchor="middle" font-size="10" fill="#8E44AD">例: (x)</text>
+    <!-- 总结图：J → V(J) → I(V(J)) = √J -->
+    <rect x="80" y="140" width="480" height="80" rx="8" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
+    <text x="320" y="165" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">信息流：理想 → 零点集 → 理想 = 取根理想</text>
+    <text x="320" y="188" text-anchor="middle" font-size="11" fill="#2C3E50">J 中的"重数"信息（如 x² 的"二重"）在取 V 时丢失</text>
+    <text x="320" y="208" text-anchor="middle" font-size="11" fill="#2C3E50">I(V(J)) 只记住"哪些点是零点"，不记住"零点的重数"</text>
+    <!-- 特殊情况 -->
+    <rect x="80" y="240" width="480" height="45" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="320" y="260" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">重要特殊情况：若 J = √J（根理想），则 I(V(J)) = J — 完美互逆！</text>
+    <text x="320" y="278" text-anchor="middle" font-size="10" fill="#4A90D9">素理想总是根理想，所以素理想与不可约代数集一一对应</text>
+  </svg>
+  <p class="svg-caption">图3: 强零点定理——$I(V(J)) = \sqrt{J}$，"重数"信息在取零点集时丢失</p>
+</div>
+
+<!-- ========== 6. 反变对应 ========== -->
+<h2 id="galois-connection">反变对应</h2>
+
+<p>强形式零点定理建立了一个精确的<strong>反变对应</strong>（Galois Connection / Contravariant Correspondence）：</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 4.5.4（代数-几何的反变对应）</div>
+  <p>$V$ 和 $I$ 建立了以下一一对应（反序的）：</p>
+  $$\left\{\text{$k^n$ 中的仿射代数集}\right\} \xleftrightarrow[\quad I \quad]{\quad V \quad} \left\{\text{$k[x_1, \ldots, x_n]$ 中的根理想}\right\}$$
+  <p>且这个对应<strong>反转包含关系</strong>：$W_1 \subseteq W_2 \Leftrightarrow I(W_1) \supseteq I(W_2)$。</p>
+  <p>特别地：</p>
+  <ul>
+    <li>$V(I(W)) = W$（对代数集 $W$）</li>
+    <li>$I(V(J)) = \sqrt{J} = J$（对根理想 $J$）</li>
+  </ul>
+</div>
+
+<p>这个反变性有深刻的直觉：子集越大，在它上面恒为零的多项式越少（条件越苛刻）。反之，理想越大（包含更多方程），公共零点越少。</p>
+
+<!-- ========== 7. 坐标环 ========== -->
+<h2 id="coordinate-ring">坐标环</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 4.5.4（坐标环）</div>
+  <p>设 $V \subseteq k^n$ 是仿射代数集。$V$ 的<strong>坐标环</strong>（Coordinate Ring）定义为：</p>
+  $$k[V] = k[x_1, \ldots, x_n] / I(V)$$
+  <p>$k[V]$ 中的元素就是 $V$ 上的<strong>正则函数</strong>（Regular Function / Polynomial Function）——即多项式函数限制在 $V$ 上后的等价类。</p>
+</div>
+
+<p>坐标环 $k[V]$ 完全编码了代数集 $V$ 的几何信息。这是代数几何的核心思想：<strong>用环来研究空间</strong>。</p>
+
+<div class="math-block example">
+  <div class="block-title">例 4.5.2（坐标环的例子）</div>
+  <ul>
+    <li>$V = k^n$：$k[V] = k[x_1, \ldots, x_n]$（多项式环本身）。</li>
+    <li>$V = V(y - x^2)$（抛物线）：$k[V] = k[x, y]/(y - x^2) \cong k[x]$（用 $y = x^2$ 消去 $y$）。</li>
+    <li>$V = V(x^2 + y^2 - 1)$（单位圆，$k = \mathbb{C}$）：$k[V] = k[x, y]/(x^2 + y^2 - 1)$。</li>
+    <li>$V = \{(0, 0)\}$（单点）：$k[V] = k[x, y]/(x, y) \cong k$。</li>
+  </ul>
+</div>
+
+<!-- ========== 8. 代数-几何字典 ========== -->
+<h2 id="dictionary">代数-几何字典</h2>
+
+<p>我们现在可以写出完整的<strong>代数-几何字典</strong>——这是整个教程到目前为止所有概念的终极总结。每一行都连接了一个代数概念和对应的几何概念。</p>
+
+<div class="svg-container">
+  <svg width="700" height="560" viewBox="0 0 700 560" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="690" height="550" rx="10" fill="#FAFAFA" stroke="#2C3E50" stroke-width="2"/>
+    <text x="350" y="35" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">代数-几何字典 (Algebra-Geometry Dictionary)</text>
+    <text x="350" y="55" text-anchor="middle" font-size="11" fill="#7F8C8D">k 为代数闭域，R = k[x₁,...,xₙ]</text>
+    <!-- 表头 -->
+    <rect x="20" y="70" width="310" height="35" rx="4" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+    <text x="175" y="93" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">代数 (Algebra)</text>
+    <rect x="370" y="70" width="310" height="35" rx="4" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="525" y="93" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">几何 (Geometry)</text>
+    <text x="350" y="93" text-anchor="middle" font-size="16" fill="#2C3E50">⟷</text>
+    <!-- 行 1 -->
+    <rect x="20" y="115" width="310" height="30" rx="3" fill="#FFF9E8"/>
+    <text x="175" y="135" text-anchor="middle" font-size="11" fill="#2C3E50">根理想 J = √J</text>
+    <rect x="370" y="115" width="310" height="30" rx="3" fill="#E8FEF0" fill-opacity="0.4"/>
+    <text x="525" y="135" text-anchor="middle" font-size="11" fill="#2C3E50">仿射代数集 V(J) ⊆ kⁿ</text>
+    <text x="350" y="135" text-anchor="middle" font-size="14" fill="#4A90D9">⟷</text>
+    <!-- 行 2 -->
+    <rect x="20" y="150" width="310" height="30" rx="3" fill="white"/>
+    <text x="175" y="170" text-anchor="middle" font-size="11" fill="#E74C3C" font-weight="bold">极大理想 (x₁-a₁,...,xₙ-aₙ)</text>
+    <rect x="370" y="150" width="310" height="30" rx="3" fill="white"/>
+    <text x="525" y="170" text-anchor="middle" font-size="11" fill="#E74C3C" font-weight="bold">点 (a₁,...,aₙ) ∈ kⁿ</text>
+    <text x="350" y="170" text-anchor="middle" font-size="14" fill="#E74C3C">⟷</text>
+    <!-- 行 3 -->
+    <rect x="20" y="185" width="310" height="30" rx="3" fill="#FFF9E8"/>
+    <text x="175" y="205" text-anchor="middle" font-size="11" fill="#2C3E50">素理想 𝔭</text>
+    <rect x="370" y="185" width="310" height="30" rx="3" fill="#E8FEF0" fill-opacity="0.4"/>
+    <text x="525" y="205" text-anchor="middle" font-size="11" fill="#2C3E50">不可约代数集 V(𝔭)</text>
+    <text x="350" y="205" text-anchor="middle" font-size="14" fill="#4A90D9">⟷</text>
+    <!-- 行 4 -->
+    <rect x="20" y="220" width="310" height="30" rx="3" fill="white"/>
+    <text x="175" y="240" text-anchor="middle" font-size="11" fill="#2C3E50">理想包含 J₁ ⊇ J₂</text>
+    <rect x="370" y="220" width="310" height="30" rx="3" fill="white"/>
+    <text x="525" y="240" text-anchor="middle" font-size="11" fill="#2C3E50">子集关系 V(J₁) ⊆ V(J₂)（反转！）</text>
+    <text x="350" y="240" text-anchor="middle" font-size="14" fill="#4A90D9">⟷</text>
+    <!-- 行 5 -->
+    <rect x="20" y="255" width="310" height="30" rx="3" fill="#FFF9E8"/>
+    <text x="175" y="275" text-anchor="middle" font-size="11" fill="#2C3E50">理想之和 J₁ + J₂</text>
+    <rect x="370" y="255" width="310" height="30" rx="3" fill="#E8FEF0" fill-opacity="0.4"/>
+    <text x="525" y="275" text-anchor="middle" font-size="11" fill="#2C3E50">交集 V(J₁) ∩ V(J₂)</text>
+    <text x="350" y="275" text-anchor="middle" font-size="14" fill="#4A90D9">⟷</text>
+    <!-- 行 6 -->
+    <rect x="20" y="290" width="310" height="30" rx="3" fill="white"/>
+    <text x="175" y="310" text-anchor="middle" font-size="11" fill="#2C3E50">理想之交 J₁ ∩ J₂（或积 J₁J₂）</text>
+    <rect x="370" y="290" width="310" height="30" rx="3" fill="white"/>
+    <text x="525" y="310" text-anchor="middle" font-size="11" fill="#2C3E50">并集 V(J₁) ∪ V(J₂)</text>
+    <text x="350" y="310" text-anchor="middle" font-size="14" fill="#4A90D9">⟷</text>
+    <!-- 行 7 -->
+    <rect x="20" y="325" width="310" height="30" rx="3" fill="#FFF9E8"/>
+    <text x="175" y="345" text-anchor="middle" font-size="11" fill="#2C3E50">坐标环 k[V] = R/I(V)</text>
+    <rect x="370" y="325" width="310" height="30" rx="3" fill="#E8FEF0" fill-opacity="0.4"/>
+    <text x="525" y="345" text-anchor="middle" font-size="11" fill="#2C3E50">V 上的正则函数环</text>
+    <text x="350" y="345" text-anchor="middle" font-size="14" fill="#4A90D9">⟷</text>
+    <!-- 行 8 -->
+    <rect x="20" y="360" width="310" height="30" rx="3" fill="white"/>
+    <text x="175" y="380" text-anchor="middle" font-size="11" fill="#2C3E50" font-weight="bold">Krull 维数 dim k[V]</text>
+    <rect x="370" y="360" width="310" height="30" rx="3" fill="white"/>
+    <text x="525" y="380" text-anchor="middle" font-size="11" fill="#2C3E50" font-weight="bold">几何维数 dim V</text>
+    <text x="350" y="380" text-anchor="middle" font-size="14" fill="#E74C3C">⟷</text>
+    <!-- 行 9 -->
+    <rect x="20" y="395" width="310" height="30" rx="3" fill="#FFF9E8"/>
+    <text x="175" y="415" text-anchor="middle" font-size="11" fill="#2C3E50">环同态 φ: k[W] → k[V]</text>
+    <rect x="370" y="395" width="310" height="30" rx="3" fill="#E8FEF0" fill-opacity="0.4"/>
+    <text x="525" y="415" text-anchor="middle" font-size="11" fill="#2C3E50">态射 f: V → W（方向反转！）</text>
+    <text x="350" y="415" text-anchor="middle" font-size="14" fill="#4A90D9">⟷</text>
+    <!-- 行 10 -->
+    <rect x="20" y="430" width="310" height="30" rx="3" fill="white"/>
+    <text x="175" y="450" text-anchor="middle" font-size="11" fill="#2C3E50">𝔪/𝔪²（余切空间）</text>
+    <rect x="370" y="430" width="310" height="30" rx="3" fill="white"/>
+    <text x="525" y="450" text-anchor="middle" font-size="11" fill="#2C3E50">Zariski 切空间 T_p V</text>
+    <text x="350" y="450" text-anchor="middle" font-size="14" fill="#4A90D9">⟷</text>
+    <!-- 行 11 -->
+    <rect x="20" y="465" width="310" height="30" rx="3" fill="#FFF9E8"/>
+    <text x="175" y="485" text-anchor="middle" font-size="11" fill="#2C3E50">局部环 k[V]_𝔪</text>
+    <rect x="370" y="465" width="310" height="30" rx="3" fill="#E8FEF0" fill-opacity="0.4"/>
+    <text x="525" y="485" text-anchor="middle" font-size="11" fill="#2C3E50">V 在点 𝔪 附近的局部行为</text>
+    <text x="350" y="485" text-anchor="middle" font-size="14" fill="#4A90D9">⟷</text>
+    <!-- 底部总结 -->
+    <rect x="50" y="510" width="600" height="35" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+    <text x="350" y="532" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">核心原则：几何性质 ⟷ 代数性质，方向反变（反变函子 Spec）</text>
+  </svg>
+  <p class="svg-caption">图4: 完整的代数-几何字典——这是代数几何最核心的对应表</p>
+</div>
+
+<!-- ========== 9. 具体例子 ========== -->
+<h2 id="concrete-examples">具体例子</h2>
+
+<div class="math-block example">
+  <div class="block-title">例 4.5.3（$V(xy) = V(x) \cup V(y)$）</div>
+  <p>在 $k[x,y]$ 中，考虑理想 $(xy)$。</p>
+  <ul>
+    <li>$V(xy) = \{(a,b) \in k^2 : ab = 0\} = \{(a,0)\} \cup \{(0,b)\}$ = x 轴 $\cup$ y 轴。</li>
+    <li>$V(x) = \{(0, b) : b \in k\}$ = y 轴，$V(y) = \{(a, 0) : a \in k\}$ = x 轴。</li>
+    <li>因此 $V(xy) = V(x) \cup V(y)$，对应 $(xy) \subseteq (x) \cap (y)$。</li>
+    <li>验证零点定理：$I(V(xy)) = I(V(x) \cup V(y)) = I(V(x)) \cap I(V(y)) = (x) \cap (y) = (xy) = \sqrt{(xy)}$。</li>
+  </ul>
+  <p>这里 $(xy)$ 恰好是根理想（因为 $(xy) = (x) \cap (y)$，素理想的交集是根理想），所以 $I(V(xy)) = (xy)$。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="500" height="320" viewBox="0 0 500 320" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="490" height="310" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <text x="250" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">V(xy) = V(x) ∪ V(y)：两条坐标轴</text>
+    <!-- 坐标系 -->
+    <line x1="60" y1="180" x2="430" y2="180" stroke="#2C3E50" stroke-width="1"/>
+    <line x1="230" y1="50" x2="230" y2="290" stroke="#2C3E50" stroke-width="1"/>
+    <text x="440" y="184" font-size="11" fill="#2C3E50">x</text>
+    <text x="234" y="45" font-size="11" fill="#2C3E50">y</text>
+    <!-- x 轴（V(y)，红色） -->
+    <line x1="60" y1="180" x2="430" y2="180" stroke="#E74C3C" stroke-width="4"/>
+    <text x="380" y="170" font-size="11" fill="#E74C3C" font-weight="bold">V(y) = x 轴</text>
+    <!-- y 轴（V(x)，蓝色） -->
+    <line x1="230" y1="50" x2="230" y2="290" stroke="#4A90D9" stroke-width="4"/>
+    <text x="255" y="70" font-size="11" fill="#4A90D9" font-weight="bold">V(x) = y 轴</text>
+    <!-- 交点 -->
+    <circle cx="230" cy="180" r="6" fill="#8E44AD" stroke="white" stroke-width="2"/>
+    <text x="250" y="200" font-size="10" fill="#8E44AD" font-weight="bold">原点 (0,0)</text>
+    <!-- 代数对应 -->
+    <rect x="60" y="255" width="380" height="45" rx="5" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
+    <text x="250" y="275" text-anchor="middle" font-size="11" fill="#2C3E50" font-weight="bold">代数对应：(xy) = (x) ∩ (y)</text>
+    <text x="250" y="293" text-anchor="middle" font-size="10" fill="#7F8C8D">理想的交 ↔ 代数集的并 | 不可约分支 ↔ 素理想因子</text>
+  </svg>
+  <p class="svg-caption">图5: $V(xy)$ 分解为两条坐标轴，对应理想分解 $(xy) = (x) \cap (y)$</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 4.5.4（零点定理在行动）</div>
+  <p>考虑 $J = (x^2, xy) \trianglelefteq k[x,y]$。</p>
+  <ul>
+    <li>$V(J) = \{(a,b) : a^2 = 0, ab = 0\} = \{(0, b) : b \in k\}$ = y 轴。</li>
+    <li>$I(V(J)) = I(\text{y 轴}) = (x)$。</li>
+    <li>验证：$\sqrt{(x^2, xy)} = \sqrt{(x^2, xy)} = (x)$（因为 $x^2 \in J$ 意味着 $x \in \sqrt{J}$，而 $(x) \supseteq J$，所以 $\sqrt{J} = (x)$）。</li>
+    <li>果然 $I(V(J)) = \sqrt{J} = (x)$——强零点定理成立！</li>
+  </ul>
+  <p>注意 $J = (x^2, xy) \neq (x) = \sqrt{J}$：理想 $J$ 包含"$x$ 的二重"信息，但几何上看不出来——$V(J)$ 和 $V((x))$ 是相同的点集。</p>
+</div>
+
+<div class="side-note ag-link">
+  <strong>代数几何联系：从经典到现代</strong>
+  <p>Nullstellensatz 是<strong>经典代数几何</strong>（研究代数闭域上的代数簇）的理论基石。但它也暗示了经典理论的局限：$(x^2)$ 和 $(x)$ 在经典理论中无法区分，因为它们的零点集相同。然而在<strong>现代代数几何</strong>（概形论）中，$\mathrm{Spec}(k[x]/(x^2))$ 和 $\mathrm{Spec}(k[x]/(x))$ 是<strong>不同的</strong>概形——前者是带有"幂零结构"的"胖点"（Fat Point），它记住了"二重"信息。这正是 Grothendieck 引入概形的一个重要动机：概形理论能够捕捉零点定理丢失的"重数"信息。</p>
+</div>
+
+<div class="side-note dl-link">
+  <strong>深度学习联系：决策边界与代数簇</strong>
+  <p>考虑一个神经网络分类器 $f: \mathbb{R}^n \to \mathbb{R}$。它的<strong>决策边界</strong>（Decision Boundary）$\{x : f(x) = 0\}$ 在某种意义上就是一个"代数簇"（若 $f$ 是多项式，则是真正的代数簇）。零点定理的精神——"方程的解集"与"方程本身"之间的对应——帮助理解网络的表达能力：不同的网络（不同的"理想"）可能定义相同的决策边界（相同的"零点集"）。更深层次地，<strong>表示论</strong>研究的是用代数结构描述几何对象的不同方式——这与深度学习中<strong>表征学习</strong>（Representation Learning）的核心思想异曲同工。</p>
+</div>
+
+<!-- ========== 10. 练习 ========== -->
+<h2 id="exercises">练习</h2>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 4.5.1</div>
+  <p>计算以下理想的零点集和根理想：</p>
+  <ol>
+    <li>$J = (x^2 - y) \subseteq \mathbb{C}[x,y]$</li>
+    <li>$J = (x^2 + y^2) \subseteq \mathbb{C}[x,y]$（注意在 $\mathbb{C}$ 上 $x^2 + y^2 = (x+iy)(x-iy)$）</li>
+    <li>$J = (x^2 + y^2) \subseteq \mathbb{R}[x,y]$（对比：为什么零点定理在 $\mathbb{R}$ 上不成立？）</li>
+  </ol>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 4.5.2</div>
+  <p>证明：$V \subseteq k^n$ 是不可约代数集（不能写成两个真子代数集的并）当且仅当 $I(V)$ 是素理想。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 4.5.3</div>
+  <p>设 $V = V(y^2 - x^3) \subseteq \mathbb{C}^2$（尖点曲线 / Cuspidal Cubic）。</p>
+  <ol>
+    <li>$V$ 是不可约的吗？（提示：$y^2 - x^3$ 在 $\mathbb{C}[x,y]$ 中不可约吗？）</li>
+    <li>计算 $k[V] = k[x,y]/(y^2 - x^3)$。$k[V]$ 是整环吗？</li>
+    <li>$V$ 的维数是多少？</li>
+  </ol>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 4.5.4</div>
+  <p>设 $\varphi: k[y] \to k[x]$ 定义为 $\varphi(y) = x^2$。</p>
+  <ol>
+    <li>$\varphi$ 是环同态吗？是单射吗？是满射吗？</li>
+    <li>$\varphi$ 对应的几何态射 $f: \mathbb{A}^1 \to \mathbb{A}^1$ 是什么？（提示：$f(a) = ?$）</li>
+    <li>这个例子如何说明"环同态的方向与几何态射的方向相反"？</li>
+  </ol>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 4.5.5（综合题）</div>
+  <p>利用代数-几何字典，将以下几何问题翻译成代数问题，然后用代数方法解决：</p>
+  <ol>
+    <li>直线 $V(y - 2x - 1)$ 和抛物线 $V(y - x^2)$ 的交点是什么？</li>
+    <li>圆 $V(x^2 + y^2 - 1)$ 是不可约的吗？在 $\mathbb{C}$ 上呢？在 $\mathbb{R}$ 上呢？</li>
+    <li>$V(x^2 + y^2 + z^2) \subseteq \mathbb{C}^3$ 的维数是多少？</li>
+  </ol>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 4.5.6（思考题）</div>
+  <p>解释为什么 Nullstellensatz 的"Null"（零）、"Stellen"（位置/点）、"Satz"（定理）这个名字完美地概括了定理的内容。思考：如果我们研究的不是多项式方程而是解析方程（如 $\sin x = 0$），类似的"零点定理"是否成立？</p>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="03_noetherian.html">&larr; 上一章: Noether 环与 Hilbert 定理</a>
+  <a href="../stage5/00_affine_varieties.html">下一章: 仿射代数簇 &rarr;</a>
+</div>
+
+</div>
+</body>
+</html>

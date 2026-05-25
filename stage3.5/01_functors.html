@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>函子与自然变换 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段3.5</a><span>›</span>函子与自然变换
+</div>
+
+<h1>3.5.2 函子与自然变换</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong>3.5.1（范畴的定义与例子、态射、积与余积）。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol></ol></div>
+
+<main>
+
+<!-- ============================================================ -->
+<h2 id="functor-motivation">从"同态"到"函子"</h2>
+
+<p>在前一章中，我们定义了各种范畴。现在自然的问题是：<strong>范畴之间的"态射"是什么？</strong></p>
+
+<p>回想一下：群之间有群同态（保持运算），环之间有环同态（保持加法和乘法），拓扑空间之间有连续映射（保持开集的原像）。这些都是"保持结构的映射"。范畴之间保持结构的映射，就是<strong>函子</strong>（Functor）。</p>
+
+<p>函子不仅映射对象，还映射态射，并且保持复合和恒等。这正是"范畴同态"应有的含义。</p>
+
+<!-- ============================================================ -->
+<h2 id="covariant-functor">协变函子</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.2.1（协变函子）</div>
+  <p>设 $\mathcal{C}$ 和 $\mathcal{D}$ 是两个范畴。一个<strong>（协变）函子</strong>（Covariant Functor）$F: \mathcal{C} \to \mathcal{D}$ 由以下数据组成：</p>
+  <ol>
+    <li>对每个对象 $A \in \mathcal{C}$，指定一个对象 $F(A) \in \mathcal{D}$；</li>
+    <li>对每个态射 $f: A \to B$ in $\mathcal{C}$，指定一个态射 $F(f): F(A) \to F(B)$ in $\mathcal{D}$。</li>
+  </ol>
+  <p>满足以下条件：</p>
+  <ul>
+    <li><strong>保持复合</strong>：$F(g \circ f) = F(g) \circ F(f)$，对任意可复合的 $f, g$；</li>
+    <li><strong>保持恒等</strong>：$F(\mathrm{id}_A) = \mathrm{id}_{F(A)}$，对任意对象 $A$。</li>
+  </ul>
+</div>
+
+<div class="svg-container">
+  <svg width="700" height="320" viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrF" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+      <marker id="arrF-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#4A90D9"/></marker>
+    </defs>
+    <rect x="5" y="5" width="690" height="310" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="350" y="28" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">协变函子 F: C → D</text>
+
+    <!-- 范畴 C -->
+    <rect x="30" y="45" width="280" height="255" rx="8" fill="#FFF9E8" stroke="#E67E22" stroke-width="1.5"/>
+    <foreignObject x="30" y="48" width="280" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;font-weight:bold;color:#E67E22;">范畴 $\mathcal{C}$</div></foreignObject>
+
+    <circle cx="100" cy="130" r="22" fill="white" stroke="#2C3E50" stroke-width="2"/>
+    <foreignObject x="88" y="118" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;">$A$</div></foreignObject>
+
+    <circle cx="240" cy="130" r="22" fill="white" stroke="#2C3E50" stroke-width="2"/>
+    <foreignObject x="228" y="118" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;">$B$</div></foreignObject>
+
+    <circle cx="240" cy="250" r="22" fill="white" stroke="#2C3E50" stroke-width="2"/>
+    <foreignObject x="228" y="238" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;">$C$</div></foreignObject>
+
+    <!-- f: A→B -->
+    <line x1="124" y1="125" x2="216" y2="125" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrF)"/>
+    <foreignObject x="155" y="103" width="30" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$f$</div></foreignObject>
+
+    <!-- g: B→C -->
+    <line x1="240" y1="154" x2="240" y2="226" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrF)"/>
+    <foreignObject x="246" y="180" width="30" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$g$</div></foreignObject>
+
+    <!-- g∘f: A→C -->
+    <line x1="118" y1="146" x2="222" y2="238" stroke="#95A5A6" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrF)"/>
+    <foreignObject x="135" y="195" width="55" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#95A5A6;">$g\!\circ\!f$</div></foreignObject>
+
+    <!-- F 大箭头 -->
+    <line x1="325" y1="170" x2="385" y2="170" stroke="#4A90D9" stroke-width="3" marker-end="url(#arrF-blue)"/>
+    <foreignObject x="335" y="145" width="50" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;color:#4A90D9;font-weight:bold;">$F$</div></foreignObject>
+
+    <!-- 范畴 D -->
+    <rect x="390" y="45" width="280" height="255" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <foreignObject x="390" y="48" width="280" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;font-weight:bold;color:#27AE60;">范畴 $\mathcal{D}$</div></foreignObject>
+
+    <circle cx="460" cy="130" r="22" fill="white" stroke="#4A90D9" stroke-width="2"/>
+    <foreignObject x="438" y="115" width="45" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#4A90D9;">$F(A)$</div></foreignObject>
+
+    <circle cx="600" cy="130" r="22" fill="white" stroke="#4A90D9" stroke-width="2"/>
+    <foreignObject x="578" y="115" width="45" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#4A90D9;">$F(B)$</div></foreignObject>
+
+    <circle cx="600" cy="250" r="22" fill="white" stroke="#4A90D9" stroke-width="2"/>
+    <foreignObject x="578" y="235" width="45" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#4A90D9;">$F(C)$</div></foreignObject>
+
+    <!-- F(f): F(A)→F(B) -->
+    <line x1="484" y1="125" x2="576" y2="125" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrF-blue)"/>
+    <foreignObject x="510" y="103" width="40" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#4A90D9;">$F(f)$</div></foreignObject>
+
+    <!-- F(g): F(B)→F(C) -->
+    <line x1="600" y1="154" x2="600" y2="226" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrF-blue)"/>
+    <foreignObject x="606" y="180" width="45" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#4A90D9;">$F(g)$</div></foreignObject>
+
+    <!-- F(g∘f): F(A)→F(C) -->
+    <line x1="478" y1="146" x2="582" y2="238" stroke="#95A5A6" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrF)"/>
+    <foreignObject x="485" y="198" width="80" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;color:#95A5A6;">$F(g\!\circ\!f) = F(g)\!\circ\!F(f)$</div></foreignObject>
+  </svg>
+  <p class="svg-caption">图1: 协变函子将范畴 $\mathcal{C}$ 中的对象和态射"映射"到 $\mathcal{D}$ 中，保持复合关系</p>
+</div>
+
+<p>函子保持复合和恒等，这意味着它也<strong>保持同构</strong>：如果 $f: A \to B$ 是同构，则 $F(f): F(A) \to F(B)$ 也是同构。</p>
+
+<!-- ============================================================ -->
+<h2 id="contravariant-functor">反变函子</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.2.2（反变函子）</div>
+  <p>一个<strong>反变函子</strong>（Contravariant Functor）$F: \mathcal{C} \to \mathcal{D}$ 是一个协变函子 $F: \mathcal{C}^{\mathrm{op}} \to \mathcal{D}$。等价地：</p>
+  <ol>
+    <li>对每个对象 $A \in \mathcal{C}$，指定 $F(A) \in \mathcal{D}$；</li>
+    <li>对每个态射 $f: A \to B$ in $\mathcal{C}$，指定 $F(f): F(B) \to F(A)$ in $\mathcal{D}$（<strong>方向反转！</strong>）。</li>
+  </ol>
+  <p>满足：</p>
+  <ul>
+    <li><strong>反转复合</strong>：$F(g \circ f) = F(f) \circ F(g)$（注意顺序！）</li>
+    <li><strong>保持恒等</strong>：$F(\mathrm{id}_A) = \mathrm{id}_{F(A)}$</li>
+  </ul>
+</div>
+
+<div class="svg-container">
+  <svg width="700" height="280" viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrCF" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+      <marker id="arrCF-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#E74C3C"/></marker>
+      <marker id="arrCF-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#4A90D9"/></marker>
+    </defs>
+    <rect x="5" y="5" width="690" height="270" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <text x="350" y="28" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">反变函子：箭头方向反转</text>
+
+    <!-- 范畴 C -->
+    <rect x="30" y="45" width="250" height="210" rx="8" fill="#FFF9E8" stroke="#E67E22" stroke-width="1"/>
+    <foreignObject x="30" y="48" width="250" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;font-weight:bold;color:#E67E22;">$\mathcal{C}$</div></foreignObject>
+
+    <circle cx="90" cy="150" r="20" fill="white" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="78" y="138" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:15px;">$A$</div></foreignObject>
+
+    <circle cx="220" cy="150" r="20" fill="white" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="208" y="138" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:15px;">$B$</div></foreignObject>
+
+    <!-- f: A→B -->
+    <line x1="112" y1="148" x2="198" y2="148" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrCF)"/>
+    <foreignObject x="142" y="125" width="30" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$f$</div></foreignObject>
+
+    <!-- F 大箭头 -->
+    <line x1="295" y1="150" x2="395" y2="150" stroke="#8E44AD" stroke-width="3" marker-end="url(#arrCF)"/>
+    <foreignObject x="320" y="125" width="50" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;color:#8E44AD;font-weight:bold;">$F$</div></foreignObject>
+    <foreignObject x="310" y="155" width="70" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;color:#8E44AD;">反变</div></foreignObject>
+
+    <!-- 范畴 D -->
+    <rect x="410" y="45" width="260" height="210" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
+    <foreignObject x="410" y="48" width="260" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;font-weight:bold;color:#27AE60;">$\mathcal{D}$</div></foreignObject>
+
+    <circle cx="480" cy="150" r="22" fill="white" stroke="#E74C3C" stroke-width="2"/>
+    <foreignObject x="458" y="135" width="45" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#E74C3C;">$F(A)$</div></foreignObject>
+
+    <circle cx="620" cy="150" r="22" fill="white" stroke="#E74C3C" stroke-width="2"/>
+    <foreignObject x="598" y="135" width="45" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#E74C3C;">$F(B)$</div></foreignObject>
+
+    <!-- F(f): F(B)→F(A)  方向反转！ -->
+    <line x1="596" y1="148" x2="504" y2="148" stroke="#E74C3C" stroke-width="2.5" marker-end="url(#arrCF-red)"/>
+    <foreignObject x="530" y="155" width="45" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#E74C3C;">$F(f)$</div></foreignObject>
+
+    <!-- 说明 -->
+    <foreignObject x="100" y="230" width="500" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#5D6D7E;">$f: A \to B$ 在 $\mathcal{C}$ 中，但 $F(f): F(B) \to F(A)$ 在 $\mathcal{D}$ 中——<strong style="color:#E74C3C;">方向反转！</strong></div></foreignObject>
+  </svg>
+  <p class="svg-caption">图2: 反变函子将态射方向反转——$\mathcal{C}$ 中的 $A \to B$ 变成 $\mathcal{D}$ 中的 $F(B) \to F(A)$</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="functor-examples">函子的丰富例子</h2>
+
+<h3 id="forgetful-functor">遗忘函子</h3>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.2.1（遗忘函子）</div>
+  <p><strong>遗忘函子</strong>（Forgetful Functor）$U: \mathbf{Grp} \to \mathbf{Set}$：</p>
+  <ul>
+    <li>对象：群 $G$ 映射到其底层集合 $U(G)$（"遗忘"群运算）</li>
+    <li>态射：群同态 $\varphi: G \to H$ 映射到同一个映射 $U(\varphi): U(G) \to U(H)$（"遗忘"它保持运算的性质）</li>
+  </ul>
+  <p>类似的遗忘函子有：</p>
+  <ul>
+    <li>$U: \mathbf{Ring} \to \mathbf{Ab}$：环 $\mapsto$ 其加法群（遗忘乘法）</li>
+    <li>$U: \mathbf{Top} \to \mathbf{Set}$：拓扑空间 $\mapsto$ 其底层集合（遗忘拓扑）</li>
+    <li>$U: \mathbf{Vect}_k \to \mathbf{Set}$：向量空间 $\mapsto$ 其底层集合（遗忘线性结构）</li>
+  </ul>
+  <p>遗忘函子"丢弃结构"，但保持底层的映射关系。</p>
+</div>
+
+<h3 id="free-functor">自由函子</h3>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.2.2（自由函子）</div>
+  <p><strong>自由函子</strong>（Free Functor）$F: \mathbf{Set} \to \mathbf{Grp}$：</p>
+  <ul>
+    <li>对象：集合 $S$ 映射到以 $S$ 为生成元的<strong>自由群</strong> $F(S)$</li>
+    <li>态射：映射 $f: S \to T$ 映射到群同态 $F(f): F(S) \to F(T)$（将生成元的映射扩展为群同态）</li>
+  </ul>
+  <p>类似的自由函子有：</p>
+  <ul>
+    <li>$F: \mathbf{Set} \to \mathbf{Ab}$：$S \mapsto$ 自由交换群 $\mathbb{Z}^{(S)}$</li>
+    <li>$F: \mathbf{Set} \to \mathbf{Vect}_k$：$S \mapsto$ 以 $S$ 为基的自由向量空间 $k^{(S)}$</li>
+    <li>$F: \mathbf{Set} \to R\text{-}\mathbf{Mod}$：$S \mapsto$ 自由 $R$-模 $R^{(S)}$</li>
+  </ul>
+  <p>自由函子"添加最少的结构"使集合变成代数对象。自由函子与遗忘函子形成<strong>伴随对</strong>（Adjunction），这是范畴论中极为重要的概念（我们将在后续章节详细讨论）。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="700" height="340" viewBox="0 0 700 340" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrFE" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+      <marker id="arrFE-green" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#27AE60"/></marker>
+      <marker id="arrFE-orange" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#E67E22"/></marker>
+    </defs>
+    <rect x="5" y="5" width="690" height="330" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+    <text x="350" y="28" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">遗忘函子 U 与自由函子 F（以 Grp ↔ Set 为例）</text>
+
+    <!-- Set 范畴 -->
+    <rect x="30" y="50" width="280" height="270" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <foreignObject x="30" y="55" width="280" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;font-weight:bold;color:#4A90D9;">$\mathbf{Set}$</div></foreignObject>
+
+    <!-- 集合 {a,b} -->
+    <rect x="60" y="100" width="100" height="60" rx="6" fill="white" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="60" y="105" width="100" height="50"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$S = \{a, b\}$</div></foreignObject>
+
+    <!-- 集合 {x,y,z} -->
+    <rect x="60" y="220" width="100" height="60" rx="6" fill="white" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="60" y="225" width="100" height="50"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$T = \{x, y, z\}$</div></foreignObject>
+
+    <!-- 映射 f -->
+    <line x1="110" y1="162" x2="110" y2="218" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrFE)"/>
+    <foreignObject x="115" y="180" width="30" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$f$</div></foreignObject>
+
+    <!-- Grp 范畴 -->
+    <rect x="390" y="50" width="280" height="270" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+    <foreignObject x="390" y="55" width="280" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;font-weight:bold;color:#E67E22;">$\mathbf{Grp}$</div></foreignObject>
+
+    <!-- 自由群 F(S) -->
+    <rect x="420" y="100" width="120" height="60" rx="6" fill="white" stroke="#27AE60" stroke-width="1.5"/>
+    <foreignObject x="420" y="100" width="120" height="55"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#27AE60;">$F(S)$<br/>自由群<br/>$\langle a, b \rangle$</div></foreignObject>
+
+    <!-- 自由群 F(T) -->
+    <rect x="420" y="220" width="120" height="60" rx="6" fill="white" stroke="#27AE60" stroke-width="1.5"/>
+    <foreignObject x="420" y="220" width="120" height="55"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#27AE60;">$F(T)$<br/>自由群<br/>$\langle x, y, z \rangle$</div></foreignObject>
+
+    <!-- F(f) -->
+    <line x1="480" y1="162" x2="480" y2="218" stroke="#27AE60" stroke-width="2" marker-end="url(#arrFE-green)"/>
+    <foreignObject x="485" y="180" width="40" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#27AE60;">$F(f)$</div></foreignObject>
+
+    <!-- F箭头: Set → Grp (上方) -->
+    <path d="M 250 110 C 310 80 350 80 408 110" fill="none" stroke="#27AE60" stroke-width="2.5" marker-end="url(#arrFE-green)"/>
+    <foreignObject x="310" y="75" width="50" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#27AE60;font-weight:bold;">$F$</div></foreignObject>
+
+    <!-- U箭头: Grp → Set (下方) -->
+    <path d="M 418 260 C 360 295 300 295 170 262" fill="none" stroke="#E67E22" stroke-width="2.5" marker-end="url(#arrFE-orange)"/>
+    <foreignObject x="290" y="292" width="50" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#E67E22;font-weight:bold;">$U$</div></foreignObject>
+
+    <!-- 底层集合标注 -->
+    <foreignObject x="185" y="100" width="100" height="60"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;color:#E67E22;">$U$ 遗忘<br/>群结构<br/>↙</div></foreignObject>
+    <foreignObject x="545" y="100" width="110" height="60"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;color:#27AE60;">$F$ 添加<br/>最少结构<br/>↗</div></foreignObject>
+  </svg>
+  <p class="svg-caption">图3: 遗忘函子 $U$ 丢弃代数结构，自由函子 $F$ 自由生成代数结构——它们形成伴随对 $F \dashv U$</p>
+</div>
+
+<h3 id="hom-functor">Hom 函子</h3>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.2.3（Hom 函子）</div>
+  <p>设 $\mathcal{C}$ 是一个局部小范畴。</p>
+  <p><strong>协变 Hom 函子</strong> $\mathrm{Hom}(A, -): \mathcal{C} \to \mathbf{Set}$（固定源 $A$）：</p>
+  <ul>
+    <li>对象：$B \mapsto \mathrm{Hom}(A, B)$（从 $A$ 到 $B$ 的所有态射的集合）</li>
+    <li>态射：$f: B \to C$ 映射到 $f_*: \mathrm{Hom}(A, B) \to \mathrm{Hom}(A, C)$，定义为 $f_*(g) = f \circ g$（<strong>后复合</strong>）</li>
+  </ul>
+  <p><strong>反变 Hom 函子</strong> $\mathrm{Hom}(-, B): \mathcal{C}^{\mathrm{op}} \to \mathbf{Set}$（固定目标 $B$）：</p>
+  <ul>
+    <li>对象：$A \mapsto \mathrm{Hom}(A, B)$</li>
+    <li>态射：$f: A \to A'$ 映射到 $f^*: \mathrm{Hom}(A', B) \to \mathrm{Hom}(A, B)$，定义为 $f^*(g) = g \circ f$（<strong>前复合</strong>）——方向反转！</li>
+  </ul>
+</div>
+
+<p>Hom 函子将"内部关系"外化为集合上的映射。它在 Yoneda 引理中扮演核心角色。</p>
+
+<h3 id="pi1-functor">基本群函子</h3>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.2.4（基本群函子）</div>
+  <p><strong>基本群函子</strong> $\pi_1: \mathbf{Top}_* \to \mathbf{Grp}$：</p>
+  <ul>
+    <li>$\mathbf{Top}_*$ 是带基点的拓扑空间范畴（对象 = 带基点空间 $(X, x_0)$，态射 = 保持基点的连续映射）</li>
+    <li>对象：$(X, x_0) \mapsto \pi_1(X, x_0)$（基本群）</li>
+    <li>态射：连续映射 $f: (X, x_0) \to (Y, y_0)$ 诱导群同态 $f_*: \pi_1(X, x_0) \to \pi_1(Y, y_0)$，定义为 $f_*([\gamma]) = [f \circ \gamma]$</li>
+  </ul>
+  <p>这正是上一阶段代数拓扑中看到的！现在我们认识到，基本群是一个<strong>函子</strong>——它系统性地将拓扑信息转化为代数信息。</p>
+  <p>函子性质保证：同胚空间有同构的基本群。这解释了为什么基本群是拓扑不变量。</p>
+</div>
+
+<h3 id="power-set-functor">幂集函子</h3>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.2.5（幂集函子）</div>
+  <p><strong>协变幂集函子</strong> $\mathcal{P}: \mathbf{Set} \to \mathbf{Set}$：</p>
+  <ul>
+    <li>对象：$S \mapsto \mathcal{P}(S) = \{A \mid A \subseteq S\}$（$S$ 的所有子集的集合）</li>
+    <li>态射：$f: S \to T$ 映射到 $\mathcal{P}(f) = f_*: \mathcal{P}(S) \to \mathcal{P}(T)$，$f_*(A) = f(A) = \{f(a) \mid a \in A\}$（像集）</li>
+  </ul>
+  <p><strong>反变幂集函子</strong> $\mathcal{P}^{\mathrm{op}}: \mathbf{Set}^{\mathrm{op}} \to \mathbf{Set}$：</p>
+  <ul>
+    <li>态射：$f: S \to T$ 映射到 $f^*: \mathcal{P}(T) \to \mathcal{P}(S)$，$f^*(B) = f^{-1}(B) = \{s \in S \mid f(s) \in B\}$（原像集）</li>
+  </ul>
+  <p>注意方向！取像是协变的（与 $f$ 同向），取原像是反变的（与 $f$ 反向）。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="functor-properties">函子的性质</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.2.3（忠实、全、全忠实函子）</div>
+  <p>函子 $F: \mathcal{C} \to \mathcal{D}$ 称为：</p>
+  <ul>
+    <li><strong>忠实的</strong>（Faithful）：如果对任意 $A, B \in \mathcal{C}$，映射 $F_{A,B}: \mathrm{Hom}_{\mathcal{C}}(A,B) \to \mathrm{Hom}_{\mathcal{D}}(F(A), F(B))$ 是<strong>单射</strong></li>
+    <li><strong>全的</strong>（Full）：如果上述映射是<strong>满射</strong></li>
+    <li><strong>全忠实的</strong>（Fully Faithful）：如果上述映射是<strong>双射</strong></li>
+  </ul>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.2.6</div>
+  <ul>
+    <li>遗忘函子 $U: \mathbf{Grp} \to \mathbf{Set}$ 是<strong>忠实的</strong>（不同的群同态是不同的映射），但<strong>不是全的</strong>（不是每个映射都是群同态）。</li>
+    <li>包含函子 $\mathbf{Ab} \hookrightarrow \mathbf{Grp}$（将交换群视为群）是<strong>全忠实的</strong>——交换群之间的所有群同态就是交换群同态。</li>
+    <li>基本群函子 $\pi_1: \mathbf{Top}_* \to \mathbf{Grp}$ 既不是忠实的也不是全的（不同的连续映射可以诱导相同的基本群映射；不是每个群同态都来自连续映射）。</li>
+  </ul>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.2.1</div>
+  <p>证明遗忘函子 $U: \mathbf{Grp} \to \mathbf{Set}$ 是忠实的。然后给出一个具体例子说明它不是全的。</p>
+  <p>（提示：对于不全性，考虑 $\mathbb{Z} \to \mathbb{Z}$ 的映射 $n \mapsto 0$。）</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="natural-transformation">自然变换</h2>
+
+<p>函子是范畴之间的映射。那么函子之间的"映射"是什么？答案是<strong>自然变换</strong>（Natural Transformation）——这是范畴论中最核心的概念之一。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.2.4（自然变换）</div>
+  <p>设 $F, G: \mathcal{C} \to \mathcal{D}$ 是两个函子。一个<strong>自然变换</strong>（Natural Transformation）$\eta: F \Rightarrow G$ 由以下数据组成：</p>
+  <ul>
+    <li>对每个对象 $A \in \mathcal{C}$，一个态射 $\eta_A: F(A) \to G(A)$ in $\mathcal{D}$（称为 $\eta$ 在 $A$ 处的<strong>分量</strong>（Component））</li>
+  </ul>
+  <p>满足以下<strong>自然性条件</strong>（Naturality Condition）：对任意态射 $f: A \to B$ in $\mathcal{C}$，下图交换：</p>
+  $$G(f) \circ \eta_A = \eta_B \circ F(f)$$
+</div>
+
+<div class="svg-container">
+  <svg width="500" height="320" viewBox="0 0 500 320" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrNT" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+      <marker id="arrNT-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#4A90D9"/></marker>
+      <marker id="arrNT-orange" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#E67E22"/></marker>
+    </defs>
+    <rect x="5" y="5" width="490" height="310" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="250" y="30" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">自然变换的交换方块（自然性条件）</text>
+
+    <!-- F(A) -->
+    <circle cx="100" cy="100" r="28" fill="#FFF9E8" stroke="#E67E22" stroke-width="2"/>
+    <foreignObject x="75" y="85" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#E67E22;">$F(A)$</div></foreignObject>
+
+    <!-- F(B) -->
+    <circle cx="380" cy="100" r="28" fill="#FFF9E8" stroke="#E67E22" stroke-width="2"/>
+    <foreignObject x="355" y="85" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#E67E22;">$F(B)$</div></foreignObject>
+
+    <!-- G(A) -->
+    <circle cx="100" cy="240" r="28" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
+    <foreignObject x="73" y="225" width="55" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#27AE60;">$G(A)$</div></foreignObject>
+
+    <!-- G(B) -->
+    <circle cx="380" cy="240" r="28" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
+    <foreignObject x="353" y="225" width="55" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#27AE60;">$G(B)$</div></foreignObject>
+
+    <!-- F(f): F(A)→F(B) -->
+    <line x1="130" y1="95" x2="350" y2="95" stroke="#E67E22" stroke-width="2" marker-end="url(#arrNT-orange)"/>
+    <foreignObject x="215" y="70" width="50" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#E67E22;">$F(f)$</div></foreignObject>
+
+    <!-- G(f): G(A)→G(B) -->
+    <line x1="130" y1="245" x2="350" y2="245" stroke="#27AE60" stroke-width="2" marker-end="url(#arrNT)"/>
+    <foreignObject x="215" y="250" width="50" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#27AE60;">$G(f)$</div></foreignObject>
+
+    <!-- η_A: F(A)→G(A) -->
+    <line x1="95" y1="130" x2="95" y2="210" stroke="#4A90D9" stroke-width="2.5" marker-end="url(#arrNT-blue)"/>
+    <foreignObject x="55" y="160" width="35" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#4A90D9;">$\eta_A$</div></foreignObject>
+
+    <!-- η_B: F(B)→G(B) -->
+    <line x1="385" y1="130" x2="385" y2="210" stroke="#4A90D9" stroke-width="2.5" marker-end="url(#arrNT-blue)"/>
+    <foreignObject x="393" y="160" width="35" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#4A90D9;">$\eta_B$</div></foreignObject>
+
+    <!-- 交换标注 -->
+    <foreignObject x="160" y="155" width="170" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#5D6D7E;font-weight:bold;">交换!<br/>$\eta_B \circ F(f) = G(f) \circ \eta_A$</div></foreignObject>
+
+    <!-- F/G 标注 -->
+    <foreignObject x="400" y="55" width="90" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:right;font-size:13px;color:#E67E22;font-weight:bold;">函子 $F$ ↑</div></foreignObject>
+    <foreignObject x="400" y="270" width="90" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:right;font-size:13px;color:#27AE60;font-weight:bold;">函子 $G$ ↓</div></foreignObject>
+  </svg>
+  <p class="svg-caption">图4: 自然变换的"交换方块"——对每个态射 $f: A \to B$，沿两条路径从 $F(A)$ 到 $G(B)$ 结果相同</p>
+</div>
+
+<p>直觉上，自然变换是函子之间的"系统性变形"。"系统性"体现在自然性条件：变形与范畴中的所有态射相容。</p>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.2.7（自然变换的例子）</div>
+  <p><strong>行列式</strong>：考虑函子 $\mathrm{GL}_n, (-)^\times: \mathbf{CRing} \to \mathbf{Grp}$，其中 $\mathrm{GL}_n(R)$ 是 $R$ 上 $n \times n$ 可逆矩阵群，$R^\times$ 是 $R$ 的可逆元群。</p>
+  <p>行列式 $\det: \mathrm{GL}_n \Rightarrow (-)^\times$ 是一个自然变换：</p>
+  <ul>
+    <li>分量 $\det_R: \mathrm{GL}_n(R) \to R^\times$ 对每个环 $R$ 给出行列式映射</li>
+    <li>自然性：对任意环同态 $\varphi: R \to S$，有 $\varphi^\times \circ \det_R = \det_S \circ \mathrm{GL}_n(\varphi)$（即"先取行列式再映射"等于"先映射再取行列式"）</li>
+  </ul>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.2.8（双对偶自然变换）</div>
+  <p>考虑 $\mathbf{FinVect}_k$ 中的恒等函子 $\mathrm{Id}$ 和双对偶函子 $V \mapsto V^{**}$。</p>
+  <p>典范映射 $\eta_V: V \to V^{**}$，$v \mapsto (\mathrm{ev}_v: f \mapsto f(v))$ 构成一个<strong>自然同构</strong> $\eta: \mathrm{Id} \xRightarrow{\sim} (-)^{**}$。</p>
+  <p>注意：$V \cong V^*$（对偶空间）在有限维也成立，但这个同构依赖基的选取，不是自然的。"自然"在这里有精确的数学含义！</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="natural-isomorphism">自然同构与函子范畴</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.2.5（自然同构）</div>
+  <p>自然变换 $\eta: F \Rightarrow G$ 是<strong>自然同构</strong>（Natural Isomorphism），如果每个分量 $\eta_A$ 都是 $\mathcal{D}$ 中的同构。此时记 $F \cong G$。</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.2.6（函子范畴）</div>
+  <p>给定范畴 $\mathcal{C}$ 和 $\mathcal{D}$，<strong>函子范畴</strong>（Functor Category）$[\mathcal{C}, \mathcal{D}]$（也记作 $\mathcal{D}^{\mathcal{C}}$ 或 $\mathrm{Fun}(\mathcal{C}, \mathcal{D})$）定义为：</p>
+  <ul>
+    <li><strong>对象</strong>：从 $\mathcal{C}$ 到 $\mathcal{D}$ 的所有函子</li>
+    <li><strong>态射</strong>：函子之间的自然变换</li>
+    <li><strong>复合</strong>：自然变换的逐分量复合：$(\beta \circ \alpha)_A = \beta_A \circ \alpha_A$</li>
+    <li><strong>恒等</strong>：恒等自然变换 $(\mathrm{id}_F)_A = \mathrm{id}_{F(A)}$</li>
+  </ul>
+</div>
+
+<p>这是一个非常重要的构造——范畴论的一个关键特征是<strong>函子本身也构成范畴</strong>。这种"爬升到更高层次"的能力是范畴论的标志。</p>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.2.2</div>
+  <p>验证函子范畴的定义确实构成一个范畴：自然变换的复合满足结合律和恒等律。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="hom-functor-detail">Hom 函子的详细分析</h2>
+
+<div class="svg-container">
+  <svg width="600" height="340" viewBox="0 0 600 340" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrH" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+      <marker id="arrH-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#4A90D9"/></marker>
+    </defs>
+    <rect x="5" y="5" width="590" height="330" rx="8" fill="#FFF9E8" stroke="#E67E22" stroke-width="1.5"/>
+    <text x="300" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Hom 函子的工作方式（以 Set 为例）</text>
+
+    <!-- 左侧：C 中的部分 -->
+    <rect x="20" y="45" width="240" height="270" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
+    <foreignObject x="20" y="48" width="240" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;font-weight:bold;color:#4A90D9;">范畴 $\mathcal{C}$</div></foreignObject>
+
+    <!-- 固定 A -->
+    <circle cx="60" cy="170" r="22" fill="#FEF3E8" stroke="#E67E22" stroke-width="2.5"/>
+    <foreignObject x="48" y="158" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;color:#E67E22;font-weight:bold;">$A$</div></foreignObject>
+    <foreignObject x="25" y="200" width="70" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;color:#E67E22;">（固定）</div></foreignObject>
+
+    <!-- B -->
+    <circle cx="200" cy="110" r="18" fill="white" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="190" y="100" width="20" height="20"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$B$</div></foreignObject>
+
+    <!-- C -->
+    <circle cx="200" cy="230" r="18" fill="white" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="190" y="220" width="20" height="20"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$C$</div></foreignObject>
+
+    <!-- f: B→C -->
+    <line x1="200" y1="130" x2="200" y2="210" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrH)"/>
+    <foreignObject x="206" y="160" width="30" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$f$</div></foreignObject>
+
+    <!-- A→B 箭头暗示 -->
+    <path d="M 80 158 Q 130 90 182 108" fill="none" stroke="#95A5A6" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrH)"/>
+    <path d="M 80 180 Q 130 250 182 232" fill="none" stroke="#95A5A6" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrH)"/>
+
+    <!-- 右侧：Set 中的结果 -->
+    <rect x="300" y="45" width="280" height="270" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
+    <foreignObject x="300" y="48" width="280" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;font-weight:bold;color:#27AE60;">$\mathbf{Set}$</div></foreignObject>
+
+    <!-- Hom(A,B) -->
+    <rect x="340" y="85" width="110" height="55" rx="5" fill="white" stroke="#4A90D9" stroke-width="1.5"/>
+    <foreignObject x="340" y="90" width="110" height="45"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#4A90D9;">$\mathrm{Hom}(A,B)$<br/><span style="font-size:11px;color:#5D6D7E;">{所有 A→B 态射}</span></div></foreignObject>
+
+    <!-- Hom(A,C) -->
+    <rect x="340" y="205" width="110" height="55" rx="5" fill="white" stroke="#4A90D9" stroke-width="1.5"/>
+    <foreignObject x="340" y="210" width="110" height="45"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#4A90D9;">$\mathrm{Hom}(A,C)$<br/><span style="font-size:11px;color:#5D6D7E;">{所有 A→C 态射}</span></div></foreignObject>
+
+    <!-- f_*: Hom(A,B) → Hom(A,C) -->
+    <line x1="395" y1="142" x2="395" y2="203" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrH-blue)"/>
+    <foreignObject x="400" y="160" width="80" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#4A90D9;">$f_*$<br/><span style="font-size:10px;">$g \mapsto f \circ g$</span></div></foreignObject>
+
+    <!-- F 大箭头 -->
+    <foreignObject x="240" y="148" width="80" height="40"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#27AE60;font-weight:bold;">$\mathrm{Hom}(A,-)$<br/>→</div></foreignObject>
+  </svg>
+  <p class="svg-caption">图5: 协变 Hom 函子 $\mathrm{Hom}(A, -)$ 的工作方式——固定源 $A$，将 $B$ 映射到态射集 $\mathrm{Hom}(A,B)$</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.2.7（可表函子）</div>
+  <p>函子 $F: \mathcal{C} \to \mathbf{Set}$ 称为<strong>可表的</strong>（Representable），如果存在对象 $A \in \mathcal{C}$ 使得 $F$ 与 $\mathrm{Hom}(A, -)$ 自然同构：$F \cong \mathrm{Hom}(A, -)$。</p>
+  <p>此时称 $A$ <strong>表示</strong>（represents）$F$，$(A, \eta)$（其中 $\eta: \mathrm{Hom}(A, -) \xRightarrow{\sim} F$）称为 $F$ 的一个<strong>表示</strong>。</p>
+</div>
+
+<p>可表函子极为重要——许多泛性质的定义本质上就是要求某个函子是可表的。例如，积 $A \times B$ 就是表示函子 $X \mapsto \mathrm{Hom}(X, A) \times \mathrm{Hom}(X, B)$ 的对象。</p>
+
+<!-- ============================================================ -->
+<h2 id="presheaves">预层</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.2.8（预层）</div>
+  <p>设 $\mathcal{C}$ 是一个（小）范畴。$\mathcal{C}$ 上的一个<strong>预层</strong>（Presheaf）是一个反变函子：</p>
+  $$F: \mathcal{C}^{\mathrm{op}} \to \mathbf{Set}$$
+  <p>所有 $\mathcal{C}$ 上的预层构成函子范畴 $[\mathcal{C}^{\mathrm{op}}, \mathbf{Set}]$，称为<strong>预层范畴</strong>。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="660" height="360" viewBox="0 0 660 360" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrPS" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+      <marker id="arrPS-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#E74C3C"/></marker>
+    </defs>
+    <rect x="5" y="5" width="650" height="350" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="330" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">预层 = 开集范畴上的反变函子（代数几何的起点！）</text>
+
+    <!-- Open(X)^op -->
+    <rect x="20" y="50" width="260" height="285" rx="6" fill="#FFF9E8" stroke="#E67E22" stroke-width="1.5"/>
+    <foreignObject x="20" y="53" width="260" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;font-weight:bold;color:#E67E22;">$\mathrm{Open}(X)^{\mathrm{op}}$</div></foreignObject>
+
+    <!-- 开集 U (大) -->
+    <ellipse cx="140" cy="130" rx="100" ry="45" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <foreignObject x="115" y="115" width="50" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:15px;color:#27AE60;font-weight:bold;">$U$</div></foreignObject>
+
+    <!-- 开集 V (中) -->
+    <ellipse cx="120" cy="140" rx="55" ry="25" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <foreignObject x="100" y="130" width="40" height="20"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#4A90D9;font-weight:bold;">$V$</div></foreignObject>
+
+    <!-- 开集 W (小) -->
+    <ellipse cx="110" cy="145" rx="25" ry="12" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <foreignObject x="97" y="138" width="26" height="15"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;color:#8E44AD;font-weight:bold;">$W$</div></foreignObject>
+
+    <!-- 包含关系箭头（反向！因为 op） -->
+    <foreignObject x="30" y="190" width="250" height="65"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#5D6D7E;">包含 $W \subseteq V \subseteq U$<br/>在 $\mathrm{Open}(X)^{\mathrm{op}}$ 中变成<br/> $U \to V \to W$（箭头反向！）</div></foreignObject>
+
+    <!-- 限制箭头 在op中 -->
+    <line x1="80" y1="270" x2="140" y2="270" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrPS)"/>
+    <foreignObject x="60" y="260" width="25" height="20"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;">$U$</div></foreignObject>
+    <foreignObject x="145" y="260" width="25" height="20"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;">$V$</div></foreignObject>
+    <line x1="165" y1="270" x2="225" y2="270" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrPS)"/>
+    <foreignObject x="228" y="260" width="30" height="20"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;">$W$</div></foreignObject>
+    <foreignObject x="30" y="285" width="250" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;color:#95A5A6;">（$\mathrm{Open}(X)^{\mathrm{op}}$ 中的态射方向）</div></foreignObject>
+
+    <!-- F 大箭头 -->
+    <foreignObject x="275" y="150" width="85" height="40"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#E74C3C;font-weight:bold;">$\mathcal{F}$<br/>→</div></foreignObject>
+
+    <!-- Set -->
+    <rect x="365" y="50" width="275" height="285" rx="6" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <foreignObject x="365" y="53" width="275" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;font-weight:bold;color:#8E44AD;">$\mathbf{Set}$</div></foreignObject>
+
+    <!-- F(U) -->
+    <rect x="390" y="85" width="120" height="40" rx="5" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <foreignObject x="390" y="88" width="120" height="35"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#27AE60;">$\mathcal{F}(U)$<br/><span style="font-size:10px;color:#5D6D7E;">"$U$ 上的截面"</span></div></foreignObject>
+
+    <!-- F(V) -->
+    <rect x="390" y="160" width="120" height="40" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <foreignObject x="390" y="163" width="120" height="35"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#4A90D9;">$\mathcal{F}(V)$<br/><span style="font-size:10px;color:#5D6D7E;">"$V$ 上的截面"</span></div></foreignObject>
+
+    <!-- F(W) -->
+    <rect x="390" y="235" width="120" height="40" rx="5" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <foreignObject x="390" y="238" width="120" height="35"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#8E44AD;">$\mathcal{F}(W)$<br/><span style="font-size:10px;color:#5D6D7E;">"$W$ 上的截面"</span></div></foreignObject>
+
+    <!-- 限制映射（反变！大→小） -->
+    <line x1="450" y1="127" x2="450" y2="158" stroke="#E74C3C" stroke-width="2" marker-end="url(#arrPS-red)"/>
+    <foreignObject x="460" y="130" width="100" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:left;font-size:11px;color:#E74C3C;">$\mathrm{res}_{U,V}$（限制）</div></foreignObject>
+
+    <line x1="450" y1="202" x2="450" y2="233" stroke="#E74C3C" stroke-width="2" marker-end="url(#arrPS-red)"/>
+    <foreignObject x="460" y="205" width="100" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:left;font-size:11px;color:#E74C3C;">$\mathrm{res}_{V,W}$（限制）</div></foreignObject>
+
+    <!-- 说明 -->
+    <foreignObject x="370" y="290" width="260" height="40"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;color:#5D6D7E;">开集越小 → 截面集越大<br/>限制映射：将大开集上的函数"限制"到小开集</div></foreignObject>
+  </svg>
+  <p class="svg-caption">图6: 预层 = 开集范畴上的反变函子。包含 $V \subseteq U$ 诱导"限制映射" $\mathcal{F}(U) \to \mathcal{F}(V)$</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.2.9（拓扑空间上的预层）</div>
+  <p>设 $X$ 是一个拓扑空间。令 $\mathrm{Open}(X)$ 为 $X$ 的开集范畴（对象 = 开集，态射 = 包含关系）。以下都是 $X$ 上的预层：</p>
+  <ul>
+    <li><strong>连续函数预层</strong>：$\mathcal{C}(U) = \{f: U \to \mathbb{R} \mid f \text{ 连续}\}$，限制映射就是函数的限制 $f|_V$</li>
+    <li><strong>光滑函数预层</strong>（若 $X$ 是流形）：$\mathcal{C}^\infty(U) = \{f: U \to \mathbb{R} \mid f \text{ 光滑}\}$</li>
+    <li><strong>常值预层</strong>：$\underline{A}(U) = A$（固定集合），所有限制映射为恒等</li>
+  </ul>
+  <p>关键观察：包含 $V \subseteq U$ 在 $\mathrm{Open}(X)$ 中对应态射 $V \hookrightarrow U$，预层将它映射为<strong>限制映射</strong> $\mathrm{res}_{U,V}: \mathcal{F}(U) \to \mathcal{F}(V)$——方向反转，因为预层是反变的！</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.2.3</div>
+  <p>验证连续函数预层确实是一个反变函子。具体地：</p>
+  <ol>
+    <li>证明 $\mathrm{res}_{U,U} = \mathrm{id}$（限制到自身等于恒等）</li>
+    <li>证明 $W \subseteq V \subseteq U$ 时，$\mathrm{res}_{V,W} \circ \mathrm{res}_{U,V} = \mathrm{res}_{U,W}$（限制的传递性）</li>
+  </ol>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.2.4</div>
+  <p>考虑函子 $F: \mathbf{Grp} \to \mathbf{Grp}$，定义 $F(G) = G/[G,G]$（ Abel 化，取交换子群的商）。其中 $[G,G]$ 是 $G$ 的交换子群。</p>
+  <ol>
+    <li>说明 $F$ 如何作用于态射（群同态 $\varphi: G \to H$ 如何诱导 $F(\varphi)$）。</li>
+    <li>证明 $F$ 确实是一个函子。</li>
+    <li>说明典范投影 $\pi_G: G \to G/[G,G]$ 构成从恒等函子 $\mathrm{Id}_{\mathbf{Grp}}$ 到（$F$ 复合包含函子）的自然变换。</li>
+  </ol>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.2.5</div>
+  <p>证明：如果 $F: \mathcal{C} \to \mathcal{D}$ 是全忠实函子，且 $F(A) \cong F(B)$，则 $A \cong B$。</p>
+  <p>（这说明全忠实函子"反映"同构。）</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="summary">本章小结</h2>
+
+<p>本章引入了范畴论的两个核心概念——函子和自然变换。</p>
+
+<ol>
+  <li><strong>函子</strong>是范畴之间的"保结构映射"。协变函子保持箭头方向，反变函子反转箭头方向。</li>
+  <li>重要函子：遗忘函子（丢弃结构）、自由函子（自由生成结构）、Hom函子（外化内部关系）、基本群函子（拓扑→代数）。</li>
+  <li><strong>自然变换</strong>是函子之间的"系统性变形"，满足自然性条件（交换方块）。</li>
+  <li>函子构成范畴（函子范畴），自然变换是其中的态射。</li>
+  <li><strong>预层</strong>是反变函子 $\mathcal{C}^{\mathrm{op}} \to \mathbf{Set}$，是代数几何层论的起点。</li>
+</ol>
+
+<div class="side-note ag-link">
+  <strong>代数几何联系</strong>：<strong>预层是代数几何层论的起点！</strong>一个拓扑空间 $X$ 上的预层就是反变函子 $\mathcal{F}: \mathrm{Open}(X)^{\mathrm{op}} \to \mathbf{Set}$（或到 $\mathbf{Ab}$）。在概形论中，结构层 $\mathcal{O}_X$ 就是一个特殊的预层（实际上是层——满足粘合条件的预层）。更深刻地，Grothendieck 的"函子视角"（Functor of Points）将概形 $X$ 视为函子 $h_X: \mathbf{CRing} \to \mathbf{Set}$，$R \mapsto \mathrm{Hom}_{\mathbf{Sch}}(\mathrm{Spec}(R), X)$。这种视角揭示了代数几何的本质：<em>概形就是由它的所有"点"（来自各种环的态射）决定的</em>。
+</div>
+
+<div class="side-note dl-link">
+  <strong>深度学习联系</strong>：Fong, Spivak 和 Tuyéras 在 2019 年的论文 <em>Backprop as Functor</em> 中，将反向传播形式化为对称幺半范畴（Symmetric Monoidal Category）上的函子。具体地，他们构造了一个"学习范畴"$\mathbf{Learn}$，其中对象是欧氏空间，态射是"可学习映射"（带参数和更新规则），并证明梯度下降定义了一个函子 $\mathbf{Para} \to \mathbf{Learn}$。自然变换在这个框架中对应不同优化器（SGD、Adam等）之间的系统性转换。
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="00_categories.html">← 上一章: 范畴的定义与例子</a>
+  <a href="02_yoneda.html">下一章: Yoneda 引理与泛性质 →</a>
+</div>
+
+</div>
+</body>
+</html>

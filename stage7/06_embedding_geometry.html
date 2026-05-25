@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>嵌入空间的几何结构 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#stage7">阶段7</a><span>›</span>嵌入空间的几何结构
+</div>
+
+<h1>7.7 嵌入空间的几何结构</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong><a href="05_transformer_geometry.html">7.6 Transformer 的几何理解</a>，向量空间（阶段1），仿射簇（阶段5.1）。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol>
+  <li><a href="#word2vec">Word2Vec 与词嵌入的代数结构</a></li>
+  <li><a href="#analogy">类比关系的几何解释</a></li>
+  <li><a href="#manifold-hypothesis">Token 嵌入的流形假设</a></li>
+  <li><a href="#concept-subspace">概念子空间与线性子簇</a></li>
+  <li><a href="#anisotropy">嵌入空间的各向异性问题</a></li>
+  <li><a href="#exercises">练习</a></li>
+</ol></div>
+
+<main>
+
+<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
+  <strong>词嵌入是语言的几何化。</strong>当我们把离散的词映射到连续的向量空间时，语言的结构——语义关系、语法规则、概念层次——被编码为几何性质：方向、距离、子空间。理解嵌入空间的几何结构不仅揭示了语言模型"看到"了什么，也为代数几何提供了新的应用场景。
+</p>
+
+<!-- ========== 1. Word2Vec ========== -->
+<h2 id="word2vec">Word2Vec 与词嵌入的代数结构</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 7.7.1（词嵌入）</div>
+  <p><strong>词嵌入</strong>（Word Embedding）是一个映射 $\phi: \mathcal{V} \to \mathbb{R}^d$，将有限词汇表 $\mathcal{V}$ 中的每个词映射到 $d$ 维实向量空间中的一个点。典型维度 $d \in \{50, 100, 300, 768, \ldots\}$。</p>
+  <p>Word2Vec (Mikolov et al., 2013) 通过预测上下文词来训练嵌入，使得语义相似的词在向量空间中距离接近。</p>
+</div>
+
+<p>Word2Vec 最令人惊讶的发现是嵌入空间中的<strong>线性结构</strong>：语义关系被编码为近似恒定的向量偏移。</p>
+
+<div class="math-block theorem">
+  <div class="block-title">观察 7.7.1（词向量的线性规律性）</div>
+  <p>训练得到的词嵌入满足近似的向量算术：</p>
+  $$\phi(\text{King}) - \phi(\text{Man}) + \phi(\text{Woman}) \approx \phi(\text{Queen})$$
+  <p>更一般地，如果 $(a, b)$ 和 $(c, d)$ 具有相同的语义关系（如性别关系），则：</p>
+  $$\phi(a) - \phi(b) \approx \phi(c) - \phi(d)$$
+</div>
+
+<!-- SVG 1: King-Man+Woman=Queen 平行四边形 -->
+<div class="svg-container">
+  <svg width="660" height="380" viewBox="0 0 660 380" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="emb-arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L8,3 L0,6" fill="none" stroke="#2C3E50" stroke-width="1"/>
+      </marker>
+      <marker id="emb-arr-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L8,3 L0,6" fill="none" stroke="#E74C3C" stroke-width="1"/>
+      </marker>
+      <marker id="emb-arr-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L8,3 L0,6" fill="none" stroke="#4A90D9" stroke-width="1"/>
+      </marker>
+    </defs>
+    <rect x="5" y="5" width="650" height="370" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="330" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">"King − Man + Woman = Queen" 的平行四边形法则</text>
+
+    <!-- 坐标平面 -->
+    <rect x="40" y="50" width="580" height="300" rx="6" fill="#FAFBFD" stroke="#E8ECF1" stroke-width="1"/>
+
+    <!-- 四个词向量点 -->
+    <!-- Man -->
+    <circle cx="150" cy="280" r="8" fill="#4A90D9" stroke="#fff" stroke-width="2"/>
+    <text x="150" y="310" text-anchor="middle" font-size="13" fill="#4A90D9" font-weight="bold">Man</text>
+    <!-- King -->
+    <circle cx="450" cy="260" r="8" fill="#E67E22" stroke="#fff" stroke-width="2"/>
+    <text x="450" y="290" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">King</text>
+    <!-- Woman -->
+    <circle cx="170" cy="120" r="8" fill="#27AE60" stroke="#fff" stroke-width="2"/>
+    <text x="170" y="105" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">Woman</text>
+    <!-- Queen -->
+    <circle cx="470" cy="100" r="8" fill="#8E44AD" stroke="#fff" stroke-width="2"/>
+    <text x="470" y="85" text-anchor="middle" font-size="13" fill="#8E44AD" font-weight="bold">Queen</text>
+
+    <!-- "皇室"方向 (水平) -->
+    <line x1="158" y1="280" x2="440" y2="260" stroke="#E74C3C" stroke-width="2.5" marker-end="url(#emb-arr-red)"/>
+    <text x="290" y="285" text-anchor="middle" font-size="10" fill="#E74C3C" font-weight="bold">"皇室"方向</text>
+    <line x1="178" y1="120" x2="460" y2="100" stroke="#E74C3C" stroke-width="2.5" marker-end="url(#emb-arr-red)"/>
+    <text x="310" y="100" text-anchor="middle" font-size="10" fill="#E74C3C" font-weight="bold">"皇室"方向</text>
+
+    <!-- "性别"方向 (垂直) -->
+    <line x1="150" y1="272" x2="170" y2="130" stroke="#4A90D9" stroke-width="2.5" marker-end="url(#emb-arr-blue)"/>
+    <text x="120" y="200" text-anchor="middle" font-size="10" fill="#4A90D9" font-weight="bold" transform="rotate(-83,120,200)">"性别"方向</text>
+    <line x1="450" y1="252" x2="470" y2="110" stroke="#4A90D9" stroke-width="2.5" marker-end="url(#emb-arr-blue)"/>
+    <text x="500" y="180" text-anchor="middle" font-size="10" fill="#4A90D9" font-weight="bold" transform="rotate(-83,500,180)">"性别"方向</text>
+
+    <!-- 虚线平行四边形 -->
+    <polygon points="150,280 450,260 470,100 170,120" fill="none" stroke="#95A5A6" stroke-width="1" stroke-dasharray="5,4"/>
+
+    <!-- 公式注释 -->
+    <foreignObject x="200" y="330" width="260" height="30">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#2C3E50;text-align:center;font-weight:bold;">
+        $\vec{v}_\text{King} - \vec{v}_\text{Man} \approx \vec{v}_\text{Queen} - \vec{v}_\text{Woman}$
+      </div>
+    </foreignObject>
+  </svg>
+</div>
+<div class="svg-caption">图 7.7.1 — 词嵌入空间中的平行四边形法则：语义关系编码为近似平行的向量偏移</div>
+
+<!-- ========== 2. 类比关系 ========== -->
+<h2 id="analogy">类比关系的几何解释</h2>
+
+<p>平行四边形法则意味着嵌入空间中存在着近似的<strong>平移对称性</strong>。从代数的角度看：</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 7.7.1（类比关系的线性结构）</div>
+  <p>设概念关系 $R$（如"性别"）在嵌入空间中由一个近似恒定的偏移向量 $\delta_R \in \mathbb{R}^d$ 表示。则对所有具有关系 $R$ 的词对 $(a, b)$：</p>
+  $$\phi(b) - \phi(a) \approx \delta_R$$
+  <p>这意味着关系 $R$ 对应的词对的差向量近似位于 $\mathbb{R}^d$ 的一个<strong>1 维仿射子空间</strong>上。更精确地说，如果多种关系同时存在，嵌入空间分解为：</p>
+  $$\mathbb{R}^d \approx \bigoplus_{R} V_R \oplus V_{\text{residual}}$$
+  <p>其中每个 $V_R$ 是编码关系 $R$ 的子空间。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 7.7.1（多种类比关系）</div>
+  <p>经典的词向量类比测试包括：</p>
+  <ul>
+    <li><strong>性别</strong>：Man:Woman $\approx$ King:Queen $\approx$ Uncle:Aunt</li>
+    <li><strong>时态</strong>：walk:walked $\approx$ swim:swam $\approx$ go:went</li>
+    <li><strong>国家-首都</strong>：France:Paris $\approx$ Japan:Tokyo $\approx$ China:Beijing</li>
+    <li><strong>比较级</strong>：good:better $\approx$ big:bigger $\approx$ fast:faster</li>
+  </ul>
+  <p>每种关系近似对应嵌入空间中一个不同的"方向"。</p>
+</div>
+
+<div class="side-note ag-link">
+  嵌入空间中的<strong>线性子空间</strong>直接联系到阶段 1 中向量空间的子空间理论。词嵌入的线性结构表明：语义关系在向量空间中具有（近似的）线性可分性，这是向量空间理论在 NLP 中最直接的应用。
+</div>
+
+<!-- ========== 3. 流形假设 ========== -->
+<h2 id="manifold-hypothesis">Token 嵌入的流形假设</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 7.7.2（流形假设）</div>
+  <p><strong>流形假设</strong>（Manifold Hypothesis）：高维数据（包括词/token 嵌入）实际上集中在高维空间的一个低维<strong>流形</strong>（Manifold）附近。</p>
+  <p>形式化地，嵌入向量 $\{\phi(w)\}_{w \in \mathcal{V}} \subset \mathbb{R}^d$ 近似分布在一个 $m$ 维流形 $\mathcal{M} \subset \mathbb{R}^d$ 上，其中 $m \ll d$。</p>
+</div>
+
+<p>流形假设在嵌入空间中有多种证据：</p>
+<ul>
+  <li>词嵌入的有效维数远小于 $d$（通过 PCA 分析）</li>
+  <li>嵌入向量的分布不是各向同性的（存在主要方向）</li>
+  <li>局部邻域中的语义关系近似线性</li>
+</ul>
+
+<!-- SVG 3: 嵌入空间的局部流形结构 -->
+<div class="svg-container">
+  <svg width="660" height="370" viewBox="0 0 660 370" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="650" height="360" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="330" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">嵌入流形：高维空间中的低维结构</text>
+
+    <!-- 左：高维空间中的流形 -->
+    <rect x="30" y="50" width="280" height="290" rx="8" fill="#FAFBFD" stroke="#E8ECF1" stroke-width="1"/>
+    <text x="170" y="72" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">嵌入空间 $\mathbb{R}^d$ 中的流形 $\mathcal{M}$</text>
+
+    <!-- 曲面流形 -->
+    <path d="M 60,280 Q 80,160 140,140 Q 200,120 230,180 Q 260,240 280,200" fill="none" stroke="#4A90D9" stroke-width="3"/>
+    <!-- 数据点 -->
+    <circle cx="75" cy="250" r="4" fill="#27AE60"/>
+    <circle cx="95" cy="200" r="4" fill="#27AE60"/>
+    <circle cx="110" cy="175" r="4" fill="#27AE60"/>
+    <circle cx="130" cy="150" r="4" fill="#27AE60"/>
+    <circle cx="155" cy="140" r="4" fill="#27AE60"/>
+    <circle cx="180" cy="135" r="4" fill="#27AE60"/>
+    <circle cx="205" cy="145" r="4" fill="#27AE60"/>
+    <circle cx="230" cy="180" r="4" fill="#27AE60"/>
+    <circle cx="250" cy="210" r="4" fill="#27AE60"/>
+    <circle cx="270" cy="205" r="4" fill="#27AE60"/>
+
+    <!-- 切空间 -->
+    <line x1="110" y1="210" x2="210" y2="120" stroke="#E74C3C" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <text x="220" y="115" font-size="9" fill="#E74C3C">切空间 $T_p\mathcal{M}$</text>
+
+    <!-- 离流形的散落点 -->
+    <circle cx="140" cy="250" r="3" fill="#95A5A6" opacity="0.4"/>
+    <circle cx="200" cy="100" r="3" fill="#95A5A6" opacity="0.4"/>
+    <circle cx="90" cy="120" r="3" fill="#95A5A6" opacity="0.4"/>
+
+    <foreignObject x="50" y="295" width="240" height="40">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;color:#5D6D7E;text-align:center;">
+        数据集中在低维流形附近<br/>$\dim \mathcal{M} = m \ll d$
+      </div>
+    </foreignObject>
+
+    <!-- 右：局部线性近似 -->
+    <rect x="340" y="50" width="290" height="290" rx="8" fill="#FAFBFD" stroke="#E8ECF1" stroke-width="1"/>
+    <text x="485" y="72" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">局部结构：概念方向</text>
+
+    <!-- 放大区域 -->
+    <circle cx="480" cy="200" r="100" fill="#FFF9E8" fill-opacity="0.5" stroke="#F39C12" stroke-width="1" stroke-dasharray="3,3"/>
+    <text x="480" y="310" text-anchor="middle" font-size="9" fill="#F39C12">局部邻域</text>
+
+    <!-- 中心词 -->
+    <circle cx="480" cy="200" r="6" fill="#E67E22" stroke="#fff" stroke-width="2"/>
+    <text x="498" y="197" font-size="10" fill="#E67E22" font-weight="bold">cat</text>
+
+    <!-- 语义方向1：动物类 -->
+    <circle cx="440" cy="150" r="4" fill="#4A90D9"/>
+    <text x="410" y="148" font-size="9" fill="#4A90D9">dog</text>
+    <circle cx="510" cy="140" r="4" fill="#4A90D9"/>
+    <text x="522" y="138" font-size="9" fill="#4A90D9">tiger</text>
+    <circle cx="460" cy="130" r="4" fill="#4A90D9"/>
+    <text x="440" y="122" font-size="9" fill="#4A90D9">lion</text>
+
+    <!-- 语义方向2：宠物类 -->
+    <circle cx="540" cy="180" r="4" fill="#27AE60"/>
+    <text x="555" y="178" font-size="9" fill="#27AE60">kitten</text>
+    <circle cx="560" cy="210" r="4" fill="#27AE60"/>
+    <text x="575" y="210" font-size="9" fill="#27AE60">puppy</text>
+
+    <!-- 方向箭头 -->
+    <line x1="480" y1="195" x2="460" y2="140" stroke="#4A90D9" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <text x="420" y="175" font-size="8" fill="#4A90D9">"野生"方向</text>
+    <line x1="485" y1="200" x2="555" y2="200" stroke="#27AE60" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <text x="530" y="230" font-size="8" fill="#27AE60">"幼小"方向</text>
+
+    <!-- 远处不相关的词 -->
+    <circle cx="400" cy="250" r="3" fill="#95A5A6"/>
+    <text x="375" y="260" font-size="8" fill="#95A5A6">table</text>
+    <circle cx="380" cy="280" r="3" fill="#95A5A6"/>
+    <text x="355" y="288" font-size="8" fill="#95A5A6">math</text>
+
+    <foreignObject x="355" y="300" width="260" height="35">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;color:#5D6D7E;text-align:center;">局部邻域中语义关系近似线性<br/>不同方向编码不同的语义维度</div>
+    </foreignObject>
+  </svg>
+</div>
+<div class="svg-caption">图 7.7.2 — 嵌入流形：词嵌入集中在高维空间的低维流形上，局部邻域中语义关系近似线性</div>
+
+<div class="side-note ag-link">
+  <strong>流形</strong>在代数几何中对应光滑代数簇（阶段 5）。嵌入流形的局部线性性质类似于代数簇在正则点处的切空间结构——都是用低维线性空间局部逼近非线性对象。
+</div>
+
+<!-- ========== 4. 概念子空间 ========== -->
+<h2 id="concept-subspace">概念子空间与线性子簇</h2>
+
+<p>嵌入空间中的概念不仅是单个方向，而是可以构成<strong>子空间</strong>。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 7.7.3（概念子空间）</div>
+  <p>给定一个语义概念 $C$（如"性别"），其对应的<strong>概念子空间</strong>（Concept Subspace）$V_C \subset \mathbb{R}^d$ 是通过以下方式确定的线性子空间：</p>
+  <ol>
+    <li>收集与概念 $C$ 相关的词对 $\{(a_i, b_i)\}$，如 (he, she), (king, queen), ...</li>
+    <li>计算差向量 $\delta_i = \phi(b_i) - \phi(a_i)$</li>
+    <li>对 $\{\delta_i\}$ 做 PCA，取前 $k$ 个主成分张成 $V_C$</li>
+  </ol>
+  <p>通常 $k = 1$ 或 $k$ 很小，表明概念编码是低维的。</p>
+</div>
+
+<!-- SVG 2: 概念子空间（性别方向） -->
+<div class="svg-container">
+  <svg width="660" height="340" viewBox="0 0 660 340" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="cs-arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L8,3 L0,6" fill="none" stroke="#E74C3C" stroke-width="1.2"/>
+      </marker>
+    </defs>
+    <rect x="5" y="5" width="650" height="330" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="330" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">概念子空间：性别方向的提取</text>
+
+    <!-- 嵌入空间 -->
+    <rect x="30" y="50" width="600" height="250" rx="8" fill="#FAFBFD" stroke="#E8ECF1" stroke-width="1"/>
+
+    <!-- 性别方向（红色线） -->
+    <line x1="60" y1="270" x2="600" y2="60" stroke="#E74C3C" stroke-width="2.5" stroke-dasharray="8,4"/>
+    <text x="595" y="55" font-size="10" fill="#E74C3C" font-weight="bold">性别方向 $V_\text{gender}$</text>
+
+    <!-- 词对：he/she -->
+    <circle cx="120" cy="235" r="5" fill="#4A90D9"/>
+    <text x="100" y="253" font-size="10" fill="#4A90D9">he</text>
+    <circle cx="160" cy="215" r="5" fill="#27AE60"/>
+    <text x="163" y="210" font-size="10" fill="#27AE60">she</text>
+    <line x1="125" y1="233" x2="155" y2="218" stroke="#E74C3C" stroke-width="1.5" marker-end="url(#cs-arr)"/>
+
+    <!-- 词对：king/queen -->
+    <circle cx="280" cy="185" r="5" fill="#4A90D9"/>
+    <text x="260" y="200" font-size="10" fill="#4A90D9">king</text>
+    <circle cx="320" cy="165" r="5" fill="#27AE60"/>
+    <text x="325" y="160" font-size="10" fill="#27AE60">queen</text>
+    <line x1="285" y1="183" x2="315" y2="168" stroke="#E74C3C" stroke-width="1.5" marker-end="url(#cs-arr)"/>
+
+    <!-- 词对：man/woman -->
+    <circle cx="190" cy="220" r="5" fill="#4A90D9"/>
+    <text x="170" y="238" font-size="10" fill="#4A90D9">man</text>
+    <circle cx="230" cy="200" r="5" fill="#27AE60"/>
+    <text x="235" y="195" font-size="10" fill="#27AE60">woman</text>
+    <line x1="195" y1="218" x2="225" y2="203" stroke="#E74C3C" stroke-width="1.5" marker-end="url(#cs-arr)"/>
+
+    <!-- 词对：uncle/aunt -->
+    <circle cx="400" cy="140" r="5" fill="#4A90D9"/>
+    <text x="380" y="155" font-size="10" fill="#4A90D9">uncle</text>
+    <circle cx="440" cy="120" r="5" fill="#27AE60"/>
+    <text x="445" y="115" font-size="10" fill="#27AE60">aunt</text>
+    <line x1="405" y1="138" x2="435" y2="123" stroke="#E74C3C" stroke-width="1.5" marker-end="url(#cs-arr)"/>
+
+    <!-- 词对：boy/girl -->
+    <circle cx="490" cy="110" r="5" fill="#4A90D9"/>
+    <text x="470" y="125" font-size="10" fill="#4A90D9">boy</text>
+    <circle cx="530" cy="90" r="5" fill="#27AE60"/>
+    <text x="535" y="85" font-size="10" fill="#27AE60">girl</text>
+    <line x1="495" y1="108" x2="525" y2="93" stroke="#E74C3C" stroke-width="1.5" marker-end="url(#cs-arr)"/>
+
+    <!-- 图例 -->
+    <rect x="40" y="55" width="160" height="45" rx="4" fill="#fff" fill-opacity="0.8" stroke="#E8ECF1"/>
+    <circle cx="55" cy="68" r="4" fill="#4A90D9"/>
+    <text x="65" y="72" font-size="9" fill="#2C3E50">男性词</text>
+    <circle cx="55" cy="88" r="4" fill="#27AE60"/>
+    <text x="65" y="92" font-size="9" fill="#2C3E50">女性词</text>
+    <line x1="120" y1="78" x2="150" y2="78" stroke="#E74C3C" stroke-width="2"/>
+    <text x="155" y="82" font-size="9" fill="#E74C3C">$\delta_i$ 差向量</text>
+
+    <foreignObject x="150" y="295" width="360" height="20">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#5D6D7E;text-align:center;font-style:italic;">所有差向量 $\delta_i = \phi(\text{女}) - \phi(\text{男})$ 近似指向同一方向</div>
+    </foreignObject>
+  </svg>
+</div>
+<div class="svg-caption">图 7.7.3 — 概念子空间的提取：性别词对的差向量近似共线，定义了嵌入空间中的"性别方向"</div>
+
+<p>概念子空间的存在意味着嵌入空间具有<strong>近似的直和分解</strong>结构。但这种分解并不精确——不同概念方向之间存在干扰（interference）。</p>
+
+<!-- ========== 5. 各向异性 ========== -->
+<h2 id="anisotropy">嵌入空间的各向异性问题</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 7.7.4（各向异性）</div>
+  <p>如果嵌入向量 $\{\phi(w)\}$ 在 $\mathbb{R}^d$ 中的分布是<strong>各向异性</strong>（Anisotropic）的，意味着嵌入向量在某些方向上集中，而非均匀分布在球面上。定量地，如果随机选取两个词向量 $\phi(w_1), \phi(w_2)$，它们的余弦相似度 $\cos(\phi(w_1), \phi(w_2))$ 的期望值远大于 0，则分布是各向异性的。</p>
+</div>
+
+<p>Ethayarajh (2019) 发现现代语言模型（BERT, GPT-2, ELMo）的嵌入空间高度各向异性：大部分嵌入向量集中在高维空间的一个窄锥（Narrow Cone）中。</p>
+
+<!-- SVG 4: 各向异性图示 -->
+<div class="svg-container">
+  <svg width="660" height="340" viewBox="0 0 660 340" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="650" height="330" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="330" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">嵌入空间的各向异性 (Anisotropy)</text>
+
+    <!-- 左图：各向同性（理想） -->
+    <rect x="30" y="50" width="280" height="260" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
+    <text x="170" y="72" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">各向同性（理想情况）</text>
+
+    <!-- 圆 -->
+    <circle cx="170" cy="190" r="90" fill="none" stroke="#27AE60" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <!-- 均匀分布的点 -->
+    <circle cx="260" cy="190" r="4" fill="#27AE60"/>
+    <circle cx="245" cy="140" r="4" fill="#27AE60"/>
+    <circle cx="210" cy="110" r="4" fill="#27AE60"/>
+    <circle cx="170" cy="100" r="4" fill="#27AE60"/>
+    <circle cx="130" cy="110" r="4" fill="#27AE60"/>
+    <circle cx="95" cy="140" r="4" fill="#27AE60"/>
+    <circle cx="80" cy="190" r="4" fill="#27AE60"/>
+    <circle cx="95" cy="240" r="4" fill="#27AE60"/>
+    <circle cx="130" cy="270" r="4" fill="#27AE60"/>
+    <circle cx="170" cy="280" r="4" fill="#27AE60"/>
+    <circle cx="210" cy="270" r="4" fill="#27AE60"/>
+    <circle cx="245" cy="240" r="4" fill="#27AE60"/>
+    <circle cx="230" cy="160" r="3" fill="#27AE60"/>
+    <circle cx="140" cy="135" r="3" fill="#27AE60"/>
+    <circle cx="120" cy="225" r="3" fill="#27AE60"/>
+    <circle cx="200" cy="255" r="3" fill="#27AE60"/>
+
+    <foreignObject x="50" y="290" width="240" height="20">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#27AE60;text-align:center;">向量均匀分布在球面上</div>
+    </foreignObject>
+
+    <!-- 右图：各向异性（实际） -->
+    <rect x="340" y="50" width="290" height="260" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
+    <text x="485" y="72" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">各向异性（实际情况）</text>
+
+    <!-- 窄锥 -->
+    <path d="M 485,280 L 430,90 L 540,90 Z" fill="#FEF3E8" fill-opacity="0.5" stroke="#E67E22" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <text x="485" y="85" text-anchor="middle" font-size="9" fill="#E67E22">窄锥</text>
+
+    <!-- 集中分布的点 -->
+    <circle cx="470" cy="130" r="4" fill="#E74C3C"/>
+    <circle cx="490" cy="140" r="4" fill="#E74C3C"/>
+    <circle cx="480" cy="120" r="4" fill="#E74C3C"/>
+    <circle cx="460" cy="145" r="4" fill="#E74C3C"/>
+    <circle cx="500" cy="135" r="4" fill="#E74C3C"/>
+    <circle cx="475" cy="155" r="4" fill="#E74C3C"/>
+    <circle cx="495" cy="150" r="4" fill="#E74C3C"/>
+    <circle cx="465" cy="160" r="4" fill="#E74C3C"/>
+    <circle cx="505" cy="155" r="4" fill="#E74C3C"/>
+    <circle cx="485" cy="170" r="4" fill="#E74C3C"/>
+    <circle cx="470" cy="175" r="4" fill="#E74C3C"/>
+    <circle cx="500" cy="165" r="4" fill="#E74C3C"/>
+    <circle cx="488" cy="185" r="3" fill="#E74C3C"/>
+    <circle cx="478" cy="190" r="3" fill="#E74C3C"/>
+    <circle cx="498" cy="180" r="3" fill="#E74C3C"/>
+    <circle cx="462" cy="195" r="3" fill="#E74C3C"/>
+
+    <!-- 原点 -->
+    <circle cx="485" cy="280" r="3" fill="#2C3E50"/>
+    <text x="498" y="285" font-size="9" fill="#2C3E50">原点</text>
+
+    <foreignObject x="360" y="290" width="255" height="20">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#E67E22;text-align:center;">向量集中在窄锥中，$\mathbb{E}[\cos\theta] \gg 0$</div>
+    </foreignObject>
+  </svg>
+</div>
+<div class="svg-caption">图 7.7.4 — 各向异性问题：理想的嵌入应均匀利用空间（左），但实际嵌入集中在窄锥中（右）</div>
+
+<div class="math-block theorem">
+  <div class="block-title">观察 7.7.2（各向异性的后果）</div>
+  <p>各向异性导致以下问题：</p>
+  <ol>
+    <li><strong>表达能力浪费</strong>：$d$ 维空间的大部分方向未被利用，有效维度远小于 $d$</li>
+    <li><strong>余弦相似度失真</strong>：所有词对的相似度都偏高，难以区分真正相似与不相似的词</li>
+    <li><strong>频率偏差</strong>：高频词和低频词的嵌入往往位于不同的子空间中</li>
+  </ol>
+  <p>解决方法包括：后处理白化（Whitening）、各向同性正则化、或使用基于对比学习的训练目标（如 SimCSE）。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 7.7.2（白化变换）</div>
+  <p>设嵌入矩阵为 $E \in \mathbb{R}^{|\mathcal{V}| \times d}$，协方差矩阵为 $\Sigma = E^T E / |\mathcal{V}|$。白化变换 $W = \Sigma^{-1/2}$ 将嵌入变换为 $\tilde{E} = EW$，使得 $\tilde{E}$ 的协方差矩阵为单位矩阵，从而消除各向异性。</p>
+</div>
+
+<!-- ========== 6. 练习 ========== -->
+<h2 id="exercises">练习</h2>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 7.7.1 <span class="badge basic">基础</span></div>
+  <p>设 $\phi(\text{King}) = (3, 5, 2)$，$\phi(\text{Man}) = (2, 3, 1)$，$\phi(\text{Woman}) = (2, 4, 3)$。计算 $\phi(\text{King}) - \phi(\text{Man}) + \phi(\text{Woman})$，并说明结果应当近似哪个词。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 7.7.2 <span class="badge advanced">进阶</span></div>
+  <p>给定嵌入向量集 $\{\phi(w_i)\}_{i=1}^N \subset \mathbb{R}^d$，定义各向异性度为 $\alpha = \mathbb{E}_{i \neq j}[\cos(\phi(w_i), \phi(w_j))]$。证明：如果所有嵌入向量相同，则 $\alpha = 1$；如果嵌入是均匀分布在单位球面上的，当 $d \to \infty$ 时 $\alpha \to 0$。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 7.7.3 <span class="badge advanced">进阶</span></div>
+  <p>解释为什么概念子空间 $V_C$ 的提取方法（对差向量做 PCA）等价于寻找一个线性分类器的法向量。提示：考虑 Fisher 线性判别分析。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 7.7.4 <span class="badge challenge">挑战</span></div>
+  <p>设 $\mathcal{M} \subset \mathbb{R}^d$ 是一个 $m$ 维光滑嵌入流形。证明在每个点 $p \in \mathcal{M}$ 处，切空间 $T_p\mathcal{M}$ 是 $\mathbb{R}^d$ 的 $m$ 维线性子空间，因此对应 Grassmann 流形 $\mathrm{Gr}(m, d)$ 上的一个点。这给出了一个映射 $\mathcal{M} \to \mathrm{Gr}(m, d)$，称为 Gauss 映射。</p>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="05_transformer_geometry.html">&larr; 7.6 Transformer 的几何理解</a>
+  <a href="07_compression_quantization.html">7.8 模型压缩的代数视角 &rarr;</a>
+</div>
+
+</div>
+</body>
+</html>

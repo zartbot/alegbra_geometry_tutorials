@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0.4 数学归纳法与集合逻辑 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <!-- 面包屑导航 -->
+  <div class="breadcrumb">
+    <a href="../index.html">首页</a> <span>/</span>
+    <a href="../index.html#chapters">阶段 0</a> <span>/</span>
+    0.4 数学归纳法与集合逻辑
+  </div>
+
+  <h1>0.4 数学归纳法与集合逻辑</h1>
+
+  <!-- 目录 -->
+  <div class="toc">
+    <h4>本章目录</h4>
+    <ol></ol>
+  </div>
+
+  <!-- 前置知识 -->
+  <div class="prerequisites">
+    <strong>前置知识：</strong>无。本章内容相对独立，是后续所有证明和抽象理论的基础工具。
+  </div>
+
+  <main>
+
+    <!-- ==================== Part I: 数学归纳法 ==================== -->
+    <h2 id="mathematical-induction">数学归纳法</h2>
+
+    <p>
+      数学归纳法（Mathematical Induction）是证明关于自然数命题的最强大工具。
+      它的思想极其简洁：如果一个命题对"第一个"成立，并且"每次成立都能推出下一个也成立"，
+      那么它就对所有自然数成立。
+    </p>
+
+    <div class="math-block definition">
+      <div class="block-title">定义 0.4.1（数学归纳法）</div>
+      <p>
+        设 $P(n)$ 是关于自然数 $n$ 的命题。如果满足以下两个条件：
+      </p>
+      <ol>
+        <li><strong>基础步</strong>（Base Case）：$P(1)$ 为真（或 $P(n_0)$ 对某个起始值 $n_0$ 为真）。</li>
+        <li><strong>归纳步</strong>（Inductive Step）：对任意 $k \ge 1$，$P(k) \implies P(k+1)$。</li>
+      </ol>
+      <p>
+        则 $P(n)$ 对所有 $n \ge 1$（或 $n \ge n_0$）成立。
+      </p>
+      <p>
+        在归纳步中，假设 $P(k)$ 成立被称为<strong>归纳假设</strong>（Inductive Hypothesis）。
+      </p>
+    </div>
+
+    <p>
+      <strong>直觉解释：</strong>数学归纳法就像推多米诺骨牌——只需要保证两件事：
+      第一块骨牌被推倒（基础步），每一块倒下的骨牌都能推倒下一块（归纳步）。
+      那么所有的骨牌都会倒下。
+    </p>
+
+    <!-- SVG 1: 多米诺骨牌示意图 -->
+    <div class="svg-container">
+      <svg viewBox="0 0 620 240" xmlns="http://www.w3.org/2000/svg" style="max-width:600px;">
+        <defs>
+          <marker id="arrowDom" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L8,3 L0,6" fill="#4A90D9"/>
+          </marker>
+        </defs>
+
+        <!-- 地面线 -->
+        <line x1="20" y1="180" x2="600" y2="180" stroke="#95A5A6" stroke-width="1.5"/>
+
+        <!-- 手指推 -->
+        <path d="M30,60 Q40,70 50,78" fill="none" stroke="#E74C3C" stroke-width="2.5" marker-end="url(#arrowDom)"/>
+        <text x="15" y="55" font-size="12" fill="#E74C3C" font-weight="700">推!</text>
+
+        <!-- 第一块（倾斜中，被推倒） -->
+        <rect x="55" y="75" width="18" height="100" rx="3" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2" transform="rotate(20, 64, 175)"/>
+        <foreignObject x="47" y="190" width="40" height="25">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#4A90D9;font-weight:700;">$P(1)$</div>
+        </foreignObject>
+
+        <!-- 第二块（开始倾斜） -->
+        <rect x="125" y="78" width="18" height="100" rx="3" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2" transform="rotate(12, 134, 178)"/>
+        <foreignObject x="117" y="190" width="40" height="25">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#4A90D9;">$P(2)$</div>
+        </foreignObject>
+
+        <!-- 第三块（微微倾斜） -->
+        <rect x="195" y="78" width="18" height="100" rx="3" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2" transform="rotate(5, 204, 178)"/>
+        <foreignObject x="187" y="190" width="40" height="25">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#4A90D9;">$P(3)$</div>
+        </foreignObject>
+
+        <!-- 第四块（竖直） -->
+        <rect x="265" y="78" width="18" height="100" rx="3" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+        <foreignObject x="257" y="190" width="40" height="25">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#4A90D9;">$P(4)$</div>
+        </foreignObject>
+
+        <!-- 省略号 -->
+        <text x="330" y="140" font-size="24" fill="#95A5A6">...</text>
+
+        <!-- P(k) -->
+        <rect x="380" y="78" width="18" height="100" rx="3" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
+        <foreignObject x="367" y="190" width="50" height="25">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#E67E22;font-weight:700;">$P(k)$</div>
+        </foreignObject>
+
+        <!-- 推力箭头 -->
+        <path d="M400,120 Q420,115 430,118" fill="none" stroke="#E67E22" stroke-width="2" marker-end="url(#arrowDom)"/>
+
+        <!-- P(k+1) -->
+        <rect x="440" y="78" width="18" height="100" rx="3" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
+        <foreignObject x="420" y="190" width="60" height="25">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#27AE60;font-weight:700;">$P(k\!+\!1)$</div>
+        </foreignObject>
+
+        <!-- 更多 -->
+        <text x="500" y="140" font-size="24" fill="#95A5A6">...</text>
+        <rect x="550" y="78" width="18" height="100" rx="3" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+
+        <!-- 标注 -->
+        <rect x="80" y="220" width="180" height="20" rx="4" fill="#E8F0FE"/>
+        <text x="170" y="235" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="600">基础步: 推倒第一块</text>
+
+        <rect x="350" y="220" width="200" height="20" rx="4" fill="#FEF3E8"/>
+        <text x="450" y="235" text-anchor="middle" font-size="11" fill="#E67E22" font-weight="600">归纳步: P(k) → P(k+1)</text>
+      </svg>
+    </div>
+    <p class="svg-caption">图 0.4.1：数学归纳法的多米诺骨牌直觉——基础步推倒第一块，归纳步保证链式传递</p>
+
+    <div class="math-block example">
+      <div class="block-title">例 0.4.1</div>
+      <p>证明：对所有 $n \ge 1$，$1 + 2 + 3 + \cdots + n = \frac{n(n+1)}{2}$。</p>
+      <p><strong>证明：</strong></p>
+      <p><em>基础步：</em>$n = 1$ 时，左边 $= 1$，右边 $= \frac{1 \times 2}{2} = 1$。成立。$\checkmark$</p>
+      <p><em>归纳步：</em>假设对 $n = k$ 成立，即 $1 + 2 + \cdots + k = \frac{k(k+1)}{2}$。
+        则对 $n = k + 1$：</p>
+      $$1 + 2 + \cdots + k + (k+1) = \frac{k(k+1)}{2} + (k+1) = \frac{k(k+1) + 2(k+1)}{2} = \frac{(k+1)(k+2)}{2}$$
+      <p>这正是 $n = k+1$ 时公式的形式。归纳步成立。$\checkmark$</p>
+      <p>由数学归纳法，命题对所有 $n \ge 1$ 成立。$\square$</p>
+    </div>
+
+    <!-- ==================== 2. 强归纳法 ==================== -->
+    <h2 id="strong-induction">强归纳法</h2>
+
+    <div class="math-block definition">
+      <div class="block-title">定义 0.4.2（强归纳法 / 完全归纳法）</div>
+      <p>
+        <strong>强归纳法</strong>（Strong Induction / Complete Induction）
+        与普通归纳法的区别在于归纳假设更强：
+      </p>
+      <ol>
+        <li><strong>基础步：</strong>$P(1)$ 为真。</li>
+        <li><strong>归纳步：</strong>对任意 $k \ge 1$，若 $P(1), P(2), \ldots, P(k)$ <strong>全部</strong>为真，则 $P(k+1)$ 为真。</li>
+      </ol>
+      <p>
+        即在证明 $P(k+1)$ 时，可以使用 $P(1)$ 到 $P(k)$ 的<strong>所有</strong>结论，
+        而不仅仅是 $P(k)$。
+      </p>
+    </div>
+
+    <p>
+      <strong>直觉：</strong>强归纳法相当于说：如果每一块多米诺骨牌在它<strong>前面所有骨牌都倒下</strong>时
+      一定会倒下（而不仅仅是"前一块倒下时"），那么所有骨牌都会倒下。
+      强归纳法与普通归纳法在逻辑上是等价的，但在某些问题中更方便使用。
+    </p>
+
+    <div class="math-block example">
+      <div class="block-title">例 0.4.2</div>
+      <p>证明：每个大于 1 的自然数都可以写成素数的乘积。</p>
+      <p><strong>证明（使用强归纳法）：</strong></p>
+      <p><em>基础步：</em>$n = 2$ 是素数，它本身就是"一个素数的乘积"。$\checkmark$</p>
+      <p><em>归纳步：</em>设对所有 $2 \le m \le k$，$m$ 都可以写成素数乘积。考虑 $k + 1$：</p>
+      <ul>
+        <li>若 $k + 1$ 是素数，则它本身就是素数乘积。</li>
+        <li>若 $k + 1$ 不是素数，则 $k + 1 = a \cdot b$，其中 $2 \le a, b \le k$。
+          由归纳假设，$a$ 和 $b$ 各自可以写成素数乘积，因此 $k + 1 = a \cdot b$ 也可以。</li>
+      </ul>
+      <p>由强归纳法，命题对所有 $n \ge 2$ 成立。$\square$</p>
+    </div>
+
+    <div class="math-block exercise">
+      <div class="block-title">练习 0.4.1</div>
+      <p>用数学归纳法证明：对所有 $n \ge 1$，$1^2 + 2^2 + \cdots + n^2 = \frac{n(n+1)(2n+1)}{6}$。</p>
+      <details>
+        <summary>展开提示</summary>
+        <div>
+          <p>基础步 $n=1$：$1 = \frac{1 \cdot 2 \cdot 3}{6} = 1$。$\checkmark$</p>
+          <p>归纳步：假设公式对 $k$ 成立。对 $k+1$：</p>
+          $$\sum_{i=1}^{k+1} i^2 = \frac{k(k+1)(2k+1)}{6} + (k+1)^2 = \frac{(k+1)[k(2k+1) + 6(k+1)]}{6} = \frac{(k+1)(k+2)(2k+3)}{6}$$
+        </div>
+      </details>
+    </div>
+
+    <div class="math-block exercise">
+      <div class="block-title">练习 0.4.2</div>
+      <p>用强归纳法证明：任何面额 $\ge 8$ 的邮资都可以用 3 分和 5 分邮票拼出。</p>
+      <details>
+        <summary>展开提示</summary>
+        <div>
+          <p>基础步：$8 = 3 + 5$，$9 = 3+3+3$，$10 = 5+5$。</p>
+          <p>归纳步：设对所有 $8 \le m \le k$（$k \ge 10$）都成立。则 $k+1 = (k-2) + 3$。
+            由 $k - 2 \ge 8$，归纳假设保证 $k-2$ 可以拼出，加上一张 3 分即可。</p>
+        </div>
+      </details>
+    </div>
+
+    <!-- ==================== Part II: 命题逻辑 ==================== -->
+    <h2 id="propositional-logic">命题逻辑</h2>
+
+    <p>
+      命题逻辑（Propositional Logic）是数学推理的语言。在学习高等数学之前，
+      我们必须清楚逻辑联结词和推理规则。
+    </p>
+
+    <div class="math-block definition">
+      <div class="block-title">定义 0.4.3（命题与逻辑联结词）</div>
+      <p>
+        <strong>命题</strong>（Proposition）是一个可以判断真假的陈述句。
+        设 $P$、$Q$ 是命题，基本<strong>逻辑联结词</strong>（Logical Connectives）为：
+      </p>
+      <table>
+        <tr><th>联结词</th><th>符号</th><th>读法</th><th>含义</th></tr>
+        <tr><td>非（Negation）</td><td>$\neg P$</td><td>"非 $P$"</td><td>$P$ 为假时为真</td></tr>
+        <tr><td>与（Conjunction）</td><td>$P \land Q$</td><td>"$P$ 且 $Q$"</td><td>两者都真时为真</td></tr>
+        <tr><td>或（Disjunction）</td><td>$P \lor Q$</td><td>"$P$ 或 $Q$"</td><td>至少一个为真时为真</td></tr>
+        <tr><td>蕴含（Implication）</td><td>$P \Rightarrow Q$</td><td>"若 $P$ 则 $Q$"</td><td>$P$ 真 $Q$ 假时为假，其余为真</td></tr>
+        <tr><td>等价（Equivalence）</td><td>$P \Leftrightarrow Q$</td><td>"$P$ 当且仅当 $Q$"</td><td>$P$ 和 $Q$ 同真同假时为真</td></tr>
+      </table>
+    </div>
+
+    <p>
+      <strong>蕴含的真值表需要特别注意：</strong>"若 $P$ 则 $Q$" 在 $P$ 为假时<strong>总是为真</strong>。
+      这看起来反直觉，但它是数学中唯一合理的约定。例如"若 $1 = 2$，则月球是方的"在数学上是<strong>真命题</strong>——
+      因为前提本身就是假的。
+    </p>
+
+    <!-- SVG 2: 逻辑关系图 -->
+    <div class="svg-container">
+      <svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg" style="max-width:580px;">
+        <defs>
+          <marker id="arrowLog" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L8,3 L0,6" fill="#4A90D9"/>
+          </marker>
+        </defs>
+
+        <!-- 蕴含的真值表 -->
+        <text x="160" y="25" text-anchor="middle" font-size="15" font-weight="700" fill="#2C3E50">蕴含 $P \Rightarrow Q$ 的真值表</text>
+
+        <rect x="60" y="40" width="200" height="180" rx="0" fill="none" stroke="#E8ECF1" stroke-width="1"/>
+        <!-- 表头 -->
+        <rect x="60" y="40" width="70" height="35" fill="#E8F0FE" stroke="#E8ECF1"/>
+        <foreignObject x="60" y="42" width="70" height="35">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;line-height:35px;font-weight:600;">$P$</div>
+        </foreignObject>
+        <rect x="130" y="40" width="70" height="35" fill="#E8F0FE" stroke="#E8ECF1"/>
+        <foreignObject x="130" y="42" width="70" height="35">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;line-height:35px;font-weight:600;">$Q$</div>
+        </foreignObject>
+        <rect x="200" y="40" width="60" height="35" fill="#FEF3E8" stroke="#E8ECF1"/>
+        <foreignObject x="200" y="42" width="60" height="35">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;line-height:35px;font-weight:700;">$P \!\Rightarrow\! Q$</div>
+        </foreignObject>
+
+        <!-- 行1: T T -> T -->
+        <rect x="60" y="75" width="70" height="35" fill="none" stroke="#E8ECF1"/>
+        <text x="95" y="98" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="600">T</text>
+        <rect x="130" y="75" width="70" height="35" fill="none" stroke="#E8ECF1"/>
+        <text x="165" y="98" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="600">T</text>
+        <rect x="200" y="75" width="60" height="35" fill="none" stroke="#E8ECF1"/>
+        <text x="230" y="98" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="700">T</text>
+
+        <!-- 行2: T F -> F（唯一为假的情况！） -->
+        <rect x="60" y="110" width="70" height="35" fill="#FDE8E8" stroke="#E8ECF1"/>
+        <text x="95" y="133" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="600">T</text>
+        <rect x="130" y="110" width="70" height="35" fill="#FDE8E8" stroke="#E8ECF1"/>
+        <text x="165" y="133" text-anchor="middle" font-size="14" fill="#E74C3C" font-weight="600">F</text>
+        <rect x="200" y="110" width="60" height="35" fill="#FDE8E8" stroke="#E8ECF1"/>
+        <text x="230" y="133" text-anchor="middle" font-size="14" fill="#E74C3C" font-weight="700">F</text>
+
+        <!-- 行3: F T -> T -->
+        <rect x="60" y="145" width="70" height="35" fill="none" stroke="#E8ECF1"/>
+        <text x="95" y="168" text-anchor="middle" font-size="14" fill="#E74C3C" font-weight="600">F</text>
+        <rect x="130" y="145" width="70" height="35" fill="none" stroke="#E8ECF1"/>
+        <text x="165" y="168" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="600">T</text>
+        <rect x="200" y="145" width="60" height="35" fill="none" stroke="#E8ECF1"/>
+        <text x="230" y="168" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="700">T</text>
+
+        <!-- 行4: F F -> T -->
+        <rect x="60" y="180" width="70" height="35" fill="none" stroke="#E8ECF1"/>
+        <text x="95" y="203" text-anchor="middle" font-size="14" fill="#E74C3C" font-weight="600">F</text>
+        <rect x="130" y="180" width="70" height="35" fill="none" stroke="#E8ECF1"/>
+        <text x="165" y="203" text-anchor="middle" font-size="14" fill="#E74C3C" font-weight="600">F</text>
+        <rect x="200" y="180" width="60" height="35" fill="none" stroke="#E8ECF1"/>
+        <text x="230" y="203" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="700">T</text>
+
+        <!-- 标注 -->
+        <line x1="265" y1="127" x2="320" y2="127" stroke="#E74C3C" stroke-width="1.5" marker-end="url(#arrowLog)"/>
+        <text x="330" y="132" font-size="12" fill="#E74C3C" font-weight="600">唯一为假的情况!</text>
+
+        <!-- 右侧: 条件关系图 -->
+        <text x="470" y="25" text-anchor="middle" font-size="15" font-weight="700" fill="#2C3E50">条件关系</text>
+
+        <rect x="400" y="55" width="140" height="40" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+        <foreignObject x="400" y="58" width="140" height="38">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;line-height:38px;">$P \Rightarrow Q$ 原命题</div>
+        </foreignObject>
+
+        <rect x="400" y="115" width="140" height="40" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+        <foreignObject x="400" y="118" width="140" height="38">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;line-height:38px;">$Q \Rightarrow P$ 逆命题</div>
+        </foreignObject>
+
+        <rect x="400" y="175" width="140" height="40" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+        <foreignObject x="400" y="178" width="140" height="38">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;line-height:38px;">$\neg Q \Rightarrow \neg P$ 逆否</div>
+        </foreignObject>
+
+        <rect x="400" y="235" width="140" height="40" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+        <foreignObject x="400" y="238" width="140" height="38">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;line-height:38px;">$\neg P \Rightarrow \neg Q$ 否命题</div>
+        </foreignObject>
+
+        <!-- 等价标记 -->
+        <text x="555" y="90" font-size="18" fill="#4A90D9" font-weight="700">&#x21D4;</text>
+        <line x1="550" y1="80" x2="550" y2="200" stroke="#4A90D9" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <text x="565" y="145" font-size="11" fill="#4A90D9">等价</text>
+
+        <text x="555" y="228" font-size="18" fill="#E67E22" font-weight="700">&#x21D4;</text>
+        <line x1="550" y1="140" x2="550" y2="260" stroke="#E67E22" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <text x="565" y="240" font-size="11" fill="#E67E22">等价</text>
+      </svg>
+    </div>
+    <p class="svg-caption">图 0.4.2：蕴含的真值表与四种命题关系（原命题与逆否命题等价）</p>
+
+    <!-- ==================== 3. 充分条件与必要条件 ==================== -->
+    <h2 id="conditions">充分条件、必要条件与充要条件</h2>
+
+    <div class="math-block definition">
+      <div class="block-title">定义 0.4.4（充分/必要/充要条件）</div>
+      <p>设 $P$ 和 $Q$ 是命题：</p>
+      <ul>
+        <li>若 $P \Rightarrow Q$，称 $P$ 是 $Q$ 的<strong>充分条件</strong>（Sufficient Condition），
+          $Q$ 是 $P$ 的<strong>必要条件</strong>（Necessary Condition）。</li>
+        <li>若 $P \Leftrightarrow Q$（即 $P \Rightarrow Q$ 且 $Q \Rightarrow P$），称 $P$ 是 $Q$ 的
+          <strong>充要条件</strong>（Necessary and Sufficient Condition），也称 $P$ 与 $Q$ 等价。</li>
+      </ul>
+    </div>
+
+    <div class="math-block example">
+      <div class="block-title">例 0.4.3</div>
+      <p>判断以下条件关系：</p>
+      <ol>
+        <li>"$x = 2$" 是 "$x^2 = 4$" 的 <strong>充分不必要</strong>条件。
+          （$x = 2 \Rightarrow x^2 = 4$，但 $x^2 = 4 \not\Rightarrow x = 2$，因为还可能 $x = -2$。）</li>
+        <li>"$x^2 + y^2 = 0$" 是 "$x = 0$ 且 $y = 0$" 的 <strong>充要</strong>条件（在实数域中）。</li>
+        <li>"$f$ 是双射" 是 "$f$ 有反函数" 的 <strong>充要</strong>条件。</li>
+      </ol>
+    </div>
+
+    <div class="math-block theorem">
+      <div class="block-title">定理 0.4.1（逆否命题等价）</div>
+      <p>命题 $P \Rightarrow Q$ 与其逆否命题 $\neg Q \Rightarrow \neg P$ 等价。</p>
+      <p>这在证明中非常有用：当直接证明 $P \Rightarrow Q$ 困难时，可以改为证明其逆否命题。</p>
+    </div>
+
+    <div class="side-note dl-link">
+      逻辑门（AND、OR、NOT）是早期人工智能和神经网络的历史起源。
+      1943 年 McCulloch 和 Pitts 提出的人工神经元模型就是为了实现逻辑运算。
+      Minsky 和 Papert 在 1969 年证明了单层感知器无法实现 XOR 逻辑门，
+      直接导致了第一次"AI 寒冬"。多层网络（深度学习）正是为了突破这个限制而发展起来的。
+    </div>
+
+    <!-- ==================== Part III: 集合运算 ==================== -->
+    <h2 id="set-operations">集合运算</h2>
+
+    <p>
+      集合（Set）是数学中最基础的概念。一个集合就是满足某些条件的对象的全体。
+      集合运算是构建新数学对象的基本手段。
+    </p>
+
+    <div class="math-block definition">
+      <div class="block-title">定义 0.4.5（集合运算）</div>
+      <p>设 $A$ 和 $B$ 是全集 $U$ 的子集：</p>
+      <ul>
+        <li><strong>并集</strong>（Union）：$A \cup B = \{x \mid x \in A \;\text{或}\; x \in B\}$</li>
+        <li><strong>交集</strong>（Intersection）：$A \cap B = \{x \mid x \in A \;\text{且}\; x \in B\}$</li>
+        <li><strong>补集</strong>（Complement）：$A^c = \overline{A} = \{x \in U \mid x \notin A\}$</li>
+        <li><strong>差集</strong>（Difference）：$A \setminus B = \{x \mid x \in A \;\text{且}\; x \notin B\} = A \cap B^c$</li>
+        <li><strong>对称差</strong>（Symmetric Difference）：$A \triangle B = (A \setminus B) \cup (B \setminus A)$</li>
+      </ul>
+    </div>
+
+    <!-- SVG 3: Venn 图 -->
+    <div class="svg-container">
+      <svg viewBox="0 0 680 360" xmlns="http://www.w3.org/2000/svg" style="max-width:660px;">
+        <!-- === 并集 A ∪ B === -->
+        <text x="110" y="25" text-anchor="middle" font-size="14" font-weight="700" fill="#4A90D9">$A \cup B$（并集）</text>
+        <!-- 填充整个区域 -->
+        <circle cx="85" cy="120" r="55" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+        <circle cx="135" cy="120" r="55" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+        <text x="65" y="125" text-anchor="middle" font-size="14" fill="#2C3E50">A</text>
+        <text x="155" y="125" text-anchor="middle" font-size="14" fill="#2C3E50">B</text>
+
+        <!-- === 交集 A ∩ B === -->
+        <text x="340" y="25" text-anchor="middle" font-size="14" font-weight="700" fill="#E67E22">$A \cap B$（交集）</text>
+        <circle cx="315" cy="120" r="55" fill="none" stroke="#95A5A6" stroke-width="1.5"/>
+        <circle cx="365" cy="120" r="55" fill="none" stroke="#95A5A6" stroke-width="1.5"/>
+        <!-- 用 clipPath 模拟交集区域着色 -->
+        <defs>
+          <clipPath id="clipB1">
+            <circle cx="365" cy="120" r="55"/>
+          </clipPath>
+        </defs>
+        <circle cx="315" cy="120" r="55" fill="#FEF3E8" clip-path="url(#clipB1)"/>
+        <text x="295" y="125" text-anchor="middle" font-size="14" fill="#2C3E50">A</text>
+        <text x="385" y="125" text-anchor="middle" font-size="14" fill="#2C3E50">B</text>
+
+        <!-- === 补集 A^c === -->
+        <text x="570" y="25" text-anchor="middle" font-size="14" font-weight="700" fill="#27AE60">$A^c$（补集）</text>
+        <rect x="500" y="55" width="140" height="130" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+        <circle cx="570" cy="120" r="45" fill="#FFFFFF" stroke="#95A5A6" stroke-width="1.5"/>
+        <text x="570" y="125" text-anchor="middle" font-size="14" fill="#95A5A6">A</text>
+        <text x="525" y="80" font-size="12" fill="#27AE60" font-weight="600">U</text>
+
+        <!-- === 差集 A \ B === -->
+        <text x="110" y="220" text-anchor="middle" font-size="14" font-weight="700" fill="#8E44AD">$A \setminus B$（差集）</text>
+        <defs>
+          <clipPath id="clipNotB2">
+            <rect x="20" y="230" width="200" height="130"/>
+            <!-- 需要排除 B 的区域 -->
+          </clipPath>
+          <clipPath id="clipB2">
+            <circle cx="135" cy="300" r="55"/>
+          </clipPath>
+          <mask id="maskDiff">
+            <rect x="0" y="200" width="220" height="200" fill="white"/>
+            <circle cx="135" cy="300" r="55" fill="black"/>
+          </mask>
+        </defs>
+        <circle cx="135" cy="300" r="55" fill="none" stroke="#95A5A6" stroke-width="1.5"/>
+        <circle cx="85" cy="300" r="55" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2" mask="url(#maskDiff)"/>
+        <circle cx="85" cy="300" r="55" fill="none" stroke="#8E44AD" stroke-width="2"/>
+        <text x="60" y="305" text-anchor="middle" font-size="14" fill="#2C3E50">A</text>
+        <text x="160" y="305" text-anchor="middle" font-size="14" fill="#2C3E50">B</text>
+
+        <!-- === 笛卡尔积 A × B === -->
+        <text x="430" y="220" text-anchor="middle" font-size="14" font-weight="700" fill="#E74C3C">$A \times B$（笛卡尔积）</text>
+
+        <!-- A = {1,2}, B = {a,b} -->
+        <rect x="340" y="240" width="180" height="110" rx="8" fill="#FFF9E8" stroke="#E74C3C" stroke-width="1.5"/>
+
+        <text x="370" y="265" font-size="12" fill="#2C3E50" font-weight="600">A = {1, 2}</text>
+        <text x="370" y="285" font-size="12" fill="#2C3E50" font-weight="600">B = {a, b}</text>
+
+        <text x="370" y="310" font-size="12" fill="#E74C3C">A × B = {</text>
+        <text x="390" y="328" font-size="12" fill="#E74C3C">(1,a), (1,b), (2,a), (2,b)</text>
+        <text x="370" y="345" font-size="12" fill="#E74C3C">}</text>
+      </svg>
+    </div>
+    <p class="svg-caption">图 0.4.3：集合运算的 Venn 图可视化——并集、交集、补集、差集与笛卡尔积</p>
+
+    <!-- ==================== 4. 笛卡尔积 ==================== -->
+    <h2 id="cartesian-product">笛卡尔积</h2>
+
+    <div class="math-block definition">
+      <div class="block-title">定义 0.4.6（笛卡尔积）</div>
+      <p>
+        集合 $A$ 和 $B$ 的<strong>笛卡尔积</strong>（Cartesian Product）定义为：
+      </p>
+      $$A \times B = \{(a, b) \mid a \in A,\; b \in B\}$$
+      <p>即所有有序对 $(a, b)$ 的集合，其中 $a$ 取遍 $A$，$b$ 取遍 $B$。</p>
+      <p>更一般地，$n$ 个集合的笛卡尔积：
+        $A_1 \times A_2 \times \cdots \times A_n = \{(a_1, a_2, \ldots, a_n) \mid a_i \in A_i\}$。</p>
+    </div>
+
+    <div class="math-block example">
+      <div class="block-title">例 0.4.4</div>
+      <ul>
+        <li>$\mathbb{R} \times \mathbb{R} = \mathbb{R}^2$ — 这正是平面直角坐标系中的所有点！</li>
+        <li>$\mathbb{R} \times \mathbb{R} \times \mathbb{R} = \mathbb{R}^3$ — 三维空间中的所有点。</li>
+        <li>$\{0, 1\} \times \{0, 1\} = \{(0,0), (0,1), (1,0), (1,1)\}$ — 共 4 个元素。</li>
+      </ul>
+      <p>回顾 0.1 节：函数 $f: A \to B$ 的图 $\Gamma_f$ 就是 $A \times B$ 的一个子集。</p>
+    </div>
+
+    <!-- ==================== 5. De Morgan 定律 ==================== -->
+    <h2 id="de-morgan">De Morgan 定律</h2>
+
+    <div class="math-block theorem">
+      <div class="block-title">定理 0.4.2（De Morgan 定律）</div>
+      <p>设 $A$, $B$ 是全集 $U$ 的子集，则：</p>
+      $$\overline{A \cup B} = \overline{A} \cap \overline{B}$$
+      $$\overline{A \cap B} = \overline{A} \cup \overline{B}$$
+      <p>用逻辑联结词表示：</p>
+      $$\neg(P \lor Q) \Leftrightarrow (\neg P) \land (\neg Q)$$
+      $$\neg(P \land Q) \Leftrightarrow (\neg P) \lor (\neg Q)$$
+      <p>即"非（或）= 且（非）"，"非（且）= 或（非）"。</p>
+    </div>
+
+    <details>
+      <summary>展开证明</summary>
+      <div>
+        <p>证明第一个等式：$\overline{A \cup B} = \overline{A} \cap \overline{B}$。</p>
+        <p>$x \in \overline{A \cup B}$
+          $\iff x \notin A \cup B$
+          $\iff x \notin A \;\text{且}\; x \notin B$
+          $\iff x \in \overline{A} \;\text{且}\; x \in \overline{B}$
+          $\iff x \in \overline{A} \cap \overline{B}$。$\square$</p>
+      </div>
+    </details>
+
+    <div class="side-note ag-link">
+      集合运算是理解代数几何中仿射簇运算的基础。设 $I$ 和 $J$ 是多项式环中的理想，
+      $V(I)$ 和 $V(J)$ 是对应的仿射簇（零点集），则有对偶关系：
+      $$V(I \cap J) = V(I) \cup V(J), \qquad V(I + J) = V(I) \cap V(J)$$
+      注意运算"反转"了！交集的零点集是并集，和的零点集是交集。
+      这种代数与几何之间的对偶翻译，是代数几何最深刻的主题之一。
+    </div>
+
+    <!-- ==================== 6. 量词 ==================== -->
+    <h2 id="quantifiers">量词</h2>
+
+    <div class="math-block definition">
+      <div class="block-title">定义 0.4.7（量词）</div>
+      <p>数学中有两个基本<strong>量词</strong>（Quantifiers）：</p>
+      <ul>
+        <li><strong>全称量词</strong>（Universal Quantifier）：$\forall$，读作"对所有"。
+          $\forall\, x \in A,\; P(x)$ 表示"$A$ 中的每个 $x$ 都满足 $P(x)$"。</li>
+        <li><strong>存在量词</strong>（Existential Quantifier）：$\exists$，读作"存在"。
+          $\exists\, x \in A,\; P(x)$ 表示"$A$ 中至少存在一个 $x$ 满足 $P(x)$"。</li>
+      </ul>
+      <p><strong>量词的否定：</strong></p>
+      $$\neg(\forall\, x,\; P(x)) \Leftrightarrow \exists\, x,\; \neg P(x)$$
+      $$\neg(\exists\, x,\; P(x)) \Leftrightarrow \forall\, x,\; \neg P(x)$$
+    </div>
+
+    <div class="math-block example">
+      <div class="block-title">例 0.4.5</div>
+      <p>写出以下命题的否定：</p>
+      <ol>
+        <li>"所有偶数都是合数" $\to$ "存在某个偶数不是合数"（确实！$2$ 是偶数但是素数）。</li>
+        <li>"存在实数 $x$ 使得 $x^2 < 0$" $\to$ "对所有实数 $x$，$x^2 \ge 0$"（正确！）。</li>
+        <li>"$\forall\, \varepsilon > 0,\; \exists\, N,\; \forall\, n > N,\; |a_n - L| < \varepsilon$"
+          的否定是 "$\exists\, \varepsilon > 0,\; \forall\, N,\; \exists\, n > N,\; |a_n - L| \ge \varepsilon$"。</li>
+      </ol>
+      <p>第 3 个正是"数列 $a_n$ 收敛到 $L$"的否定——即"$a_n$ 不收敛到 $L$"。</p>
+    </div>
+
+    <!-- ==================== 7. 练习 ==================== -->
+    <h2 id="exercises">练习</h2>
+
+    <div class="math-block exercise">
+      <div class="block-title">练习 0.4.3</div>
+      <p>用数学归纳法证明：$\forall\, n \ge 1$，$\sum_{k=1}^{n} k^3 = \left(\frac{n(n+1)}{2}\right)^2$。</p>
+      <details>
+        <summary>展开提示</summary>
+        <div>
+          <p>基础步 $n=1$：$1^3 = 1 = \left(\frac{1 \cdot 2}{2}\right)^2 = 1$。$\checkmark$</p>
+          <p>归纳步：假设对 $k$ 成立。则对 $k+1$：</p>
+          $$\sum_{i=1}^{k+1} i^3 = \left(\frac{k(k+1)}{2}\right)^2 + (k+1)^3$$
+          $$= (k+1)^2 \left(\frac{k^2}{4} + (k+1)\right) = (k+1)^2 \cdot \frac{k^2 + 4k + 4}{4} = (k+1)^2 \cdot \frac{(k+2)^2}{4}$$
+          $$= \left(\frac{(k+1)(k+2)}{2}\right)^2$$
+        </div>
+      </details>
+    </div>
+
+    <div class="math-block exercise">
+      <div class="block-title">练习 0.4.4</div>
+      <p>设 $A$, $B$, $C$ 是集合。证明分配律：</p>
+      <ol>
+        <li>$A \cap (B \cup C) = (A \cap B) \cup (A \cap C)$</li>
+        <li>$A \cup (B \cap C) = (A \cup B) \cap (A \cup C)$</li>
+      </ol>
+      <details>
+        <summary>展开提示</summary>
+        <div>
+          <p>1. $x \in A \cap (B \cup C)$
+            $\iff x \in A \;\text{且}\; (x \in B \;\text{或}\; x \in C)$
+            $\iff (x \in A \;\text{且}\; x \in B) \;\text{或}\; (x \in A \;\text{且}\; x \in C)$
+            $\iff x \in (A \cap B) \cup (A \cap C)$。</p>
+          <p>第二步使用了逻辑中的分配律：$P \land (Q \lor R) \Leftrightarrow (P \land Q) \lor (P \land R)$。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="math-block exercise">
+      <div class="block-title">练习 0.4.5</div>
+      <p>判断以下各对条件之间的关系（充分/必要/充要/既不充分也不必要）：</p>
+      <ol>
+        <li>$P$："$x > 2$"，$Q$："$x^2 > 4$"</li>
+        <li>$P$："$ab = 0$"，$Q$："$a = 0$"</li>
+        <li>$P$："$f$ 是单射且满射"，$Q$："$f$ 存在反函数"</li>
+      </ol>
+      <details>
+        <summary>展开提示</summary>
+        <div>
+          <p>1. $P \Rightarrow Q$（充分），但 $Q \not\Rightarrow P$（$x=-3$ 满足 $Q$ 不满足 $P$）。$P$ 是 $Q$ 的充分不必要条件。</p>
+          <p>2. $Q \Rightarrow P$（必要），但 $P \not\Rightarrow Q$（$b=0, a=1$ 满足 $P$ 不满足 $Q$）。$P$ 是 $Q$ 的必要不充分条件。</p>
+          <p>3. $P \Leftrightarrow Q$。充要条件（定理 0.1.2）。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="math-block exercise">
+      <div class="block-title">练习 0.4.6</div>
+      <p>写出以下命题的否定，并判断原命题和否定命题的真假：</p>
+      <ol>
+        <li>"对所有素数 $p$，$p$ 是奇数。"</li>
+        <li>"存在无理数 $x, y$，使得 $x^y$ 是有理数。"</li>
+      </ol>
+      <details>
+        <summary>展开提示</summary>
+        <div>
+          <p>1. 否定："存在某个素数 $p$，$p$ 是偶数。"原命题为假（$p = 2$），否定为真。</p>
+          <p>2. 否定："对所有无理数 $x, y$，$x^y$ 都是无理数。"
+            原命题为真（经典例子：取 $x = \sqrt{2}^{\sqrt{2}}$，$y = \sqrt{2}$），否定为假。</p>
+        </div>
+      </details>
+    </div>
+
+    <!-- ==================== 总结 ==================== -->
+    <h2 id="summary">本章小结</h2>
+
+    <table>
+      <tr><th>概念</th><th>核心内容</th><th>作用</th></tr>
+      <tr>
+        <td>数学归纳法</td>
+        <td>基础步 + 归纳步</td>
+        <td>证明关于所有自然数的命题</td>
+      </tr>
+      <tr>
+        <td>强归纳法</td>
+        <td>可使用 $P(1), \ldots, P(k)$ 全部</td>
+        <td>某些问题中更方便</td>
+      </tr>
+      <tr>
+        <td>逻辑联结词</td>
+        <td>$\neg, \land, \lor, \Rightarrow, \Leftrightarrow$</td>
+        <td>精确表达数学命题</td>
+      </tr>
+      <tr>
+        <td>条件关系</td>
+        <td>充分、必要、充要</td>
+        <td>理清定理的逻辑结构</td>
+      </tr>
+      <tr>
+        <td>集合运算</td>
+        <td>$\cup, \cap, {}^c, \setminus, \times$</td>
+        <td>构建和操作数学对象</td>
+      </tr>
+      <tr>
+        <td>De Morgan 定律</td>
+        <td>$\overline{A \cup B} = \overline{A} \cap \overline{B}$</td>
+        <td>否定的分配</td>
+      </tr>
+      <tr>
+        <td>量词</td>
+        <td>$\forall$（全称），$\exists$（存在）</td>
+        <td>精确表达"所有"和"存在"</td>
+      </tr>
+    </table>
+
+    <p>
+      本章介绍的工具——归纳法、逻辑和集合——是整个数学大厦的"基础设施"。
+      它们本身并不涉及具体的数学对象（函数、多项式、曲线等），
+      而是提供了<strong>思考和证明</strong>的框架。从下一阶段开始，
+      我们将在这个框架上构建线性代数、微积分和抽象代数的理论。
+    </p>
+
+  </main>
+
+  <!-- 章节导航 -->
+  <div class="chapter-nav">
+    <a href="02_analytic_geometry.html">← 上一章</a>
+    <a href="../stage1/00_vectors_matrices.html">下一章 →</a>
+  </div>
+
+</div>
+</body>
+</html>

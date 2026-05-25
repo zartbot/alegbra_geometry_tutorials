@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>坐标环 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段5</a><span>›</span>坐标环
+</div>
+
+<h1>5.2 坐标环</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong><a href="00_affine_varieties.html">5.1 仿射簇与 Zariski 拓扑</a>，<a href="../stage4/00_prime_maximal_ideals.html">4.1 素理想与极大理想</a>。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol>
+  <li><a href="#vanishing-ideal">消灭理想</a></li>
+  <li><a href="#coordinate-ring">坐标环的定义</a></li>
+  <li><a href="#regular-functions">正则函数</a></li>
+  <li><a href="#properties">坐标环的性质决定几何</a></li>
+  <li><a href="#anti-equivalence">代数-几何反等价</a></li>
+  <li><a href="#function-field">函数域</a></li>
+  <li><a href="#exercises">练习</a></li>
+</ol></div>
+
+<main>
+
+<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
+  <strong>从几何到代数的桥梁。</strong>上一节我们学习了如何从多项式方程（代数）得到几何对象（仿射簇）。本节我们走反方向：从几何对象出发，构造它的<strong>坐标环</strong>（Coordinate Ring）——一个完全编码了簇的几何信息的代数结构。
+</p>
+
+<!-- ========== 1. 消灭理想 ========== -->
+<h2 id="vanishing-ideal">消灭理想</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 5.2.1（消灭理想）</div>
+  <p>设 $V \subseteq \mathbb{A}^n$ 是一个子集。$V$ 的<strong>消灭理想</strong>（Vanishing Ideal / Ideal of $V$）定义为</p>
+  $$I(V) = \{f \in k[x_1, \ldots, x_n] \mid f(a) = 0, \; \forall a \in V\}$$
+  <p>即在 $V$ 上恒为零的所有多项式组成的理想。</p>
+</div>
+
+<p>$V$ 和 $I$ 是两个反变的运算：$V$ 把理想变成几何集合，$I$ 把几何集合变回理想。它们之间的精确关系就是 Hilbert 零点定理（将在 5.3 详述）。</p>
+
+<div class="math-block example">
+  <div class="block-title">例 5.2.2</div>
+  <ul>
+    <li>$I(\{(0,0)\}) = (x, y) \subseteq k[x,y]$，即原点处的极大理想。</li>
+    <li>$I(V(y - x^2)) = (y - x^2)$，因为 $y - x^2$ 是不可约多项式。</li>
+    <li>$I(\mathbb{A}^n) = (0)$。</li>
+    <li>$I(\emptyset) = k[x_1, \ldots, x_n]$（约定整个多项式环）。</li>
+  </ul>
+</div>
+
+<!-- ========== 2. 坐标环 ========== -->
+<h2 id="coordinate-ring">坐标环的定义</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 5.2.3（坐标环）</div>
+  <p>设 $V \subseteq \mathbb{A}^n$ 是仿射代数集。$V$ 的<strong>坐标环</strong>（Coordinate Ring）定义为商环</p>
+  $$k[V] = k[x_1, \ldots, x_n] / I(V)$$
+  <p>也记作 $\Gamma(V, \mathcal{O}_V)$ 或 $\mathcal{O}(V)$。</p>
+</div>
+
+<p>坐标环的元素 $\bar{f} = f + I(V)$ 可以看作 $V$ 上的"多项式函数"。两个多项式 $f, g$ 定义同一个坐标环元素，当且仅当 $f - g$ 在 $V$ 上恒为零，即 $f$ 和 $g$ 在 $V$ 上取相同的值。</p>
+
+<!-- SVG 1: 坐标环构造流程图 -->
+<div class="svg-container">
+  <svg width="700" height="320" viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrow-cr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <polygon points="0,0 8,3 0,6" fill="#2C3E50"/>
+      </marker>
+    </defs>
+    <rect x="0" y="0" width="700" height="320" rx="12" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
+    <text x="350" y="28" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">坐标环的构造流程</text>
+
+    <!-- Step 1: Polynomial ring -->
+    <rect x="30" y="55" width="180" height="70" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+    <text x="120" y="82" text-anchor="middle" font-size="13" fill="#4A90D9" font-weight="bold">多项式环</text>
+    <text x="120" y="105" text-anchor="middle" font-size="14" fill="#2C3E50">k[x₁, ..., xₙ]</text>
+
+    <!-- Arrow 1 -->
+    <line x1="210" y1="90" x2="258" y2="90" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrow-cr)"/>
+    <text x="234" y="82" text-anchor="middle" font-size="10" fill="#95A5A6">V(·)</text>
+
+    <!-- Step 2: Variety -->
+    <rect x="265" y="55" width="160" height="70" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
+    <text x="345" y="82" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">仿射簇 V</text>
+    <text x="345" y="105" text-anchor="middle" font-size="12" fill="#2C3E50">几何对象</text>
+
+    <!-- Arrow 2 -->
+    <line x1="425" y1="90" x2="473" y2="90" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrow-cr)"/>
+    <text x="449" y="82" text-anchor="middle" font-size="10" fill="#95A5A6">I(·)</text>
+
+    <!-- Step 3: Vanishing Ideal -->
+    <rect x="480" y="55" width="190" height="70" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
+    <text x="575" y="82" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">消灭理想</text>
+    <text x="575" y="105" text-anchor="middle" font-size="14" fill="#2C3E50">I(V)</text>
+
+    <!-- Arrow 3: down -->
+    <line x1="575" y1="125" x2="575" y2="165" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrow-cr)"/>
+    <text x="590" y="150" font-size="10" fill="#95A5A6">商</text>
+
+    <!-- Step 4: Coordinate ring -->
+    <rect x="430" y="170" width="280" height="70" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2.5"/>
+    <text x="570" y="197" text-anchor="middle" font-size="14" fill="#8E44AD" font-weight="bold">坐标环 k[V]</text>
+    <text x="570" y="222" text-anchor="middle" font-size="14" fill="#2C3E50">k[x₁,...,xₙ] / I(V)</text>
+
+    <!-- Big connecting arrow from V to k[V] -->
+    <path d="M 345,125 C 345,180 430,200 430,205" fill="none" stroke="#8E44AD" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-cr)"/>
+    <text x="370" y="175" font-size="11" fill="#8E44AD" font-weight="bold">核心构造</text>
+
+    <!-- Summary box -->
+    <rect x="30" y="260" width="640" height="45" rx="6" fill="#FFF9E8" stroke="#F0E4C8" stroke-width="1"/>
+    <text x="350" y="287" text-anchor="middle" font-size="12" fill="#2C3E50">坐标环 k[V] 的元素 = V 上的多项式函数（模掉在 V 上恒为零的多项式）</text>
+  </svg>
+</div>
+<div class="svg-caption">图 5.2.1 — 从多项式环到仿射簇再到坐标环的构造流程</div>
+
+<!-- ========== 3. 正则函数 ========== -->
+<h2 id="regular-functions">正则函数</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 5.2.4（正则函数）</div>
+  <p>设 $V \subseteq \mathbb{A}^n$ 是仿射代数集。一个<strong>正则函数</strong>（Regular Function）$f: V \to k$ 是坐标环 $k[V]$ 的一个元素，即多项式函数在 $V$ 上的限制。</p>
+  <p>正则函数 $f$ 在每一点 $p \in V$ 取值 $f(p) \in k$。</p>
+</div>
+
+<p>坐标环的元素就是簇上的正则函数。这使得 $k[V]$ 成为一个<strong>函数环</strong>——它的环结构反映了函数的逐点加法和乘法。</p>
+
+<!-- SVG 2: 正则函数的几何意义 -->
+<div class="svg-container">
+  <svg width="650" height="350" viewBox="0 0 650 350" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrow-reg" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <polygon points="0,0 8,3 0,6" fill="#2C3E50"/>
+      </marker>
+    </defs>
+    <rect x="0" y="0" width="650" height="350" rx="12" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
+    <text x="325" y="25" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">正则函数: 簇上每点取一个值</text>
+
+    <!-- The variety (parabola) -->
+    <path d="M 80,280 Q 130,180 200,120 Q 250,80 280,70 Q 310,80 340,120 Q 410,180 460,280"
+          fill="none" stroke="#4A90D9" stroke-width="3"/>
+    <text x="270" y="300" text-anchor="middle" font-size="13" fill="#4A90D9" font-weight="bold">V(y - x²)</text>
+
+    <!-- Points on the curve with function values -->
+    <circle cx="130" cy="230" r="5" fill="#E74C3C"/>
+    <line x1="130" y1="230" x2="130" y2="165" stroke="#E74C3C" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <circle cx="130" cy="160" r="3" fill="#E74C3C"/>
+    <text x="140" y="158" font-size="11" fill="#E74C3C">f(p₁)=2</text>
+
+    <circle cx="200" cy="120" r="5" fill="#E74C3C"/>
+    <line x1="200" y1="120" x2="200" y2="65" stroke="#E74C3C" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <circle cx="200" cy="60" r="3" fill="#E74C3C"/>
+    <text x="210" y="58" font-size="11" fill="#E74C3C">f(p₂)=5</text>
+
+    <circle cx="280" cy="70" r="5" fill="#E74C3C"/>
+    <line x1="280" y1="70" x2="280" y2="40" stroke="#E74C3C" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <circle cx="280" cy="35" r="3" fill="#E74C3C"/>
+    <text x="295" y="38" font-size="11" fill="#E74C3C">f(p₃)=3</text>
+
+    <circle cx="380" cy="155" r="5" fill="#E74C3C"/>
+    <line x1="380" y1="155" x2="380" y2="90" stroke="#E74C3C" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <circle cx="380" cy="85" r="3" fill="#E74C3C"/>
+    <text x="395" y="88" font-size="11" fill="#E74C3C">f(p₄)=4</text>
+
+    <!-- Right panel: k[V] -->
+    <rect x="490" y="50" width="140" height="240" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <text x="560" y="75" text-anchor="middle" font-size="12" fill="#8E44AD" font-weight="bold">k[V]</text>
+    <line x1="500" y1="85" x2="620" y2="85" stroke="#8E44AD" stroke-width="0.5"/>
+    <text x="560" y="110" text-anchor="middle" font-size="12" fill="#2C3E50">f = x + 1</text>
+    <text x="560" y="135" text-anchor="middle" font-size="12" fill="#2C3E50">g = y</text>
+    <text x="560" y="160" text-anchor="middle" font-size="12" fill="#2C3E50">h = x²</text>
+    <text x="560" y="185" text-anchor="middle" font-size="11" fill="#95A5A6">注意: y = x²</text>
+    <text x="560" y="205" text-anchor="middle" font-size="11" fill="#95A5A6">所以 g = h</text>
+    <text x="560" y="230" text-anchor="middle" font-size="11" fill="#8E44AD">在 k[V] 中</text>
+    <text x="560" y="250" text-anchor="middle" font-size="11" fill="#8E44AD">y 和 x² 等同!</text>
+
+    <!-- Arrow from curve to k[V] -->
+    <path d="M 460,200 Q 480,180 490,165" fill="none" stroke="#8E44AD" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-reg)"/>
+  </svg>
+</div>
+<div class="svg-caption">图 5.2.2 — 正则函数 $f \in k[V]$ 在簇的每一点取一个值。在 $V(y-x^2)$ 上 $y$ 和 $x^2$ 是同一个函数。</div>
+
+<div class="math-block example">
+  <div class="block-title">例 5.2.5</div>
+  <p>考虑抛物线 $V = V(y - x^2) \subseteq \mathbb{A}^2$。</p>
+  <p>坐标环 $k[V] = k[x,y]/(y - x^2)$。在这个商环中，$y = x^2$，所以每个元素都可以用 $x$ 的多项式表示。</p>
+  <p>因此 $k[V] \cong k[t]$（令 $t = \bar{x}$），这是一个多项式环。</p>
+  <p>这说明抛物线（作为代数簇）与仿射直线 $\mathbb{A}^1$ 在代数意义上"相同"——它们的坐标环同构！</p>
+</div>
+
+<!-- SVG 4: 具体计算 k[V(y-x^2)] ≅ k[t] -->
+<div class="svg-container">
+  <svg width="650" height="280" viewBox="0 0 650 280" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrow-iso" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+        <polygon points="0,0 10,3.5 0,7" fill="#27AE60"/>
+      </marker>
+    </defs>
+    <rect x="0" y="0" width="650" height="280" rx="12" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
+    <text x="325" y="25" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">计算实例: k[V(y - x²)] ≅ k[t]</text>
+
+    <!-- Left: Parabola -->
+    <rect x="20" y="45" width="200" height="210" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="120" y="68" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">抛物线 V(y - x²)</text>
+    <path d="M 50,230 Q 80,160 100,120 Q 115,95 120,90 Q 125,95 140,120 Q 160,160 190,230"
+          fill="none" stroke="#4A90D9" stroke-width="2.5"/>
+    <!-- Points -->
+    <circle cx="80" cy="160" r="3" fill="#4A90D9"/>
+    <text x="60" y="155" font-size="9" fill="#4A90D9">(-1,1)</text>
+    <circle cx="120" cy="90" r="3" fill="#4A90D9"/>
+    <text x="130" y="85" font-size="9" fill="#4A90D9">(0,0)</text>
+    <circle cx="160" cy="160" r="3" fill="#4A90D9"/>
+    <text x="165" y="155" font-size="9" fill="#4A90D9">(1,1)</text>
+
+    <!-- Isomorphism arrow -->
+    <line x1="230" y1="150" x2="290" y2="150" stroke="#27AE60" stroke-width="2.5" marker-end="url(#arrow-iso)"/>
+    <text x="260" y="140" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="bold">≅</text>
+    <text x="260" y="170" text-anchor="middle" font-size="10" fill="#95A5A6">t ↦ (t, t²)</text>
+
+    <!-- Right: Affine line -->
+    <rect x="300" y="45" width="180" height="210" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="390" y="68" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">仿射直线 A¹</text>
+    <line x1="330" y1="150" x2="450" y2="150" stroke="#27AE60" stroke-width="2.5"/>
+    <circle cx="350" cy="150" r="3" fill="#27AE60"/>
+    <text x="350" y="168" text-anchor="middle" font-size="9" fill="#27AE60">-1</text>
+    <circle cx="390" cy="150" r="3" fill="#27AE60"/>
+    <text x="390" y="168" text-anchor="middle" font-size="9" fill="#27AE60">0</text>
+    <circle cx="430" cy="150" r="3" fill="#27AE60"/>
+    <text x="430" y="168" text-anchor="middle" font-size="9" fill="#27AE60">1</text>
+
+    <!-- Bottom: algebraic side -->
+    <rect x="500" y="50" width="130" height="200" rx="8" fill="#FFF9E8" stroke="#F0E4C8" stroke-width="1.5"/>
+    <text x="565" y="72" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">坐标环</text>
+    <line x1="510" y1="80" x2="620" y2="80" stroke="#F0E4C8" stroke-width="0.5"/>
+    <text x="565" y="105" text-anchor="middle" font-size="11" fill="#2C3E50">k[x,y]/(y-x²)</text>
+    <text x="565" y="130" text-anchor="middle" font-size="11" fill="#2C3E50">令 t = x̄</text>
+    <text x="565" y="150" text-anchor="middle" font-size="11" fill="#2C3E50">则 ȳ = t²</text>
+    <text x="565" y="175" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">≅ k[t]</text>
+    <text x="565" y="200" text-anchor="middle" font-size="10" fill="#95A5A6">一元多项式环</text>
+    <text x="565" y="220" text-anchor="middle" font-size="10" fill="#95A5A6">= A¹ 的坐标环</text>
+  </svg>
+</div>
+<div class="svg-caption">图 5.2.3 — 抛物线 $V(y-x^2)$ 的坐标环同构于 $k[t]$，说明它与仿射直线代数等价</div>
+
+<!-- ========== 4. 坐标环的性质 ========== -->
+<h2 id="properties">坐标环的性质决定几何</h2>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 5.2.6（坐标环的基本性质）</div>
+  <p>设 $V \subseteq \mathbb{A}^n$ 是仿射代数集。则：</p>
+  <ol>
+    <li>$k[V]$ 是有限生成 $k$-代数（由 $\bar{x}_1, \ldots, \bar{x}_n$ 生成）。</li>
+    <li>$k[V]$ 是<strong>约化的</strong>（Reduced），即没有非零幂零元。等价地，$I(V) = \sqrt{I(V)}$。</li>
+    <li>$V$ 不可约 $\Leftrightarrow$ $k[V]$ 是整环 $\Leftrightarrow$ $I(V)$ 是素理想。</li>
+  </ol>
+</div>
+
+<details><summary>展开证明</summary><div>
+<p><strong>(1)</strong> 显然，$k[V] = k[\bar{x}_1, \ldots, \bar{x}_n]$。</p>
+<p><strong>(2)</strong> 设 $\bar{f}^n = 0$ 在 $k[V]$ 中，即 $f^n \in I(V)$。则对所有 $a \in V$，$f(a)^n = 0$，所以 $f(a) = 0$（因为 $k$ 是域）。因此 $f \in I(V)$，即 $\bar{f} = 0$。</p>
+<p><strong>(3)</strong> 已在定理 5.1.12 中证明。$\square$</p>
+</div></details>
+
+<p>坐标环的代数性质完美地编码了簇的几何信息：</p>
+
+<table>
+  <tr><th>几何性质</th><th>代数性质 (k[V])</th></tr>
+  <tr><td>$V$ 不可约</td><td>$k[V]$ 是整环</td></tr>
+  <tr><td>$V$ 由 $r$ 个不可约分支组成</td><td>$k[V]$ 有 $r$ 个极小素理想</td></tr>
+  <tr><td>$V$ 是一个点 $\{p\}$</td><td>$k[V] \cong k$</td></tr>
+  <tr><td>$\dim V = d$</td><td>$\text{Krull dim } k[V] = d$</td></tr>
+  <tr><td>$V \cong W$（簇同构）</td><td>$k[V] \cong k[W]$（$k$-代数同构）</td></tr>
+</table>
+
+<!-- ========== 5. 代数-几何反等价 ========== -->
+<h2 id="anti-equivalence">代数-几何反等价</h2>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 5.2.7（仿射代数集与约化 $k$-代数的反等价）</div>
+  <p>设 $k$ 是代数封闭域。则以下两个范畴之间存在<strong>反等价</strong>（Anti-equivalence / Contravariant Equivalence）：</p>
+  $$\{\text{仿射代数集}\}^{\text{op}} \quad \simeq \quad \{\text{有限生成约化 } k\text{-代数}\}$$
+  <p>函子由 $V \mapsto k[V]$ 和 $A \mapsto \text{Specm}(A) = \text{MaxSpec}(A)$ 给出。</p>
+  <p>限制到不可约簇，得到：</p>
+  $$\{\text{仿射簇}\}^{\text{op}} \quad \simeq \quad \{\text{有限生成整 } k\text{-代数}\}$$
+</div>
+
+<p>这是代数几何中最重要的哲学原则之一：<strong>研究几何对象等价于研究它上面的函数环</strong>。</p>
+
+<!-- SVG 3: 代数-几何反等价 -->
+<div class="svg-container">
+  <svg width="700" height="300" viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrow-ae1" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <polygon points="0,0 8,3 0,6" fill="#4A90D9"/>
+      </marker>
+      <marker id="arrow-ae2" markerWidth="8" markerHeight="6" refX="0" refY="3" orient="auto">
+        <polygon points="8,0 0,3 8,6" fill="#E67E22"/>
+      </marker>
+    </defs>
+    <rect x="0" y="0" width="700" height="300" rx="12" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
+    <text x="350" y="28" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">代数-几何反等价 (Anti-equivalence)</text>
+
+    <!-- Geometry side -->
+    <rect x="30" y="50" width="250" height="220" rx="10" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
+    <text x="155" y="75" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="bold">几何世界</text>
+    <line x1="40" y1="85" x2="270" y2="85" stroke="#27AE60" stroke-width="0.5"/>
+    <text x="155" y="110" text-anchor="middle" font-size="12" fill="#2C3E50">仿射簇 V</text>
+    <text x="155" y="135" text-anchor="middle" font-size="12" fill="#2C3E50">态射 φ: V → W</text>
+    <text x="155" y="160" text-anchor="middle" font-size="12" fill="#2C3E50">不可约分支</text>
+    <text x="155" y="185" text-anchor="middle" font-size="12" fill="#2C3E50">点 p ∈ V</text>
+    <text x="155" y="210" text-anchor="middle" font-size="12" fill="#2C3E50">维数 dim V</text>
+    <text x="155" y="235" text-anchor="middle" font-size="12" fill="#2C3E50">闭子簇 W ⊂ V</text>
+    <text x="155" y="258" text-anchor="middle" font-size="11" fill="#95A5A6">方向: →</text>
+
+    <!-- Algebra side -->
+    <rect x="420" y="50" width="250" height="220" rx="10" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+    <text x="545" y="75" text-anchor="middle" font-size="14" fill="#4A90D9" font-weight="bold">代数世界</text>
+    <line x1="430" y1="85" x2="660" y2="85" stroke="#4A90D9" stroke-width="0.5"/>
+    <text x="545" y="110" text-anchor="middle" font-size="12" fill="#2C3E50">坐标环 k[V]</text>
+    <text x="545" y="135" text-anchor="middle" font-size="12" fill="#2C3E50">φ*: k[W] → k[V]</text>
+    <text x="545" y="160" text-anchor="middle" font-size="12" fill="#2C3E50">极小素理想</text>
+    <text x="545" y="185" text-anchor="middle" font-size="12" fill="#2C3E50">极大理想 𝔪ₚ</text>
+    <text x="545" y="210" text-anchor="middle" font-size="12" fill="#2C3E50">Krull 维数</text>
+    <text x="545" y="235" text-anchor="middle" font-size="12" fill="#2C3E50">满射 k[V] ↠ k[W]</text>
+    <text x="545" y="258" text-anchor="middle" font-size="11" fill="#95A5A6">方向: ←（反变!）</text>
+
+    <!-- Bidirectional arrows -->
+    <line x1="285" y1="108" x2="415" y2="108" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrow-ae1)"/>
+    <line x1="415" y1="118" x2="285" y2="118" stroke="#E67E22" stroke-width="2" marker-end="url(#arrow-ae2)"/>
+
+    <!-- Central label -->
+    <rect x="310" y="140" width="80" height="30" rx="5" fill="#FFF9E8" stroke="#F0E4C8" stroke-width="1"/>
+    <text x="350" y="160" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">反等价</text>
+
+    <!-- Arrow indicators for contravariance -->
+    <text x="350" y="195" text-anchor="middle" font-size="18" fill="#E74C3C">⟺</text>
+    <text x="350" y="220" text-anchor="middle" font-size="18" fill="#E74C3C">⟺</text>
+  </svg>
+</div>
+<div class="svg-caption">图 5.2.4 — 几何世界与代数世界的反等价：箭头方向反转！</div>
+
+<div class="side-note ag-link">
+  反等价范畴的思想极其深远。Grothendieck 将其推广到概形（Scheme）理论：用 $\text{Spec}(A)$（素谱）代替 $\text{Specm}(A)$（极大谱），就从仿射簇过渡到仿射概形，涵盖了非代数封闭域、非约化环、甚至整数环的情形。
+</div>
+
+<!-- ========== 6. 函数域 ========== -->
+<h2 id="function-field">函数域</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 5.2.8（函数域 / 有理函数域）</div>
+  <p>设 $V$ 是不可约仿射簇。由于 $k[V]$ 是整环，可以取其分式域：</p>
+  $$k(V) = \text{Frac}(k[V])$$
+  <p>称为 $V$ 的<strong>函数域</strong>（Function Field）或<strong>有理函数域</strong>。$k(V)$ 的元素称为<strong>有理函数</strong>（Rational Function），形如 $f/g$（$f, g \in k[V]$, $g \neq 0$）。</p>
+</div>
+
+<p>有理函数不必在 $V$ 的每一点都有定义——当分母为零时就出现了"极点"。有理函数可以看作是"定义在某个稠密开集上的正则函数"。</p>
+
+<div class="math-block example">
+  <div class="block-title">例 5.2.9</div>
+  <p>$\mathbb{A}^1$ 的函数域 $k(\mathbb{A}^1) = k(t)$，即一元有理函数域。例如 $1/(t-1)$ 是有理函数，在 $t = 1$ 没有定义。</p>
+  <p>$\mathbb{A}^2$ 的函数域 $k(\mathbb{A}^2) = k(x,y)$，即二元有理函数域。</p>
+</div>
+
+<!-- ========== 7. 练习 ========== -->
+<h2 id="exercises">练习</h2>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 5.2.1</div>
+  <p>计算以下簇的坐标环，并判断其是否为整环：</p>
+  <ol>
+    <li>$V(x^2 + y^2 - 1) \subseteq \mathbb{A}^2_\mathbb{C}$</li>
+    <li>$V(xy - 1) \subseteq \mathbb{A}^2$（双曲线）</li>
+    <li>$V(y^2 - x^3) \subseteq \mathbb{A}^2$（尖点曲线）</li>
+  </ol>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 5.2.2</div>
+  <p>证明：$V(xy - 1)$ 的坐标环同构于 $k[t, t^{-1}]$（Laurent 多项式环）。推断 $V(xy-1)$ 不与 $\mathbb{A}^1$ 同构。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 5.2.3</div>
+  <p>设 $V = V(y^2 - x^3) \subseteq \mathbb{A}^2$。证明映射 $\varphi: \mathbb{A}^1 \to V$，$t \mapsto (t^2, t^3)$ 对应的环同态 $\varphi^*: k[V] \to k[t]$ 是单射但不是满射。推断 $V$ 与 $\mathbb{A}^1$ 不同构。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 5.2.4 <span class="badge advanced">进阶</span></div>
+  <p>设 $V \subseteq \mathbb{A}^n$ 是不可约仿射簇。证明 $k(V)$ 的超越次数（Transcendence Degree over $k$）等于 $V$ 的维数。</p>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="00_affine_varieties.html">← 5.1 仿射簇与 Zariski 拓扑</a>
+  <a href="02_nullstellensatz_geometric.html">5.3 Hilbert 零点定理的几何版 →</a>
+</div>
+
+</div>
+</body>
+</html>

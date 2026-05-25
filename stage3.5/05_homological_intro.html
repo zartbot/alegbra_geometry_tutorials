@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>同调代数初步 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段3.5</a><span>›</span>同调代数初步
+</div>
+
+<h1>3.5.6 同调代数初步</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong>3.5.5（伴随函子、RAPL/LAPC）；阶段2（模论基础：模、子模、商模、同态）；核与余核的基本概念。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol></ol></div>
+
+<main>
+
+<!-- ============================================================ -->
+<h2 id="abelian-categories">阿贝尔范畴</h2>
+
+<p>同调代数研究的是"正合性"——态射序列中核与像的关系。为了让核、余核、正合列等概念都有意义，我们需要在一个足够好的范畴中工作。这就是<strong>阿贝尔范畴</strong>（Abelian Category）。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.6.1（阿贝尔范畴/Abelian Category）</div>
+  <p>一个范畴 $\mathcal{A}$ 是<strong>阿贝尔的</strong>，如果它满足以下条件：</p>
+  <ol>
+    <li><strong>加性</strong>（Additive）：每个 Hom 集 $\mathrm{Hom}(A, B)$ 是阿贝尔群，态射的复合对加法是双线性的，有零对象 $0$，有有限直积（等价于有限直和）。</li>
+    <li><strong>核与余核存在</strong>：每个态射 $f: A \to B$ 都有核 $\ker f$ 和余核 $\mathrm{coker}\, f$。</li>
+    <li><strong>像的分解</strong>：每个态射 $f$ 可以分解为 $A \xrightarrow{\mathrm{coim}} \mathrm{Im}\, f \xrightarrow{\sim} \mathrm{Coim}\, f \xrightarrow{\mathrm{im}} B$，其中中间的映射是同构。即：每个态射的余像（$A/\ker f$）与像（$\mathrm{Im}\, f \subseteq B$）典范同构。</li>
+  </ol>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.6.1（阿贝尔范畴的典型例子）</div>
+  <ul>
+    <li>$\mathbf{Ab}$：阿贝尔群范畴</li>
+    <li>$R\text{-}\mathbf{Mod}$：左 $R$-模范畴（对任意环 $R$）</li>
+    <li>$\mathbf{Sh}(X)$：拓扑空间 $X$ 上的阿贝尔群层范畴</li>
+    <li>$\mathbf{Coh}(X)$：概形 $X$ 上的凝聚层范畴</li>
+  </ul>
+  <p><strong>非例子</strong>：$\mathbf{Set}$、$\mathbf{Grp}$、$\mathbf{Top}$、$\mathbf{Ring}$ 都不是阿贝尔范畴。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="chain-complexes">链复形</h2>
+
+<p>同调代数的核心对象是<strong>链复形</strong>——一个态射序列，其中相邻两个态射的复合为零。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.6.2（链复形/Chain Complex）</div>
+  <p>阿贝尔范畴 $\mathcal{A}$ 上的一个<strong>链复形</strong>是一列对象和态射：</p>
+  $$\cdots \xrightarrow{d_{n+2}} C_{n+1} \xrightarrow{d_{n+1}} C_n \xrightarrow{d_n} C_{n-1} \xrightarrow{d_{n-1}} \cdots$$
+  <p>满足<strong>关键条件</strong>：$d_n \circ d_{n+1} = 0$，对所有 $n$ 成立。</p>
+  <p>态射 $d_n$ 称为<strong>微分</strong>（Differential）或<strong>边界映射</strong>（Boundary Map）。条件 $d \circ d = 0$ 意味着 $\mathrm{im}\, d_{n+1} \subseteq \ker d_n$——但不一定相等！</p>
+</div>
+
+<div class="svg-container">
+  <svg width="620" height="180" viewBox="0 0 620 180" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="ch-arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+    </defs>
+    <rect x="5" y="5" width="610" height="170" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="310" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">链复形：d ∘ d = 0</text>
+    <!-- Chain -->
+    <text x="25" y="90" font-size="16" fill="#2C3E50">⋯</text>
+    <rect x="55" y="68" width="75" height="40" rx="5" fill="#FEF3E8" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="55" y="73" width="75" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">C_{n+1}</div></foreignObject>
+    <rect x="195" y="68" width="65" height="40" rx="5" fill="#FEF3E8" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="195" y="73" width="65" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">C_n</div></foreignObject>
+    <rect x="330" y="68" width="75" height="40" rx="5" fill="#FEF3E8" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="330" y="73" width="75" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">C_{n-1}</div></foreignObject>
+    <rect x="475" y="68" width="75" height="40" rx="5" fill="#FEF3E8" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="475" y="73" width="75" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">C_{n-2}</div></foreignObject>
+    <text x="580" y="90" font-size="16" fill="#2C3E50">⋯</text>
+    <!-- Arrows -->
+    <line x1="130" y1="88" x2="193" y2="88" stroke="#4A90D9" stroke-width="2" marker-end="url(#ch-arr)"/>
+    <text x="150" y="80" font-size="13" fill="#4A90D9" font-weight="bold">d_{n+1}</text>
+    <line x1="260" y1="88" x2="328" y2="88" stroke="#4A90D9" stroke-width="2" marker-end="url(#ch-arr)"/>
+    <text x="283" y="80" font-size="13" fill="#4A90D9" font-weight="bold">d_n</text>
+    <line x1="405" y1="88" x2="473" y2="88" stroke="#4A90D9" stroke-width="2" marker-end="url(#ch-arr)"/>
+    <text x="423" y="80" font-size="13" fill="#4A90D9" font-weight="bold">d_{n-1}</text>
+    <!-- d∘d = 0 annotation -->
+    <path d="M 130 100 Q 230 140 328 100" fill="none" stroke="#E74C3C" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <text x="215" y="140" text-anchor="middle" font-size="13" fill="#E74C3C" font-weight="bold">d_n ∘ d_{n+1} = 0</text>
+    <text x="215" y="158" text-anchor="middle" font-size="11" fill="#E74C3C">即 im(d_{n+1}) ⊆ ker(d_n)</text>
+  </svg>
+  <p class="svg-caption">图 3.5.6.1：链复形——相邻微分的复合为零。同调测量的正是 $\ker d_n$ 超出 $\mathrm{im}\, d_{n+1}$ 的部分。</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.6.3（同调群/Homology）</div>
+  <p>链复形 $C_\bullet$ 的第 $n$ 个<strong>同调群</strong>（Homology Group）定义为：</p>
+  $$H_n(C_\bullet) = \ker d_n \,/\, \mathrm{im}\, d_{n+1}$$
+  <p>$\ker d_n$ 的元素称为<strong>闭链</strong>（Cycle），$\mathrm{im}\, d_{n+1}$ 的元素称为<strong>边缘</strong>（Boundary）。$d \circ d = 0$ 保证每个边缘都是闭链，所以商有意义。</p>
+  <p>如果 $H_n(C_\bullet) = 0$，即 $\ker d_n = \mathrm{im}\, d_{n+1}$，称复形在第 $n$ 步<strong>正合</strong>（Exact）。如果处处正合，称为<strong>正合列</strong>（Exact Sequence）。</p>
+</div>
+
+<p>同调群测量的是"差多少才正合"——它是对正合性偏差的精确量化。$H_n = 0$ 意味着完美正合；$H_n \neq 0$ 意味着存在"非平凡的闭链"——闭链但不是边缘的元素。</p>
+
+<!-- ============================================================ -->
+<h2 id="short-exact">短正合列</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.6.4（短正合列/Short Exact Sequence）</div>
+  <p>一个<strong>短正合列</strong>是如下形式的正合列：</p>
+  $$0 \to A \xrightarrow{f} B \xrightarrow{g} C \to 0$$
+  <p>正合性意味着：</p>
+  <ul>
+    <li>在 $A$ 处正合：$f$ 是单态射（$\ker f = 0$）</li>
+    <li>在 $B$ 处正合：$\mathrm{im}\, f = \ker g$</li>
+    <li>在 $C$ 处正合：$g$ 是满态射（$\mathrm{im}\, g = C$）</li>
+  </ul>
+  <p>直觉上：$A$ 嵌入 $B$，$C$ 是 $B$ 模去 $A$ 的"商"。即 $C \cong B/f(A)$。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="550" height="160" viewBox="0 0 550 160" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="ses-arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+      <marker id="ses-hook" markerWidth="10" markerHeight="8" refX="0" refY="4" orient="auto"><path d="M0,0 Q5,4 0,8" fill="none" stroke="#27AE60" stroke-width="1.5"/></marker>
+    </defs>
+    <rect x="5" y="5" width="540" height="150" rx="8" fill="#FEF3E8" stroke="#E8A84C" stroke-width="1.5"/>
+    <text x="275" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">短正合列 0 → A → B → C → 0</text>
+    <!-- 0 -->
+    <text x="40" y="85" font-size="18" fill="#999">0</text>
+    <!-- A -->
+    <rect x="85" y="65" width="60" height="35" rx="5" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
+    <foreignObject x="85" y="69" width="60" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;text-align:center;color:#27AE60;font-weight:bold">A</div></foreignObject>
+    <!-- B -->
+    <rect x="220" y="65" width="60" height="35" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+    <foreignObject x="220" y="69" width="60" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;text-align:center;color:#4A90D9;font-weight:bold">B</div></foreignObject>
+    <!-- C -->
+    <rect x="370" y="65" width="60" height="35" rx="5" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
+    <foreignObject x="370" y="69" width="60" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;text-align:center;color:#8E44AD;font-weight:bold">C</div></foreignObject>
+    <!-- 0 -->
+    <text x="480" y="85" font-size="18" fill="#999">0</text>
+    <!-- Arrows -->
+    <line x1="55" y1="82" x2="83" y2="82" stroke="#999" stroke-width="1.5" marker-end="url(#ses-arr)"/>
+    <line x1="145" y1="82" x2="218" y2="82" stroke="#27AE60" stroke-width="2" marker-end="url(#ses-arr)"/>
+    <text x="175" y="74" font-size="14" fill="#27AE60" font-weight="bold">f</text>
+    <text x="175" y="110" font-size="11" fill="#27AE60">单射</text>
+    <line x1="280" y1="82" x2="368" y2="82" stroke="#8E44AD" stroke-width="2" marker-end="url(#ses-arr)"/>
+    <text x="318" y="74" font-size="14" fill="#8E44AD" font-weight="bold">g</text>
+    <text x="318" y="110" font-size="11" fill="#8E44AD">满射</text>
+    <line x1="430" y1="82" x2="468" y2="82" stroke="#999" stroke-width="1.5" marker-end="url(#ses-arr)"/>
+    <!-- im f = ker g annotation -->
+    <text x="250" y="140" text-anchor="middle" font-size="12" fill="#E74C3C" font-weight="bold">im f = ker g</text>
+  </svg>
+  <p class="svg-caption">图 3.5.6.2：短正合列——$A$ 单射嵌入 $B$，$C$ 是 $B/A$ 的"商"。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.6.2（经典的短正合列）</div>
+  <ul>
+    <li>$0 \to \mathbb{Z} \xrightarrow{\times n} \mathbb{Z} \xrightarrow{\mathrm{mod}\,n} \mathbb{Z}/n\mathbb{Z} \to 0$</li>
+    <li>$0 \to \ker f \hookrightarrow A \xrightarrow{f} \mathrm{im}\, f \to 0$（对任意模同态 $f$）</li>
+    <li>$0 \to I \hookrightarrow R \to R/I \to 0$（对任意理想 $I \subseteq R$）</li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="snake-lemma">蛇形引理</h2>
+
+<p>蛇形引理（Snake Lemma）是同调代数中最基础也最重要的工具之一。它从短正合列的态射产生长正合列。</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 3.5.6.1（蛇形引理/Snake Lemma）</div>
+  <p>设有如下交换图，其中两行正合：</p>
+  $$\begin{array}{ccccccc}
+    & A' & \xrightarrow{f'} & B' & \xrightarrow{g'} & C' & \to 0 \\
+    & \downarrow a & & \downarrow b & & \downarrow c & \\
+  0 \to & A & \xrightarrow{f} & B & \xrightarrow{g} & C &
+  \end{array}$$
+  <p>则存在<strong>连接同态</strong>（Connecting Homomorphism）：</p>
+  $$\delta: \ker c \to \mathrm{coker}\, a$$
+  <p>使得以下序列正合：</p>
+  $$\ker a \to \ker b \to \ker c \xrightarrow{\delta} \mathrm{coker}\, a \to \mathrm{coker}\, b \to \mathrm{coker}\, c$$
+  <p>若上行左端也正合（即 $f'$ 是单射），则 $\ker a \to \ker b$ 也是单射。若下行右端也正合（即 $g$ 是满射），则 $\mathrm{coker}\, b \to \mathrm{coker}\, c$ 也是满射。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="620" height="420" viewBox="0 0 620 420" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="sn-arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+      <marker id="sn-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#E74C3C"/></marker>
+    </defs>
+    <rect x="5" y="5" width="610" height="410" rx="8" fill="#FFF9E8" stroke="#E8A84C" stroke-width="1.5"/>
+    <text x="310" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">蛇形引理（Snake Lemma）——最经典的交换图</text>
+
+    <!-- Top row: ker a, ker b, ker c -->
+    <rect x="100" y="50" width="70" height="32" rx="4" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <foreignObject x="100" y="52" width="70" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#27AE60">ker a</div></foreignObject>
+    <rect x="270" y="50" width="70" height="32" rx="4" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <foreignObject x="270" y="52" width="70" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#27AE60">ker b</div></foreignObject>
+    <rect x="440" y="50" width="70" height="32" rx="4" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <foreignObject x="440" y="52" width="70" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#27AE60">ker c</div></foreignObject>
+    <!-- Arrows between kers -->
+    <line x1="170" y1="66" x2="268" y2="66" stroke="#27AE60" stroke-width="1.3" marker-end="url(#sn-arr)"/>
+    <line x1="340" y1="66" x2="438" y2="66" stroke="#27AE60" stroke-width="1.3" marker-end="url(#sn-arr)"/>
+
+    <!-- Middle-top row: A', B', C' -->
+    <rect x="100" y="115" width="70" height="35" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <foreignObject x="100" y="119" width="70" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">A'</div></foreignObject>
+    <rect x="270" y="115" width="70" height="35" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <foreignObject x="270" y="119" width="70" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">B'</div></foreignObject>
+    <rect x="440" y="115" width="70" height="35" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <foreignObject x="440" y="119" width="70" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">C'</div></foreignObject>
+    <text x="545" y="137" font-size="16" fill="#999">0</text>
+    <!-- Arrows top row -->
+    <line x1="170" y1="132" x2="268" y2="132" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#sn-arr)"/>
+    <text x="215" y="126" font-size="13" fill="#2C3E50">f'</text>
+    <line x1="340" y1="132" x2="438" y2="132" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#sn-arr)"/>
+    <text x="385" y="126" font-size="13" fill="#2C3E50">g'</text>
+    <line x1="510" y1="132" x2="535" y2="132" stroke="#999" stroke-width="1.3" marker-end="url(#sn-arr)"/>
+
+    <!-- Vertical arrows: a, b, c -->
+    <line x1="135" y1="82" x2="135" y2="113" stroke="#888" stroke-width="1" marker-end="url(#sn-arr)"/>
+    <line x1="305" y1="82" x2="305" y2="113" stroke="#888" stroke-width="1" marker-end="url(#sn-arr)"/>
+    <line x1="475" y1="82" x2="475" y2="113" stroke="#888" stroke-width="1" marker-end="url(#sn-arr)"/>
+
+    <line x1="135" y1="150" x2="135" y2="195" stroke="#2C3E50" stroke-width="1.8" marker-end="url(#sn-arr)"/>
+    <text x="118" y="178" font-size="14" fill="#2C3E50" font-weight="bold">a</text>
+    <line x1="305" y1="150" x2="305" y2="195" stroke="#2C3E50" stroke-width="1.8" marker-end="url(#sn-arr)"/>
+    <text x="288" y="178" font-size="14" fill="#2C3E50" font-weight="bold">b</text>
+    <line x1="475" y1="150" x2="475" y2="195" stroke="#2C3E50" stroke-width="1.8" marker-end="url(#sn-arr)"/>
+    <text x="458" y="178" font-size="14" fill="#2C3E50" font-weight="bold">c</text>
+
+    <!-- Middle-bottom row: A, B, C -->
+    <text x="60" y="217" font-size="16" fill="#999">0</text>
+    <rect x="100" y="200" width="70" height="35" rx="5" fill="#FEF3E8" stroke="#E8A84C" stroke-width="1.5"/>
+    <foreignObject x="100" y="204" width="70" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">A</div></foreignObject>
+    <rect x="270" y="200" width="70" height="35" rx="5" fill="#FEF3E8" stroke="#E8A84C" stroke-width="1.5"/>
+    <foreignObject x="270" y="204" width="70" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">B</div></foreignObject>
+    <rect x="440" y="200" width="70" height="35" rx="5" fill="#FEF3E8" stroke="#E8A84C" stroke-width="1.5"/>
+    <foreignObject x="440" y="204" width="70" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">C</div></foreignObject>
+    <!-- Arrows bottom row -->
+    <line x1="72" y1="217" x2="98" y2="217" stroke="#999" stroke-width="1.3" marker-end="url(#sn-arr)"/>
+    <line x1="170" y1="217" x2="268" y2="217" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#sn-arr)"/>
+    <text x="215" y="212" font-size="13" fill="#2C3E50">f</text>
+    <line x1="340" y1="217" x2="438" y2="217" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#sn-arr)"/>
+    <text x="385" y="212" font-size="13" fill="#2C3E50">g</text>
+
+    <!-- Vertical arrows to cokers -->
+    <line x1="135" y1="235" x2="135" y2="268" stroke="#888" stroke-width="1" marker-end="url(#sn-arr)"/>
+    <line x1="305" y1="235" x2="305" y2="268" stroke="#888" stroke-width="1" marker-end="url(#sn-arr)"/>
+    <line x1="475" y1="235" x2="475" y2="268" stroke="#888" stroke-width="1" marker-end="url(#sn-arr)"/>
+
+    <!-- Bottom row: coker a, coker b, coker c -->
+    <rect x="90" y="270" width="90" height="32" rx="4" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <foreignObject x="90" y="272" width="90" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#8E44AD">coker a</div></foreignObject>
+    <rect x="260" y="270" width="90" height="32" rx="4" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <foreignObject x="260" y="272" width="90" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#8E44AD">coker b</div></foreignObject>
+    <rect x="430" y="270" width="90" height="32" rx="4" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <foreignObject x="430" y="272" width="90" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#8E44AD">coker c</div></foreignObject>
+    <!-- Arrows between cokers -->
+    <line x1="180" y1="286" x2="258" y2="286" stroke="#8E44AD" stroke-width="1.3" marker-end="url(#sn-arr)"/>
+    <line x1="350" y1="286" x2="428" y2="286" stroke="#8E44AD" stroke-width="1.3" marker-end="url(#sn-arr)"/>
+
+    <!-- THE SNAKE: connecting homomorphism δ -->
+    <path d="M 510 68 Q 570 68 570 170 Q 570 280 510 286 Q 200 340 100 286 Q 45 260 45 200 Q 45 130 90 286" fill="none" stroke="none"/>
+    <!-- Simplified snake path -->
+    <path d="M 510 72 C 560 72, 580 150, 560 200 C 540 260, 400 340, 200 340 C 130 340, 80 320, 80 290" fill="none" stroke="#E74C3C" stroke-width="2.5" stroke-dasharray="8,4" marker-end="url(#sn-red)"/>
+    <text x="560" y="160" font-size="16" fill="#E74C3C" font-weight="bold">δ</text>
+    <text x="300" y="370" text-anchor="middle" font-size="13" fill="#E74C3C" font-weight="bold">连接同态 δ: ker c → coker a</text>
+    <text x="300" y="390" text-anchor="middle" font-size="11" fill="#E74C3C">ker a → ker b → ker c → coker a → coker b → coker c</text>
+    <text x="310" y="408" text-anchor="middle" font-size="11" fill="#666">"蛇形"正是 δ 从右上角到左下角的路径</text>
+  </svg>
+  <p class="svg-caption">图 3.5.6.3：蛇形引理——连接同态 $\delta$ 如蛇一般从 $\ker c$（右上）蜿蜒到 $\mathrm{coker}\, a$（左下），产生六项正合列。</p>
+</div>
+
+<details><summary>展开证明</summary><div>
+  <p><strong>构造 $\delta$</strong>：取 $x \in \ker c$，即 $x \in C'$ 且 $c(x) = 0$。</p>
+  <ol>
+    <li>由 $g'$ 满射，存在 $y \in B'$ 使 $g'(y) = x$。</li>
+    <li>由 $c(x) = 0$ 和交换性，$g(b(y)) = c(g'(y)) = c(x) = 0$。</li>
+    <li>由下行 $\ker g = \mathrm{im}\, f$，存在 $z \in A$ 使 $f(z) = b(y)$。</li>
+    <li>定义 $\delta(x) = z + \mathrm{im}\, a \in \mathrm{coker}\, a$。</li>
+  </ol>
+  <p>需要验证：(i) $z$ 的存在性和在 $\mathrm{coker}\, a$ 中的类不依赖于 $y$ 的选取；(ii) $\delta$ 是同态；(iii) 六项序列正合。这些验证虽然不困难但需要仔细的图追踪（diagram chasing）。</p>
+</div></details>
+
+<!-- ============================================================ -->
+<h2 id="long-exact">长正合列</h2>
+
+<p>蛇形引理的最重要应用是从短正合列导出<strong>长正合列</strong>——这是同调代数的核心模式。</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 3.5.6.2（同调长正合列）</div>
+  <p>设 $0 \to A_\bullet \xrightarrow{f} B_\bullet \xrightarrow{g} C_\bullet \to 0$ 是链复形的短正合列（即每个 $0 \to A_n \to B_n \to C_n \to 0$ 都正合）。则存在<strong>连接同态</strong> $\delta_n: H_n(C_\bullet) \to H_{n-1}(A_\bullet)$ 使得以下<strong>长正合列</strong>成立：</p>
+  $$\cdots \to H_n(A) \xrightarrow{f_*} H_n(B) \xrightarrow{g_*} H_n(C) \xrightarrow{\delta_n} H_{n-1}(A) \xrightarrow{f_*} H_{n-1}(B) \to \cdots$$
+</div>
+
+<div class="svg-container">
+  <svg width="600" height="200" viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="les-arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+      <marker id="les-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#E74C3C"/></marker>
+    </defs>
+    <rect x="5" y="5" width="590" height="190" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="300" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">同调长正合列</text>
+    <!-- Top row -->
+    <text x="15" y="70" font-size="14" fill="#666">⋯</text>
+    <rect x="40" y="52" width="70" height="30" rx="4" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.2"/>
+    <foreignObject x="40" y="54" width="70" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;text-align:center;color:#2C3E50">H_n(A)</div></foreignObject>
+    <rect x="160" y="52" width="70" height="30" rx="4" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.2"/>
+    <foreignObject x="160" y="54" width="70" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;text-align:center;color:#2C3E50">H_n(B)</div></foreignObject>
+    <rect x="280" y="52" width="70" height="30" rx="4" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.2"/>
+    <foreignObject x="280" y="54" width="70" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;text-align:center;color:#2C3E50">H_n(C)</div></foreignObject>
+    <!-- Arrows top -->
+    <line x1="110" y1="67" x2="158" y2="67" stroke="#2C3E50" stroke-width="1.3" marker-end="url(#les-arr)"/>
+    <text x="130" y="61" font-size="11" fill="#2C3E50">f*</text>
+    <line x1="230" y1="67" x2="278" y2="67" stroke="#2C3E50" stroke-width="1.3" marker-end="url(#les-arr)"/>
+    <text x="250" y="61" font-size="11" fill="#2C3E50">g*</text>
+
+    <!-- Delta: connecting homomorphism (curved) -->
+    <path d="M 350 72 Q 400 72, 420 100 Q 440 130, 390 145" fill="none" stroke="#E74C3C" stroke-width="2.2" marker-end="url(#les-red)"/>
+    <text x="428" y="110" font-size="14" fill="#E74C3C" font-weight="bold">δ_n</text>
+
+    <!-- Bottom row -->
+    <rect x="340" y="135" width="85" height="30" rx="4" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.2"/>
+    <foreignObject x="340" y="137" width="85" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;text-align:center;color:#2C3E50">H_{n-1}(A)</div></foreignObject>
+    <rect x="470" y="135" width="85" height="30" rx="4" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.2"/>
+    <foreignObject x="470" y="137" width="85" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;text-align:center;color:#2C3E50">H_{n-1}(B)</div></foreignObject>
+    <text x="575" y="155" font-size="14" fill="#666">⋯</text>
+    <!-- Arrows bottom -->
+    <line x1="425" y1="150" x2="468" y2="150" stroke="#2C3E50" stroke-width="1.3" marker-end="url(#les-arr)"/>
+    <text x="442" y="144" font-size="11" fill="#2C3E50">f*</text>
+    <line x1="555" y1="150" x2="573" y2="150" stroke="#2C3E50" stroke-width="1.3" marker-end="url(#les-arr)"/>
+
+    <text x="300" y="185" text-anchor="middle" font-size="11" fill="#666">连接同态 δ 将两个"层级"的同调连接起来</text>
+  </svg>
+  <p class="svg-caption">图 3.5.6.4：长正合列——短正合列中丢失的信息通过连接同态 $\delta$ 在相邻维度间传递。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="exact-functors">正合函子</h2>
+
+<p>一个加性函子作用于短正合列时，可能破坏正合性。破坏的程度决定了函子的"正合类型"。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.6.5（正合函子的分类）</div>
+  <p>设 $F: \mathcal{A} \to \mathcal{B}$ 是阿贝尔范畴之间的加性函子。</p>
+  <ul>
+    <li>$F$ 是<strong>正合的</strong>（Exact）：若 $F$ 将每个短正合列 $0 \to A \to B \to C \to 0$ 映射为短正合列 $0 \to FA \to FB \to FC \to 0$。</li>
+    <li>$F$ 是<strong>左正合的</strong>（Left Exact）：若 $F$ 保持正合列的左端，即 $0 \to FA \to FB \to FC$（右端可能不正合）。</li>
+    <li>$F$ 是<strong>右正合的</strong>（Right Exact）：若 $F$ 保持正合列的右端，即 $FA \to FB \to FC \to 0$（左端可能不正合）。</li>
+  </ul>
+</div>
+
+<div class="svg-container">
+  <svg width="580" height="260" viewBox="0 0 580 260" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="ex-arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+    </defs>
+    <rect x="5" y="5" width="570" height="250" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <text x="290" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">左正合函子作用于短正合列</text>
+
+    <!-- Original SES -->
+    <text x="30" y="70" font-size="12" fill="#666">原始:</text>
+    <text x="80" y="70" font-size="15" fill="#27AE60" font-weight="bold">0</text>
+    <line x1="95" y1="67" x2="115" y2="67" stroke="#2C3E50" stroke-width="1.3" marker-end="url(#ex-arr)"/>
+    <text x="130" y="72" font-size="14" fill="#2C3E50">A</text>
+    <line x1="150" y1="67" x2="180" y2="67" stroke="#2C3E50" stroke-width="1.3" marker-end="url(#ex-arr)"/>
+    <text x="195" y="72" font-size="14" fill="#2C3E50">B</text>
+    <line x1="215" y1="67" x2="245" y2="67" stroke="#2C3E50" stroke-width="1.3" marker-end="url(#ex-arr)"/>
+    <text x="260" y="72" font-size="14" fill="#2C3E50">C</text>
+    <line x1="280" y1="67" x2="300" y2="67" stroke="#2C3E50" stroke-width="1.3" marker-end="url(#ex-arr)"/>
+    <text x="310" y="70" font-size="15" fill="#27AE60" font-weight="bold">0</text>
+
+    <!-- Left exact result -->
+    <text x="30" y="130" font-size="12" fill="#666">左正合:</text>
+    <text x="100" y="130" font-size="15" fill="#27AE60" font-weight="bold">0</text>
+    <line x1="115" y1="127" x2="135" y2="127" stroke="#27AE60" stroke-width="1.8" marker-end="url(#ex-arr)"/>
+    <text x="150" y="132" font-size="14" fill="#2C3E50">FA</text>
+    <line x1="175" y1="127" x2="205" y2="127" stroke="#27AE60" stroke-width="1.8" marker-end="url(#ex-arr)"/>
+    <text x="220" y="132" font-size="14" fill="#2C3E50">FB</text>
+    <line x1="245" y1="127" x2="275" y2="127" stroke="#27AE60" stroke-width="1.8" marker-end="url(#ex-arr)"/>
+    <text x="290" y="132" font-size="14" fill="#2C3E50">FC</text>
+    <text x="330" y="132" font-size="14" fill="#E74C3C" font-weight="bold">✗</text>
+    <text x="380" y="132" font-size="12" fill="#E74C3C">右端可能不正合</text>
+
+    <!-- Right exact result -->
+    <text x="30" y="190" font-size="12" fill="#666">右正合:</text>
+    <text x="130" y="190" font-size="14" fill="#2C3E50">FA</text>
+    <text x="110" y="190" font-size="14" fill="#E74C3C" font-weight="bold">✗</text>
+    <line x1="155" y1="187" x2="185" y2="187" stroke="#27AE60" stroke-width="1.8" marker-end="url(#ex-arr)"/>
+    <text x="200" y="192" font-size="14" fill="#2C3E50">FB</text>
+    <line x1="225" y1="187" x2="255" y2="187" stroke="#27AE60" stroke-width="1.8" marker-end="url(#ex-arr)"/>
+    <text x="270" y="192" font-size="14" fill="#2C3E50">FC</text>
+    <line x1="295" y1="187" x2="315" y2="187" stroke="#27AE60" stroke-width="1.8" marker-end="url(#ex-arr)"/>
+    <text x="325" y="190" font-size="15" fill="#27AE60" font-weight="bold">0</text>
+    <text x="380" y="192" font-size="12" fill="#E74C3C">左端可能不正合</text>
+
+    <!-- Key examples -->
+    <rect x="30" y="215" width="520" height="30" rx="4" fill="#FFF9E8" stroke="#E8A84C" stroke-width="1"/>
+    <text x="290" y="235" text-anchor="middle" font-size="12" fill="#2C3E50">Hom(M, -) 左正合 (右伴随)  |  - ⊗ M 右正合 (左伴随)  |  精确定位 → 不正合 → 需要导出函子修复</text>
+  </svg>
+  <p class="svg-caption">图 3.5.6.5：正合函子的分类——左正合函子保持左端，右正合函子保持右端。不正合的部分正是导出函子要测量的。</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 3.5.6.3（伴随与正合性）</div>
+  <p>（与上一章 RAPL/LAPC 的联系）</p>
+  <ul>
+    <li><strong>右伴随函子是左正合的</strong>。特别地，$\mathrm{Hom}(M, -)$ 是左正合的。</li>
+    <li><strong>左伴随函子是右正合的</strong>。特别地，$- \otimes_R M$ 是右正合的。</li>
+  </ul>
+  <p>因为：核是极限（等化子），余核是余极限（余等化子），而右伴随保持极限，左伴随保持余极限。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="derived-functors">导出函子的构造思路</h2>
+
+<p>当一个函子不正合时，它作用于短正合列会"丢失信息"。<strong>导出函子</strong>（Derived Functor）的目的就是系统地恢复这些丢失的信息。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.6.6（射影分解与内射分解）</div>
+  <p>设 $M$ 是一个 $R$-模。</p>
+  <ul>
+    <li><strong>射影分解</strong>（Projective Resolution）：正合列 $\cdots \to P_2 \to P_1 \to P_0 \to M \to 0$，其中每个 $P_i$ 是射影模。</li>
+    <li><strong>内射分解</strong>（Injective Resolution）：正合列 $0 \to M \to I^0 \to I^1 \to I^2 \to \cdots$，其中每个 $I^i$ 是内射模。</li>
+  </ul>
+  <p>射影模和内射模的关键性质：对它们应用 $\mathrm{Hom}$ 或 $\otimes$ 时，正合性不会被破坏。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="580" height="300" viewBox="0 0 580 300" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="df-arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+      <marker id="df-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#4A90D9"/></marker>
+    </defs>
+    <rect x="5" y="5" width="570" height="290" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="290" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">导出函子的构造流程</text>
+
+    <!-- Step 1: Object -->
+    <rect x="30" y="50" width="80" height="40" rx="6" fill="#FEF3E8" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="30" y="55" width="80" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#2C3E50">对象 M</div></foreignObject>
+
+    <!-- Step 2: Resolution -->
+    <line x1="110" y1="70" x2="145" y2="70" stroke="#4A90D9" stroke-width="2" marker-end="url(#df-blue)"/>
+    <text x="120" y="60" font-size="11" fill="#4A90D9">分解</text>
+    <rect x="147" y="50" width="190" height="40" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <foreignObject x="147" y="52" width="190" height="35"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;text-align:center;color:#2C3E50">⋯→P₂→P₁→P₀→M→0</div></foreignObject>
+
+    <!-- Step 3: Apply functor -->
+    <line x1="242" y1="90" x2="242" y2="118" stroke="#4A90D9" stroke-width="2" marker-end="url(#df-blue)"/>
+    <text x="260" y="108" font-size="11" fill="#4A90D9">应用函子 F</text>
+    <rect x="125" y="120" width="235" height="40" rx="6" fill="#FFF9E8" stroke="#E8A84C" stroke-width="1.5"/>
+    <foreignObject x="125" y="122" width="235" height="35"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;text-align:center;color:#2C3E50">⋯→F(P₂)→F(P₁)→F(P₀)→0</div></foreignObject>
+    <text x="400" y="145" font-size="11" fill="#E74C3C">（不再正合！）</text>
+
+    <!-- Step 4: Take homology -->
+    <line x1="242" y1="160" x2="242" y2="188" stroke="#4A90D9" stroke-width="2" marker-end="url(#df-blue)"/>
+    <text x="260" y="178" font-size="11" fill="#4A90D9">取同调</text>
+    <rect x="120" y="190" width="250" height="50" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
+    <foreignObject x="120" y="192" width="250" height="45"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#2C3E50;font-weight:bold">导出函子 L_nF(M)<br/>= H_n(F(P_•))</div></foreignObject>
+
+    <!-- Right side: examples -->
+    <rect x="400" y="50" width="155" height="190" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.2"/>
+    <text x="477" y="72" text-anchor="middle" font-size="13" fill="#8E44AD" font-weight="bold">导出函子实例</text>
+    <text x="415" y="95" font-size="12" fill="#2C3E50">左导出 ⊗：</text>
+    <text x="415" y="115" font-size="13" fill="#4A90D9" font-weight="bold">Tor_n^R(M, N)</text>
+    <line x1="415" y1="130" x2="540" y2="130" stroke="#ccc" stroke-width="1"/>
+    <text x="415" y="150" font-size="12" fill="#2C3E50">右导出 Hom：</text>
+    <text x="415" y="170" font-size="13" fill="#4A90D9" font-weight="bold">Ext_R^n(M, N)</text>
+    <line x1="415" y1="185" x2="540" y2="185" stroke="#ccc" stroke-width="1"/>
+    <text x="415" y="205" font-size="12" fill="#2C3E50">右导出 Γ：</text>
+    <text x="415" y="225" font-size="13" fill="#4A90D9" font-weight="bold">H^n(X, F)</text>
+
+    <!-- Summary -->
+    <rect x="30" y="255" width="520" height="28" rx="4" fill="#FFF9E8" stroke="#E8A84C" stroke-width="1"/>
+    <text x="290" y="274" text-anchor="middle" font-size="12" fill="#2C3E50">核心思想：用分解"展开"对象 → 对展开应用函子 → 取同调测量"非正合度"</text>
+  </svg>
+  <p class="svg-caption">图 3.5.6.6：导出函子的构造——分解 → 应用函子 → 取同调。三个最重要的实例是 $\mathrm{Tor}$、$\mathrm{Ext}$ 和层上同调 $H^n$。</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.6.7（Ext 与 Tor）</div>
+  <p><strong>$\mathrm{Ext}$</strong>：$\mathrm{Hom}_R(M, -)$ 的<strong>右导出函子</strong>。取 $N$ 的内射分解 $0 \to N \to I^\bullet$，则：</p>
+  $$\mathrm{Ext}^n_R(M, N) = H^n(\mathrm{Hom}_R(M, I^\bullet))$$
+  <p>$\mathrm{Ext}^0_R(M, N) = \mathrm{Hom}_R(M, N)$。$\mathrm{Ext}^1$ 分类 $M$ 对 $N$ 的<strong>扩张</strong>（Extension），即短正合列 $0 \to N \to E \to M \to 0$。</p>
+  <p><strong>$\mathrm{Tor}$</strong>：$- \otimes_R N$ 的<strong>左导出函子</strong>。取 $M$ 的射影分解 $P_\bullet \to M \to 0$，则：</p>
+  $$\mathrm{Tor}^R_n(M, N) = H_n(P_\bullet \otimes_R N)$$
+  <p>$\mathrm{Tor}_0^R(M, N) = M \otimes_R N$。$\mathrm{Tor}$ 测量张量积的"非正合度"。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.6.3（Tor 的计算）</div>
+  <p>计算 $\mathrm{Tor}_1^{\mathbb{Z}}(\mathbb{Z}/m\mathbb{Z}, \mathbb{Z}/n\mathbb{Z})$。</p>
+  <p>取 $\mathbb{Z}/m\mathbb{Z}$ 的自由分解：$0 \to \mathbb{Z} \xrightarrow{\times m} \mathbb{Z} \to \mathbb{Z}/m\mathbb{Z} \to 0$。</p>
+  <p>对 $\mathbb{Z}/n\mathbb{Z}$ 取张量积：$0 \to \mathbb{Z}/n\mathbb{Z} \xrightarrow{\times m} \mathbb{Z}/n\mathbb{Z}$。</p>
+  <p>$\mathrm{Tor}_1 = \ker(\times m: \mathbb{Z}/n\mathbb{Z} \to \mathbb{Z}/n\mathbb{Z}) = \{x \in \mathbb{Z}/n\mathbb{Z} \mid mx = 0\} \cong \mathbb{Z}/\gcd(m,n)\mathbb{Z}$。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="ag-connection">与代数几何的深度联系</h2>
+
+<div class="side-note ag-link">
+  <strong>代数几何联系：层上同调是代数几何最强大的工具！</strong>
+  <p>设 $X$ 是一个拓扑空间（或概形），$\mathcal{F}$ 是 $X$ 上的一个层。<strong>全局截面函子</strong>（Global Sections Functor）$\Gamma(X, -): \mathbf{Sh}(X) \to \mathbf{Ab}$ 将层 $\mathcal{F}$ 映到其全局截面 $\Gamma(X, \mathcal{F}) = \mathcal{F}(X)$。</p>
+  <p>$\Gamma(X, -)$ 是左正合的（因为它是右伴随——常数层函子的右伴随），但一般<strong>不正合</strong>。其右导出函子就是<strong>层上同调</strong>：</p>
+  $$H^n(X, \mathcal{F}) = R^n\Gamma(X, \mathcal{F})$$
+  <p>代数几何中几乎所有核心定理都用上同调语言表述：</p>
+  <ul>
+    <li><strong>Serre 对偶</strong>：$H^i(X, \mathcal{F}) \cong H^{n-i}(X, \mathcal{F}^\vee \otimes \omega_X)^\vee$（$n$ 维光滑射影簇）</li>
+    <li><strong>Riemann-Roch 定理</strong>：$\chi(\mathcal{L}) = \sum (-1)^i \dim H^i(X, \mathcal{L}) = \deg \mathcal{L} + 1 - g$（曲线情形）</li>
+    <li><strong>上同调消失定理</strong>（Kodaira, Serre）：在合适条件下 $H^i = 0$</li>
+    <li><strong>GAGA 原理</strong>（Serre）：代数与解析上同调的比较</li>
+  </ul>
+  <p>蛇形引理在代数几何的长正合列中反复出现。例如，指数层列（Exponential Sheaf Sequence）$0 \to \mathbb{Z} \to \mathcal{O}_X \to \mathcal{O}_X^* \to 0$ 诱导长正合列，其中连接同态给出第一 Chern 类 $c_1: \mathrm{Pic}(X) \to H^2(X, \mathbb{Z})$。</p>
+</div>
+
+<div class="side-note dl-link">
+  <strong>深度学习联系：</strong>
+  <p>同调代数的"正合"思想启发了<strong>残差网络</strong>（ResNet）的设计。ResNet 的核心——残差连接——可以用短正合列来类比：</p>
+  $$0 \to \mathrm{input} \xrightarrow{\mathrm{id}} \mathrm{layer} \xrightarrow{\mathrm{residual}} \mathrm{output} \to 0$$
+  <p>其中 $\mathrm{output} = \mathrm{input} + \mathrm{residual}$。这种"扩张"结构确保信息不丢失，类似于正合列保证"核=像"。更深层地，Topological Deep Learning 使用链复形和同调来处理图神经网络中的高阶结构。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="exercises">练习</h2>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.6.1</div>
+  <p>验证 $0 \to \mathbb{Z} \xrightarrow{\times 2} \mathbb{Z} \to \mathbb{Z}/2\mathbb{Z} \to 0$ 是短正合列。对它应用函子 $\mathrm{Hom}_\mathbb{Z}(\mathbb{Z}/2\mathbb{Z}, -)$，验证得到的序列 $0 \to \mathrm{Hom}(\mathbb{Z}/2\mathbb{Z}, \mathbb{Z}) \to \mathrm{Hom}(\mathbb{Z}/2\mathbb{Z}, \mathbb{Z}) \to \mathrm{Hom}(\mathbb{Z}/2\mathbb{Z}, \mathbb{Z}/2\mathbb{Z})$ 在右端不正合。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.6.2</div>
+  <p>计算 $\mathrm{Ext}^1_\mathbb{Z}(\mathbb{Z}/2\mathbb{Z}, \mathbb{Z})$。（提示：取 $\mathbb{Z}/2\mathbb{Z}$ 的射影分解 $0 \to \mathbb{Z} \xrightarrow{\times 2} \mathbb{Z} \to \mathbb{Z}/2\mathbb{Z} \to 0$，应用 $\mathrm{Hom}(\cdot, \mathbb{Z})$。）</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.6.3</div>
+  <p>证明：如果 $F$ 是正合函子，则 $F$ 的所有导出函子 $R^nF$（$n \geq 1$）都为零。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.6.4</div>
+  <p>设 $0 \to A \xrightarrow{f} B \xrightarrow{g} C \to 0$ 是 $R$-模的短正合列。写出应用 $\mathrm{Hom}_R(M, -)$ 后得到的长正合列（前几项）：</p>
+  $$0 \to \mathrm{Hom}(M,A) \to \mathrm{Hom}(M,B) \to \mathrm{Hom}(M,C) \xrightarrow{\delta} \mathrm{Ext}^1(M,A) \to \cdots$$
+  <p>解释为什么 $\delta = 0$ 当且仅当短正合列 $0 \to A \to B \to C \to 0$ <strong>分裂</strong>（Splits）。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.6.5</div>
+  <p>验证蛇形引理中连接同态的良定义性：在构造 $\delta(x) = z + \mathrm{im}\, a$ 时，如果选择不同的 $y' \in B'$ 满足 $g'(y') = x$，证明得到的 $z' \in A$ 满足 $z - z' \in \mathrm{im}\, a$。</p>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="04_adjunctions.html">← 上一章：伴随函子</a>
+  <a href="../stage4/00_prime_maximal_ideals.html">下一章：素理想与极大理想 →</a>
+</div>
+
+</div>
+</body>
+</html>

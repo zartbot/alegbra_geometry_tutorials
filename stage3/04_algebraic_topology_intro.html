@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>代数拓扑初步 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段3</a><span>›</span>代数拓扑初步
+</div>
+
+<h1>3.5 代数拓扑初步（选修）</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong>3.1-3.4（拓扑空间、连续映射、同胚、紧致性、连通性、商空间）；阶段2的群论基础。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol></ol></div>
+
+<main>
+
+<!-- ============================================================ -->
+<h2 id="core-idea">从拓扑到代数的核心思想</h2>
+
+<p>到目前为止，我们学习了拓扑空间的基本概念和性质。但仅凭开集、闭集、紧致性、连通性等工具，往往难以精确区分不同的拓扑空间。例如，如何严格证明球面 $S^2$ 和环面 $T^2$ 不同胚？</p>
+
+<p><strong>代数拓扑</strong>（Algebraic Topology）的核心思想是一个天才的策略：</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.1（代数拓扑的基本思想）</div>
+  <p>给每个拓扑空间 $X$ 赋予一个<strong>代数对象</strong>（如群、环、模），使得：</p>
+  <ol>
+    <li>同胚的空间对应<strong>同构的</strong>代数对象</li>
+    <li>连续映射对应代数对象之间的<strong>同态</strong></li>
+  </ol>
+  <p>这样，如果两个空间对应的代数对象不同构，就能确定它们不同胚。</p>
+</div>
+
+<p>用范畴论（Category Theory）的语言说，代数拓扑构造了从拓扑空间范畴到代数结构范畴的<strong>函子</strong>（Functor）。我们将在下一阶段学习范畴论，届时这个视角将变得完全清晰。</p>
+
+<!-- ============================================================ -->
+<h2 id="homotopy">同伦</h2>
+
+<p>在讨论基本群之前，我们需要理解<strong>同伦</strong>（Homotopy）——两个连续映射之间的"连续变形"。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.2（同伦）</div>
+  <p>设 $f, g: X \to Y$ 是两个连续映射。$f$ 和 $g$ 是<strong>同伦的</strong>（Homotopic），记作 $f \simeq g$，如果存在连续映射 $H: X \times [0,1] \to Y$ 使得：</p>
+  $$H(x, 0) = f(x), \quad H(x, 1) = g(x), \quad \forall x \in X$$
+  <p>$H$ 称为从 $f$ 到 $g$ 的一个<strong>同伦</strong>。直觉上，$H$ 把 $f$ "连续变形"为 $g$，参数 $t \in [0,1]$ 控制变形的进度。</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.3（道路同伦）</div>
+  <p>设 $\gamma_0, \gamma_1: [0,1] \to X$ 是两条道路，满足 $\gamma_0(0) = \gamma_1(0) = x_0$ 且 $\gamma_0(1) = \gamma_1(1) = x_1$（端点相同）。如果存在连续映射 $H: [0,1] \times [0,1] \to X$ 使得：</p>
+  <ul>
+    <li>$H(s, 0) = \gamma_0(s)$, $H(s, 1) = \gamma_1(s)$ （首尾两条路径）</li>
+    <li>$H(0, t) = x_0$, $H(1, t) = x_1$ （端点固定不动）</li>
+  </ul>
+  <p>则称 $\gamma_0$ 和 $\gamma_1$ <strong>道路同伦</strong>（Path Homotopic），记作 $\gamma_0 \simeq \gamma_1 \, (\mathrm{rel}\, \{0,1\})$。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="650" height="280" viewBox="0 0 650 280" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="640" height="265" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="325" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">道路同伦：两条路径的连续变形</text>
+    <!-- 空间 -->
+    <path d="M 80 140 Q 80 60 250 60 Q 400 60 500 90 Q 580 60 580 140 Q 580 220 450 230 Q 300 240 200 230 Q 80 220 80 140 Z" fill="#FFF9E8" stroke="#2C3E50" stroke-width="1.5"/>
+    <!-- 起点 -->
+    <circle cx="150" cy="140" r="6" fill="#E74C3C"/>
+    <text x="133" y="135" font-size="13" fill="#E74C3C" font-weight="bold">x₀</text>
+    <!-- 终点 -->
+    <circle cx="500" cy="140" r="6" fill="#E74C3C"/>
+    <text x="513" y="135" font-size="13" fill="#E74C3C" font-weight="bold">x₁</text>
+    <!-- 路径 γ₀ (上方) -->
+    <path d="M 150 140 Q 250 70 350 90 Q 420 100 500 140" fill="none" stroke="#4A90D9" stroke-width="3"/>
+    <text x="300" y="70" font-size="12" fill="#4A90D9" font-weight="bold">γ₀</text>
+    <!-- 中间路径 (虚线) -->
+    <path d="M 150 140 Q 270 100 350 130 Q 430 140 500 140" fill="none" stroke="#95A5A6" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <path d="M 150 140 Q 280 120 360 145 Q 440 155 500 140" fill="none" stroke="#95A5A6" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <!-- 路径 γ₁ (下方) -->
+    <path d="M 150 140 Q 260 180 370 190 Q 440 180 500 140" fill="none" stroke="#E67E22" stroke-width="3"/>
+    <text x="330" y="205" font-size="12" fill="#E67E22" font-weight="bold">γ₁</text>
+    <!-- 变形箭头 -->
+    <path d="M 310 85 Q 310 120 310 145" fill="none" stroke="#9B59B6" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <text x="290" y="125" font-size="10" fill="#9B59B6">H(s,t)</text>
+    <!-- 说明 -->
+    <text x="325" y="260" text-anchor="middle" font-size="12" fill="#2C3E50">固定端点 x₀ 和 x₁，γ₀ 连续变形为 γ₁</text>
+  </svg>
+  <p class="svg-caption">图1: 道路同伦——两条端点相同的路径可以连续变形到一起</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="fundamental-group">基本群</h2>
+
+<p>现在我们来定义拓扑学中最核心的代数不变量之一——<strong>基本群</strong>。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.4（环路与基本群）</div>
+  <p>设 $(X, \mathcal{T})$ 是拓扑空间，$x_0 \in X$。</p>
+  <ul>
+    <li><strong>环路</strong>（Loop）：以 $x_0$ 为基点的环路是连续映射 $\gamma: [0,1] \to X$，满足 $\gamma(0) = \gamma(1) = x_0$。</li>
+    <li><strong>环路的乘积</strong>：两个环路 $\gamma_1, \gamma_2$ 的乘积 $\gamma_1 \cdot \gamma_2$ 定义为"先走 $\gamma_1$ 再走 $\gamma_2$"：
+    $$(\gamma_1 \cdot \gamma_2)(s) = \begin{cases} \gamma_1(2s) & 0 \leq s \leq \frac{1}{2} \\ \gamma_2(2s-1) & \frac{1}{2} \leq s \leq 1 \end{cases}$$</li>
+  </ul>
+  <p>$X$ 在基点 $x_0$ 处的<strong>基本群</strong>（Fundamental Group）是：</p>
+  $$\pi_1(X, x_0) = \{\text{以 } x_0 \text{ 为基点的环路的同伦等价类}\}$$
+  <p>群运算为 $[\gamma_1] \cdot [\gamma_2] = [\gamma_1 \cdot \gamma_2]$，单位元为常值环路 $[c_{x_0}]$（$c_{x_0}(s) = x_0$），逆元为反向环路 $[\gamma]^{-1} = [\bar{\gamma}]$，其中 $\bar{\gamma}(s) = \gamma(1-s)$。</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 3.5.1（基本群确实是群）</div>
+  <p>$\pi_1(X, x_0)$ 在上述运算下构成群：</p>
+  <ol>
+    <li><strong>结合律：</strong>$[\gamma_1] \cdot ([\gamma_2] \cdot [\gamma_3]) = ([\gamma_1] \cdot [\gamma_2]) \cdot [\gamma_3]$（两边同伦）</li>
+    <li><strong>单位元：</strong>$[\gamma] \cdot [c_{x_0}] = [\gamma] = [c_{x_0}] \cdot [\gamma]$</li>
+    <li><strong>逆元：</strong>$[\gamma] \cdot [\bar{\gamma}] = [c_{x_0}]$（正向走再反向走回来，同伦于不动）</li>
+  </ol>
+  <p>运算的良定义性（不依赖代表元的选择）也需要验证。</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 3.5.2（基点的选择）</div>
+  <p>若 $X$ 是道路连通的，则 $\pi_1(X, x_0) \cong \pi_1(X, x_1)$ 对任意 $x_0, x_1 \in X$。因此对道路连通空间，可以简记为 $\pi_1(X)$。</p>
+  <details><summary>展开证明</summary><div>
+    <p>设 $\alpha$ 是从 $x_0$ 到 $x_1$ 的道路。定义 $\Phi: \pi_1(X, x_0) \to \pi_1(X, x_1)$，$\Phi([\gamma]) = [\bar{\alpha} \cdot \gamma \cdot \alpha]$。这里 $\bar{\alpha}$ 是 $\alpha$ 的反向。可以验证 $\Phi$ 是群同构，逆映射为 $[\delta] \mapsto [\alpha \cdot \delta \cdot \bar{\alpha}]$。</p>
+  </div></details>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="examples">常见空间的基本群</h2>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.1（常见基本群）</div>
+  <ul>
+    <li><strong>$\pi_1(\mathbb{R}^n) = 0$（平凡群）</strong>：$\mathbb{R}^n$ 中任何环路都可以通过直线同伦 $H(s,t) = (1-t)\gamma(s) + t \cdot x_0$ 收缩到一点。</li>
+    <li><strong>$\pi_1(S^2) = 0$</strong>：球面是<strong>单连通的</strong>（Simply Connected）——任何环路都可以收缩为一点。直觉上，球面上的"橡皮圈"总能滑过球面缩成一点。</li>
+    <li><strong>$\pi_1(S^1) \cong \mathbb{Z}$</strong>：圆上的环路由<strong>缠绕数</strong>（Winding Number）分类。缠绕 $n$ 次（$n > 0$ 逆时针，$n < 0$ 顺时针）的环路同伦等价类对应整数 $n$。</li>
+    <li><strong>$\pi_1(T^2) \cong \mathbb{Z} \times \mathbb{Z}$</strong>：环面有两个独立的"不可缩"方向——沿经线的环路和沿纬线的环路。</li>
+    <li><strong>$\pi_1(\mathbb{R}P^2) \cong \mathbb{Z}/2\mathbb{Z}$</strong>：射影平面上的非平凡环路走两圈后变为平凡的。</li>
+  </ul>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.5（单连通空间）</div>
+  <p>道路连通的拓扑空间 $X$ 是<strong>单连通的</strong>（Simply Connected），如果 $\pi_1(X) = 0$（平凡群）。等价地：$X$ 道路连通，且每个环路都可以连续收缩为一点。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="700" height="320" viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg">
+    <text x="350" y="25" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">S¹ 上的缠绕数：π₁(S¹) ≅ ℤ</text>
+    <!-- 缠绕数 0 -->
+    <g transform="translate(20, 40)">
+      <rect x="5" y="5" width="150" height="145" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
+      <text x="80" y="25" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">n = 0</text>
+      <circle cx="80" cy="85" r="35" fill="none" stroke="#95A5A6" stroke-width="1.5"/>
+      <!-- 点 -->
+      <circle cx="115" cy="85" r="4" fill="#E74C3C"/>
+      <text x="125" y="82" font-size="9" fill="#E74C3C">x₀</text>
+      <!-- 小环路不绕圈 -->
+      <path d="M 115 85 Q 120 70 110 75 Q 105 80 115 85" fill="none" stroke="#27AE60" stroke-width="2"/>
+      <text x="80" y="140" text-anchor="middle" font-size="10" fill="#666">不绕圈（可缩）</text>
+    </g>
+    <!-- 缠绕数 1 -->
+    <g transform="translate(185, 40)">
+      <rect x="5" y="5" width="150" height="145" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
+      <text x="80" y="25" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">n = 1</text>
+      <circle cx="80" cy="85" r="35" fill="none" stroke="#95A5A6" stroke-width="1.5"/>
+      <circle cx="115" cy="85" r="4" fill="#E74C3C"/>
+      <!-- 一圈 -->
+      <circle cx="80" cy="85" r="35" fill="none" stroke="#4A90D9" stroke-width="2.5" stroke-dasharray="4,2"/>
+      <text x="80" y="140" text-anchor="middle" font-size="10" fill="#666">逆时针绕1圈</text>
+    </g>
+    <!-- 缠绕数 2 -->
+    <g transform="translate(350, 40)">
+      <rect x="5" y="5" width="150" height="145" rx="6" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
+      <text x="80" y="25" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">n = 2</text>
+      <circle cx="80" cy="85" r="35" fill="none" stroke="#95A5A6" stroke-width="1.5"/>
+      <circle cx="115" cy="85" r="4" fill="#E74C3C"/>
+      <!-- 两圈（用略偏移的双线表示） -->
+      <circle cx="80" cy="85" r="33" fill="none" stroke="#E67E22" stroke-width="2" stroke-dasharray="4,2"/>
+      <circle cx="80" cy="85" r="37" fill="none" stroke="#E67E22" stroke-width="2" stroke-dasharray="4,2"/>
+      <text x="80" y="140" text-anchor="middle" font-size="10" fill="#666">逆时针绕2圈</text>
+    </g>
+    <!-- 缠绕数 -1 -->
+    <g transform="translate(515, 40)">
+      <rect x="5" y="5" width="150" height="145" rx="6" fill="#F0E8FE" stroke="#9B59B6" stroke-width="1"/>
+      <text x="80" y="25" text-anchor="middle" font-size="12" fill="#9B59B6" font-weight="bold">n = -1</text>
+      <circle cx="80" cy="85" r="35" fill="none" stroke="#95A5A6" stroke-width="1.5"/>
+      <circle cx="115" cy="85" r="4" fill="#E74C3C"/>
+      <!-- 顺时针一圈 -->
+      <circle cx="80" cy="85" r="35" fill="none" stroke="#9B59B6" stroke-width="2.5" stroke-dasharray="4,2"/>
+      <text x="60" y="60" font-size="12" fill="#9B59B6">↻</text>
+      <text x="80" y="140" text-anchor="middle" font-size="10" fill="#666">顺时针绕1圈</text>
+    </g>
+    <!-- 总结 -->
+    <g transform="translate(0, 200)">
+      <rect x="20" y="5" width="660" height="100" rx="8" fill="#FFF9E8" stroke="#E67E22" stroke-width="1"/>
+      <text x="350" y="30" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">缠绕数完全分类 S¹ 上的环路</text>
+      <text x="350" y="55" text-anchor="middle" font-size="12" fill="#2C3E50">γₙ(s) = e^{2πins} 绕了 n 圈</text>
+      <text x="350" y="80" text-anchor="middle" font-size="12" fill="#4A90D9">群运算：[γₘ] · [γₙ] = [γₘ₊ₙ]（绕 m 圈再绕 n 圈 = 绕 m+n 圈）</text>
+      <text x="350" y="98" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">π₁(S¹) ≅ (ℤ, +)</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图2: S¹ 的基本群——不同缠绕数的环路构成整数加法群</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="covering-spaces">覆盖空间</h2>
+
+<p><strong>覆盖空间</strong>（Covering Space）是理解基本群的几何工具。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.6（覆盖空间）</div>
+  <p>设 $(X, \mathcal{T})$ 是拓扑空间。<strong>覆盖空间</strong>是拓扑空间 $\tilde{X}$ 连同连续满射 $p: \tilde{X} \to X$，使得每个 $x \in X$ 都有开邻域 $U$ 满足 $p^{-1}(U) = \bigsqcup_{\alpha} V_\alpha$（不交并），且每个 $p|_{V_\alpha}: V_\alpha \to U$ 都是同胚。</p>
+  <p>这样的 $U$ 称为 $x$ 的<strong>均匀覆盖邻域</strong>（Evenly Covered Neighborhood）。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.2（$\mathbb{R} \to S^1$ 的覆盖）</div>
+  <p>映射 $p: \mathbb{R} \to S^1$，$p(t) = e^{2\pi i t}$，是最经典的覆盖映射。实数线"螺旋式"地覆盖圆——每一圈对应 $[n, n+1]$ 这一段。</p>
+  <p>这个覆盖空间直观解释了为什么 $\pi_1(S^1) \cong \mathbb{Z}$：在 $\mathbb{R}$ 中从 $0$ 出发的道路，回到 $S^1$ 上的基点时，终点在 $\mathbb{R}$ 中落在某个整数 $n$——这个 $n$ 就是缠绕数。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="650" height="300" viewBox="0 0 650 300" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-cv" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L8,3 L0,6 Z" fill="#9B59B6"/>
+      </marker>
+    </defs>
+    <rect x="5" y="5" width="640" height="285" rx="8" fill="#F0E8FE" stroke="#9B59B6" stroke-width="1.5"/>
+    <text x="325" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">覆盖空间：ℝ → S¹ （螺旋线覆盖）</text>
+    <!-- 上方：实数轴（展开的覆盖空间） -->
+    <text x="60" y="55" font-size="13" fill="#4A90D9" font-weight="bold">ℝ（覆盖空间）</text>
+    <!-- 螺旋线 -->
+    <path d="M 80 120 Q 130 60 180 120 Q 230 180 280 120 Q 330 60 380 120 Q 430 180 480 120 Q 530 60 580 120" fill="none" stroke="#4A90D9" stroke-width="2.5"/>
+    <!-- 整数点标记 -->
+    <circle cx="80" cy="120" r="4" fill="#E74C3C"/>
+    <text x="80" y="140" text-anchor="middle" font-size="10" fill="#E74C3C">-1</text>
+    <circle cx="180" cy="120" r="4" fill="#E74C3C"/>
+    <text x="180" y="140" text-anchor="middle" font-size="10" fill="#E74C3C">0</text>
+    <circle cx="280" cy="120" r="4" fill="#E74C3C"/>
+    <text x="280" y="140" text-anchor="middle" font-size="10" fill="#E74C3C">1</text>
+    <circle cx="380" cy="120" r="4" fill="#E74C3C"/>
+    <text x="380" y="140" text-anchor="middle" font-size="10" fill="#E74C3C">2</text>
+    <circle cx="480" cy="120" r="4" fill="#E74C3C"/>
+    <text x="480" y="140" text-anchor="middle" font-size="10" fill="#E74C3C">3</text>
+    <circle cx="580" cy="120" r="4" fill="#E74C3C"/>
+    <text x="580" y="140" text-anchor="middle" font-size="10" fill="#E74C3C">4</text>
+    <!-- 投影箭头 p -->
+    <line x1="325" y1="155" x2="325" y2="185" stroke="#9B59B6" stroke-width="2" marker-end="url(#arr-cv)"/>
+    <text x="340" y="175" font-size="12" fill="#9B59B6" font-weight="bold">p</text>
+    <!-- 下方：圆 -->
+    <text x="60" y="210" font-size="13" fill="#E67E22" font-weight="bold">S¹（底空间）</text>
+    <circle cx="325" cy="240" r="35" fill="none" stroke="#E67E22" stroke-width="2.5"/>
+    <circle cx="360" cy="240" r="4" fill="#E74C3C"/>
+    <text x="375" y="243" font-size="11" fill="#E74C3C" font-weight="bold">x₀</text>
+    <!-- 说明 -->
+    <text x="325" y="283" text-anchor="middle" font-size="11" fill="#666">每个整数点映到 x₀，每一段 [n, n+1] "绕圆一圈"</text>
+  </svg>
+  <p class="svg-caption">图3: 覆盖空间 ℝ → S¹——实数线螺旋式地覆盖圆，整数点都映到同一基点</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="simplicial-homology">单纯复形与同调群</h2>
+
+<p>基本群很强大，但它只捕捉了空间中"一维的环"。为了检测更高维的"洞"（如球面中的空腔），需要<strong>同调理论</strong>（Homology Theory）。这里我们只给出概念性的介绍。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.7（单纯形与单纯复形——概念性）</div>
+  <p><strong>$n$-单纯形</strong>（$n$-Simplex）是 $n+1$ 个"一般位置"的点的凸包：</p>
+  <ul>
+    <li>$0$-单纯形 = 点</li>
+    <li>$1$-单纯形 = 线段（边）</li>
+    <li>$2$-单纯形 = 三角形</li>
+    <li>$3$-单纯形 = 四面体</li>
+  </ul>
+  <p><strong>单纯复形</strong>（Simplicial Complex）是由单纯形"良好"拼接而成的空间——任何两个单纯形的交要么为空，要么是一个公共的面。这给出了空间的<strong>三角剖分</strong>（Triangulation）。</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.8（Euler 特征数）</div>
+  <p>设曲面 $S$ 有一个三角剖分，其中有 $V$ 个顶点、$E$ 条边、$F$ 个面。<strong>Euler 特征数</strong>（Euler Characteristic）定义为：</p>
+  $$\chi(S) = V - E + F$$
+  <p>这是一个拓扑不变量——不依赖三角剖分的选择！</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.3（Euler 特征数的计算）</div>
+  <table style="margin: 0 auto; border-collapse: collapse; text-align: center;">
+    <tr style="border-bottom: 2px solid #2C3E50;">
+      <th style="padding: 8px 15px;">曲面</th>
+      <th style="padding: 8px 15px;">$V$</th>
+      <th style="padding: 8px 15px;">$E$</th>
+      <th style="padding: 8px 15px;">$F$</th>
+      <th style="padding: 8px 15px;">$\chi$</th>
+    </tr>
+    <tr style="border-bottom: 1px solid #ddd;">
+      <td style="padding: 8px 15px;">球面 $S^2$（正四面体）</td>
+      <td>4</td><td>6</td><td>4</td><td style="font-weight:bold; color:#4A90D9;">2</td>
+    </tr>
+    <tr style="border-bottom: 1px solid #ddd;">
+      <td style="padding: 8px 15px;">环面 $T^2$</td>
+      <td>9</td><td>27</td><td>18</td><td style="font-weight:bold; color:#E67E22;">0</td>
+    </tr>
+    <tr style="border-bottom: 1px solid #ddd;">
+      <td style="padding: 8px 15px;">射影平面 $\mathbb{R}P^2$</td>
+      <td>6</td><td>15</td><td>10</td><td style="font-weight:bold; color:#9B59B6;">1</td>
+    </tr>
+  </table>
+  <p>由于 $\chi(S^2) = 2 \neq 0 = \chi(T^2)$，我们可以立刻断言 $S^2$ 和 $T^2$ 不同胚！</p>
+</div>
+
+<div class="svg-container">
+  <svg width="700" height="300" viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg">
+    <text x="350" y="25" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">单纯复形与三角剖分</text>
+    <!-- 单纯形 -->
+    <g transform="translate(20, 40)">
+      <rect x="5" y="5" width="300" height="120" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
+      <text x="155" y="25" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">单纯形 (Simplex)</text>
+      <!-- 0-单纯形 -->
+      <circle cx="45" cy="70" r="4" fill="#E74C3C"/>
+      <text x="45" y="100" text-anchor="middle" font-size="9" fill="#666">0-单纯形</text>
+      <!-- 1-单纯形 -->
+      <line x1="90" y1="55" x2="140" y2="85" stroke="#4A90D9" stroke-width="2"/>
+      <circle cx="90" cy="55" r="3" fill="#E74C3C"/>
+      <circle cx="140" cy="85" r="3" fill="#E74C3C"/>
+      <text x="115" y="100" text-anchor="middle" font-size="9" fill="#666">1-单纯形</text>
+      <!-- 2-单纯形 -->
+      <polygon points="185,50 165,95 215,95" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
+      <circle cx="185" cy="50" r="3" fill="#E74C3C"/>
+      <circle cx="165" cy="95" r="3" fill="#E74C3C"/>
+      <circle cx="215" cy="95" r="3" fill="#E74C3C"/>
+      <text x="190" y="113" text-anchor="middle" font-size="9" fill="#666">2-单纯形</text>
+      <!-- 3-单纯形 (投影) -->
+      <polygon points="265,45 240,95 285,95" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+      <line x1="265" y1="45" x2="268" y2="75" stroke="#E67E22" stroke-width="1.5"/>
+      <line x1="240" y1="95" x2="268" y2="75" stroke="#E67E22" stroke-width="1.5"/>
+      <line x1="285" y1="95" x2="268" y2="75" stroke="#E67E22" stroke-width="1.5" stroke-dasharray="3,2"/>
+      <circle cx="265" cy="45" r="3" fill="#E74C3C"/>
+      <circle cx="240" cy="95" r="3" fill="#E74C3C"/>
+      <circle cx="285" cy="95" r="3" fill="#E74C3C"/>
+      <circle cx="268" cy="75" r="3" fill="#E74C3C"/>
+      <text x="265" y="113" text-anchor="middle" font-size="9" fill="#666">3-单纯形</text>
+    </g>
+    <!-- 球面的三角剖分（正四面体） -->
+    <g transform="translate(350, 40)">
+      <rect x="5" y="5" width="310" height="240" rx="6" fill="#FFF9E8" stroke="#E67E22" stroke-width="1"/>
+      <text x="160" y="28" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">球面 S² 的三角剖分 (正四面体)</text>
+      <!-- 正四面体展开 -->
+      <polygon points="160,50 80,180 240,180" fill="none" stroke="#4A90D9" stroke-width="2"/>
+      <line x1="160" y1="50" x2="160" y2="130" stroke="#4A90D9" stroke-width="2"/>
+      <line x1="80" y1="180" x2="160" y2="130" stroke="#4A90D9" stroke-width="2"/>
+      <line x1="240" y1="180" x2="160" y2="130" stroke="#4A90D9" stroke-width="2" stroke-dasharray="4,3"/>
+      <!-- 面着色 -->
+      <polygon points="160,50 80,180 160,130" fill="#E8F0FE" opacity="0.4"/>
+      <polygon points="160,50 240,180 160,130" fill="#E8FEF0" opacity="0.4"/>
+      <polygon points="80,180 240,180 160,130" fill="#FEF3E8" opacity="0.4"/>
+      <!-- 顶点 -->
+      <circle cx="160" cy="50" r="5" fill="#E74C3C"/>
+      <circle cx="80" cy="180" r="5" fill="#E74C3C"/>
+      <circle cx="240" cy="180" r="5" fill="#E74C3C"/>
+      <circle cx="160" cy="130" r="5" fill="#E74C3C"/>
+      <text x="160" y="42" text-anchor="middle" font-size="10" fill="#E74C3C">v₁</text>
+      <text x="68" y="185" font-size="10" fill="#E74C3C">v₂</text>
+      <text x="252" y="185" font-size="10" fill="#E74C3C">v₃</text>
+      <text x="175" y="128" font-size="10" fill="#E74C3C">v₄</text>
+      <!-- Euler 计算 -->
+      <text x="160" y="215" text-anchor="middle" font-size="12" fill="#2C3E50">V=4, E=6, F=4</text>
+      <text x="160" y="235" text-anchor="middle" font-size="13" fill="#4A90D9" font-weight="bold">χ = 4 - 6 + 4 = 2</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图4: 单纯形的维度递进，以及球面 S² 的三角剖分与 Euler 特征数计算</p>
+</div>
+
+<p>同调群 $H_n(X)$ 的直觉是：$H_0$ 计数连通分量，$H_1$ 检测"一维的洞"（环），$H_2$ 检测"二维的洞"（空腔），以此类推。Euler 特征数可以用同调群的秩来表示：</p>
+$$\chi(X) = \sum_{n=0}^{\infty} (-1)^n \, \mathrm{rank}\, H_n(X)$$
+
+<div class="side-note ag-link">
+  <strong>代数几何联系：etale 基本群与上同调</strong>
+  <p>代数拓扑到代数几何的桥梁有两座：</p>
+  <ul>
+    <li><strong>etale 基本群</strong> $\pi_1^{\text{et}}(X, \bar{x})$：这是拓扑基本群的代数版本。对于定义在有限域上的簇，etale 基本群编码了丰富的算术信息。Grothendieck 的 SGA1 建立了覆盖空间与 etale 基本群的完整对应。</li>
+    <li><strong>上同调理论</strong>（Cohomology）：这是代数拓扑到代数几何最重要的桥梁。Grothendieck 发展了多种上同调理论（etale 上同调、晶体上同调、de Rham 上同调等），它们是证明 Weil 猜想和许多现代数论/代数几何核心定理的关键工具。</li>
+  </ul>
+  <p>学习代数拓扑中的基本群和同调群，是理解这些深层理论的第一步。</p>
+</div>
+
+<div class="side-note dl-link">
+  <strong>深度学习联系：持续同调</strong>
+  <p><strong>拓扑数据分析</strong>（TDA）中最核心的工具是<strong>持续同调</strong>（Persistent Homology）。其思想是：在不同的尺度参数 $\varepsilon$ 下构建数据的单纯复形（如 Vietoris-Rips 复形），然后追踪同调群中拓扑特征（连通分量、环、空腔）的"出生"和"死亡"。结果以<strong>持续图</strong>（Persistence Diagram）或<strong>条码</strong>（Barcode）的形式呈现，远离对角线的点代表数据中稳健的拓扑结构。这一方法已被应用于蛋白质结构分析、神经网络的损失景观分析等领域。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.1</div>
+  <p>说明为什么 $\mathbb{R}^2$ 是单连通的。如果从 $\mathbb{R}^2$ 中挖去一个点（即考虑 $\mathbb{R}^2 \setminus \{0\}$），它还是单连通的吗？$\pi_1(\mathbb{R}^2 \setminus \{0\})$ 是什么？</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.2</div>
+  <p>利用 Euler 特征数，证明球面 $S^2$ 和环面 $T^2$ 不同胚。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.3</div>
+  <p>对下列曲面的三角剖分计算 Euler 特征数：</p>
+  <ol>
+    <li>正方体（作为曲面）的表面。</li>
+    <li>正十二面体的表面。</li>
+  </ol>
+  <p>它们的 Euler 特征数都等于 2——你能猜测这意味着什么吗？</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.4</div>
+  <p>环面 $T^2$ 的基本群是 $\mathbb{Z} \times \mathbb{Z}$（交换群），这意味着环面上的两个"基本环路"（沿经线和沿纬线）可以互换顺序。对比 Klein 瓶的基本群是非交换的（$\langle a, b \mid abab^{-1} = 1\rangle$），解释为什么这反映了 Klein 瓶上存在"方向不一致"。</p>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="03_separation_quotient.html">← 上一章: 分离公理与商空间</a>
+  <a href="../stage3.5/00_categories.html">下一章: 范畴论初步 →</a>
+</div>
+
+</div>
+</body>
+</html>

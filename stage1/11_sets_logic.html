@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>集合论与逻辑 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="#">阶段1</a><span>›</span>集合论与逻辑
+</div>
+
+<h1>1.12 集合论与逻辑</h1>
+
+<div class="toc"><h4>本章目录</h4><ol></ol></div>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong>阶段0中的集合基础（集合的表示、元素与子集、基本运算）。
+</div>
+
+<p>集合论（Set Theory）是现代数学的基础语言。几乎所有数学对象——数、函数、空间、结构——都可以用集合的语言来描述。本章将深化你对集合运算的理解，引入关系与等价类这一核心概念，探讨映射的精确分类，并简要触及基数和选择公理等较深的话题。这些概念是进入抽象代数（群、环、域）的必备基础。</p>
+
+<!-- ============================================================ -->
+<h2>1.12.1 集合的基本概念与记号</h2>
+
+<p>集合（Set）是由若干确定的、彼此不同的对象构成的整体。集合中的对象称为<strong>元素</strong>（element）。我们回顾并深化基本记号：</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 1.12.1（集合的基本记号）</div>
+  <ul>
+    <li>$a \in A$：$a$ 是集合 $A$ 的元素。$a \notin A$：$a$ 不是 $A$ 的元素。</li>
+    <li>$\emptyset$：<strong>空集</strong>（empty set），不含任何元素。</li>
+    <li>$A \subseteq B$：$A$ 是 $B$ 的<strong>子集</strong>（subset），即 $\forall x \in A \Rightarrow x \in B$。</li>
+    <li>$A = B$ 当且仅当 $A \subseteq B$ 且 $B \subseteq A$（<strong>外延公理</strong>）。</li>
+    <li>$\mathcal{P}(A)$：$A$ 的<strong>幂集</strong>（power set），即 $A$ 的所有子集构成的集合。若 $|A| = n$，则 $|\mathcal{P}(A)| = 2^n$。</li>
+  </ul>
+</div>
+
+<p>集合的<strong>描述法</strong>允许我们用条件来定义集合：$\{x \in S : P(x)\}$ 表示 $S$ 中满足性质 $P$ 的所有元素。例如，$\{n \in \mathbb{Z} : n^2 < 10\} = \{-3, -2, -1, 0, 1, 2, 3\}$。</p>
+
+<div class="math-block example">
+  <div class="block-title">例 1.12.1</div>
+  <p>设 $A = \{1, 2, 3\}$。则 $\mathcal{P}(A) = \{\emptyset, \{1\}, \{2\}, \{3\}, \{1,2\}, \{1,3\}, \{2,3\}, \{1,2,3\}\}$，共 $2^3 = 8$ 个元素。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>1.12.2 集合运算</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 1.12.2（集合运算）</div>
+  <p>设 $A, B$ 是全集 $U$ 的子集：</p>
+  <ul>
+    <li><strong>并集</strong>（Union）：$A \cup B = \{x : x \in A \text{ 或 } x \in B\}$</li>
+    <li><strong>交集</strong>（Intersection）：$A \cap B = \{x : x \in A \text{ 且 } x \in B\}$</li>
+    <li><strong>补集</strong>（Complement）：$A^c = \{x \in U : x \notin A\}$</li>
+    <li><strong>差集</strong>（Difference）：$A \setminus B = \{x : x \in A \text{ 且 } x \notin B\} = A \cap B^c$</li>
+    <li><strong>对称差</strong>（Symmetric difference）：$A \triangle B = (A \setminus B) \cup (B \setminus A)$</li>
+    <li><strong>笛卡尔积</strong>（Cartesian product）：$A \times B = \{(a, b) : a \in A,\, b \in B\}$</li>
+  </ul>
+</div>
+
+<div class="svg-container">
+  <svg width="680" height="300" viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg">
+    <!-- Panel 1: Union -->
+    <g transform="translate(0,0)">
+      <rect x="5" y="5" width="160" height="140" rx="6" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
+      <text x="85" y="25" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="600">并集 $A \cup B$</text>
+      <circle cx="65" cy="85" r="38" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5" opacity="0.8"/>
+      <circle cx="105" cy="85" r="38" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5" opacity="0.8"/>
+      <text x="50" y="88" font-size="11" fill="#2C3E50">$A$</text>
+      <text x="118" y="88" font-size="11" fill="#2C3E50">$B$</text>
+    </g>
+    <!-- Panel 2: Intersection -->
+    <g transform="translate(170,0)">
+      <rect x="5" y="5" width="160" height="140" rx="6" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
+      <text x="85" y="25" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="600">交集 $A \cap B$</text>
+      <circle cx="65" cy="85" r="38" fill="none" stroke="#95A5A6" stroke-width="1"/>
+      <circle cx="105" cy="85" r="38" fill="none" stroke="#95A5A6" stroke-width="1"/>
+      <!-- Intersection area via clip -->
+      <defs>
+        <clipPath id="clipA1"><circle cx="65" cy="85" r="38"/></clipPath>
+      </defs>
+      <circle cx="105" cy="85" r="38" fill="#F0E8FE" clip-path="url(#clipA1)"/>
+      <text x="50" y="88" font-size="11" fill="#2C3E50">$A$</text>
+      <text x="118" y="88" font-size="11" fill="#2C3E50">$B$</text>
+    </g>
+    <!-- Panel 3: Complement -->
+    <g transform="translate(340,0)">
+      <rect x="5" y="5" width="160" height="140" rx="6" fill="#FEF3E8" stroke="#E8ECF1" stroke-width="1"/>
+      <text x="85" y="25" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="600">补集 $A^c$</text>
+      <circle cx="85" cy="85" r="38" fill="#FFFFFF" stroke="#95A5A6" stroke-width="1.5"/>
+      <text x="78" y="88" font-size="11" fill="#95A5A6">$A$</text>
+      <text x="135" y="130" font-size="10" fill="#E67E22">$U$</text>
+    </g>
+    <!-- Panel 4: Difference -->
+    <g transform="translate(510,0)">
+      <rect x="5" y="5" width="160" height="140" rx="6" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
+      <text x="85" y="25" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="600">差集 $A \setminus B$</text>
+      <defs>
+        <clipPath id="clipNotB"><rect x="5" y="5" width="160" height="140"/></clipPath>
+        <mask id="maskDiff">
+          <rect x="0" y="0" width="170" height="150" fill="white"/>
+          <circle cx="105" cy="85" r="38" fill="black"/>
+        </mask>
+      </defs>
+      <circle cx="65" cy="85" r="38" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5" mask="url(#maskDiff)"/>
+      <circle cx="65" cy="85" r="38" fill="none" stroke="#95A5A6" stroke-width="1"/>
+      <circle cx="105" cy="85" r="38" fill="none" stroke="#95A5A6" stroke-width="1"/>
+      <text x="42" y="88" font-size="11" fill="#2C3E50">$A$</text>
+      <text x="118" y="88" font-size="11" fill="#2C3E50">$B$</text>
+    </g>
+    <!-- Bottom description -->
+    <foreignObject x="0" y="155" width="680" height="140">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#5D6D7E;line-height:1.6;padding:0.5em;">
+        <strong>Venn 图</strong>（Venn diagram）直观展示集合运算：阴影区域表示运算结果。并集是两个圆覆盖的所有区域；交集是两圆重叠部分；补集是圆外的区域；差集是属于 $A$ 但不属于 $B$ 的部分。
+      </div>
+    </foreignObject>
+  </svg>
+</div>
+<p class="svg-caption">图 1.12.1 — Venn 图：四种基本集合运算的可视化。</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 1.12.1（De Morgan 律）</div>
+  <p>$$(A \cup B)^c = A^c \cap B^c, \quad (A \cap B)^c = A^c \cup B^c$$</p>
+  <p>推广到任意族：$\left(\bigcup_{\alpha} A_\alpha\right)^c = \bigcap_{\alpha} A_\alpha^c$，$\left(\bigcap_{\alpha} A_\alpha\right)^c = \bigcup_{\alpha} A_\alpha^c$。</p>
+</div>
+
+<details><summary>展开证明（第一个等式）</summary><div>
+  <p>$x \in (A \cup B)^c \iff x \notin A \cup B \iff (x \notin A) \wedge (x \notin B) \iff x \in A^c \wedge x \in B^c \iff x \in A^c \cap B^c$。$\square$</p>
+</div></details>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 1.12.1</div>
+  <p>设 $A = \{1,2,3,4,5\}$，$B = \{3,4,5,6,7\}$，$U = \{1,2,\ldots,10\}$。计算 $A \cup B$、$A \cap B$、$A \setminus B$、$A \triangle B$、$(A \cap B)^c$。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>1.12.3 关系</h2>
+
+<p>关系（Relation）是集合论中描述元素之间"联系"的工具。从最一般的定义出发，关系就是笛卡尔积的子集。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 1.12.3（二元关系）</div>
+  <p>集合 $A$ 上的一个<strong>二元关系</strong>（binary relation）$R$ 是 $A \times A$ 的一个子集。若 $(a, b) \in R$，记作 $a\,R\,b$ 或 $a \sim b$。</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 1.12.4（关系的性质）</div>
+  <p>设 $R$ 是集合 $A$ 上的二元关系：</p>
+  <ul>
+    <li><strong>自反性</strong>（Reflexive）：$\forall a \in A,\ a\,R\,a$</li>
+    <li><strong>对称性</strong>（Symmetric）：$a\,R\,b \Rightarrow b\,R\,a$</li>
+    <li><strong>反对称性</strong>（Antisymmetric）：$a\,R\,b$ 且 $b\,R\,a \Rightarrow a = b$</li>
+    <li><strong>传递性</strong>（Transitive）：$a\,R\,b$ 且 $b\,R\,c \Rightarrow a\,R\,c$</li>
+  </ul>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 1.12.2</div>
+  <p>在 $\mathbb{Z}$ 上，$\le$ 是自反的、反对称的、传递的（它是<strong>偏序关系</strong>）。$<$ 不是自反的（$a \not< a$）。</p>
+  <p>在 $\mathbb{R}^2$ 上的"距离相等"关系 $\|\mathbf{a}\| = \|\mathbf{b}\|$ 是自反的、对称的、传递的。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>1.12.4 等价关系与等价类</h2>
+
+<p>等价关系（Equivalence relation）是最重要的关系类型之一。它把集合中"本质相同"的元素归为一类，从而在集合上建立一种"分类"结构。这一概念在代数和几何中无处不在。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 1.12.5（等价关系）</div>
+  <p>集合 $A$ 上的关系 $\sim$ 若同时满足<strong>自反性</strong>、<strong>对称性</strong>和<strong>传递性</strong>，则称 $\sim$ 为 $A$ 上的<strong>等价关系</strong>（equivalence relation）。</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 1.12.6（等价类与商集）</div>
+  <p>设 $\sim$ 是 $A$ 上的等价关系。元素 $a \in A$ 的<strong>等价类</strong>（equivalence class）为</p>
+  <p>$$[a] = \{x \in A : x \sim a\}$$</p>
+  <p>所有等价类构成的集合称为 $A$ 关于 $\sim$ 的<strong>商集</strong>（quotient set）：</p>
+  <p>$$A / {\sim}\ = \{[a] : a \in A\}$$</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 1.12.2（等价类构成划分）</div>
+  <p>等价关系 $\sim$ 将 $A$ 划分为互不相交的等价类。反之，$A$ 的任何划分（partition）都自然诱导一个等价关系。</p>
+  <p>即：(1) $\bigcup_{a \in A} [a] = A$；(2) 若 $[a] \cap [b] \ne \emptyset$，则 $[a] = [b]$。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="480" height="320" viewBox="0 0 480 320" xmlns="http://www.w3.org/2000/svg">
+    <!-- Big set A -->
+    <ellipse cx="180" cy="160" rx="155" ry="130" fill="#F5F7FA" stroke="#2C3E50" stroke-width="2"/>
+    <text x="30" y="40" font-size="15" fill="#2C3E50" font-weight="600">$A$</text>
+    <!-- Partition region 1 -->
+    <path d="M 60,80 Q 100,55 140,65 Q 175,72 180,90 Q 180,120 160,135 Q 130,145 100,130 Q 65,115 60,80 Z"
+          fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <circle cx="90" cy="100" r="3" fill="#2C3E50"/>
+    <circle cx="120" cy="85" r="3" fill="#2C3E50"/>
+    <circle cx="140" cy="110" r="3" fill="#2C3E50"/>
+    <circle cx="105" cy="120" r="3" fill="#2C3E50"/>
+    <text x="95" y="100" font-size="10" fill="#4A90D9" dx="15">$[a_1]$</text>
+    <!-- Partition region 2 -->
+    <path d="M 185,60 Q 230,45 270,65 Q 295,80 300,110 Q 300,140 275,155 Q 245,165 215,150 Q 190,135 185,105 Q 183,75 185,60 Z"
+          fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+    <circle cx="220" cy="85" r="3" fill="#2C3E50"/>
+    <circle cx="250" cy="95" r="3" fill="#2C3E50"/>
+    <circle cx="235" cy="120" r="3" fill="#2C3E50"/>
+    <circle cx="265" cy="115" r="3" fill="#2C3E50"/>
+    <circle cx="240" cy="140" r="3" fill="#2C3E50"/>
+    <text x="245" y="80" font-size="10" fill="#E67E22">$[a_2]$</text>
+    <!-- Partition region 3 -->
+    <path d="M 70,155 Q 100,148 140,155 Q 175,165 195,190 Q 205,215 195,240 Q 170,265 130,270 Q 85,265 60,240 Q 45,210 55,180 Q 60,160 70,155 Z"
+          fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <circle cx="110" cy="190" r="3" fill="#2C3E50"/>
+    <circle cx="140" cy="210" r="3" fill="#2C3E50"/>
+    <circle cx="120" cy="240" r="3" fill="#2C3E50"/>
+    <circle cx="155" cy="230" r="3" fill="#2C3E50"/>
+    <circle cx="90" cy="220" r="3" fill="#2C3E50"/>
+    <circle cx="170" cy="195" r="3" fill="#2C3E50"/>
+    <text x="100" y="260" font-size="10" fill="#27AE60">$[a_3]$</text>
+    <!-- Partition region 4 -->
+    <path d="M 200,175 Q 240,165 275,180 Q 300,195 305,225 Q 300,255 270,265 Q 235,270 210,255 Q 195,235 195,210 Q 195,190 200,175 Z"
+          fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <circle cx="240" cy="200" r="3" fill="#2C3E50"/>
+    <circle cx="260" cy="220" r="3" fill="#2C3E50"/>
+    <circle cx="230" cy="240" r="3" fill="#2C3E50"/>
+    <text x="255" y="250" font-size="10" fill="#8E44AD">$[a_4]$</text>
+    <!-- Arrow to quotient -->
+    <line x1="340" y1="160" x2="380" y2="160" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrowQ)"/>
+    <defs>
+      <marker id="arrowQ" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L8,3 L0,6" fill="#2C3E50"/>
+      </marker>
+    </defs>
+    <foreignObject x="340" y="135" width="45" height="20">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#2C3E50;">$\pi$</div>
+    </foreignObject>
+    <!-- Quotient set -->
+    <rect x="390" y="60" width="80" height="200" rx="8" fill="#FFF9E8" stroke="#2C3E50" stroke-width="1.5"/>
+    <text x="430" y="50" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="600">$A/{\sim}$</text>
+    <circle cx="430" cy="100" r="12" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="430" y="104" text-anchor="middle" font-size="10" fill="#4A90D9">$[a_1]$</text>
+    <circle cx="430" cy="145" r="12" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+    <text x="430" y="149" text-anchor="middle" font-size="10" fill="#E67E22">$[a_2]$</text>
+    <circle cx="430" cy="190" r="12" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="430" y="194" text-anchor="middle" font-size="10" fill="#27AE60">$[a_3]$</text>
+    <circle cx="430" cy="235" r="12" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <text x="430" y="239" text-anchor="middle" font-size="10" fill="#8E44AD">$[a_4]$</text>
+  </svg>
+</div>
+<p class="svg-caption">图 1.12.2 — 等价关系与商集：等价关系将集合 $A$ 划分为若干互不相交的等价类（彩色区域），商集 $A/{\sim}$ 将每个等价类视为一个"点"。投影映射 $\pi: A \to A/{\sim}$ 将每个元素映到它所属的等价类。</p>
+
+<div class="math-block example">
+  <div class="block-title">例 1.12.3</div>
+  <p>在 $\mathbb{Z}$ 上定义 $a \sim b \iff 3 \mid (a - b)$（即 $a \equiv b \pmod{3}$）。这是等价关系：</p>
+  <ul>
+    <li>自反：$3 \mid 0 = a - a$。</li>
+    <li>对称：$3 \mid (a-b) \Rightarrow 3 \mid (b-a)$。</li>
+    <li>传递：$3 \mid (a-b)$ 且 $3 \mid (b-c) \Rightarrow 3 \mid (a-c)$。</li>
+  </ul>
+  <p>等价类有三个：$[0] = \{\ldots, -3, 0, 3, 6, \ldots\}$，$[1] = \{\ldots, -2, 1, 4, 7, \ldots\}$，$[2] = \{\ldots, -1, 2, 5, 8, \ldots\}$。</p>
+  <p>商集 $\mathbb{Z}/3\mathbb{Z} = \{[0], [1], [2]\}$，这就是模 3 <strong>剩余类</strong>（residue class），也是<strong>整数模 $n$ 环</strong> $\mathbb{Z}/n\mathbb{Z}$ 的构造基础。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 1.12.4</div>
+  <p>在 $\mathbb{R}^2 \setminus \{(0,0)\}$ 上定义 $(x_1, y_1) \sim (x_2, y_2) \iff \exists\lambda \ne 0$ 使得 $(x_1, y_1) = (\lambda x_2, \lambda y_2)$。</p>
+  <p>这是等价关系。商集就是<strong>实射影直线</strong> $\mathbb{RP}^1$——将经过原点的每条直线（去掉原点）视为一个点。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 1.12.2</div>
+  <p>证明"同余模 $n$"（$a \equiv b \pmod{n}$）是 $\mathbb{Z}$ 上的等价关系，并描述 $\mathbb{Z}/5\mathbb{Z}$ 的元素。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>1.12.5 映射的性质（深化）</h2>
+
+<p>在阶段0中我们已经初步接触了映射（函数）的概念。这里我们精确定义映射的三种重要性质，它们在抽象代数中无处不在。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 1.12.7（单射、满射、双射）</div>
+  <p>设 $f: A \to B$：</p>
+  <ul>
+    <li><strong>单射</strong>（Injective / One-to-one）：$f(a_1) = f(a_2) \Rightarrow a_1 = a_2$。不同元素映到不同像。</li>
+    <li><strong>满射</strong>（Surjective / Onto）：$\forall b \in B,\ \exists a \in A$ 使得 $f(a) = b$。每个 $B$ 中元素都被映到。</li>
+    <li><strong>双射</strong>（Bijective）：既单射又满射。此时 $f$ 存在逆映射 $f^{-1}: B \to A$。</li>
+  </ul>
+</div>
+
+<div class="svg-container">
+  <svg width="600" height="220" viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg">
+    <!-- Panel 1: Injective -->
+    <g transform="translate(0,0)">
+      <text x="95" y="20" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="600">单射（非满射）</text>
+      <ellipse cx="50" cy="120" rx="35" ry="70" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+      <ellipse cx="140" cy="120" rx="35" ry="70" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+      <circle cx="50" cy="85" r="4" fill="#2C3E50"/><text x="38" y="88" font-size="10" fill="#2C3E50">1</text>
+      <circle cx="50" cy="120" r="4" fill="#2C3E50"/><text x="38" y="123" font-size="10" fill="#2C3E50">2</text>
+      <circle cx="50" cy="155" r="4" fill="#2C3E50"/><text x="38" y="158" font-size="10" fill="#2C3E50">3</text>
+      <circle cx="140" cy="75" r="4" fill="#2C3E50"/><text x="150" y="78" font-size="10" fill="#2C3E50">a</text>
+      <circle cx="140" cy="105" r="4" fill="#2C3E50"/><text x="150" y="108" font-size="10" fill="#2C3E50">b</text>
+      <circle cx="140" cy="135" r="4" fill="#2C3E50"/><text x="150" y="138" font-size="10" fill="#2C3E50">c</text>
+      <circle cx="140" cy="165" r="4" fill="#95A5A6"/><text x="150" y="168" font-size="10" fill="#95A5A6">d</text>
+      <line x1="54" y1="85" x2="136" y2="75" stroke="#4A90D9" stroke-width="1"/>
+      <line x1="54" y1="120" x2="136" y2="105" stroke="#4A90D9" stroke-width="1"/>
+      <line x1="54" y1="155" x2="136" y2="135" stroke="#4A90D9" stroke-width="1"/>
+    </g>
+    <!-- Panel 2: Surjective -->
+    <g transform="translate(200,0)">
+      <text x="95" y="20" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="600">满射（非单射）</text>
+      <ellipse cx="50" cy="120" rx="35" ry="70" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+      <ellipse cx="140" cy="120" rx="35" ry="70" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+      <circle cx="50" cy="80" r="4" fill="#2C3E50"/><text x="38" y="83" font-size="10" fill="#2C3E50">1</text>
+      <circle cx="50" cy="110" r="4" fill="#2C3E50"/><text x="38" y="113" font-size="10" fill="#2C3E50">2</text>
+      <circle cx="50" cy="140" r="4" fill="#2C3E50"/><text x="38" y="143" font-size="10" fill="#2C3E50">3</text>
+      <circle cx="50" cy="165" r="4" fill="#2C3E50"/><text x="38" y="168" font-size="10" fill="#2C3E50">4</text>
+      <circle cx="140" cy="85" r="4" fill="#2C3E50"/><text x="150" y="88" font-size="10" fill="#2C3E50">a</text>
+      <circle cx="140" cy="120" r="4" fill="#2C3E50"/><text x="150" y="123" font-size="10" fill="#2C3E50">b</text>
+      <circle cx="140" cy="155" r="4" fill="#2C3E50"/><text x="150" y="158" font-size="10" fill="#2C3E50">c</text>
+      <line x1="54" y1="80" x2="136" y2="85" stroke="#E67E22" stroke-width="1"/>
+      <line x1="54" y1="110" x2="136" y2="85" stroke="#E67E22" stroke-width="1"/>
+      <line x1="54" y1="140" x2="136" y2="120" stroke="#E67E22" stroke-width="1"/>
+      <line x1="54" y1="165" x2="136" y2="155" stroke="#E67E22" stroke-width="1"/>
+    </g>
+    <!-- Panel 3: Bijective -->
+    <g transform="translate(400,0)">
+      <text x="95" y="20" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="600">双射</text>
+      <ellipse cx="50" cy="120" rx="35" ry="70" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+      <ellipse cx="140" cy="120" rx="35" ry="70" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+      <circle cx="50" cy="85" r="4" fill="#2C3E50"/><text x="38" y="88" font-size="10" fill="#2C3E50">1</text>
+      <circle cx="50" cy="120" r="4" fill="#2C3E50"/><text x="38" y="123" font-size="10" fill="#2C3E50">2</text>
+      <circle cx="50" cy="155" r="4" fill="#2C3E50"/><text x="38" y="158" font-size="10" fill="#2C3E50">3</text>
+      <circle cx="140" cy="85" r="4" fill="#2C3E50"/><text x="150" y="88" font-size="10" fill="#2C3E50">a</text>
+      <circle cx="140" cy="120" r="4" fill="#2C3E50"/><text x="150" y="123" font-size="10" fill="#2C3E50">b</text>
+      <circle cx="140" cy="155" r="4" fill="#2C3E50"/><text x="150" y="158" font-size="10" fill="#2C3E50">c</text>
+      <line x1="54" y1="85" x2="136" y2="85" stroke="#27AE60" stroke-width="1.2"/>
+      <line x1="54" y1="120" x2="136" y2="120" stroke="#27AE60" stroke-width="1.2"/>
+      <line x1="54" y1="155" x2="136" y2="155" stroke="#27AE60" stroke-width="1.2"/>
+    </g>
+  </svg>
+</div>
+<p class="svg-caption">图 1.12.3 — 映射类型对比：单射保证不同元素映到不同像（但可能有像中元素未被映到）；满射保证每个像中元素都被映到（但可能多对一）；双射是完美的一一对应。</p>
+
+<div class="math-block example">
+  <div class="block-title">例 1.12.5</div>
+  <p>判断以下映射的类型：</p>
+  <ol>
+    <li>$f: \mathbb{R} \to \mathbb{R}$，$f(x) = x^2$。非单射（$f(1) = f(-1)$），非满射（$-1$ 无原像）。</li>
+    <li>$f: \mathbb{R} \to \mathbb{R}$，$f(x) = x^3$。双射（严格递增，值域为全体 $\mathbb{R}$）。</li>
+    <li>$f: \mathbb{R} \to [0, +\infty)$，$f(x) = x^2$。非单射，满射。</li>
+    <li>$f: [0, +\infty) \to [0, +\infty)$，$f(x) = x^2$。双射。</li>
+  </ol>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 1.12.3（映射的复合）</div>
+  <p>设 $f: A \to B$，$g: B \to C$：</p>
+  <ol>
+    <li>若 $f, g$ 均为单射，则 $g \circ f$ 为单射。</li>
+    <li>若 $f, g$ 均为满射，则 $g \circ f$ 为满射。</li>
+    <li>若 $f, g$ 均为双射，则 $g \circ f$ 为双射，且 $(g \circ f)^{-1} = f^{-1} \circ g^{-1}$。</li>
+  </ol>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 1.12.3</div>
+  <p>设 $f: A \to B$，$g: B \to C$。证明：若 $g \circ f$ 是单射，则 $f$ 是单射。（$g$ 不一定是单射）</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>1.12.6 集合的基数</h2>
+
+<p>如何比较两个集合的"大小"？有限集可以数元素个数，但无穷集呢？Cantor 的天才想法是：两个集合"一样大"当且仅当它们之间存在双射。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 1.12.8（等势与基数）</div>
+  <p>两个集合 $A, B$ <strong>等势</strong>（equinumerous），记 $|A| = |B|$，当且仅当存在双射 $f: A \to B$。集合的"大小"称为<strong>基数</strong>（cardinality）。</p>
+  <ul>
+    <li>若 $|A| = |\mathbb{N}|$（即 $A$ 与自然数集等势），称 $A$ 为<strong>可数无穷集</strong>（countably infinite）。</li>
+    <li>若 $A$ 有限或可数无穷，称 $A$ 为<strong>可数集</strong>（countable）。</li>
+    <li>否则称 $A$ 为<strong>不可数集</strong>（uncountable）。</li>
+  </ul>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 1.12.4（Cantor 定理）</div>
+  <p>$\mathbb{R}$ 是不可数集。更一般地，对任意集合 $A$，$|A| < |\mathcal{P}(A)|$（幂集严格"更大"）。</p>
+</div>
+
+<details><summary>展开证明（$\mathbb{R}$ 不可数——Cantor 对角线法）</summary><div>
+  <p>只需证 $(0, 1)$ 不可数。假设 $(0, 1)$ 可数，将其元素列为 $r_1, r_2, r_3, \ldots$，每个 $r_i$ 有十进制展开 $r_i = 0.d_{i1}d_{i2}d_{i3}\ldots$。</p>
+  <p>构造 $s = 0.s_1 s_2 s_3 \ldots$，其中 $s_i \ne d_{ii}$ 且 $s_i \ne 0, 9$。则 $s \in (0, 1)$ 但 $s \ne r_i$ 对所有 $i$（因为 $s$ 的第 $i$ 位 $\ne$ $r_i$ 的第 $i$ 位）。这与假设矛盾。$\square$</p>
+</div></details>
+
+<div class="math-block example">
+  <div class="block-title">例 1.12.6</div>
+  <p>$\mathbb{Z}$ 是可数集。双射 $f: \mathbb{N} \to \mathbb{Z}$ 为 $f(n) = \begin{cases} n/2 & n \text{ 偶} \\ -(n+1)/2 & n \text{ 奇} \end{cases}$，即 $0 \mapsto 0, 1 \mapsto -1, 2 \mapsto 1, 3 \mapsto -2, \ldots$</p>
+  <p>$\mathbb{Q}$ 也是可数集（利用"对角线排列"可以证明），但 $\mathbb{R}$ 不可数。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>1.12.7 Zorn 引理</h2>
+
+<p>Zorn 引理（Zorn's Lemma）是集合论中与选择公理（Axiom of Choice）等价的强大工具。它在代数学中用于证明许多"存在性"结论，如"每个向量空间都有基"、"每个理想包含在一个极大理想中"。</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 1.12.5（Zorn 引理）</div>
+  <p>设 $(S, \le)$ 是一个非空<strong>偏序集</strong>（partially ordered set），若 $S$ 的每个<strong>链</strong>（全序子集）都有<strong>上界</strong>，则 $S$ 有<strong>极大元</strong>（maximal element）。</p>
+  <p><em>此定理不可在 ZF 公理系统中证明——它等价于选择公理（Axiom of Choice）。我们在此仅陈述它作为后续使用的工具。</em></p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 1.12.7</div>
+  <p><strong>应用：</strong>交换环 $R$（$R \ne 0$）中的每个真理想（proper ideal）都包含在某个极大理想中。</p>
+  <p><em>证明思路：</em>设 $I$ 是真理想。令 $S = \{J \subseteq R : J \text{ 是理想且 } I \subseteq J \subsetneq R\}$，以包含关系为偏序。可以验证 $S$ 的每个链有上界（取并集），由 Zorn 引理，$S$ 有极大元——这就是包含 $I$ 的极大理想。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 1.12.4</div>
+  <p>设 $A$ 是无穷集。证明 $|A| = |A \times \{0, 1\}|$（即无穷集"翻倍"后大小不变）。</p>
+  <p><em>提示：构造双射。</em></p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 1.12.5</div>
+  <p>证明 $|(0,1)| = |\mathbb{R}|$。</p>
+  <p><em>提示：找一个从 $(0,1)$ 到 $\mathbb{R}$ 的双射，例如 $f(x) = \tan(\pi x - \pi/2)$。</em></p>
+</div>
+
+<!-- ============================================================ -->
+<h2>1.12.8 与后续学习的联系</h2>
+
+<div class="side-note ag-link">
+  商集是构造<strong>射影空间</strong>（projective space）$\mathbb{P}^n$ 的核心工具。射影空间定义为 $\mathbb{P}^n = (\mathbb{A}^{n+1} \setminus \{\mathbf{0}\}) / {\sim}$，其中等价关系为 $(x_0, \ldots, x_n) \sim (\lambda x_0, \ldots, \lambda x_n)$，$\lambda \ne 0$。每个等价类是一条过原点的直线（去掉原点）。
+  <br/><br/>
+  类似地，<strong>商环</strong>（quotient ring）$R/I$（其中 $I$ 是理想）对应<strong>商簇</strong>的概念。例如 $k[x,y]/(y - x^2)$ 描述了抛物线 $y = x^2$ 上的"函数环"。等价关系 $f \sim g \iff f - g \in I$ 将"在簇上取值相同"的多项式视为等同。商的构造贯穿代数几何的始终。
+</div>
+
+<div class="side-note dl-link">
+  集合论是理解数据集、特征空间的基础语言。训练集 $\mathcal{D}_{\text{train}}$、验证集 $\mathcal{D}_{\text{val}}$、测试集 $\mathcal{D}_{\text{test}}$ 构成数据集的<strong>划分</strong>（$\mathcal{D}_{\text{train}} \cap \mathcal{D}_{\text{test}} = \emptyset$）。特征空间 $\mathcal{X} = \mathbb{R}^d$ 与标签空间 $\mathcal{Y}$ 的<strong>笛卡尔积</strong> $\mathcal{X} \times \mathcal{Y}$ 是样本空间。映射的单射/满射概念在理解编码器（通常非满射）和解码器（通常非单射）的信息保留特性时非常有用。
+</div>
+
+<div class="chapter-nav">
+  <a href="10_series.html">← 上一章：级数</a>
+  <a href="../stage2/00_groups_definition.html">下一章：群的定义 →</a>
+</div>
+
+</div>
+</body>
+</html>

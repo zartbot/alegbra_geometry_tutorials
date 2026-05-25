@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>凝聚层与拟凝聚层 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段6</a><span>›</span>凝聚层与拟凝聚层
+</div>
+
+<h1>6.5 凝聚层与拟凝聚层</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong><a href="03_schemes.html">6.4 一般概形</a>，<a href="../stage4/02_modules.html">4.3 模</a>（模与张量积）。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol>
+  <li><a href="#ox-modules">$\mathcal{O}_X$-模</a></li>
+  <li><a href="#quasi-coherent">拟凝聚层</a></li>
+  <li><a href="#coherent">凝聚层</a></li>
+  <li><a href="#tilde">$\widetilde{M}$ 构造</a></li>
+  <li><a href="#vector-bundles">向量丛与局部自由层</a></li>
+  <li><a href="#picard">线丛与 Picard 群</a></li>
+  <li><a href="#exercises">练习</a></li>
+</ol></div>
+
+<main>
+
+<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
+  <strong>概形上的线性代数。</strong>向量空间是域上的线性代数，模是环上的线性代数。类似地，$\mathcal{O}_X$-模是概形上的"线性代数"。拟凝聚层和凝聚层是其中最重要的两类——它们在概形上扮演着类似于模在环上的角色。特别地，向量丛和线丛这些经典的几何对象，都可以用凝聚层的语言来统一描述。
+</p>
+
+<!-- ========== 1. O_X-模 ========== -->
+<h2 id="ox-modules">$\mathcal{O}_X$-模</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 6.5.1（$\mathcal{O}_X$-模 / $\mathcal{O}_X$-Module）</div>
+  <p>设 $(X, \mathcal{O}_X)$ 是赋环空间。$X$ 上的 <strong>$\mathcal{O}_X$-模</strong>是一个交换群层 $\mathcal{F}$，使得对每个开集 $U$，$\mathcal{F}(U)$ 是 $\mathcal{O}_X(U)$-模，且模结构与限制映射相容。</p>
+  <p>$\mathcal{O}_X$-模构成一个 Abel 范畴 $\mathrm{Mod}(\mathcal{O}_X)$。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 6.5.1</div>
+  <ul>
+    <li>$\mathcal{O}_X$ 本身是一个 $\mathcal{O}_X$-模（类比：环 $R$ 是 $R$-模）。</li>
+    <li>理想层 $\mathcal{I} \subseteq \mathcal{O}_X$：对每个 $U$，$\mathcal{I}(U)$ 是 $\mathcal{O}_X(U)$ 的理想。</li>
+    <li>若 $Y \hookrightarrow X$ 是闭子概形，则定义 $Y$ 的<strong>理想层</strong> $\mathcal{I}_Y$ 使得 $\mathcal{O}_Y \cong \mathcal{O}_X / \mathcal{I}_Y$。</li>
+  </ul>
+</div>
+
+<!-- ========== 2. 拟凝聚层 ========== -->
+<h2 id="quasi-coherent">拟凝聚层</h2>
+
+<p>一般的 $\mathcal{O}_X$-模太宽泛了。我们需要一个"可以用代数数据控制"的子范畴。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 6.5.2（拟凝聚层 / Quasi-coherent Sheaf）</div>
+  <p>$\mathcal{O}_X$-模 $\mathcal{F}$ 称为<strong>拟凝聚层</strong>（Quasi-coherent Sheaf），若 $X$ 可被仿射开集 $\{U_i = \mathrm{Spec}(R_i)\}$ 覆盖，使得对每个 $i$，存在 $R_i$-模 $M_i$ 使得：</p>
+  $$\mathcal{F}|_{U_i} \cong \widetilde{M_i}$$
+  <p>其中 $\widetilde{M_i}$ 是由 $M_i$ 构造的 $\mathcal{O}_{U_i}$-模（见下文）。</p>
+  <p>等价描述：$\mathcal{F}$ 在每个仿射开集上"由模决定"。</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 6.5.3（凝聚层 / Coherent Sheaf）</div>
+  <p>拟凝聚层 $\mathcal{F}$ 称为<strong>凝聚层</strong>（Coherent Sheaf），若进一步满足：</p>
+  <ol>
+    <li>$\mathcal{F}$ 是<strong>有限型</strong>（Finite Type）的：局部由有限多个截面生成；</li>
+    <li>对任意开集 $U$ 和 $\mathcal{O}_U$-模态射 $\mathcal{O}_U^n \to \mathcal{F}|_U$，其核是有限型的。</li>
+  </ol>
+  <p>在 Noether 概形上，凝聚层 ⟺ 局部对应于有限生成模。</p>
+</div>
+
+<div class="side-note ag-link">
+  <strong>代数几何联系：</strong>凝聚层是代数几何中"有限维线性代数"的推广。在射影簇的研究中，Serre 的 GAGA 定理证明了：射影代数簇上的代数凝聚层范畴等价于对应复解析空间上的解析凝聚层范畴。这是代数几何与复几何之间最深刻的桥梁之一。
+</div>
+
+<!-- ========== 3. ~M 构造 ========== -->
+<h2 id="tilde">$\widetilde{M}$ 构造</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 6.5.4（$\widetilde{M}$ 构造 / Tilde Construction）</div>
+  <p>设 $R$ 是环，$M$ 是 $R$-模，$X = \mathrm{Spec}(R)$。定义 $\mathcal{O}_X$-模 $\widetilde{M}$：</p>
+  <ul>
+    <li>在基本开集上：$\widetilde{M}(D(f)) = M_f = M \otimes_R R_f$；</li>
+    <li>茎：$\widetilde{M}_\mathfrak{p} = M_\mathfrak{p} = M \otimes_R R_\mathfrak{p}$。</li>
+  </ul>
+  <p>$\widetilde{M}$ 是拟凝聚层。若 $M$ 有限生成且 $R$ 是 Noether 环，则 $\widetilde{M}$ 是凝聚层。</p>
+</div>
+
+<!-- SVG 1: ~M 构造图示 -->
+<div class="svg-container">
+<svg viewBox="0 0 700 340" style="width:100%; max-width:700px; display:block; margin:1.5em auto;" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr-tm" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="none" stroke="#333" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <text x="350" y="28" text-anchor="middle" font-size="16" fill="#333" font-weight="bold">从模到层：M 构造</text>
+
+  <!-- 左：代数侧 -->
+  <rect x="30" y="60" width="260" height="250" rx="12" fill="#EAF2F8" stroke="#2980B9" stroke-width="1.5"/>
+  <text x="160" y="85" text-anchor="middle" font-size="14" fill="#2980B9" font-weight="bold">代数侧</text>
+
+  <rect x="60" y="100" width="200" height="38" rx="6" fill="#fff" stroke="#2980B9" stroke-width="1.2"/>
+  <foreignObject x="65" y="103" width="190" height="30">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px; text-align:center;">$$R$$-模 $$M$$</div>
+  </foreignObject>
+
+  <line x1="160" y1="138" x2="100" y2="175" stroke="#333" stroke-width="1" marker-end="url(#arr-tm)"/>
+  <line x1="160" y1="138" x2="220" y2="175" stroke="#333" stroke-width="1" marker-end="url(#arr-tm)"/>
+
+  <rect x="45" y="175" width="110" height="35" rx="5" fill="#F5EEF8" stroke="#8E44AD" stroke-width="1"/>
+  <foreignObject x="50" y="178" width="100" height="28">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center;">$$M_f = M \otimes R_f$$</div>
+  </foreignObject>
+
+  <rect x="170" y="175" width="110" height="35" rx="5" fill="#F5EEF8" stroke="#8E44AD" stroke-width="1"/>
+  <foreignObject x="175" y="178" width="100" height="28">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center;">$$M_\mathfrak{p}$$</div>
+  </foreignObject>
+
+  <text x="110" y="230" text-anchor="middle" font-size="12" fill="#888">局部化到 D(f)</text>
+  <text x="225" y="230" text-anchor="middle" font-size="12" fill="#888">局部化到 p</text>
+
+  <!-- 箭头到右侧 -->
+  <path d="M290,180 C330,170 350,170 390,180" fill="none" stroke="#E67E22" stroke-width="2.5" marker-end="url(#arr-tm)"/>
+  <foreignObject x="310" y="148" width="60" height="25">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px; text-align:center; color:#E67E22; font-weight:bold;">$$\sim$$</div>
+  </foreignObject>
+
+  <!-- 右：几何侧 -->
+  <rect x="400" y="60" width="270" height="250" rx="12" fill="#D5E8D4" stroke="#27AE60" stroke-width="1.5"/>
+  <text x="535" y="85" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="bold">几何侧</text>
+
+  <rect x="430" y="100" width="210" height="38" rx="6" fill="#fff" stroke="#27AE60" stroke-width="1.2"/>
+  <foreignObject x="435" y="103" width="200" height="30">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px; text-align:center;">$$\mathcal{O}_X$$-模 $$\widetilde{M}$$</div>
+  </foreignObject>
+
+  <line x1="535" y1="138" x2="475" y2="175" stroke="#333" stroke-width="1" marker-end="url(#arr-tm)"/>
+  <line x1="535" y1="138" x2="595" y2="175" stroke="#333" stroke-width="1" marker-end="url(#arr-tm)"/>
+
+  <rect x="415" y="175" width="120" height="35" rx="5" fill="#F5EEF8" stroke="#8E44AD" stroke-width="1"/>
+  <foreignObject x="420" y="178" width="110" height="28">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center;">$$\widetilde{M}(D(f))$$</div>
+  </foreignObject>
+
+  <rect x="550" y="175" width="100" height="35" rx="5" fill="#F5EEF8" stroke="#8E44AD" stroke-width="1"/>
+  <foreignObject x="555" y="178" width="90" height="28">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center;">$$\widetilde{M}_\mathfrak{p}$$</div>
+  </foreignObject>
+
+  <text x="475" y="230" text-anchor="middle" font-size="12" fill="#888">开集上的截面</text>
+  <text x="600" y="230" text-anchor="middle" font-size="12" fill="#888">点处的茎</text>
+
+  <!-- 底部定理 -->
+  <foreignObject x="80" y="265" width="540" height="35">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px; text-align:center; color:#333;">
+      <strong>定理：</strong>$$M \mapsto \widetilde{M}$$ 给出 $$R\text{-Mod} \xrightarrow{\sim} \mathrm{QCoh}(\mathrm{Spec}(R))$$ 的范畴等价
+    </div>
+  </foreignObject>
+</svg>
+</div><p class="svg-caption">图 6.5.1 — 从模到层的 M̃ 构造：代数侧的局部化与几何侧的截面和茎一一对应</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 6.5.1（仿射概形上的基本等价）</div>
+  <p>设 $X = \mathrm{Spec}(R)$。则函子 $M \mapsto \widetilde{M}$ 建立范畴等价：</p>
+  $$R\text{-Mod} \xrightarrow{\;\sim\;} \mathrm{QCoh}(X)$$
+  <p>逆函子为全局截面函子 $\mathcal{F} \mapsto \Gamma(X, \mathcal{F})$。</p>
+  <p>若 $R$ 是 Noether 环，此等价限制为：</p>
+  $$R\text{-mod} \xrightarrow{\;\sim\;} \mathrm{Coh}(X)$$
+  <p>其中 $R\text{-mod}$ 是有限生成 $R$-模的范畴。</p>
+</div>
+
+<!-- ========== 4. 向量丛 ========== -->
+<h2 id="vector-bundles">向量丛与局部自由层</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 6.5.5（局部自由层 / Locally Free Sheaf）</div>
+  <p>$\mathcal{O}_X$-模 $\mathcal{E}$ 称为<strong>秩 $n$ 的局部自由层</strong>（Locally Free Sheaf of Rank $n$），若存在 $X$ 的开覆盖 $\{U_i\}$ 使得：</p>
+  $$\mathcal{E}|_{U_i} \cong \mathcal{O}_{U_i}^{\oplus n} \quad \text{对每个 } i$$
+  <p>这等价于<strong>代数向量丛</strong>（Algebraic Vector Bundle）的概念。</p>
+</div>
+
+<!-- SVG 2: 向量丛的图示 -->
+<div class="svg-container">
+<svg viewBox="0 0 700 380" style="width:100%; max-width:700px; display:block; margin:1.5em auto;" xmlns="http://www.w3.org/2000/svg">
+  <text x="350" y="25" text-anchor="middle" font-size="16" fill="#333" font-weight="bold">向量丛 = 局部自由层</text>
+
+  <!-- 底空间 -->
+  <path d="M60,280 Q200,320 350,280 Q500,240 640,280" fill="none" stroke="#2980B9" stroke-width="2.5"/>
+  <text x="350" y="310" text-anchor="middle" font-size="14" fill="#2980B9" font-weight="bold">底空间 X</text>
+
+  <!-- 纤维 -->
+  <g transform="translate(120,0)">
+    <line x1="0" y1="120" x2="0" y2="290" stroke="#DDD" stroke-width="1" stroke-dasharray="3,3"/>
+    <rect x="-25" y="140" width="50" height="80" rx="4" fill="#D5E8D4" stroke="#27AE60" stroke-width="1" opacity="0.6"/>
+    <foreignObject x="-25" y="155" width="50" height="35">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; text-align:center; color:#27AE60;">$$k^n$$</div>
+    </foreignObject>
+  </g>
+
+  <g transform="translate(250,0)">
+    <line x1="0" y1="100" x2="0" y2="294" stroke="#DDD" stroke-width="1" stroke-dasharray="3,3"/>
+    <rect x="-25" y="120" width="50" height="80" rx="4" fill="#D5E8D4" stroke="#27AE60" stroke-width="1" opacity="0.6"/>
+    <foreignObject x="-25" y="135" width="50" height="35">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; text-align:center; color:#27AE60;">$$k^n$$</div>
+    </foreignObject>
+  </g>
+
+  <g transform="translate(380,0)">
+    <line x1="0" y1="90" x2="0" y2="278" stroke="#DDD" stroke-width="1" stroke-dasharray="3,3"/>
+    <rect x="-25" y="110" width="50" height="80" rx="4" fill="#D5E8D4" stroke="#27AE60" stroke-width="1" opacity="0.6"/>
+    <foreignObject x="-25" y="125" width="50" height="35">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; text-align:center; color:#27AE60;">$$k^n$$</div>
+    </foreignObject>
+  </g>
+
+  <g transform="translate(510,0)">
+    <line x1="0" y1="100" x2="0" y2="270" stroke="#DDD" stroke-width="1" stroke-dasharray="3,3"/>
+    <rect x="-25" y="120" width="50" height="80" rx="4" fill="#D5E8D4" stroke="#27AE60" stroke-width="1" opacity="0.6"/>
+    <foreignObject x="-25" y="135" width="50" height="35">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; text-align:center; color:#27AE60;">$$k^n$$</div>
+    </foreignObject>
+  </g>
+
+  <!-- 局部平凡化注释 -->
+  <rect x="60" y="40" width="250" height="50" rx="8" fill="#FEF9E7" stroke="#F1C40F" stroke-width="1.2"/>
+  <foreignObject x="65" y="45" width="240" height="42">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:center; color:#555;">
+      局部平凡化：$$\mathcal{E}|_{U_i} \cong \mathcal{O}_{U_i}^{\oplus n}$$<br/>
+      每个纤维 $$\cong k^n$$（$$n$$ 维向量空间）
+    </div>
+  </foreignObject>
+
+  <!-- 转移函数 -->
+  <rect x="400" y="40" width="250" height="50" rx="8" fill="#F5EEF8" stroke="#8E44AD" stroke-width="1.2"/>
+  <foreignObject x="405" y="45" width="240" height="42">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:center; color:#555;">
+      转移函数：$$g_{ij} \in \mathrm{GL}_n(\mathcal{O}_X(U_i \cap U_j))$$<br/>
+      满足余圈条件 $$g_{ij} g_{jk} = g_{ik}$$
+    </div>
+  </foreignObject>
+
+  <!-- 底部等式 -->
+  <foreignObject x="100" y="340" width="500" height="35">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px; text-align:center; color:#333;">
+      <strong>等价：</strong>秩 $$n$$ 向量丛 ⟷ 秩 $$n$$ 局部自由层 ⟷ $$\mathrm{GL}_n$$-余圈
+    </div>
+  </foreignObject>
+</svg>
+</div><p class="svg-caption">图 6.5.2 — 向量丛的结构：每个纤维同构于 k^n，局部平凡化由转移函数粘合</p>
+
+<!-- ========== 5. 线丛 ========== -->
+<h2 id="picard">线丛与 Picard 群</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 6.5.6（线丛 / Line Bundle）</div>
+  <p><strong>线丛</strong>（Line Bundle）是秩 $1$ 的局部自由层，即局部同构于 $\mathcal{O}_X$ 的 $\mathcal{O}_X$-模 $\mathcal{L}$。</p>
+  <p>线丛的<strong>张量积</strong> $\mathcal{L} \otimes_{\mathcal{O}_X} \mathcal{M}$ 仍是线丛，<strong>对偶</strong> $\mathcal{L}^\vee = \mathcal{Hom}(\mathcal{L}, \mathcal{O}_X)$ 也是线丛。</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 6.5.7（Picard 群 / Picard Group）</div>
+  <p>$X$ 上所有线丛的同构类，在张量积下构成一个群：</p>
+  $$\mathrm{Pic}(X) = \{\text{线丛 } \mathcal{L} \text{ 的同构类}\}$$
+  <ul>
+    <li><strong>运算：</strong>$[\mathcal{L}] \cdot [\mathcal{M}] = [\mathcal{L} \otimes \mathcal{M}]$；</li>
+    <li><strong>单位元：</strong>$[\mathcal{O}_X]$；</li>
+    <li><strong>逆元：</strong>$[\mathcal{L}]^{-1} = [\mathcal{L}^\vee]$。</li>
+  </ul>
+</div>
+
+<!-- SVG 3: 线丛的直觉——Mobius 带 vs 柱面 -->
+<div class="svg-container">
+<svg viewBox="0 0 700 300" style="width:100%; max-width:700px; display:block; margin:1.5em auto;" xmlns="http://www.w3.org/2000/svg">
+  <text x="350" y="25" text-anchor="middle" font-size="16" fill="#333" font-weight="bold">线丛的直觉：平凡 vs 非平凡</text>
+
+  <!-- 左：平凡线丛（柱面） -->
+  <rect x="30" y="45" width="300" height="230" rx="10" fill="#D5E8D4" stroke="#27AE60" stroke-width="1.5"/>
+  <text x="180" y="70" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="bold">平凡线丛（柱面）</text>
+
+  <!-- 圆 + 竖直纤维 = 柱面 -->
+  <ellipse cx="180" cy="200" rx="100" ry="30" fill="none" stroke="#2980B9" stroke-width="2"/>
+  <line x1="80" y1="110" x2="80" y2="200" stroke="#999" stroke-width="1"/>
+  <line x1="280" y1="110" x2="280" y2="200" stroke="#999" stroke-width="1"/>
+  <ellipse cx="180" cy="110" rx="100" ry="30" fill="none" stroke="#2980B9" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <path d="M80,110 L80,200" stroke="#999" stroke-width="1"/>
+  <path d="M280,110 L280,200" stroke="#999" stroke-width="1"/>
+
+  <foreignObject x="80" y="240" width="200" height="30">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center; color:#555;">$$\mathcal{L} \cong \mathcal{O}_X$$（全局平凡）</div>
+  </foreignObject>
+
+  <!-- 右：非平凡线丛（Mobius 带） -->
+  <rect x="370" y="45" width="300" height="230" rx="10" fill="#FDEDEC" stroke="#C0392B" stroke-width="1.5"/>
+  <text x="520" y="70" text-anchor="middle" font-size="14" fill="#C0392B" font-weight="bold">非平凡线丛（Mobius 带）</text>
+
+  <!-- Mobius 带简化图示 -->
+  <ellipse cx="520" cy="180" rx="100" ry="30" fill="none" stroke="#2980B9" stroke-width="2"/>
+  <!-- 扭转效果 -->
+  <path d="M420,140 Q470,100 520,140 Q570,180 620,140" fill="none" stroke="#C0392B" stroke-width="2"/>
+  <path d="M420,220 Q470,260 520,220 Q570,180 620,220" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="5,3"/>
+  <!-- 交叉线表示扭转 -->
+  <line x1="420" y1="140" x2="420" y2="220" stroke="#999" stroke-width="1"/>
+  <line x1="620" y1="140" x2="620" y2="220" stroke="#999" stroke-width="1"/>
+
+  <foreignObject x="400" y="240" width="240" height="30">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center; color:#555;">$$\mathcal{L} \not\cong \mathcal{O}_X$$（局部平凡，全局扭转）</div>
+  </foreignObject>
+</svg>
+</div><p class="svg-caption">图 6.5.3 — 平凡与非平凡线丛的直觉对比：柱面（全局平凡）与 Mobius 带（局部平凡但全局扭转）</p>
+
+<div class="math-block example">
+  <div class="block-title">例 6.5.2（射影空间上的线丛）</div>
+  <p>$\mathbb{P}^n_k$ 上有重要的线丛族 $\{\mathcal{O}(d)\}_{d \in \mathbb{Z}}$：</p>
+  <ul>
+    <li>$\mathcal{O}(1)$ 是<strong>Serre 扭转层</strong>（Tautological Bundle 的对偶），也称<strong>超平面丛</strong>。</li>
+    <li>$\mathcal{O}(d) = \mathcal{O}(1)^{\otimes d}$（$d > 0$ 时），$\mathcal{O}(-d) = \mathcal{O}(1)^{\vee \otimes d}$。</li>
+    <li>$\mathrm{Pic}(\mathbb{P}^n_k) \cong \mathbb{Z}$，由 $\mathcal{O}(1)$ 生成。</li>
+  </ul>
+  <p>全局截面 $\Gamma(\mathbb{P}^n_k, \mathcal{O}(d))$ 恰好是 $d$ 次齐次多项式的空间（$d \geq 0$ 时），维数为 $\binom{n+d}{d}$。</p>
+</div>
+
+<!-- SVG 4: Picard 群的运算 -->
+<div class="svg-container">
+<svg viewBox="0 0 660 280" style="width:100%; max-width:660px; display:block; margin:1.5em auto;" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr-pc" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="none" stroke="#333" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <text x="330" y="25" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">Picard 群的运算</text>
+
+  <!-- 三个线丛 -->
+  <rect x="30" y="50" width="140" height="55" rx="8" fill="#EAF2F8" stroke="#2980B9" stroke-width="1.5"/>
+  <foreignObject x="35" y="58" width="130" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px; text-align:center;">$$\mathcal{L}$$<br/><span style="font-size:11px; color:#888;">线丛</span></div>
+  </foreignObject>
+
+  <text x="195" y="82" text-anchor="middle" font-size="18" fill="#333">⊗</text>
+
+  <rect x="220" y="50" width="140" height="55" rx="8" fill="#D5E8D4" stroke="#27AE60" stroke-width="1.5"/>
+  <foreignObject x="225" y="58" width="130" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px; text-align:center;">$$\mathcal{M}$$<br/><span style="font-size:11px; color:#888;">线丛</span></div>
+  </foreignObject>
+
+  <text x="385" y="82" text-anchor="middle" font-size="18" fill="#333">=</text>
+
+  <rect x="410" y="50" width="210" height="55" rx="8" fill="#F5EEF8" stroke="#8E44AD" stroke-width="1.5"/>
+  <foreignObject x="415" y="58" width="200" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px; text-align:center;">$$\mathcal{L} \otimes_{\mathcal{O}_X} \mathcal{M}$$<br/><span style="font-size:11px; color:#888;">仍是线丛</span></div>
+  </foreignObject>
+
+  <!-- Picard 群结构 -->
+  <rect x="80" y="140" width="500" height="120" rx="10" fill="#FEF9E7" stroke="#F1C40F" stroke-width="1.5"/>
+  <foreignObject x="90" y="148" width="480" height="105">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; line-height:2;">
+      <strong>Picard 群</strong> $$\mathrm{Pic}(X) = \{$$线丛同构类$$\}$$：<br/>
+      &bull; 单位元：$$[\mathcal{O}_X]$$&emsp;
+      &bull; 逆元：$$[\mathcal{L}]^{-1} = [\mathcal{L}^\vee]$$&emsp;
+      &bull; $$\mathcal{L} \otimes \mathcal{L}^\vee \cong \mathcal{O}_X$$<br/>
+      &bull; 经典结果：$$\mathrm{Pic}(\mathbb{P}^n_k) \cong \mathbb{Z}$$，$$\mathrm{Pic}(\mathrm{Spec}(R)) \cong$$ $$R$$ 的理想类群
+    </div>
+  </foreignObject>
+</svg>
+</div><p class="svg-caption">图 6.5.4 — Picard 群的运算：线丛在张量积下构成群，单位元为结构层</p>
+
+<div class="side-note dl-link">
+  <strong>深层联系：</strong>Picard 群是代数几何中最基本的不变量之一。对光滑射影曲线，$\mathrm{Pic}(X)$ 与除子类群同构。其连通分量 $\mathrm{Pic}^0(X)$ 形成一个Abel 簇——Jacobian 簇，维数等于曲线的亏格 $g$。
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 6.5.3（仿射概形上的 Picard 群）</div>
+  <p>若 $X = \mathrm{Spec}(R)$，则 $\mathrm{Pic}(X)$ 与 $R$ 的<strong>投射模</strong>的同构类群有关：</p>
+  <ul>
+    <li>若 $R$ 是主理想整环（PID），则 $\mathrm{Pic}(\mathrm{Spec}(R)) = 0$（所有线丛平凡）。</li>
+    <li>若 $R$ 是 Dedekind 整环，则 $\mathrm{Pic}(\mathrm{Spec}(R))$ 同构于 $R$ 的<strong>理想类群</strong>（Ideal Class Group）。例如 $\mathrm{Pic}(\mathrm{Spec}(\mathbb{Z}[\sqrt{-5}])) \cong \mathbb{Z}/2\mathbb{Z}$。</li>
+  </ul>
+</div>
+
+<!-- ========== 7. 练习 ========== -->
+<h2 id="exercises">练习</h2>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.5.1</div>
+  <p>设 $R = k[x,y]/(xy)$（两条直线的交叉），$M = R/(x)$。描述 $\widetilde{M}$ 在 $\mathrm{Spec}(R)$ 上的几何含义。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.5.2</div>
+  <p>证明：$\mathcal{O}_X$-模 $\mathcal{F}$ 是秩 $n$ 局部自由层当且仅当对每个 $x \in X$，茎 $\mathcal{F}_x$ 是秩 $n$ 的自由 $\mathcal{O}_{X,x}$-模，且秩在 $X$ 上局部常值。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.5.3</div>
+  <p>设 $X = \mathbb{P}^1_k$。</p>
+  <ol>
+    <li>证明 $\Gamma(\mathbb{P}^1_k, \mathcal{O}(d)) = 0$ 当 $d < 0$，维数为 $d+1$ 当 $d \geq 0$。</li>
+    <li>由此再次证明 $\Gamma(\mathbb{P}^1_k, \mathcal{O}_{\mathbb{P}^1}) = k$。</li>
+  </ol>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.5.4</div>
+  <p>设 $X = \mathrm{Spec}(\mathbb{Z})$。证明 $\mathrm{Pic}(X) = 0$（因为 $\mathbb{Z}$ 是 PID）。对比 $\mathrm{Pic}(\mathrm{Spec}(\mathbb{Z}[\sqrt{-5}])) \cong \mathbb{Z}/2\mathbb{Z}$ 的非平凡性。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.5.5</div>
+  <p>（Serre 对应的特殊情形）设 $X$ 是 Noether 概形上的整除子（Integral Divisor），$\mathcal{I}_X$ 是其理想层。证明 $\mathcal{I}_X$ 是线丛当且仅当 $X$ 是<strong>Cartier 除子</strong>（Cartier Divisor）。</p>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="03_schemes.html">&larr; 上一章: 一般概形</a>
+  <a href="05_sheaf_cohomology.html">下一章: 层上同调 &rarr;</a>
+</div>
+
+</div>
+</body>
+</html>

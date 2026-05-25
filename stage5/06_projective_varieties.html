@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>射影簇 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段5</a><span>›</span>射影簇
+</div>
+
+<h1>5.7 射影簇</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong><a href="05_projective_space.html">5.6 射影空间</a>（齐次坐标、仿射卡），<a href="01_affine_varieties.html">5.1 仿射簇</a>（仿射代数集、Nullstellensatz），<a href="../stage2/05_ideals.html">2.6 理想</a>。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol>
+  <li><a href="#homogeneous-poly">齐次多项式</a></li>
+  <li><a href="#homogeneous-ideal">齐次理想</a></li>
+  <li><a href="#projective-algebraic-set">射影代数集</a></li>
+  <li><a href="#projective-nullstellensatz">射影 Nullstellensatz</a></li>
+  <li><a href="#closure-cone">射影闭包与仿射锥</a></li>
+  <li><a href="#graded-ring">齐次坐标环</a></li>
+  <li><a href="#completeness">射影簇的完备性</a></li>
+  <li><a href="#exercises">练习</a></li>
+</ol></div>
+
+<main>
+
+<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
+  <strong>从仿射到射影的跳跃。</strong>在仿射代数几何中，簇由多项式方程 $f(x_1, \ldots, x_n) = 0$ 定义。在射影空间中，我们必须使用<strong>齐次多项式</strong>——因为齐次坐标只在标量倍意义下确定，只有齐次多项式的"零点"才是良定义的。这一节我们建立射影代数几何的基本框架。
+</p>
+
+<!-- ========== 1. 齐次多项式 ========== -->
+<h2 id="homogeneous-poly">齐次多项式</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 5.7.1（齐次多项式，Homogeneous Polynomial）</div>
+  <p>多项式 $F \in k[x_0, x_1, \ldots, x_n]$ 称为 $d$ 次<strong>齐次多项式</strong>（或<strong>齐次形式</strong>，Homogeneous Form of degree $d$），若 $F$ 的每一项的次数都恰好是 $d$。等价地：</p>
+  $$F(\lambda x_0, \lambda x_1, \ldots, \lambda x_n) = \lambda^d \cdot F(x_0, x_1, \ldots, x_n), \quad \forall \lambda \in k$$
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 5.7.1</div>
+  <ul>
+    <li>$F = x_0^2 + x_1^2 - x_2^2$ 是 2 次齐次多项式。验证：$F(\lambda x_0, \lambda x_1, \lambda x_2) = \lambda^2(x_0^2 + x_1^2 - x_2^2) = \lambda^2 F$。</li>
+    <li>$G = x_0 x_1 x_2 - x_2^3$ 是 3 次齐次多项式。</li>
+    <li>$H = x_0^2 + x_1$ <strong>不是</strong>齐次的（含 2 次项和 1 次项）。</li>
+  </ul>
+</div>
+
+<p><strong>关键观察：</strong>如果 $F$ 是齐次的，则 $F(x_0, \ldots, x_n) = 0$ 蕴含 $F(\lambda x_0, \ldots, \lambda x_n) = \lambda^d F(x_0, \ldots, x_n) = 0$ 对所有 $\lambda$。因此"$F$ 在某点为零"与齐次坐标的代表元选取无关——这正是在射影空间中使用齐次多项式的原因。</p>
+
+<p><strong>齐次化</strong>（Homogenization）：给定仿射多项式 $f(x_1, \ldots, x_n)$，可以通过引入新变量 $x_0$ 将其齐次化：</p>
+$$F(x_0, x_1, \ldots, x_n) = x_0^d \cdot f\!\left(\frac{x_1}{x_0}, \ldots, \frac{x_n}{x_0}\right)$$
+<p>其中 $d = \deg f$。反过来，<strong>去齐次化</strong>（Dehomogenization）令 $x_0 = 1$ 即可回到仿射多项式。</p>
+
+<!-- ========== 2. 齐次理想 ========== -->
+<h2 id="homogeneous-ideal">齐次理想</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 5.7.2（齐次理想，Homogeneous Ideal）</div>
+  <p>多项式环 $S = k[x_0, \ldots, x_n]$ 的理想 $I$ 称为<strong>齐次理想</strong>，若 $I$ 由齐次多项式生成。等价地：对任意 $f \in I$，$f$ 的每个齐次分量也属于 $I$。</p>
+</div>
+
+<p>多项式环 $S = k[x_0, \ldots, x_n]$ 自然地是一个<strong>分次环</strong>（Graded Ring）：$S = \bigoplus_{d=0}^{\infty} S_d$，其中 $S_d$ 是全体 $d$ 次齐次多项式构成的 $k$-向量空间。齐次理想 $I$ 相应地满足 $I = \bigoplus_{d=0}^{\infty} (I \cap S_d)$。</p>
+
+<!-- ========== 3. 射影代数集 ========== -->
+<h2 id="projective-algebraic-set">射影代数集</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 5.7.3（射影代数集，Projective Algebraic Set）</div>
+  <p>设 $T \subset k[x_0, \ldots, x_n]$ 是一组齐次多项式。$T$ 的<strong>射影零点集</strong>定义为：</p>
+  $$V_+(T) = \{(x_0 : \cdots : x_n) \in \mathbb{P}^n \mid F(x_0, \ldots, x_n) = 0, \; \forall F \in T\}$$
+  <p>$\mathbb{P}^n$ 的子集 $X$ 若形如某个齐次理想的零点集 $V_+(I)$，则称 $X$ 为<strong>射影代数集</strong>。不可约的射影代数集称为<strong>射影簇</strong>（Projective Variety）。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 5.7.2</div>
+  <ul>
+    <li><strong>射影圆锥曲线</strong>：$V_+(x_0^2 + x_1^2 - x_2^2) \subset \mathbb{P}^2$。在仿射卡 $U_2$（令 $x_2 = 1$）上还原为圆 $x^2 + y^2 = 1$。</li>
+    <li><strong>射影直线</strong>：$V_+(ax_0 + bx_1 + cx_2) \subset \mathbb{P}^2$。</li>
+    <li><strong>扭三次曲线</strong>（Twisted Cubic）：$V_+(x_0 x_2 - x_1^2, x_0 x_3 - x_1 x_2, x_1 x_3 - x_2^2) \subset \mathbb{P}^3$。</li>
+  </ul>
+</div>
+
+<div class="svg-container">
+  <svg width="680" height="380" viewBox="0 0 680 380" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-s" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+        <path d="M0,0 L7,2.5 L0,5" fill="#2C3E50"/>
+      </marker>
+    </defs>
+    <rect x="5" y="5" width="670" height="370" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <text x="340" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">齐次多项式 $x_0^2 + x_1^2 - x_2^2 = 0$ 在 $\mathbb{P}^2$ 中的曲线</text>
+
+    <!-- 左侧：仿射卡 U_2 上的圆 -->
+    <g transform="translate(40,50)">
+      <text x="120" y="15" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">仿射卡 U₂（令 x₂=1）</text>
+      <text x="120" y="32" text-anchor="middle" font-size="11" fill="#4A90D9">x² + y² = 1</text>
+
+      <!-- 坐标轴 -->
+      <line x1="120" y1="50" x2="120" y2="260" stroke="#95A5A6" stroke-width="1"/>
+      <line x1="20" y1="165" x2="230" y2="165" stroke="#95A5A6" stroke-width="1"/>
+      <text x="232" y="162" font-size="10" fill="#95A5A6">x</text>
+      <text x="125" y="48" font-size="10" fill="#95A5A6">y</text>
+
+      <!-- 圆 -->
+      <circle cx="120" cy="165" r="80" fill="none" stroke="#8E44AD" stroke-width="2.5"/>
+
+      <!-- 标注点 -->
+      <circle cx="200" cy="165" r="4" fill="#E74C3C"/>
+      <text x="208" y="162" font-size="10" fill="#E74C3C">(1,0)</text>
+      <circle cx="120" cy="85" r="4" fill="#E74C3C"/>
+      <text x="128" y="82" font-size="10" fill="#E74C3C">(0,1)</text>
+      <circle cx="40" cy="165" r="4" fill="#E74C3C"/>
+      <text x="16" y="162" font-size="10" fill="#E74C3C">(-1,0)</text>
+      <circle cx="120" cy="245" r="4" fill="#E74C3C"/>
+      <text x="128" y="256" font-size="10" fill="#E74C3C">(0,-1)</text>
+    </g>
+
+    <!-- 箭头连接 -->
+    <path d="M285,200 L345,200" stroke="#F39C12" stroke-width="2" marker-end="url(#arr-s)"/>
+    <text x="315" y="190" text-anchor="middle" font-size="10" fill="#F39C12">齐次化</text>
+    <text x="315" y="218" text-anchor="middle" font-size="10" fill="#F39C12">去齐次化</text>
+    <path d="M345,215 L285,215" stroke="#F39C12" stroke-width="2" marker-end="url(#arr-s)"/>
+
+    <!-- 右侧：射影曲线的示意 -->
+    <g transform="translate(360,50)">
+      <text x="140" y="15" text-anchor="middle" font-size="12" fill="#8E44AD" font-weight="bold">射影曲线 V₊ ⊂ P²</text>
+      <text x="140" y="32" text-anchor="middle" font-size="11" fill="#8E44AD">x₀² + x₁² - x₂² = 0</text>
+
+      <!-- 椭圆表示射影曲线（拓扑上同胚于 P^1） -->
+      <ellipse cx="140" cy="170" rx="110" ry="100" fill="none" stroke="#8E44AD" stroke-width="2.5"/>
+
+      <!-- 标注对应的齐次坐标 -->
+      <circle cx="250" cy="170" r="4" fill="#E74C3C"/>
+      <text x="255" y="168" font-size="9" fill="#E74C3C">(1:0:1)</text>
+
+      <circle cx="140" cy="70" r="4" fill="#E74C3C"/>
+      <text x="150" y="68" font-size="9" fill="#E74C3C">(0:1:1)</text>
+
+      <circle cx="30" cy="170" r="4" fill="#E74C3C"/>
+      <text x="2" y="168" font-size="9" fill="#E74C3C">(-1:0:1)</text>
+
+      <circle cx="140" cy="270" r="4" fill="#E74C3C"/>
+      <text x="150" y="280" font-size="9" fill="#E74C3C">(0:-1:1)</text>
+
+      <!-- 无穷远点 -->
+      <circle cx="210" cy="90" r="4" fill="#27AE60"/>
+      <text x="218" y="86" font-size="9" fill="#27AE60">(1:i:0)</text>
+      <circle cx="70" cy="250" r="4" fill="#27AE60"/>
+      <text x="40" y="260" font-size="9" fill="#27AE60">(1:-i:0)</text>
+      <text x="140" y="310" text-anchor="middle" font-size="10" fill="#27AE60">（无穷远点仅在 k = C 上可见）</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图1: 齐次方程 $x_0^2 + x_1^2 - x_2^2 = 0$ 在 $\mathbb{P}^2$ 中定义射影曲线，其仿射部分（在 $U_2$ 上）是单位圆。</p>
+</div>
+
+<!-- ========== 4. 射影 Nullstellensatz ========== -->
+<h2 id="projective-nullstellensatz">射影 Nullstellensatz</h2>
+
+<p>仿射 Nullstellensatz 建立了仿射代数集与理想之间的对应。射影版本需要小心一个微妙之处：<strong>无关理想</strong>（Irrelevant Ideal）$\mathfrak{m} = (x_0, x_1, \ldots, x_n)$ 的零点集 $V_+(\mathfrak{m})$ 是空集（因为 $(0:\cdots:0)$ 不在 $\mathbb{P}^n$ 中）。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 5.7.4（射影零点理想）</div>
+  <p>对 $\mathbb{P}^n$ 的子集 $X$，定义其<strong>齐次消失理想</strong>：</p>
+  $$I_+(X) = \{F \in k[x_0, \ldots, x_n] \mid F \text{ 齐次且 } F(P) = 0, \forall P \in X\}$$
+  <p>这是 $k[x_0, \ldots, x_n]$ 的一个齐次根理想。</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 5.7.1（射影 Nullstellensatz）</div>
+  <p>设 $k$ 是代数闭域，$I \subset k[x_0, \ldots, x_n]$ 是齐次理想。则：</p>
+  <ol>
+    <li>$V_+(I) = \varnothing$ 当且仅当 $\sqrt{I} \supseteq (x_0, \ldots, x_n)$（即 $I$ 包含无关理想的某个幂）；</li>
+    <li>若 $V_+(I) \neq \varnothing$，则 $I_+(V_+(I)) = \sqrt{I}$。</li>
+  </ol>
+  <p>这给出了 $\mathbb{P}^n$ 的射影代数集与齐次根理想（排除无关理想的情况）之间的<strong>Galois 对应</strong>。</p>
+</div>
+
+<!-- ========== 5. 射影闭包与仿射锥 ========== -->
+<h2 id="closure-cone">射影闭包与仿射锥</h2>
+
+<p>射影簇与仿射簇之间有两种重要的互译操作。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 5.7.5（射影闭包与仿射锥）</div>
+  <ul>
+    <li><strong>射影闭包</strong>（Projective Closure）：给定仿射簇 $V(f_1, \ldots, f_r) \subset \mathbb{A}^n$，将每个 $f_i$ 齐次化得到 $F_i$，则 $\overline{V} = V_+(F_1, \ldots, F_r) \subset \mathbb{P}^n$ 是其射影闭包。</li>
+    <li><strong>仿射锥</strong>（Affine Cone）：给定射影簇 $X = V_+(I) \subset \mathbb{P}^n$，定义 $C(X) = V(I) \subset \mathbb{A}^{n+1}$（把 $I$ 中的齐次多项式当作 $\mathbb{A}^{n+1}$ 中的方程）。$C(X)$ 是过原点的锥。</li>
+  </ul>
+</div>
+
+<div class="svg-container">
+  <svg width="680" height="360" viewBox="0 0 680 360" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="670" height="350" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="340" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">射影闭包：仿射曲线在无穷远处"闭合"</text>
+
+    <!-- 左：仿射抛物线 -->
+    <g transform="translate(30,50)">
+      <text x="120" y="10" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">仿射：y = x² (在 A²)</text>
+      <line x1="120" y1="25" x2="120" y2="275" stroke="#95A5A6" stroke-width="1"/>
+      <line x1="20" y1="240" x2="230" y2="240" stroke="#95A5A6" stroke-width="1"/>
+      <text x="232" y="238" font-size="10" fill="#95A5A6">x</text>
+      <text x="125" y="23" font-size="10" fill="#95A5A6">y</text>
+
+      <!-- 抛物线 -->
+      <path d="M40,40 Q 120,260 200,40" fill="none" stroke="#4A90D9" stroke-width="2.5"/>
+
+      <!-- 开口向上，往无穷远"逃逸" -->
+      <text x="205" y="38" font-size="10" fill="#E74C3C">→ ∞</text>
+      <text x="15" y="38" font-size="10" fill="#E74C3C">→ ∞</text>
+
+      <circle cx="120" cy="240" r="4" fill="#27AE60"/>
+      <text x="128" y="255" font-size="9" fill="#27AE60">(0,0)</text>
+    </g>
+
+    <!-- 箭头 -->
+    <g transform="translate(270,160)">
+      <path d="M0,15 L80,15" stroke="#F39C12" stroke-width="2.5" marker-end="url(#arr-s)"/>
+      <text x="40" y="8" text-anchor="middle" font-size="10" fill="#F39C12">射影闭包</text>
+      <text x="40" y="40" text-anchor="middle" font-size="9" fill="#F39C12">齐次化：</text>
+      <text x="40" y="55" text-anchor="middle" font-size="9" fill="#8E44AD">x₁²- x₀x₂ = 0</text>
+    </g>
+
+    <!-- 右：射影曲线（闭合） -->
+    <g transform="translate(380,50)">
+      <text x="130" y="10" text-anchor="middle" font-size="12" fill="#8E44AD" font-weight="bold">射影：V₊(x₁²- x₀x₂) ⊂ P²</text>
+
+      <!-- 用闭合曲线表示射影圆锥曲线 -->
+      <ellipse cx="130" cy="165" rx="100" ry="120" fill="none" stroke="#8E44AD" stroke-width="2.5"/>
+
+      <!-- 仿射部分（底部弧） -->
+      <path d="M30,165 Q 130,290 230,165" fill="none" stroke="#4A90D9" stroke-width="3" stroke-dasharray="none"/>
+      <text x="130" y="300" text-anchor="middle" font-size="10" fill="#4A90D9">仿射部分（抛物线）</text>
+
+      <!-- 无穷远部分（顶部弧） -->
+      <path d="M30,165 Q 130,40 230,165" fill="none" stroke="#E74C3C" stroke-width="3" stroke-dasharray="5,3"/>
+      <text x="130" y="38" text-anchor="middle" font-size="10" fill="#E74C3C">无穷远处"闭合"</text>
+
+      <!-- 无穷远切点 -->
+      <circle cx="130" cy="45" r="5" fill="#E74C3C"/>
+      <text x="145" y="43" font-size="9" fill="#E74C3C">(0:0:1) = ∞ 切点</text>
+
+      <circle cx="130" cy="270" r="4" fill="#27AE60"/>
+      <text x="142" y="278" font-size="9" fill="#27AE60">(1:0:0)</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图2: 仿射抛物线 $y = x^2$ 的射影闭包：两条"逃逸"的分支在无穷远处汇合，曲线变为闭合的圆锥曲线。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="600" height="340" viewBox="0 0 600 340" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="590" height="330" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+    <text x="300" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">仿射锥 C(X) 的构造</text>
+
+    <!-- 3D 锥体示意 -->
+    <!-- 原点 -->
+    <circle cx="250" cy="280" r="5" fill="#2C3E50"/>
+    <text x="260" y="295" font-size="11" fill="#2C3E50" font-weight="bold">O (原点)</text>
+
+    <!-- 锥面 -->
+    <path d="M250,280 L160,60" stroke="#E67E22" stroke-width="1.5"/>
+    <path d="M250,280 L340,60" stroke="#E67E22" stroke-width="1.5"/>
+    <path d="M250,280 L120,120" stroke="#E67E22" stroke-width="1.5"/>
+    <path d="M250,280 L380,120" stroke="#E67E22" stroke-width="1.5"/>
+    <path d="M250,280 L100,180" stroke="#E67E22" stroke-width="1.5" opacity="0.5"/>
+    <path d="M250,280 L400,180" stroke="#E67E22" stroke-width="1.5" opacity="0.5"/>
+
+    <!-- 射影曲线（横截面） -->
+    <ellipse cx="250" cy="100" rx="100" ry="35" fill="none" stroke="#8E44AD" stroke-width="2.5"/>
+    <text x="370" y="98" font-size="11" fill="#8E44AD" font-weight="bold">X ⊂ P^n</text>
+    <text x="370" y="116" font-size="10" fill="#8E44AD">（射影簇）</text>
+
+    <!-- 另一个横截面 -->
+    <ellipse cx="250" cy="180" rx="65" ry="22" fill="none" stroke="#E67E22" stroke-width="1.5" stroke-dasharray="5,3"/>
+
+    <!-- 锥体填充 -->
+    <path d="M160,60 Q 250,135 340,60 Q 380,120 400,180 Q 250,230 100,180 Q 120,120 160,60" fill="#FEF3E8" fill-opacity="0.3" stroke="none"/>
+
+    <!-- 说明 -->
+    <rect x="400" y="200" width="180" height="100" rx="5" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
+    <text x="410" y="220" font-size="11" fill="#2C3E50" font-weight="bold">仿射锥 C(X)：</text>
+    <text x="410" y="240" font-size="10" fill="#2C3E50">过原点所有射线的并集</text>
+    <text x="410" y="258" font-size="10" fill="#2C3E50">C(X) ⊂ A^(n+1)</text>
+    <text x="410" y="280" font-size="10" fill="#E67E22">每条射线 ↔ X 中一个点</text>
+  </svg>
+  <p class="svg-caption">图3: 射影簇 $X \subset \mathbb{P}^n$ 的仿射锥 $C(X) \subset \mathbb{A}^{n+1}$：过原点的所有射线（方向在 $X$ 上）组成的锥面。</p>
+</div>
+
+<!-- ========== 6. 齐次坐标环 ========== -->
+<h2 id="graded-ring">齐次坐标环</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 5.7.6（齐次坐标环，Homogeneous Coordinate Ring）</div>
+  <p>设 $X = V_+(I) \subset \mathbb{P}^n$ 是射影代数集，其中 $I$ 是齐次理想。$X$ 的<strong>齐次坐标环</strong>定义为：</p>
+  $$S(X) = k[x_0, \ldots, x_n] / I_+(X)$$
+  <p>这是一个<strong>分次环</strong>（Graded Ring）：$S(X) = \bigoplus_{d=0}^{\infty} S(X)_d$，其中 $S(X)_d$ 是 $d$ 次齐次元素构成的 $k$-向量空间。</p>
+</div>
+
+<p><strong>注意：</strong>与仿射情况不同，齐次坐标环 $S(X)$ 并不直接等同于 $X$ 上的"函数环"。齐次坐标本身不是 $X$ 上的函数（因为 $(x_0:\cdots:x_n)$ 只在标量倍意义下确定）。$X$ 上的正规函数需要用齐次元素的<strong>比值</strong> $F/G$（$\deg F = \deg G$，$G \neq 0$ on $X$）来描述。这是射影代数几何与仿射代数几何的一个重要差异。</p>
+
+<div class="svg-container">
+  <svg width="650" height="280" viewBox="0 0 650 280" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="640" height="270" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="325" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">分次环的结构：$S(X) = \bigoplus_{d \geq 0} S(X)_d$</text>
+
+    <!-- 分次层 -->
+    <g transform="translate(50,50)">
+      <!-- d=0 -->
+      <rect x="0" y="0" width="100" height="40" rx="4" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+      <text x="50" y="18" text-anchor="middle" font-size="11" fill="#27AE60" font-weight="bold">S₀ = k</text>
+      <text x="50" y="33" text-anchor="middle" font-size="9" fill="#27AE60">常数</text>
+
+      <!-- d=1 -->
+      <rect x="110" y="0" width="100" height="40" rx="4" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+      <text x="160" y="18" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">S₁</text>
+      <text x="160" y="33" text-anchor="middle" font-size="9" fill="#4A90D9">线性形式</text>
+
+      <!-- d=2 -->
+      <rect x="220" y="0" width="100" height="40" rx="4" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+      <text x="270" y="18" text-anchor="middle" font-size="11" fill="#8E44AD" font-weight="bold">S₂</text>
+      <text x="270" y="33" text-anchor="middle" font-size="9" fill="#8E44AD">二次形式</text>
+
+      <!-- d=3 -->
+      <rect x="330" y="0" width="100" height="40" rx="4" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="380" y="18" text-anchor="middle" font-size="11" fill="#E67E22" font-weight="bold">S₃</text>
+      <text x="380" y="33" text-anchor="middle" font-size="9" fill="#E67E22">三次形式</text>
+
+      <!-- ... -->
+      <text x="460" y="24" font-size="16" fill="#95A5A6">···</text>
+
+      <!-- 加号 -->
+      <text x="105" y="24" text-anchor="middle" font-size="16" fill="#2C3E50">⊕</text>
+      <text x="215" y="24" text-anchor="middle" font-size="16" fill="#2C3E50">⊕</text>
+      <text x="325" y="24" text-anchor="middle" font-size="16" fill="#2C3E50">⊕</text>
+      <text x="435" y="24" text-anchor="middle" font-size="16" fill="#2C3E50">⊕</text>
+    </g>
+
+    <!-- 乘法规则 -->
+    <g transform="translate(50,110)">
+      <rect x="0" y="0" width="540" height="50" rx="5" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
+      <text x="20" y="20" font-size="11" fill="#2C3E50" font-weight="bold">分次乘法规则：</text>
+      <text x="20" y="38" font-size="11" fill="#2C3E50">若 $f \in S_d$，$g \in S_e$，则 $fg \in S_{d+e}$（次数相加）</text>
+    </g>
+
+    <!-- 与仿射对比 -->
+    <g transform="translate(50,180)">
+      <rect x="0" y="0" width="260" height="70" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+      <text x="130" y="20" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">仿射坐标环 k[V]</text>
+      <text x="130" y="38" text-anchor="middle" font-size="10" fill="#4A90D9">= k[x₁,...,xₙ]/I(V)</text>
+      <text x="130" y="55" text-anchor="middle" font-size="10" fill="#4A90D9">元素是 V 上的正规函数</text>
+
+      <rect x="280" y="0" width="260" height="70" rx="5" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+      <text x="410" y="20" text-anchor="middle" font-size="11" fill="#8E44AD" font-weight="bold">齐次坐标环 S(X)</text>
+      <text x="410" y="38" text-anchor="middle" font-size="10" fill="#8E44AD">= k[x₀,...,xₙ]/I₊(X)</text>
+      <text x="410" y="55" text-anchor="middle" font-size="10" fill="#8E44AD">元素不是 X 上的函数！</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图4: 分次环的结构——各次齐次分量的直和，乘法保持次数相加。</p>
+</div>
+
+<!-- ========== 7. 完备性 ========== -->
+<h2 id="completeness">射影簇的完备性</h2>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 5.7.2（射影簇是完备的）</div>
+  <p>射影簇是<strong>完备的</strong>（Complete / Proper）。具体地，如果 $X \subset \mathbb{P}^n$ 是射影簇，$Y$ 是任意代数簇，则投影映射 $\pi: X \times Y \to Y$ 是<strong>闭映射</strong>（将闭集映为闭集）。</p>
+</div>
+
+<p>这就是代数几何版本的"紧致性"。对比：仿射簇一般不完备。例如 $\mathbb{A}^1$ 上的投影 $\pi: \mathbb{A}^1 \times \mathbb{A}^1 \to \mathbb{A}^1$ 将双曲线 $V(xy - 1)$（一个闭集）映为 $\mathbb{A}^1 \setminus \{0\}$（不是闭集）。但如果把双曲线放入 $\mathbb{P}^1 \times \mathbb{A}^1$，其射影闭包的投影就会变成闭集。</p>
+
+<div class="side-note ag-link">
+  <strong>代数几何联系：概形中的 proper 态射</strong>
+  <p>完备性的现代推广是 <strong>proper 态射</strong>（Proper Morphism）的概念。一个概形态射 $f: X \to Y$ 是 proper 的，若它是分离的、有限型的、且万有闭的。射影态射都是 proper 的。Chow 引理进一步说明：proper 簇在双有理等价的意义下都"接近于"射影簇。</p>
+</div>
+
+<!-- ========== 8. 练习 ========== -->
+<h2 id="exercises">练习</h2>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 5.7.1</div>
+  <p>将仿射多项式 $f(x,y) = x^2 + xy - y^3 + 2y - 1$ 齐次化。（提示：$\deg f = 3$，引入变量 $z$，将每一项补齐到 3 次。）</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 5.7.2</div>
+  <p>求射影曲线 $V_+(x_0 x_2 - x_1^2) \subset \mathbb{P}^2$ 在三张仿射卡 $U_0, U_1, U_2$ 上的仿射方程。哪些仿射方程你已经熟悉？</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 5.7.3</div>
+  <p>证明：$\mathbb{P}^n$ 上的唯一正规函数（即在 $\mathbb{P}^n$ 上处处有定义的正则函数）是常数。（提示：先在每张仿射卡上写出正则函数的形式，然后利用粘合条件。）</p>
+  <p><em>这是射影簇"刚性"的一个体现——射影簇上的正则函数太少了。</em></p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 5.7.4</div>
+  <p>设 $X = V_+(F) \subset \mathbb{P}^2$ 是一条射影平面曲线（$F$ 不可约）。求齐次坐标环 $S(X) = k[x_0,x_1,x_2]/(F)$ 的 $d$ 次分量 $S(X)_d$ 的维数（作为 $k$-向量空间），用 $d$ 和 $\deg F$ 表示。</p>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="05_projective_space.html">&larr; 上一章: 射影空间</a>
+  <a href="07_curves_bezout.html">下一章: 射影曲线与 Bezout 定理 &rarr;</a>
+</div>
+
+</div>
+</body>
+</html>

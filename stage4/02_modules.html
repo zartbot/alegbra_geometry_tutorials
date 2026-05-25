@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>模论 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段4</a><span>›</span>模论
+</div>
+
+<h1>4.3 模论</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong><a href="01_localization.html">4.2 局部化</a>，<a href="../stage2/05_ideals.html">2.6 理想与商环</a>，<a href="../stage1/02_vector_spaces.html">1.3 向量空间</a>。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol>
+  <li><a href="#definition">模的定义</a></li>
+  <li><a href="#submodule-quotient">子模与商模</a></li>
+  <li><a href="#homomorphisms">模同态与同构定理</a></li>
+  <li><a href="#free-modules">自由模</a></li>
+  <li><a href="#exact-sequences">正合列</a></li>
+  <li><a href="#tensor-product">张量积</a></li>
+  <li><a href="#localization-modules">模的局部化</a></li>
+  <li><a href="#nakayama">Nakayama 引理</a></li>
+  <li><a href="#exercises">练习</a></li>
+</ol></div>
+
+<main>
+
+<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
+  <strong>模是向量空间的推广。</strong>向量空间中标量来自域，模中标量来自环。这看似微小的区别导致了行为的根本变化：模可以有<strong>挠元</strong>，可以不是自由的，基的大小可能不唯一确定。正是这些"缺陷"使得模论远比向量空间理论丰富，也使它成为代数几何和同调代数的核心工具。
+</p>
+
+<!-- ========== 1. 模的定义 ========== -->
+<h2 id="definition">模的定义</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 4.3.1（模）</div>
+  <p>设 $R$ 是交换含幺环。一个 $R$-<strong>模</strong>（$R$-Module）$M$ 是一个加法阿贝尔群 $(M, +)$，配备标量乘法 $R \times M \to M$，$(r, m) \mapsto rm$，满足：</p>
+  <ol>
+    <li>$r(m_1 + m_2) = rm_1 + rm_2$（分配律）</li>
+    <li>$(r_1 + r_2)m = r_1 m + r_2 m$（分配律）</li>
+    <li>$(r_1 r_2)m = r_1(r_2 m)$（结合律）</li>
+    <li>$1 \cdot m = m$（幺元作用）</li>
+  </ol>
+</div>
+
+<p>与向量空间的唯一区别是：标量来自<strong>环</strong>而非域。但这个区别影响深远。</p>
+
+<div class="svg-container">
+  <svg width="650" height="280" viewBox="0 0 650 280" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="640" height="270" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="325" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">模 vs 向量空间：关键区别</text>
+    <!-- 向量空间列 -->
+    <rect x="30" y="45" width="270" height="210" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="165" y="68" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">向量空间（标量 ∈ 域 k）</text>
+    <line x1="40" y1="78" x2="290" y2="78" stroke="#27AE60" stroke-width="0.5"/>
+    <text x="50" y="100" font-size="11" fill="#2C3E50">✓ 每个向量空间有基</text>
+    <text x="50" y="122" font-size="11" fill="#2C3E50">✓ 基的大小（维数）唯一确定</text>
+    <text x="50" y="144" font-size="11" fill="#2C3E50">✓ 每个子空间有补空间</text>
+    <text x="50" y="166" font-size="11" fill="#2C3E50">✓ 没有挠元</text>
+    <text x="50" y="188" font-size="11" fill="#2C3E50">✓ kv = 0 ⟹ k = 0 或 v = 0</text>
+    <text x="50" y="210" font-size="11" fill="#2C3E50">✓ 子空间的商总是分裂</text>
+    <text x="165" y="240" text-anchor="middle" font-size="10" fill="#27AE60">"一切都很好"</text>
+    <!-- 模列 -->
+    <rect x="340" y="45" width="280" height="210" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+    <text x="480" y="68" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">模（标量 ∈ 环 R）</text>
+    <line x1="350" y1="78" x2="610" y2="78" stroke="#E67E22" stroke-width="0.5"/>
+    <text x="360" y="100" font-size="11" fill="#2C3E50">✗ 不一定有基（自由性可能丧失）</text>
+    <text x="360" y="122" font-size="11" fill="#2C3E50">✗ 秩可能不唯一</text>
+    <text x="360" y="144" font-size="11" fill="#2C3E50">✗ 子模不一定有补模</text>
+    <text x="360" y="166" font-size="11" fill="#E74C3C" font-weight="bold">✗ 可以有挠元！</text>
+    <text x="360" y="188" font-size="11" fill="#2C3E50">✗ rm = 0 不蕴含 r = 0 或 m = 0</text>
+    <text x="360" y="210" font-size="11" fill="#2C3E50">✗ 短正合列不一定分裂</text>
+    <text x="480" y="240" text-anchor="middle" font-size="10" fill="#E67E22">"充满了丰富的结构"</text>
+  </svg>
+  <p class="svg-caption">图1: 向量空间 vs 模——域的优良性质使向量空间"太好了"</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 4.3.1（模的基本例子）</div>
+  <ul>
+    <li><strong>理想是模：</strong>$R$ 的每个理想 $I$ 都是 $R$-模（用 $R$ 的乘法作为标量乘法）。</li>
+    <li><strong>阿贝尔群是 $\mathbb{Z}$-模：</strong>$\mathbb{Z}$-模的范畴与阿贝尔群的范畴完全相同。</li>
+    <li><strong>域上的模 = 向量空间：</strong>$k$-模就是 $k$-向量空间。</li>
+    <li><strong>挠模：</strong>$\mathbb{Z}/n\mathbb{Z}$ 是 $\mathbb{Z}$-模，每个元素 $\bar{a}$ 满足 $n \cdot \bar{a} = 0$——这就是<strong>挠</strong>（Torsion）。</li>
+    <li><strong>商环 $R/I$ 是 $R$-模</strong>（通过自然的标量乘法 $r \cdot (a + I) = ra + I$）。</li>
+  </ul>
+</div>
+
+<!-- ========== 2. 子模与商模 ========== -->
+<h2 id="submodule-quotient">子模与商模</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 4.3.2（子模）</div>
+  <p>$R$-模 $M$ 的子集 $N \subseteq M$ 称为<strong>子模</strong>（Submodule），若 $N$ 自身是 $R$-模（等价于 $N$ 对加法和标量乘法封闭，且含零元素）。</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 4.3.3（商模）</div>
+  <p>设 $N$ 是 $M$ 的子模。<strong>商模</strong>（Quotient Module）$M/N$ 的元素为陪集 $m + N$，运算自然定义：</p>
+  $$(m_1 + N) + (m_2 + N) = (m_1 + m_2) + N, \quad r(m + N) = rm + N$$
+</div>
+
+<p>注意：$R$ 的理想 $I$ 恰好是 $R$（视为 $R$-模）的子模，商模 $R/I$ 就是商环。</p>
+
+<!-- ========== 3. 同态与同构定理 ========== -->
+<h2 id="homomorphisms">模同态与同构定理</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 4.3.4（模同态）</div>
+  <p>$R$-模之间的映射 $\varphi: M \to N$ 称为 $R$-<strong>模同态</strong>（Module Homomorphism），若对所有 $m, m' \in M, r \in R$：</p>
+  $$\varphi(m + m') = \varphi(m) + \varphi(m'), \quad \varphi(rm) = r\varphi(m)$$
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 4.3.1（模同构基本定理）</div>
+  <p>设 $\varphi: M \to N$ 是 $R$-模同态。则：</p>
+  $$M / \ker(\varphi) \cong \mathrm{Im}(\varphi)$$
+  <p>（与群、环的同构定理形式完全一样。）</p>
+</div>
+
+<!-- ========== 4. 自由模 ========== -->
+<h2 id="free-modules">自由模</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 4.3.5（自由模）</div>
+  <p>$R$-模 $M$ 称为<strong>自由模</strong>（Free Module），若 $M$ 有一个<strong>基</strong>（Basis）——即存在子集 $B \subseteq M$ 使得 $M$ 中每个元素都能唯一地写成 $B$ 中有限多个元素的 $R$-线性组合。等价地，$M \cong R^{(I)}$（$I$ 是某个指标集上的直和）。</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 4.3.6（有限生成模）</div>
+  <p>$R$-模 $M$ 称为<strong>有限生成的</strong>（Finitely Generated），若存在有限子集 $\{m_1, \ldots, m_n\} \subseteq M$ 使得 $M = Rm_1 + \cdots + Rm_n$。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="600" height="260" viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="590" height="250" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <text x="300" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">自由模 vs 非自由模</text>
+    <!-- 自由模 -->
+    <rect x="25" y="45" width="250" height="190" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="150" y="68" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">自由模 R^n</text>
+    <!-- 坐标轴 -->
+    <line x1="80" y1="200" x2="240" y2="200" stroke="#2C3E50" stroke-width="1.5"/>
+    <line x1="80" y1="200" x2="80" y2="90" stroke="#2C3E50" stroke-width="1.5"/>
+    <!-- 基向量 -->
+    <line x1="80" y1="200" x2="180" y2="200" stroke="#4A90D9" stroke-width="3" marker-end="url(#arrMod)"/>
+    <text x="140" y="218" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">e₁</text>
+    <line x1="80" y1="200" x2="80" y2="110" stroke="#E74C3C" stroke-width="3" marker-end="url(#arrModR)"/>
+    <text x="68" y="150" font-size="11" fill="#E74C3C" font-weight="bold">e₂</text>
+    <defs>
+      <marker id="arrMod" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#4A90D9"/>
+      </marker>
+      <marker id="arrModR" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#E74C3C"/>
+      </marker>
+    </defs>
+    <!-- 格点 -->
+    <circle cx="130" cy="155" r="3" fill="#2C3E50"/>
+    <circle cx="180" cy="155" r="3" fill="#2C3E50"/>
+    <circle cx="130" cy="110" r="3" fill="#2C3E50"/>
+    <text x="150" y="88" text-anchor="middle" font-size="10" fill="#27AE60">唯一表示：m = r₁e₁ + r₂e₂</text>
+    <!-- 非自由模 -->
+    <rect x="315" y="45" width="260" height="190" rx="6" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+    <text x="445" y="68" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">非自由模 ℤ/6ℤ</text>
+    <!-- 六个元素 -->
+    <circle cx="445" cy="125" r="50" fill="none" stroke="#E67E22" stroke-width="1.5"/>
+    <circle cx="445" cy="75" r="5" fill="#4A90D9"/><text x="445" y="65" text-anchor="middle" font-size="10" fill="#4A90D9">0̄</text>
+    <circle cx="488" cy="100" r="5" fill="#4A90D9"/><text x="502" y="100" font-size="10" fill="#4A90D9">1̄</text>
+    <circle cx="488" cy="150" r="5" fill="#4A90D9"/><text x="502" y="155" font-size="10" fill="#4A90D9">2̄</text>
+    <circle cx="445" cy="175" r="5" fill="#4A90D9"/><text x="445" y="193" text-anchor="middle" font-size="10" fill="#4A90D9">3̄</text>
+    <circle cx="402" cy="150" r="5" fill="#4A90D9"/><text x="388" y="155" font-size="10" fill="#4A90D9">4̄</text>
+    <circle cx="402" cy="100" r="5" fill="#4A90D9"/><text x="388" y="100" font-size="10" fill="#4A90D9">5̄</text>
+    <text x="445" y="218" text-anchor="middle" font-size="10" fill="#E67E22">挠模：6·m̄ = 0̄ ∀m̄</text>
+    <text x="445" y="233" text-anchor="middle" font-size="10" fill="#E74C3C">没有基！不是自由的</text>
+  </svg>
+  <p class="svg-caption">图2: 自由模有基和唯一表示，非自由模（如挠模）没有</p>
+</div>
+
+<!-- ========== 5. 正合列 ========== -->
+<h2 id="exact-sequences">正合列</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 4.3.7（正合列）</div>
+  <p>$R$-模的序列 $\cdots \to M_{i-1} \xrightarrow{f_{i-1}} M_i \xrightarrow{f_i} M_{i+1} \to \cdots$ 在 $M_i$ 处<strong>正合</strong>（Exact），若 $\mathrm{Im}(f_{i-1}) = \ker(f_i)$。</p>
+  <p>特别重要的是<strong>短正合列</strong>（Short Exact Sequence）：</p>
+  $$0 \to A \xrightarrow{f} B \xrightarrow{g} C \to 0$$
+  <p>这意味着 $f$ 是单射，$g$ 是满射，且 $\mathrm{Im}(f) = \ker(g)$，即 $C \cong B / f(A)$。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="650" height="200" viewBox="0 0 650 200" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="640" height="190" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="325" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">短正合列 0 → A → B → C → 0</text>
+    <!-- 序列 -->
+    <text x="50" y="80" font-size="16" fill="#2C3E50" font-weight="bold">0</text>
+    <line x1="65" y1="76" x2="110" y2="76" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrMod2)"/>
+    <rect x="115" y="60" width="60" height="35" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="145" y="82" text-anchor="middle" font-size="14" fill="#4A90D9" font-weight="bold">A</text>
+    <line x1="180" y1="76" x2="240" y2="76" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrMod2)"/>
+    <text x="210" y="68" text-anchor="middle" font-size="11" fill="#2C3E50">f（单射）</text>
+    <rect x="245" y="60" width="60" height="35" rx="5" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+    <text x="275" y="82" text-anchor="middle" font-size="14" fill="#E67E22" font-weight="bold">B</text>
+    <line x1="310" y1="76" x2="370" y2="76" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrMod2)"/>
+    <text x="340" y="68" text-anchor="middle" font-size="11" fill="#2C3E50">g（满射）</text>
+    <rect x="375" y="60" width="60" height="35" rx="5" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <text x="405" y="82" text-anchor="middle" font-size="14" fill="#8E44AD" font-weight="bold">C</text>
+    <line x1="440" y1="76" x2="485" y2="76" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrMod2)"/>
+    <text x="500" y="80" font-size="16" fill="#2C3E50" font-weight="bold">0</text>
+    <defs>
+      <marker id="arrMod2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#2C3E50"/>
+      </marker>
+    </defs>
+    <!-- 关键等式 -->
+    <text x="275" y="120" text-anchor="middle" font-size="12" fill="#2C3E50">Im(f) = ker(g)，即 C ≅ B / f(A)</text>
+    <!-- 例子 -->
+    <text x="300" y="150" text-anchor="middle" font-size="11" fill="#7F8C8D">例：0 → ℤ →(×2) ℤ →(mod 2) ℤ/2ℤ → 0</text>
+    <text x="300" y="170" text-anchor="middle" font-size="11" fill="#7F8C8D">直觉：B 是 A 和 C 的"组合"，但不一定是直和</text>
+  </svg>
+  <p class="svg-caption">图3: 短正合列表示 $B$ 是 $A$ 和 $C$ 的"扩张"</p>
+</div>
+
+<!-- ========== 6. 张量积 ========== -->
+<h2 id="tensor-product">张量积</h2>
+
+<p>张量积是模论中最重要的构造之一。直觉上，$M \otimes_R N$ 是"$M$ 和 $N$ 的元素配对乘法的最一般方式"。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 4.3.8（张量积）</div>
+  <p>设 $M, N$ 是 $R$-模。$M$ 与 $N$ 的<strong>张量积</strong>（Tensor Product）$M \otimes_R N$ 是一个 $R$-模，配备双线性映射 $\otimes: M \times N \to M \otimes_R N$，$(m, n) \mapsto m \otimes n$，满足以下<strong>泛性质</strong>：</p>
+  <p>对任何 $R$-模 $P$ 和任何 $R$-双线性映射 $\varphi: M \times N \to P$，存在唯一的 $R$-模同态 $\tilde{\varphi}: M \otimes_R N \to P$ 使得 $\tilde{\varphi}(m \otimes n) = \varphi(m, n)$。</p>
+  <p>基本关系（$R$-双线性性体现为）：</p>
+  <ul>
+    <li>$(m_1 + m_2) \otimes n = m_1 \otimes n + m_2 \otimes n$</li>
+    <li>$m \otimes (n_1 + n_2) = m \otimes n_1 + m \otimes n_2$</li>
+    <li>$(rm) \otimes n = m \otimes (rn) = r(m \otimes n)$</li>
+  </ul>
+</div>
+
+<div class="svg-container">
+  <svg width="500" height="250" viewBox="0 0 500 250" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="490" height="240" rx="8" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
+    <text x="250" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">张量积的泛性质</text>
+    <!-- M × N -->
+    <rect x="30" y="55" width="100" height="35" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="80" y="77" text-anchor="middle" font-size="13" fill="#4A90D9" font-weight="bold">M × N</text>
+    <!-- M ⊗ N -->
+    <rect x="290" y="55" width="100" height="35" rx="5" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="340" y="77" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">M ⊗ᵣ N</text>
+    <!-- P -->
+    <rect x="160" y="175" width="80" height="35" rx="5" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <text x="200" y="197" text-anchor="middle" font-size="13" fill="#8E44AD" font-weight="bold">P</text>
+    <!-- 箭头 ⊗ -->
+    <line x1="135" y1="72" x2="285" y2="72" stroke="#27AE60" stroke-width="2" marker-end="url(#arrTP)"/>
+    <text x="210" y="62" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">⊗（双线性）</text>
+    <defs>
+      <marker id="arrTP" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#27AE60"/>
+      </marker>
+      <marker id="arrTPP" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#8E44AD"/>
+      </marker>
+      <marker id="arrTPR" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#E74C3C"/>
+      </marker>
+    </defs>
+    <!-- 箭头 φ -->
+    <line x1="95" y1="95" x2="170" y2="172" stroke="#8E44AD" stroke-width="2" marker-end="url(#arrTPP)"/>
+    <text x="105" y="145" font-size="12" fill="#8E44AD">φ（双线性）</text>
+    <!-- 箭头 φ̃ -->
+    <line x1="320" y1="95" x2="230" y2="172" stroke="#E74C3C" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrTPR)"/>
+    <text x="300" y="145" font-size="12" fill="#E74C3C">∃! φ̃（线性）</text>
+    <!-- 等式 -->
+    <text x="250" y="235" text-anchor="middle" font-size="11" fill="#2C3E50">φ̃(m ⊗ n) = φ(m, n) — 把双线性映射"线性化"</text>
+  </svg>
+  <p class="svg-caption">图4: 张量积的泛性质——把双线性映射转化为线性映射</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 4.3.2（张量积的计算）</div>
+  <ul>
+    <li>$R \otimes_R M \cong M$（$r \otimes m \mapsto rm$）。</li>
+    <li>$\mathbb{Z}/2\mathbb{Z} \otimes_\mathbb{Z} \mathbb{Z}/3\mathbb{Z} = 0$。因为 $\bar{a} \otimes \bar{b} = \bar{a} \otimes 3\bar{b} = 3(\bar{a} \otimes \bar{b})$，但也等于 $3\bar{a} \otimes \bar{b} = \bar{a} \otimes \bar{b}$，同时 $2(\bar{a} \otimes \bar{b}) = 2\bar{a} \otimes \bar{b} = 0$，所以 $\bar{a} \otimes \bar{b} = 3(\bar{a} \otimes \bar{b}) - 2(\bar{a} \otimes \bar{b}) = 0$。</li>
+    <li>$R/I \otimes_R M \cong M/IM$（基变换公式）。</li>
+  </ul>
+</div>
+
+<div class="side-note dl-link">
+  <strong>深度学习联系：张量积无处不在</strong>
+  <p>深度学习中"张量"（Tensor）这个名字并非偶然。多头注意力（Multi-Head Attention）的输出本质上具有张量积结构：查询空间 $\otimes$ 键空间 $\otimes$ 值空间。更广泛地说，神经网络层之间的权重矩阵就是张量，而前向传播涉及大量的张量收缩操作。虽然深度学习中的张量通常是有限维向量空间上的，但这里的代数张量积概念是它的严格数学基础。</p>
+</div>
+
+<!-- ========== 7. 模的局部化 ========== -->
+<h2 id="localization-modules">模的局部化</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 4.3.9（模的局部化）</div>
+  <p>设 $S$ 是 $R$ 的乘法闭子集，$M$ 是 $R$-模。$M$ 关于 $S$ 的<strong>局部化</strong>定义为：</p>
+  $$S^{-1}M = \left\{\frac{m}{s} \mid m \in M, s \in S\right\} / \sim$$
+  <p>其中等价关系为 $m_1/s_1 \sim m_2/s_2 \Leftrightarrow \exists u \in S: u(s_2 m_1 - s_1 m_2) = 0$。$S^{-1}M$ 自然地是 $S^{-1}R$-模。</p>
+  <p>重要性质：$S^{-1}M \cong S^{-1}R \otimes_R M$。</p>
+</div>
+
+<!-- ========== 8. Nakayama 引理 ========== -->
+<h2 id="nakayama">Nakayama 引理</h2>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 4.3.2（Nakayama 引理，Nakayama's Lemma）</div>
+  <p>设 $(R, \mathfrak{m})$ 是局部环，$M$ 是有限生成 $R$-模。若 $\mathfrak{m}M = M$，则 $M = 0$。</p>
+  <p>等价表述：若 $m_1, \ldots, m_n$ 在 $M/\mathfrak{m}M$ 中生成（即它们的像在 $\kappa(\mathfrak{m})$-向量空间 $M/\mathfrak{m}M$ 中张成），则 $m_1, \ldots, m_n$ 在 $M$ 中生成。</p>
+  <details><summary>展开证明</summary><div>
+    <p>用 $M$ 是有限生成的：设 $M = Rm_1 + \cdots + Rm_n$，$n$ 取最小。若 $\mathfrak{m}M = M$，则 $m_n = a_1 m_1 + \cdots + a_n m_n$（$a_i \in \mathfrak{m}$），即 $(1 - a_n)m_n = a_1 m_1 + \cdots + a_{n-1}m_{n-1}$。由于 $a_n \in \mathfrak{m}$，$1 - a_n$ 不在 $\mathfrak{m}$ 中，因此在局部环中可逆。所以 $m_n \in Rm_1 + \cdots + Rm_{n-1}$，与 $n$ 的最小性矛盾。故 $n = 0$，$M = 0$。</p>
+  </div></details>
+</div>
+
+<p>Nakayama 引理的直觉："如果一个有限生成模被极大理想'吞噬'了，那么它必须是零模。"或者换一种说法：在局部环上，<strong>模的生成元可以通过考察其在剩余域上的像来确定</strong>——这大大简化了问题，因为剩余域上的就是普通的向量空间！</p>
+
+<div class="side-note ag-link">
+  <strong>代数几何联系：模 = 层的代数版本</strong>
+  <p>模论是层论的代数基础。在概形 $X = \mathrm{Spec}(R)$ 上，<strong>准凝聚层</strong>（Quasi-coherent Sheaf）恰好对应 $R$-模。<strong>向量丛</strong>（Vector Bundle）对应<strong>局部自由模</strong>（Locally Free Module），即在每个点的局部化后变成自由模的模。Nakayama 引理是计算向量丛在某点处纤维维数的关键工具：纤维 $M \otimes_R \kappa(\mathfrak{p}) = M/\mathfrak{p}M$ 的维数就是向量丛在该点的秩。</p>
+</div>
+
+<!-- ========== 9. 练习 ========== -->
+<h2 id="exercises">练习</h2>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 4.3.1</div>
+  <p>证明 $\mathbb{Z}/2\mathbb{Z}$ 不是自由 $\mathbb{Z}$-模。（提示：自由 $\mathbb{Z}$-模中没有非零挠元。）</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 4.3.2</div>
+  <p>计算 $\mathbb{Z}/4\mathbb{Z} \otimes_\mathbb{Z} \mathbb{Z}/6\mathbb{Z}$。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 4.3.3</div>
+  <p>设 $R = k[x]$，$M = k[x]/(x^2)$。$M$ 是自由 $R$-模吗？$M$ 是有限生成的吗？$M$ 的挠子模是什么？</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 4.3.4</div>
+  <p>证明张量积是右正合的：若 $A \xrightarrow{f} B \xrightarrow{g} C \to 0$ 正合，则对任何 $R$-模 $M$，</p>
+  $$A \otimes_R M \xrightarrow{f \otimes 1} B \otimes_R M \xrightarrow{g \otimes 1} C \otimes_R M \to 0$$
+  <p>也正合。给出一个例子说明张量积不一定保持左正合（即不是正合函子）。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 4.3.5</div>
+  <p>设 $(R, \mathfrak{m})$ 是局部环，$M$ 是有限生成 $R$-模。证明 $M$ 是自由模当且仅当 $M$ 没有挠（$R$ 是主理想整环时成立）。给出反例说明一般情况下无挠不蕴含自由。</p>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="01_localization.html">&larr; 上一章: 局部化</a>
+  <a href="03_noetherian.html">下一章: Noether 环与 Hilbert 定理 &rarr;</a>
+</div>
+
+</div>
+</body>
+</html>

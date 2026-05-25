@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>拓扑空间与开集 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段3</a><span>›</span>拓扑空间与开集
+</div>
+
+<h1>3.1 拓扑空间与开集</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong>阶段1（集合论基础，特别是集合运算、映射），阶段2（抽象代数的基本思想——用公理定义结构）。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol></ol></div>
+
+<main>
+
+<!-- ============================================================ -->
+<h2 id="motivation">从度量空间到拓扑空间</h2>
+
+<p>在微积分中，我们反复使用"连续"、"收敛"、"开区间"等概念，它们都依赖于<strong>距离</strong>。例如，$\mathbb{R}$ 上两点 $x, y$ 之间的距离是 $|x - y|$，基于此我们定义：</p>
+<ul>
+  <li>$\varepsilon$-邻域：$B(x, \varepsilon) = \{y \in \mathbb{R} : |x - y| < \varepsilon\}$</li>
+  <li>开集：集合 $U$ 是开集，当且仅当 $U$ 中每个点都有某个 $\varepsilon$-邻域完全包含在 $U$ 内</li>
+  <li>连续：$f$ 在 $x_0$ 处连续，当且仅当对每个 $\varepsilon > 0$，存在 $\delta > 0$ 使得……</li>
+</ul>
+
+<p>但是数学家们发现一个深刻的事实：<strong>许多关于连续性和收敛性的定理，其实并不需要距离本身，只需要"开集"的概念就够了</strong>。例如，"连续函数的复合仍然连续"这个命题，只需要知道哪些集合是开集，完全不需要度量的具体公式。</p>
+
+<p>这促使我们思考：能否跳过"距离"，直接定义"哪些集合是开集"？</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.1.1（度量空间）</div>
+  <p>集合 $X$ 上的<strong>度量</strong>（Metric）是一个函数 $d: X \times X \to \mathbb{R}$，满足对所有 $x, y, z \in X$：</p>
+  <ol>
+    <li><strong>非负性</strong>：$d(x, y) \geq 0$，且 $d(x, y) = 0 \iff x = y$</li>
+    <li><strong>对称性</strong>：$d(x, y) = d(y, x)$</li>
+    <li><strong>三角不等式</strong>：$d(x, z) \leq d(x, y) + d(y, z)$</li>
+  </ol>
+  <p>$(X, d)$ 称为<strong>度量空间</strong>（Metric Space）。</p>
+</div>
+
+<p>度量空间自然地产生开集：$U \subseteq X$ 是<strong>开集</strong>，当且仅当对每个 $x \in U$，存在 $\varepsilon > 0$ 使得 $B(x, \varepsilon) = \{y \in X : d(x,y) < \varepsilon\} \subseteq U$。</p>
+
+<p>关键观察：如果我们仔细检查度量空间中开集满足的性质，会发现它们恰好满足三条简洁的公理。拓扑空间的定义就是把这三条公理抽象出来。</p>
+
+<!-- ============================================================ -->
+<h2 id="definition">拓扑空间的定义</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.1.2（拓扑空间）</div>
+  <p>设 $X$ 是一个集合。$X$ 上的一个<strong>拓扑</strong>（Topology）是 $X$ 的子集族 $\mathcal{T} \subseteq \mathcal{P}(X)$，满足以下三条<strong>开集公理</strong>：</p>
+  <ol>
+    <li><strong>（O1）</strong>$\emptyset \in \mathcal{T}$ 且 $X \in \mathcal{T}$（空集和全集是开集）</li>
+    <li><strong>（O2）</strong>若 $U_1, U_2, \ldots, U_n \in \mathcal{T}$，则 $U_1 \cap U_2 \cap \cdots \cap U_n \in \mathcal{T}$（<strong>有限</strong>交封闭）</li>
+    <li><strong>（O3）</strong>若 $\{U_\alpha\}_{\alpha \in I} \subseteq \mathcal{T}$（$I$ 为任意指标集），则 $\bigcup_{\alpha \in I} U_\alpha \in \mathcal{T}$（<strong>任意</strong>并封闭）</li>
+  </ol>
+  <p>$(X, \mathcal{T})$ 称为<strong>拓扑空间</strong>（Topological Space），$\mathcal{T}$ 中的元素称为<strong>开集</strong>（Open Set）。</p>
+</div>
+
+<p><strong>为什么是"有限交"而不是"任意交"？</strong>这个不对称性至关重要。考虑 $\mathbb{R}$ 中的例子：</p>
+$$\bigcap_{n=1}^{\infty} \left(-\frac{1}{n},\, \frac{1}{n}\right) = \{0\}$$
+<p>每个 $\left(-\frac{1}{n}, \frac{1}{n}\right)$ 都是开集，但它们的无穷交是单点集 $\{0\}$，在标准拓扑中不是开集。如果允许任意交，开集族将变得太大，以至于失去实用性。</p>
+
+<div class="svg-container">
+  <svg width="700" height="320" viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg">
+    <!-- 有限交 -->
+    <g transform="translate(0,0)">
+      <rect x="5" y="5" width="330" height="300" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
+      <text x="170" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">有限交 → 仍是开集</text>
+      <!-- 数轴 -->
+      <line x1="30" y1="180" x2="310" y2="180" stroke="#2C3E50" stroke-width="2"/>
+      <!-- U1 -->
+      <line x1="60" y1="90" x2="240" y2="90" stroke="#4A90D9" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="60" cy="90" r="4" fill="white" stroke="#4A90D9" stroke-width="2"/>
+      <circle cx="240" cy="90" r="4" fill="white" stroke="#4A90D9" stroke-width="2"/>
+      <text x="150" y="80" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">U₁ = (1, 5)</text>
+      <!-- U2 -->
+      <line x1="120" y1="120" x2="280" y2="120" stroke="#E67E22" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="120" cy="120" r="4" fill="white" stroke="#E67E22" stroke-width="2"/>
+      <circle cx="280" cy="120" r="4" fill="white" stroke="#E67E22" stroke-width="2"/>
+      <text x="200" y="110" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">U₂ = (2, 7)</text>
+      <!-- Intersection -->
+      <line x1="120" y1="150" x2="240" y2="150" stroke="#27AE60" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="120" cy="150" r="4" fill="white" stroke="#27AE60" stroke-width="2"/>
+      <circle cx="240" cy="150" r="4" fill="white" stroke="#27AE60" stroke-width="2"/>
+      <text x="180" y="170" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">U₁∩U₂ = (2, 5) ✓</text>
+      <!-- 数轴标注 -->
+      <text x="60" y="200" text-anchor="middle" font-size="11" fill="#2C3E50">1</text>
+      <text x="120" y="200" text-anchor="middle" font-size="11" fill="#2C3E50">2</text>
+      <text x="240" y="200" text-anchor="middle" font-size="11" fill="#2C3E50">5</text>
+      <text x="280" y="200" text-anchor="middle" font-size="11" fill="#2C3E50">7</text>
+      <line x1="60" y1="175" x2="60" y2="185" stroke="#2C3E50" stroke-width="1.5"/>
+      <line x1="120" y1="175" x2="120" y2="185" stroke="#2C3E50" stroke-width="1.5"/>
+      <line x1="240" y1="175" x2="240" y2="185" stroke="#2C3E50" stroke-width="1.5"/>
+      <line x1="280" y1="175" x2="280" y2="185" stroke="#2C3E50" stroke-width="1.5"/>
+    </g>
+    <!-- 任意并 -->
+    <g transform="translate(350,0)">
+      <rect x="5" y="5" width="330" height="300" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
+      <text x="170" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">任意并 → 仍是开集</text>
+      <!-- 多个小开集 -->
+      <line x1="40" y1="70" x2="90" y2="70" stroke="#9B59B6" stroke-width="3"/>
+      <text x="65" y="60" text-anchor="middle" font-size="10" fill="#9B59B6">U₁</text>
+      <line x1="70" y1="95" x2="140" y2="95" stroke="#9B59B6" stroke-width="3"/>
+      <text x="105" y="85" text-anchor="middle" font-size="10" fill="#9B59B6">U₂</text>
+      <line x1="120" y1="120" x2="200" y2="120" stroke="#9B59B6" stroke-width="3"/>
+      <text x="160" y="110" text-anchor="middle" font-size="10" fill="#9B59B6">U₃</text>
+      <line x1="180" y1="145" x2="260" y2="145" stroke="#9B59B6" stroke-width="3"/>
+      <text x="220" y="135" text-anchor="middle" font-size="10" fill="#9B59B6">U₄</text>
+      <line x1="240" y1="170" x2="300" y2="170" stroke="#9B59B6" stroke-width="3"/>
+      <text x="270" y="160" text-anchor="middle" font-size="10" fill="#9B59B6">U₅</text>
+      <text x="170" y="205" text-anchor="middle" font-size="11" fill="#2C3E50">⋮ (可以有无穷多个)</text>
+      <!-- 并集结果 -->
+      <line x1="40" y1="240" x2="300" y2="240" stroke="#27AE60" stroke-width="5" stroke-linecap="round"/>
+      <text x="170" y="270" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">⋃Uₐ = 仍是开集 ✓</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图1: 开集公理——有限交和任意并都保持开集性</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="common-topologies">常见拓扑</h2>
+
+<p>同一个集合 $X$ 上可以定义不同的拓扑，就像同一块土地上可以铺设不同的道路系统。让我们看几个重要例子。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.1.3（常见拓扑）</div>
+  <p>设 $X$ 是一个集合：</p>
+  <ol>
+    <li><strong>离散拓扑</strong>（Discrete Topology）：$\mathcal{T}_{\mathrm{dis}} = \mathcal{P}(X)$，即 $X$ 的每个子集都是开集。这是最"精细"的拓扑。</li>
+    <li><strong>平凡拓扑</strong>（Trivial / Indiscrete Topology）：$\mathcal{T}_{\mathrm{triv}} = \{\emptyset, X\}$，只有空集和全集是开集。这是最"粗糙"的拓扑。</li>
+    <li><strong>欧氏拓扑</strong>（Euclidean Topology）：$\mathbb{R}^n$ 上由度量 $d(x,y) = \|x - y\|$ 诱导的拓扑。开集是所有开球的并。</li>
+    <li><strong>余有限拓扑</strong>（Cofinite Topology）：$\mathcal{T}_{\mathrm{cof}} = \{U \subseteq X : X \setminus U \text{ 是有限集}\} \cup \{\emptyset\}$，即一个非空集合是开集当且仅当它的补集是有限的。</li>
+  </ol>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.1.1</div>
+  <p>设 $X = \{a, b, c\}$。以下都是 $X$ 上的合法拓扑：</p>
+  <ul>
+    <li>离散拓扑：$\mathcal{T}_{\mathrm{dis}} = \{\emptyset, \{a\}, \{b\}, \{c\}, \{a,b\}, \{a,c\}, \{b,c\}, \{a,b,c\}\}$，共 $2^3 = 8$ 个开集。</li>
+    <li>平凡拓扑：$\mathcal{T}_{\mathrm{triv}} = \{\emptyset, \{a,b,c\}\}$，仅 2 个开集。</li>
+    <li>一个介于两者之间的拓扑：$\mathcal{T} = \{\emptyset, \{a\}, \{a,b\}, \{a,b,c\}\}$。可以验证它满足开集公理。</li>
+  </ul>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.1.1</div>
+  <p>验证 $\mathcal{T} = \{\emptyset, \{a\}, \{a,b\}, \{a,b,c\}\}$ 确实是 $X = \{a,b,c\}$ 上的拓扑（逐条检查三个开集公理）。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="700" height="350" viewBox="0 0 700 350" xmlns="http://www.w3.org/2000/svg">
+    <!-- 四种拓扑对比 -->
+    <!-- 离散拓扑 -->
+    <g transform="translate(0,0)">
+      <rect x="5" y="5" width="160" height="160" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+      <text x="85" y="25" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">离散拓扑</text>
+      <circle cx="50" cy="80" r="18" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+      <circle cx="85" cy="60" r="18" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+      <circle cx="120" cy="80" r="18" fill="#F0E8FE" stroke="#9B59B6" stroke-width="1.5"/>
+      <text x="50" y="84" text-anchor="middle" font-size="11" fill="#2C3E50">a</text>
+      <text x="85" y="64" text-anchor="middle" font-size="11" fill="#2C3E50">b</text>
+      <text x="120" y="84" text-anchor="middle" font-size="11" fill="#2C3E50">c</text>
+      <text x="85" y="125" text-anchor="middle" font-size="10" fill="#666">每个子集都是开集</text>
+      <text x="85" y="142" text-anchor="middle" font-size="10" fill="#27AE60" font-weight="bold">8 个开集</text>
+    </g>
+    <!-- 欧氏拓扑 (以R为例) -->
+    <g transform="translate(175,0)">
+      <rect x="5" y="5" width="160" height="160" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+      <text x="85" y="25" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">欧氏拓扑 (ℝ)</text>
+      <line x1="20" y1="80" x2="150" y2="80" stroke="#2C3E50" stroke-width="1.5"/>
+      <!-- 开区间 -->
+      <line x1="45" y1="65" x2="100" y2="65" stroke="#4A90D9" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="45" cy="65" r="3" fill="white" stroke="#4A90D9" stroke-width="1.5"/>
+      <circle cx="100" cy="65" r="3" fill="white" stroke="#4A90D9" stroke-width="1.5"/>
+      <line x1="70" y1="50" x2="130" y2="50" stroke="#E67E22" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="70" cy="50" r="3" fill="white" stroke="#E67E22" stroke-width="1.5"/>
+      <circle cx="130" cy="50" r="3" fill="white" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="85" y="110" text-anchor="middle" font-size="10" fill="#666">开区间的并</text>
+      <text x="85" y="127" text-anchor="middle" font-size="10" fill="#4A90D9" font-weight="bold">不可数个开集</text>
+    </g>
+    <!-- 余有限拓扑 -->
+    <g transform="translate(350,0)">
+      <rect x="5" y="5" width="160" height="160" rx="6" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="85" y="25" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">余有限拓扑</text>
+      <ellipse cx="85" cy="75" rx="60" ry="35" fill="#FFF9E8" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="50" y="70" font-size="9" fill="#2C3E50">a</text>
+      <text x="70" y="85" font-size="9" fill="#2C3E50">b</text>
+      <text x="95" y="65" font-size="9" fill="#E74C3C" font-weight="bold">×</text>
+      <text x="110" y="80" font-size="9" fill="#E74C3C" font-weight="bold">×</text>
+      <text x="85" y="120" text-anchor="middle" font-size="10" fill="#666">补集有限 → 开集</text>
+      <text x="85" y="137" text-anchor="middle" font-size="10" fill="#E67E22" font-weight="bold">去掉有限个点</text>
+    </g>
+    <!-- 平凡拓扑 -->
+    <g transform="translate(525,0)">
+      <rect x="5" y="5" width="160" height="160" rx="6" fill="#F0E8FE" stroke="#9B59B6" stroke-width="1.5"/>
+      <text x="85" y="25" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">平凡拓扑</text>
+      <ellipse cx="85" cy="75" rx="60" ry="35" fill="#F0E8FE" stroke="#9B59B6" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <text x="55" y="70" font-size="10" fill="#95A5A6">a</text>
+      <text x="85" y="85" font-size="10" fill="#95A5A6">b</text>
+      <text x="110" y="70" font-size="10" fill="#95A5A6">c</text>
+      <text x="85" y="120" text-anchor="middle" font-size="10" fill="#666">只有 ∅ 和 X</text>
+      <text x="85" y="137" text-anchor="middle" font-size="10" fill="#9B59B6" font-weight="bold">2 个开集</text>
+    </g>
+    <!-- 拓扑精细度箭头 -->
+    <g transform="translate(0,180)">
+      <line x1="85" y1="30" x2="610" y2="30" stroke="#95A5A6" stroke-width="2" marker-end="url(#arrow-gray)"/>
+      <defs>
+        <marker id="arrow-gray" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L8,3 L0,6 Z" fill="#95A5A6"/>
+        </marker>
+      </defs>
+      <text x="350" y="20" text-anchor="middle" font-size="12" fill="#95A5A6">越来越粗糙（开集越少）</text>
+      <text x="85" y="55" text-anchor="middle" font-size="11" fill="#27AE60" font-weight="bold">离散</text>
+      <text x="260" y="55" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">欧氏</text>
+      <text x="435" y="55" text-anchor="middle" font-size="11" fill="#E67E22" font-weight="bold">余有限</text>
+      <text x="610" y="55" text-anchor="middle" font-size="11" fill="#9B59B6" font-weight="bold">平凡</text>
+      <!-- 比较符号 -->
+      <text x="170" y="57" text-anchor="middle" font-size="14" fill="#95A5A6">⊃</text>
+      <text x="350" y="57" text-anchor="middle" font-size="14" fill="#95A5A6">⊃</text>
+      <text x="520" y="57" text-anchor="middle" font-size="14" fill="#95A5A6">⊃</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图2: 同一集合上的不同拓扑——从最精细（离散）到最粗糙（平凡）</p>
+</div>
+
+<div class="side-note ag-link">
+  <strong>代数几何联系：Zariski 拓扑在哪里？</strong>
+  <p>在 $\mathbb{R}$ 上，余有限拓扑比欧氏拓扑粗糙得多。而代数几何中最核心的 <strong>Zariski 拓扑</strong>正是这种"粗糙"拓扑的代数版本！在仿射直线 $\mathbb{A}^1_k$ 上，Zariski 拓扑的闭集恰好是有限点集和全空间，所以 Zariski 拓扑 = 余有限拓扑。在高维仿射空间 $\mathbb{A}^n_k$ 上，Zariski 闭集是多项式方程的公共零点集 $V(I)$——即代数集（Algebraic Set）。Zariski 拓扑比欧氏拓扑粗糙得多，这种"粗糙"是代数几何中许多独特现象的根源。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="basis">拓扑基</h2>
+
+<p>手动列出所有开集通常是不可行的（它们往往有无穷多个）。类似于向量空间可以用基来生成，拓扑也可以用一个更小的集族——<strong>拓扑基</strong>——来生成。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.1.4（拓扑基）</div>
+  <p>设 $(X, \mathcal{T})$ 是拓扑空间。$\mathcal{B} \subseteq \mathcal{T}$ 称为 $\mathcal{T}$ 的<strong>基</strong>（Basis），如果 $\mathcal{T}$ 中的每个开集都可以写成 $\mathcal{B}$ 中某些元素的并。</p>
+  <p>等价地，$\mathcal{B}$ 是基当且仅当：对每个 $U \in \mathcal{T}$ 和每个 $x \in U$，存在 $B \in \mathcal{B}$ 使得 $x \in B \subseteq U$。</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 3.1.1（基的判定条件）</div>
+  <p>集合 $X$ 的子集族 $\mathcal{B}$ 是 $X$ 上某个拓扑的基，当且仅当：</p>
+  <ol>
+    <li>$\mathcal{B}$ 覆盖 $X$：$\bigcup_{B \in \mathcal{B}} B = X$</li>
+    <li>对任意 $B_1, B_2 \in \mathcal{B}$ 和任意 $x \in B_1 \cap B_2$，存在 $B_3 \in \mathcal{B}$ 使得 $x \in B_3 \subseteq B_1 \cap B_2$</li>
+  </ol>
+  <details><summary>展开证明</summary><div>
+    <p><strong>必要性：</strong>若 $\mathcal{B}$ 是拓扑 $\mathcal{T}$ 的基，则 (1) 成立，因为 $X \in \mathcal{T}$ 是 $\mathcal{B}$ 中元素的并。对于 (2)，$B_1 \cap B_2$ 是有限交，仍在 $\mathcal{T}$ 中，因此可以用 $\mathcal{B}$ 中的元素来表达。</p>
+    <p><strong>充分性：</strong>定义 $\mathcal{T}_\mathcal{B} = \{U \subseteq X : \forall x \in U, \exists B \in \mathcal{B}, x \in B \subseteq U\}$。验证 $\mathcal{T}_\mathcal{B}$ 满足开集三公理：</p>
+    <ul>
+      <li>$\emptyset \in \mathcal{T}_\mathcal{B}$（空条件自动满足），$X \in \mathcal{T}_\mathcal{B}$（由条件1）。</li>
+      <li>有限交：设 $U_1, U_2 \in \mathcal{T}_\mathcal{B}$，对 $x \in U_1 \cap U_2$，存在 $B_1, B_2 \in \mathcal{B}$ 使得 $x \in B_i \subseteq U_i$，由条件2存在 $B_3$ 使得 $x \in B_3 \subseteq B_1 \cap B_2 \subseteq U_1 \cap U_2$。</li>
+      <li>任意并：显然。</li>
+    </ul>
+  </div></details>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.1.2</div>
+  <p>$\mathbb{R}$ 上欧氏拓扑的基：</p>
+  <ul>
+    <li>所有开区间 $\{(a,b) : a < b, \, a,b \in \mathbb{R}\}$ 构成一个基。</li>
+    <li>更经济的选择：所有有理端点的开区间 $\{(p,q) : p < q, \, p,q \in \mathbb{Q}\}$ 也构成一个基（$\mathbb{R}$ 上的欧氏拓扑是<strong>第二可数的</strong>）。</li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="subspace">子空间拓扑</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.1.5（子空间拓扑）</div>
+  <p>设 $(X, \mathcal{T})$ 是拓扑空间，$A \subseteq X$。$A$ 上的<strong>子空间拓扑</strong>（Subspace Topology）或<strong>继承拓扑</strong>（Inherited Topology）定义为：</p>
+  $$\mathcal{T}_A = \{U \cap A : U \in \mathcal{T}\}$$
+  <p>即 $A$ 中的开集恰好是 $X$ 中开集与 $A$ 的交集。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.1.3</div>
+  <p>$[0, 1]$ 在 $\mathbb{R}$ 的子空间拓扑中，$[0, \frac{1}{2})$ 是开集（因为 $(-1, \frac{1}{2}) \cap [0,1] = [0, \frac{1}{2})$），尽管 $[0, \frac{1}{2})$ 在 $\mathbb{R}$ 中既不是开集也不是闭集。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="600" height="220" viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg">
+    <!-- X 空间 -->
+    <rect x="20" y="20" width="250" height="180" rx="10" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+    <text x="145" y="45" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">X (大空间)</text>
+    <!-- U 开集 -->
+    <ellipse cx="130" cy="115" rx="80" ry="50" fill="#FFF9E8" stroke="#E67E22" stroke-width="2" stroke-dasharray="5,3"/>
+    <text x="100" y="90" font-size="12" fill="#E67E22" font-weight="bold">U (X中的开集)</text>
+    <!-- A 子集 -->
+    <rect x="330" y="50" width="240" height="140" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
+    <text x="450" y="75" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">A (子空间)</text>
+    <!-- U ∩ A -->
+    <ellipse cx="420" cy="130" rx="55" ry="35" fill="#FFF9E8" stroke="#E67E22" stroke-width="2"/>
+    <text x="420" y="135" text-anchor="middle" font-size="11" fill="#E67E22" font-weight="bold">U ∩ A</text>
+    <text x="420" y="155" text-anchor="middle" font-size="10" fill="#666">(A中的开集)</text>
+    <!-- 箭头 -->
+    <defs>
+      <marker id="arrow-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L8,3 L0,6 Z" fill="#4A90D9"/>
+      </marker>
+    </defs>
+    <line x1="275" y1="115" x2="325" y2="115" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrow-blue)"/>
+    <text x="300" y="105" text-anchor="middle" font-size="10" fill="#4A90D9">∩ A</text>
+  </svg>
+  <p class="svg-caption">图3: 子空间拓扑——X中的开集与A的交成为A中的开集</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="closed-sets">闭集、闭包、内部与边界</h2>
+
+<p>开集有了，闭集自然是它的"对偶"概念。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.1.6（闭集）</div>
+  <p>设 $(X, \mathcal{T})$ 是拓扑空间。集合 $F \subseteq X$ 是<strong>闭集</strong>（Closed Set），如果它的补集 $X \setminus F$ 是开集。</p>
+</div>
+
+<p><strong>注意：</strong>"开"和"闭"不是互斥的！空集 $\emptyset$ 和全集 $X$ 既是开集又是闭集（称为<strong>开闭集</strong>，Clopen Set）。在离散拓扑中，每个子集都是开闭集。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.1.7（闭包、内部、边界）</div>
+  <p>设 $(X, \mathcal{T})$ 是拓扑空间，$A \subseteq X$：</p>
+  <ul>
+    <li><strong>闭包</strong>（Closure）：$\overline{A} = \bigcap \{F : F \supseteq A, \, F \text{ 是闭集}\}$，即包含 $A$ 的最小闭集。</li>
+    <li><strong>内部</strong>（Interior）：$A^\circ = \bigcup \{U : U \subseteq A, \, U \text{ 是开集}\}$，即包含在 $A$ 中的最大开集。</li>
+    <li><strong>边界</strong>（Boundary）：$\partial A = \overline{A} \setminus A^\circ$。</li>
+  </ul>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.1.4</div>
+  <p>在 $\mathbb{R}$ 的标准拓扑中，设 $A = (0, 1]$：</p>
+  <ul>
+    <li>$A^\circ = (0, 1)$（最大的包含在 $A$ 中的开集）</li>
+    <li>$\overline{A} = [0, 1]$（最小的包含 $A$ 的闭集）</li>
+    <li>$\partial A = [0,1] \setminus (0,1) = \{0, 1\}$</li>
+  </ul>
+</div>
+
+<div class="svg-container">
+  <svg width="600" height="280" viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg">
+    <!-- 同心区域图 -->
+    <rect x="10" y="10" width="580" height="260" rx="8" fill="#FAFBFC" stroke="#E8ECF1" stroke-width="1"/>
+    <text x="300" y="35" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">闭包、内部与边界</text>
+    <!-- 闭包 (最外层) -->
+    <ellipse cx="300" cy="155" rx="200" ry="90" fill="#FEF3E8" stroke="#E67E22" stroke-width="2.5"/>
+    <text x="490" y="100" font-size="13" fill="#E67E22" font-weight="bold">闭包 Ā</text>
+    <!-- 边界区域 (闭包 - 内部) -->
+    <!-- 集合 A -->
+    <ellipse cx="300" cy="155" rx="150" ry="65" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2" stroke-dasharray="6,3"/>
+    <text x="445" y="135" font-size="12" fill="#4A90D9" font-weight="bold">A</text>
+    <!-- 内部 -->
+    <ellipse cx="300" cy="155" rx="100" ry="42" fill="#E8FEF0" stroke="#27AE60" stroke-width="2.5"/>
+    <text x="300" y="150" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">内部 A°</text>
+    <text x="300" y="168" text-anchor="middle" font-size="11" fill="#666">最大开集 ⊆ A</text>
+    <!-- 边界标注 -->
+    <path d="M 200 80 Q 170 120 160 155" fill="none" stroke="#E74C3C" stroke-width="1.5" stroke-dasharray="3,3"/>
+    <text x="155" y="75" font-size="12" fill="#E74C3C" font-weight="bold">边界 ∂A = Ā \ A°</text>
+    <!-- 标注 -->
+    <text x="300" y="260" text-anchor="middle" font-size="11" fill="#95A5A6">A° ⊆ A ⊆ Ā，边界 = 闭包去掉内部</text>
+  </svg>
+  <p class="svg-caption">图4: 闭包、内部与边界的关系——同心嵌套结构</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 3.1.2（闭包的刻画）</div>
+  <p>$x \in \overline{A}$ 当且仅当 $x$ 的每个开邻域都与 $A$ 相交：即对每个包含 $x$ 的开集 $U$，$U \cap A \neq \emptyset$。</p>
+  <details><summary>展开证明</summary><div>
+    <p>($\Rightarrow$) 反证法：若存在包含 $x$ 的开集 $U$ 使得 $U \cap A = \emptyset$，则 $A \subseteq X \setminus U$，而 $X \setminus U$ 是闭集，因此 $\overline{A} \subseteq X \setminus U$，故 $x \notin \overline{A}$，矛盾。</p>
+    <p>($\Leftarrow$) 反证法：若 $x \notin \overline{A}$，则存在闭集 $F \supseteq A$ 使得 $x \notin F$。那么 $U = X \setminus F$ 是包含 $x$ 的开集，且 $U \cap A \subseteq U \cap F = \emptyset$，矛盾。</p>
+  </div></details>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="neighborhood">邻域</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.1.8（邻域）</div>
+  <p>设 $(X, \mathcal{T})$ 是拓扑空间，$x \in X$。集合 $N \subseteq X$ 是 $x$ 的一个<strong>邻域</strong>（Neighborhood），如果存在开集 $U$ 使得 $x \in U \subseteq N$。</p>
+  <p>$x$ 的所有邻域构成的集族记作 $\mathcal{N}(x)$，称为 $x$ 的<strong>邻域系</strong>（Neighborhood System）。</p>
+</div>
+
+<p>邻域不要求是开集！开集是一种特殊的邻域——它是自身每个点的邻域。实际上，$U$ 是开集当且仅当 $U$ 是其中每个点的邻域。</p>
+
+<div class="math-block example">
+  <div class="block-title">例 3.1.5</div>
+  <p>在 $\mathbb{R}$ 的标准拓扑中：</p>
+  <ul>
+    <li>$[0, 1]$ 是 $\frac{1}{2}$ 的邻域（因为 $(0,1) \subseteq [0,1]$ 且 $\frac{1}{2} \in (0,1)$）</li>
+    <li>$[0, 1]$ 不是 $0$ 的邻域（不存在包含 $0$ 的开集 $U \subseteq [0,1]$，因为 $0$ 的任何开邻域都包含负数）</li>
+  </ul>
+</div>
+
+<div class="side-note ag-link">
+  <strong>代数几何联系：Zariski 拓扑中的闭包</strong>
+  <p>在 Zariski 拓扑中，闭集是代数集 $V(I) = \{P \in \mathbb{A}^n : f(P) = 0, \forall f \in I\}$。一个代数集的闭包在 Zariski 拓扑中就是它的 <strong>Zariski 闭包</strong>——包含它的最小代数集。对于仿射簇上的点 $P$，它的 Zariski 邻域 $U$ 通常是"去掉有限多个超曲面"后的集合，形如 $D(f) = \{Q : f(Q) \neq 0\}$。这些 $D(f)$ 构成了 Zariski 拓扑的一组基。</p>
+</div>
+
+<div class="side-note dl-link">
+  <strong>深度学习联系：拓扑数据分析</strong>
+  <p><strong>拓扑数据分析</strong>（Topological Data Analysis, TDA）利用拓扑不变量分析数据的"形状"。核心思想是：在不同的尺度 $\varepsilon$ 下构建数据点的邻域图（Vietoris-Rips 复形），然后追踪随 $\varepsilon$ 变化而出现和消失的拓扑特征（连通分量、环、空腔），形成<strong>持续图</strong>（Persistence Diagram）。这需要本章学习的开集、邻域、闭包等基础概念。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.1.2</div>
+  <p>设 $X = \{1, 2, 3, 4, 5\}$，$\mathcal{T}_{\mathrm{cof}}$ 是 $X$ 上的余有限拓扑。</p>
+  <ol>
+    <li>列出 $\mathcal{T}_{\mathrm{cof}}$ 的所有开集。</li>
+    <li>$\{1, 2, 3\}$ 是否是开集？是否是闭集？</li>
+    <li>求 $A = \{1, 2\}$ 的闭包和内部。</li>
+  </ol>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.1.3</div>
+  <p>证明：在任意拓扑空间 $(X, \mathcal{T})$ 中，$A$ 是闭集当且仅当 $A = \overline{A}$。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.1.4</div>
+  <p>设 $(X, \mathcal{T})$ 是拓扑空间，$A, B \subseteq X$。证明：$\overline{A \cup B} = \overline{A} \cup \overline{B}$。（提示：用闭包的定义——包含某集合的最小闭集。）</p>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="../stage2/07_fields.html">← 上一章: 域与域扩张</a>
+  <a href="01_continuity_homeomorphism.html">下一章: 连续映射与同胚 →</a>
+</div>
+
+</div>
+</body>
+</html>

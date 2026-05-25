@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1.3 向量空间 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <div class="breadcrumb">
+    <a href="../index.html">首页</a><span>›</span><a href="#">阶段1</a><span>›</span>1.3 向量空间
+  </div>
+
+  <h1>1.3 向量空间</h1>
+
+  <div class="toc"><h4>本章目录</h4><ol></ol></div>
+
+  <div class="prerequisites">
+    <strong>前置知识：</strong><a href="00_vectors_matrices.html">1.1 向量与矩阵</a>、<a href="01_linear_systems.html">1.2 线性方程组</a>
+  </div>
+
+  <main>
+
+  <!-- ========== 1. 公理化定义 ========== -->
+  <h2 id="axioms">向量空间的公理化定义</h2>
+
+  <p>在前两节中，我们一直在 $\mathbb{R}^n$ 中工作，对向量做加法和数乘。现在要问：这些运算满足哪些根本性质？能否把这些性质抽象出来，作为"向量空间"的定义？这就是<strong>公理化</strong>（axiomatization）的思想——数学从具体走向抽象的关键一步。</p>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 1.3.1（向量空间 / 线性空间）</div>
+    <p>设 $F$ 是一个域（field，例如 $\mathbb{R}$ 或 $\mathbb{C}$）。一个 $F$ 上的<strong>向量空间</strong>（vector space）是一个集合 $V$，配备两种运算：</p>
+    <ul>
+      <li><strong>加法</strong>：$V \times V \to V$，$(u, v) \mapsto u + v$</li>
+      <li><strong>数乘</strong>：$F \times V \to V$，$(c, v) \mapsto cv$</li>
+    </ul>
+    <p>满足以下 8 条公理（对所有 $u, v, w \in V$ 和 $a, b \in F$）：</p>
+    <table>
+      <tr><th>#</th><th>公理</th><th>名称</th></tr>
+      <tr><td>1</td><td>$u + v = v + u$</td><td>加法交换律</td></tr>
+      <tr><td>2</td><td>$(u + v) + w = u + (v + w)$</td><td>加法结合律</td></tr>
+      <tr><td>3</td><td>存在 $\mathbf{0} \in V$，使 $v + \mathbf{0} = v$</td><td>零元素</td></tr>
+      <tr><td>4</td><td>对每个 $v$，存在 $-v$，使 $v + (-v) = \mathbf{0}$</td><td>加法逆</td></tr>
+      <tr><td>5</td><td>$a(bv) = (ab)v$</td><td>数乘结合律</td></tr>
+      <tr><td>6</td><td>$1 \cdot v = v$</td><td>数乘单位元</td></tr>
+      <tr><td>7</td><td>$a(u + v) = au + av$</td><td>分配律 I</td></tr>
+      <tr><td>8</td><td>$(a + b)v = av + bv$</td><td>分配律 II</td></tr>
+    </table>
+  </div>
+
+  <p><strong>直觉：</strong>不要被8条公理吓到——它们不过是在精确地说"加法和数乘的行为要像你所期望的那样"。$\mathbb{R}^n$ 自然满足所有这些公理，但公理化的好处在于：<strong>许多其他集合也满足这些公理</strong>。</p>
+
+  <div class="math-block example">
+    <div class="block-title">例 1.3.1（常见向量空间）</div>
+    <ol>
+      <li>$\mathbb{R}^n$：$n$ 维实列向量，逐分量加法和数乘。这是最经典的例子。</li>
+      <li>$M_{m \times n}(\mathbb{R})$：所有 $m \times n$ 实矩阵，逐元素加法和数乘。</li>
+      <li>$\mathbb{R}[x]_{\leq n}$：次数不超过 $n$ 的实多项式全体，多项式加法和数乘。</li>
+      <li>$C[0,1]$：$[0,1]$ 上所有连续函数，函数逐点加法和数乘。</li>
+    </ol>
+    <p>这些看似完全不同的对象，因为满足相同的8条公理，都可以用统一的理论来研究——这就是抽象的力量。</p>
+  </div>
+
+  <div class="math-block exercise">
+    <div class="block-title">练习 1.3.1</div>
+    <p>判断以下集合（在通常的加法和数乘下）是否构成向量空间，并说明理由：</p>
+    <ol>
+      <li>$\{(x, y) \in \mathbb{R}^2 : x + y = 0\}$</li>
+      <li>$\{(x, y) \in \mathbb{R}^2 : x + y = 1\}$</li>
+      <li>所有满足 $f(0) = 0$ 的连续函数 $f: \mathbb{R} \to \mathbb{R}$</li>
+    </ol>
+    <details><summary>展开答案</summary><div>
+      <ol>
+        <li><strong>是</strong>。$(0,0)$ 满足 $x+y=0$。若 $x_1+y_1=0$ 且 $x_2+y_2=0$，则 $(x_1+x_2)+(y_1+y_2)=0$；$c(x_1)+c(y_1) = c(x_1+y_1) = 0$。封闭性满足，其余公理从 $\mathbb{R}^2$ 继承。</li>
+        <li><strong>不是</strong>。$(0,0) \notin$ 该集合（$0+0 \neq 1$），不含零向量。另外，$(1,0)$ 和 $(0,1)$ 在集合中，但 $(1,0)+(0,1) = (1,1)$，$1+1=2 \neq 1$，不封闭。</li>
+        <li><strong>是</strong>。零函数满足 $f(0)=0$。若 $f(0)=0, g(0)=0$，则 $(f+g)(0) = 0$，$(cf)(0) = 0$。封闭性满足。</li>
+      </ol>
+    </div></details>
+  </div>
+
+  <!-- ========== 2. 子空间 ========== -->
+  <h2 id="subspaces">子空间</h2>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 1.3.2（子空间）</div>
+    <p>设 $V$ 是 $F$ 上的向量空间，$W \subseteq V$ 非空。若 $W$ 在 $V$ 的加法和数乘下自身也构成向量空间，则称 $W$ 是 $V$ 的<strong>子空间</strong>（subspace）。</p>
+    <p><strong>判定条件</strong>（子空间检验）：只需验证</p>
+    <ol>
+      <li>$\mathbf{0} \in W$（非空且含零元素）</li>
+      <li>$u, v \in W \Rightarrow u + v \in W$（对加法封闭）</li>
+      <li>$c \in F,\, u \in W \Rightarrow cu \in W$（对数乘封闭）</li>
+    </ol>
+    <p>或者更简洁地：$\alpha u + \beta v \in W$ 对所有 $u,v \in W$ 和 $\alpha,\beta \in F$ 成立。</p>
+  </div>
+
+  <!-- SVG 1: R^2 中的子空间 -->
+  <div class="svg-container">
+    <svg viewBox="0 0 620 220" xmlns="http://www.w3.org/2000/svg" style="max-width:620px;">
+      <defs>
+        <marker id="arrSm" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto">
+          <polygon points="0 0, 6 2.5, 0 5" fill="#95A5A6"/>
+        </marker>
+      </defs>
+      <rect x="0" y="0" width="620" height="220" fill="#FFFFFF" rx="8"/>
+
+      <!-- 子空间1: 零向量 {0} -->
+      <g transform="translate(15,15)">
+        <rect x="0" y="0" width="180" height="190" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1" rx="6"/>
+        <text x="90" y="22" text-anchor="middle" font-size="13" font-weight="600" fill="#2C3E50">$\{\mathbf{0}\}$</text>
+        <!-- 坐标轴 -->
+        <line x1="90" y1="170" x2="90" y2="35" stroke="#95A5A6" stroke-width="0.8" marker-end="url(#arrSm)"/>
+        <line x1="15" y1="120" x2="170" y2="120" stroke="#95A5A6" stroke-width="0.8" marker-end="url(#arrSm)"/>
+        <!-- 原点 -->
+        <circle cx="90" cy="120" r="5" fill="#E74C3C"/>
+        <text x="90" y="185" text-anchor="middle" font-size="11" fill="#95A5A6">0维子空间</text>
+      </g>
+
+      <!-- 子空间2: 过原点的直线 -->
+      <g transform="translate(215,15)">
+        <rect x="0" y="0" width="180" height="190" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1" rx="6"/>
+        <text x="90" y="22" text-anchor="middle" font-size="13" font-weight="600" fill="#2C3E50">过原点的直线</text>
+        <line x1="90" y1="170" x2="90" y2="35" stroke="#95A5A6" stroke-width="0.8" marker-end="url(#arrSm)"/>
+        <line x1="15" y1="120" x2="170" y2="120" stroke="#95A5A6" stroke-width="0.8" marker-end="url(#arrSm)"/>
+        <!-- 直线 -->
+        <line x1="20" y1="165" x2="165" y2="55" stroke="#4A90D9" stroke-width="2.5"/>
+        <circle cx="90" cy="120" r="3" fill="#2C3E50"/>
+        <text x="90" y="185" text-anchor="middle" font-size="11" fill="#95A5A6">1维子空间</text>
+      </g>
+
+      <!-- 子空间3: 整个 R^2 -->
+      <g transform="translate(415,15)">
+        <rect x="0" y="0" width="180" height="190" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1" rx="6"/>
+        <text x="90" y="22" text-anchor="middle" font-size="13" font-weight="600" fill="#2C3E50">整个 $\mathbb{R}^2$</text>
+        <!-- 填充整个区域 -->
+        <rect x="10" y="30" width="160" height="150" fill="#E8F0FE" opacity="0.5" rx="3"/>
+        <line x1="90" y1="170" x2="90" y2="35" stroke="#95A5A6" stroke-width="0.8" marker-end="url(#arrSm)"/>
+        <line x1="15" y1="120" x2="170" y2="120" stroke="#95A5A6" stroke-width="0.8" marker-end="url(#arrSm)"/>
+        <circle cx="90" cy="120" r="3" fill="#2C3E50"/>
+        <text x="90" y="185" text-anchor="middle" font-size="11" fill="#95A5A6">2维子空间</text>
+      </g>
+    </svg>
+  </div>
+  <p class="svg-caption">图1: $\mathbb{R}^2$ 的全部子空间 —— 只有三类：零向量、过原点的直线、以及 $\mathbb{R}^2$ 本身</p>
+
+  <!-- ========== 3. 线性组合、线性无关、生成集 ========== -->
+  <h2 id="span-independence">线性组合、线性无关与生成集</h2>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 1.3.3（线性组合）</div>
+    <p>设 $v_1, \ldots, v_k \in V$。形如 $c_1 v_1 + c_2 v_2 + \cdots + c_k v_k$（$c_i \in F$）的向量称为 $v_1, \ldots, v_k$ 的<strong>线性组合</strong>（linear combination）。所有线性组合的集合</p>
+    $$\mathrm{span}(v_1, \ldots, v_k) = \{c_1 v_1 + \cdots + c_k v_k : c_i \in F\}$$
+    <p>称为 $v_1, \ldots, v_k$ 的<strong>生成集</strong>或<strong>张成空间</strong>（span）。它是包含 $v_1, \ldots, v_k$ 的最小子空间。</p>
+  </div>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 1.3.4（线性无关）</div>
+    <p>向量组 $v_1, \ldots, v_k$ 称为<strong>线性无关的</strong>（linearly independent），如果</p>
+    $$c_1 v_1 + c_2 v_2 + \cdots + c_k v_k = \mathbf{0} \quad \Rightarrow \quad c_1 = c_2 = \cdots = c_k = 0$$
+    <p>否则称为<strong>线性相关的</strong>（linearly dependent），即存在不全为零的系数使线性组合为零。</p>
+  </div>
+
+  <p><strong>直觉：</strong>线性无关意味着"没有冗余"——每个向量都提供了新的方向，不能被其余向量表示。线性相关则意味着某个向量是多余的。</p>
+
+  <div class="math-block example">
+    <div class="block-title">例 1.3.2</div>
+    <p>判断 $\mathbf{v}_1 = (1, 2, 3)^T$，$\mathbf{v}_2 = (4, 5, 6)^T$，$\mathbf{v}_3 = (7, 8, 9)^T$ 是否线性无关。</p>
+    <p><strong>解：</strong>设 $c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + c_3\mathbf{v}_3 = \mathbf{0}$，即</p>
+    $$\begin{pmatrix}1 & 4 & 7\\2 & 5 & 8\\3 & 6 & 9\end{pmatrix}\begin{pmatrix}c_1\\c_2\\c_3\end{pmatrix} = \begin{pmatrix}0\\0\\0\end{pmatrix}$$
+    <p>行化简后得到 $\begin{pmatrix}1 & 4 & 7\\0 & -3 & -6\\0 & 0 & 0\end{pmatrix}$。第三行全零，说明有自由变量，存在非零解。例如 $c_3 = 1$ 时 $c_2 = -2, c_1 = 1$。</p>
+    <p>验证：$(1,2,3)^T - 2(4,5,6)^T + (7,8,9)^T = (0,0,0)^T$。 &#10003;</p>
+    <p>故三个向量<strong>线性相关</strong>。</p>
+  </div>
+
+  <!-- ========== 4. 基与维数 ========== -->
+  <h2 id="basis-dimension">基与维数</h2>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 1.3.5（基）</div>
+    <p>向量空间 $V$ 的一组<strong>基</strong>（basis）是满足以下两个条件的向量组 $\{e_1, \ldots, e_n\}$：</p>
+    <ol>
+      <li>$e_1, \ldots, e_n$ <strong>线性无关</strong></li>
+      <li>$e_1, \ldots, e_n$ <strong>生成</strong> $V$：$\mathrm{span}(e_1, \ldots, e_n) = V$</li>
+    </ol>
+    <p>等价地，$V$ 中每个向量都可以<strong>唯一地</strong>表示为基向量的线性组合。</p>
+  </div>
+
+  <div class="math-block theorem">
+    <div class="block-title">定理 1.3.1（维数的唯一性）</div>
+    <p>$V$ 的任意两组基含有相同数量的向量。这个数称为 $V$ 的<strong>维数</strong>（dimension），记为 $\dim V$。</p>
+  </div>
+
+  <div class="math-block example">
+    <div class="block-title">例 1.3.3</div>
+    <ul>
+      <li>$\mathbb{R}^n$ 的标准基：$\mathbf{e}_1 = (1,0,\ldots,0)^T, \ldots, \mathbf{e}_n = (0,\ldots,0,1)^T$。$\dim \mathbb{R}^n = n$。</li>
+      <li>$\mathbb{R}[x]_{\leq 2}$ 的标准基：$\{1, x, x^2\}$。$\dim \mathbb{R}[x]_{\leq 2} = 3$。</li>
+      <li>$\{(1,1)^T, (1,-1)^T\}$ 也是 $\mathbb{R}^2$ 的一组基（非标准的）。</li>
+    </ul>
+  </div>
+
+  <!-- ========== 5. 坐标与基变换 ========== -->
+  <h2 id="coordinates">坐标与基变换</h2>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 1.3.6（坐标）</div>
+    <p>设 $\mathcal{B} = \{e_1, \ldots, e_n\}$ 是 $V$ 的一组基，$v \in V$。$v$ 关于基 $\mathcal{B}$ 的<strong>坐标</strong>（coordinates）是唯一的标量组 $(c_1, \ldots, c_n)^T$ 使得</p>
+    $$v = c_1 e_1 + c_2 e_2 + \cdots + c_n e_n$$
+    <p>记为 $[v]_{\mathcal{B}} = (c_1, \ldots, c_n)^T$。</p>
+  </div>
+
+  <p><strong>直觉：</strong>同一个向量在不同基下有不同的坐标表示，就像同一个地点在不同坐标系下有不同的经纬度。向量本身不变，变的是"标尺"。</p>
+
+  <!-- SVG 2: 基向量与坐标的几何含义 -->
+  <div class="svg-container">
+    <svg viewBox="0 0 560 280" xmlns="http://www.w3.org/2000/svg" style="max-width:560px;">
+      <defs>
+        <marker id="arrB2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#4A90D9"/>
+        </marker>
+        <marker id="arrO2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#E67E22"/>
+        </marker>
+        <marker id="arrG2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#27AE60"/>
+        </marker>
+        <marker id="arrP2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#8E44AD"/>
+        </marker>
+      </defs>
+      <rect x="0" y="0" width="560" height="280" fill="#FFFFFF" rx="8"/>
+
+      <!-- 左：标准基 -->
+      <g transform="translate(20,10)">
+        <text x="110" y="18" text-anchor="middle" font-size="14" font-weight="600" fill="#2C3E50">标准基 $\mathcal{E}$</text>
+
+        <!-- 坐标格子 -->
+        <g stroke="#E8ECF1" stroke-width="0.5">
+          <line x1="30" y1="40" x2="30" y2="250"/><line x1="70" y1="40" x2="70" y2="250"/>
+          <line x1="110" y1="40" x2="110" y2="250"/><line x1="150" y1="40" x2="150" y2="250"/>
+          <line x1="190" y1="40" x2="190" y2="250"/>
+          <line x1="10" y1="60" x2="220" y2="60"/><line x1="10" y1="100" x2="220" y2="100"/>
+          <line x1="10" y1="140" x2="220" y2="140"/><line x1="10" y1="180" x2="220" y2="180"/>
+          <line x1="10" y1="220" x2="220" y2="220"/>
+        </g>
+
+        <!-- 坐标轴 -->
+        <line x1="30" y1="220" x2="200" y2="220" stroke="#95A5A6" stroke-width="1.2" marker-end="url(#arrB2)"/>
+        <line x1="30" y1="220" x2="30" y2="45" stroke="#95A5A6" stroke-width="1.2" marker-end="url(#arrB2)"/>
+
+        <!-- e1, e2 基向量 -->
+        <line x1="30" y1="220" x2="66" y2="220" stroke="#4A90D9" stroke-width="2.5" marker-end="url(#arrB2)"/>
+        <line x1="30" y1="220" x2="30" y2="184" stroke="#E67E22" stroke-width="2.5" marker-end="url(#arrO2)"/>
+
+        <!-- 向量 v = (3, 2) in standard -->
+        <line x1="30" y1="220" x2="146" y2="142" stroke="#E74C3C" stroke-width="2.5" marker-end="url(#arrP2)"/>
+
+        <!-- 虚线分量 -->
+        <line x1="150" y1="220" x2="150" y2="140" stroke="#E74C3C" stroke-width="1" stroke-dasharray="4,3"/>
+        <line x1="30" y1="140" x2="150" y2="140" stroke="#E74C3C" stroke-width="1" stroke-dasharray="4,3"/>
+
+        <foreignObject x="55" y="222" width="50" height="22">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#4A90D9;font-weight:bold;">$\mathbf{e}_1$</div>
+        </foreignObject>
+        <foreignObject x="5" y="188" width="30" height="22">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E67E22;font-weight:bold;">$\mathbf{e}_2$</div>
+        </foreignObject>
+        <foreignObject x="145" y="122" width="70" height="22">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E74C3C;font-weight:bold;">$\mathbf{v}=(3,2)$</div>
+        </foreignObject>
+      </g>
+
+      <!-- 右：新基 -->
+      <g transform="translate(290,10)">
+        <text x="120" y="18" text-anchor="middle" font-size="14" font-weight="600" fill="#2C3E50">新基 $\mathcal{B}$</text>
+
+        <!-- 倾斜坐标格子 -->
+        <g stroke="#E8ECF1" stroke-width="0.5" opacity="0.6">
+          <!-- b1方向线 (1,1) -->
+          <line x1="0" y1="170" x2="200" y2="40"/>
+          <line x1="30" y1="220" x2="230" y2="90"/>
+          <line x1="0" y1="240" x2="160" y2="130"/>
+          <!-- b2方向线 (-1,1) -->
+          <line x1="30" y1="100" x2="170" y2="220"/>
+          <line x1="80" y1="50" x2="230" y2="180"/>
+          <line x1="0" y1="170" x2="100" y2="240"/>
+        </g>
+
+        <!-- 坐标轴（淡色） -->
+        <line x1="60" y1="220" x2="210" y2="220" stroke="#E8ECF1" stroke-width="0.8"/>
+        <line x1="60" y1="220" x2="60" y2="45" stroke="#E8ECF1" stroke-width="0.8"/>
+
+        <!-- b1 = (1,1) -->
+        <line x1="60" y1="220" x2="96" y2="184" stroke="#4A90D9" stroke-width="2.5" marker-end="url(#arrB2)"/>
+        <!-- b2 = (-1,1) -->
+        <line x1="60" y1="220" x2="24" y2="184" stroke="#E67E22" stroke-width="2.5" marker-end="url(#arrO2)"/>
+
+        <!-- 同一个向量 v -->
+        <line x1="60" y1="220" x2="166" y2="142" stroke="#E74C3C" stroke-width="2.5" marker-end="url(#arrP2)"/>
+
+        <!-- 分量方向虚线 -->
+        <line x1="60" y1="220" x2="150" y2="130" stroke="#4A90D9" stroke-width="1" stroke-dasharray="4,3"/>
+        <line x1="150" y1="130" x2="170" y2="140" stroke="#E67E22" stroke-width="1" stroke-dasharray="4,3"/>
+
+        <foreignObject x="85" y="190" width="50" height="22">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#4A90D9;font-weight:bold;">$\mathbf{b}_1$</div>
+        </foreignObject>
+        <foreignObject x="5" y="190" width="30" height="22">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E67E22;font-weight:bold;">$\mathbf{b}_2$</div>
+        </foreignObject>
+        <foreignObject x="155" y="122" width="90" height="22">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#E74C3C;font-weight:bold;">$[\mathbf{v}]_\mathcal{B}=(\frac52,{-}\frac12)$</div>
+        </foreignObject>
+      </g>
+    </svg>
+  </div>
+  <p class="svg-caption">图2: 同一个向量 $\mathbf{v}$ 在标准基 $\mathcal{E}$ 下坐标为 $(3,2)$，在新基 $\mathcal{B} = \{(1,1)^T, (-1,1)^T\}$ 下坐标为 $(\frac{5}{2}, -\frac{1}{2})$</p>
+
+  <h3 id="change-of-basis">基变换矩阵</h3>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 1.3.7（基变换矩阵）</div>
+    <p>设 $\mathcal{B} = \{b_1, \ldots, b_n\}$ 和 $\mathcal{B}' = \{b'_1, \ldots, b'_n\}$ 是 $V$ 的两组基。<strong>基变换矩阵</strong>（change of basis matrix）$P$ 满足</p>
+    $$[v]_{\mathcal{B}'} = P \cdot [v]_{\mathcal{B}}$$
+    <p>其中 $P$ 的第 $j$ 列是 $b_j$ 在基 $\mathcal{B}'$ 下的坐标。</p>
+  </div>
+
+  <!-- SVG 3: 基变换对比 -->
+  <div class="svg-container">
+    <svg viewBox="0 0 480 200" xmlns="http://www.w3.org/2000/svg" style="max-width:480px;">
+      <defs>
+        <marker id="arrDk" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#2C3E50"/>
+        </marker>
+      </defs>
+      <rect x="0" y="0" width="480" height="200" fill="#FFFFFF" rx="8"/>
+
+      <!-- 左侧：基 B 中的坐标 -->
+      <rect x="20" y="40" width="140" height="100" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5" rx="8"/>
+      <foreignObject x="30" y="55" width="120" height="70">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:15px;color:#2C3E50;">
+          $[v]_{\mathcal{B}}$<br/><span style="font-size:12px;color:#5D6D7E;">基 $\mathcal{B}$ 下的坐标</span>
+        </div>
+      </foreignObject>
+
+      <!-- 箭头 -->
+      <line x1="170" y1="90" x2="300" y2="90" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrDk)"/>
+      <foreignObject x="190" y="55" width="100" height="40">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:15px;color:#E74C3C;font-weight:bold;">
+          $\times P$
+        </div>
+      </foreignObject>
+
+      <!-- 右侧：基 B' 中的坐标 -->
+      <rect x="310" y="40" width="150" height="100" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5" rx="8"/>
+      <foreignObject x="320" y="55" width="130" height="70">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:15px;color:#2C3E50;">
+          $[v]_{\mathcal{B}'}$<br/><span style="font-size:12px;color:#5D6D7E;">基 $\mathcal{B}'$ 下的坐标</span>
+        </div>
+      </foreignObject>
+
+      <!-- 下方注释 -->
+      <foreignObject x="80" y="155" width="320" height="35">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#5D6D7E;">
+          $P$ 是可逆的，$P^{-1}$ 实现反方向的基变换
+        </div>
+      </foreignObject>
+    </svg>
+  </div>
+  <p class="svg-caption">图3: 基变换矩阵 $P$ 将向量从基 $\mathcal{B}$ 下的坐标转换为基 $\mathcal{B}'$ 下的坐标</p>
+
+  <div class="math-block example">
+    <div class="block-title">例 1.3.4</div>
+    <p>设 $\mathcal{B} = \{(1,1)^T, (-1,1)^T\}$ 是 $\mathbb{R}^2$ 的一组基，$\mathbf{v} = (3,2)^T$。求 $[\mathbf{v}]_\mathcal{B}$。</p>
+    <p><strong>解：</strong>要找 $c_1, c_2$ 使 $c_1(1,1)^T + c_2(-1,1)^T = (3,2)^T$，即</p>
+    $$\begin{cases}c_1 - c_2 = 3\\c_1 + c_2 = 2\end{cases} \Rightarrow c_1 = \tfrac{5}{2}, \quad c_2 = -\tfrac{1}{2}$$
+    <p>故 $[\mathbf{v}]_\mathcal{B} = (\frac{5}{2}, -\frac{1}{2})^T$。</p>
+  </div>
+
+  <div class="math-block exercise">
+    <div class="block-title">练习 1.3.2</div>
+    <p>设 $\mathcal{B}_1 = \{(1,0)^T, (0,1)^T\}$（标准基），$\mathcal{B}_2 = \{(1,1)^T, (0,1)^T\}$。</p>
+    <ol>
+      <li>求从 $\mathcal{B}_1$ 到 $\mathcal{B}_2$ 的基变换矩阵 $P$。</li>
+      <li>用 $P$ 将 $[\mathbf{v}]_{\mathcal{B}_1} = (3,5)^T$ 转换为 $\mathcal{B}_2$ 下的坐标。</li>
+    </ol>
+    <details><summary>展开答案</summary><div>
+      <ol>
+        <li>$\mathcal{B}_1$ 的基向量用 $\mathcal{B}_2$ 表示：$(1,0)^T = 1\cdot(1,1)^T + (-1)\cdot(0,1)^T$，$(0,1)^T = 0\cdot(1,1)^T + 1\cdot(0,1)^T$。所以 $P = \begin{pmatrix}1 & 0\\-1 & 1\end{pmatrix}$。</li>
+        <li>$[\mathbf{v}]_{\mathcal{B}_2} = P[\mathbf{v}]_{\mathcal{B}_1} = \begin{pmatrix}1 & 0\\-1 & 1\end{pmatrix}\begin{pmatrix}3\\5\end{pmatrix} = \begin{pmatrix}3\\2\end{pmatrix}$。验证：$3(1,1)^T + 2(0,1)^T = (3,5)^T$。 &#10003;</li>
+      </ol>
+    </div></details>
+  </div>
+
+  <div class="side-note ag-link">
+    向量空间的抽象定义是通往代数几何的基石。<strong>仿射空间</strong>（affine space）可以理解为"忘记原点"的向量空间——它没有特定的零元素，只有平移操作。更进一步，<strong>射影空间</strong> $\mathbb{P}^n$ 是由向量空间 $\mathbb{R}^{n+1} \setminus \{0\}$ 模去"非零倍数"等价关系构造的：两个向量 $\mathbf{v} \sim c\mathbf{v}$（$c \neq 0$）代表同一个射影点。这是代数几何的核心舞台。
+  </div>
+
+  <div class="side-note dl-link">
+    深度学习中的<strong>嵌入空间</strong>（embedding space）本质上就是一个高维向量空间。Word2Vec、BERT 等模型将离散的词语映射到连续的向量空间中，使得语义相近的词在向量空间中距离也近。选择不同的"基"（不同的嵌入方法）就是在选择不同的坐标系来描述语义关系。
+  </div>
+
+  </main>
+
+  <div class="chapter-nav">
+    <a href="01_linear_systems.html">← 上一章: 1.2 线性方程组</a>
+    <a href="03_linear_maps.html">下一章: 1.4 线性映射 →</a>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1.1 向量与矩阵 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <div class="breadcrumb">
+    <a href="../index.html">首页</a><span>›</span><a href="#">阶段1</a><span>›</span>1.1 向量与矩阵
+  </div>
+
+  <h1>1.1 向量与矩阵</h1>
+
+  <div class="toc"><h4>本章目录</h4><ol></ol></div>
+
+  <div class="prerequisites">
+    <strong>前置知识：</strong>阶段0 — 函数与映射、多项式与方程、解析几何、数学归纳法与集合逻辑
+  </div>
+
+  <main>
+
+  <!-- ========== 1. 向量的定义 ========== -->
+  <h2 id="vector-def">向量的定义</h2>
+
+  <p>向量（vector）是线性代数最基本的对象。理解向量有两种互补的视角：几何视角与代数视角。</p>
+
+  <h3 id="geometric-vector">几何向量</h3>
+
+  <p>在高中阶段，我们已经接触过平面向量。几何向量是一个具有<strong>大小</strong>（magnitude）和<strong>方向</strong>（direction）的量，通常用一个从起点到终点的有向线段表示。两个有向线段如果长度相等且方向相同，就代表同一个向量——换言之，向量可以自由平移。</p>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 1.1.1（几何向量）</div>
+    <p>平面或空间中的一个<strong>几何向量</strong>是一个等价类：所有长度相同、方向相同的有向线段构成一个向量。零向量 $\mathbf{0}$ 定义为长度为零的向量（无方向）。</p>
+  </div>
+
+  <h3 id="algebraic-vector">代数向量</h3>
+
+  <p>选定坐标系后，每个几何向量都可以用一组有序数来表示。这就引出了更一般的代数定义。</p>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 1.1.2（代数向量）</div>
+    <p>一个 $n$ 维（实）<strong>列向量</strong>是一个有序的 $n$ 元组：</p>
+    $$\mathbf{v} = \begin{pmatrix} v_1 \\ v_2 \\ \vdots \\ v_n \end{pmatrix} \in \mathbb{R}^n$$
+    <p>其中 $v_1, v_2, \ldots, v_n$ 称为向量的<strong>分量</strong>（components）。对应地，行向量写作 $\mathbf{v}^T = (v_1, v_2, \ldots, v_n)$。</p>
+  </div>
+
+  <p><strong>直觉：</strong>代数向量的好处在于把几何直觉翻译成了可以计算的数字。$n=2$ 时对应平面，$n=3$ 对应三维空间，而 $n>3$ 则超出了几何直觉，但代数操作完全一致——这就是抽象的力量。</p>
+
+  <!-- ========== 2. 向量加法与数乘 ========== -->
+  <h2 id="vector-ops">向量加法与数乘</h2>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 1.1.3（向量加法与数乘）</div>
+    <p>设 $\mathbf{u} = (u_1, \ldots, u_n)^T$，$\mathbf{v} = (v_1, \ldots, v_n)^T \in \mathbb{R}^n$，$c \in \mathbb{R}$，定义：</p>
+    <ul>
+      <li><strong>加法</strong>：$\mathbf{u} + \mathbf{v} = (u_1 + v_1, \ldots, u_n + v_n)^T$</li>
+      <li><strong>数乘</strong>（scalar multiplication）：$c\mathbf{u} = (cu_1, \ldots, cu_n)^T$</li>
+    </ul>
+  </div>
+
+  <p>几何上，向量加法对应"头尾相接"法则，等价于<strong>平行四边形法则</strong>（parallelogram rule）：将两个向量的起点重合，以它们为邻边构成平行四边形，对角线就是它们的和。</p>
+
+  <!-- SVG 1: 向量加法平行四边形法则 -->
+  <div class="svg-container">
+    <svg viewBox="0 0 440 300" xmlns="http://www.w3.org/2000/svg" style="max-width:440px;">
+      <defs>
+        <marker id="arrowBlue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+          <polygon points="0 0, 10 3.5, 0 7" fill="#4A90D9"/>
+        </marker>
+        <marker id="arrowOrange" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+          <polygon points="0 0, 10 3.5, 0 7" fill="#E67E22"/>
+        </marker>
+        <marker id="arrowGreen" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+          <polygon points="0 0, 10 3.5, 0 7" fill="#27AE60"/>
+        </marker>
+      </defs>
+      <!-- 浅色背景 -->
+      <rect x="0" y="0" width="440" height="300" fill="#FFFFFF" rx="8"/>
+
+      <!-- 平行四边形填充 -->
+      <polygon points="60,240 240,160 340,80 160,160" fill="#E8F0FE" stroke="none" opacity="0.5"/>
+
+      <!-- 向量 u: 从原点 (60,240) 到 (240,160) -->
+      <line x1="60" y1="240" x2="232" y2="163" stroke="#4A90D9" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+      <!-- 向量 v: 从原点 (60,240) 到 (160,160) -->
+      <line x1="60" y1="240" x2="155" y2="163" stroke="#E67E22" stroke-width="2.5" marker-end="url(#arrowOrange)"/>
+
+      <!-- 虚线: v 平移到 u 的终点 -->
+      <line x1="240" y1="160" x2="335" y2="83" stroke="#E67E22" stroke-width="1.5" stroke-dasharray="6,4"/>
+      <!-- 虚线: u 平移到 v 的终点 -->
+      <line x1="160" y1="160" x2="335" y2="83" stroke="#4A90D9" stroke-width="1.5" stroke-dasharray="6,4"/>
+
+      <!-- 向量 u+v: 从原点到对角 -->
+      <line x1="60" y1="240" x2="332" y2="84" stroke="#27AE60" stroke-width="3" marker-end="url(#arrowGreen)"/>
+
+      <!-- 标注 -->
+      <foreignObject x="125" y="195" width="60" height="30">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="color:#4A90D9;font-weight:bold;font-size:16px;">$\mathbf{u}$</div>
+      </foreignObject>
+      <foreignObject x="80" y="175" width="60" height="30">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="color:#E67E22;font-weight:bold;font-size:16px;">$\mathbf{v}$</div>
+      </foreignObject>
+      <foreignObject x="155" y="130" width="100" height="35">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="color:#27AE60;font-weight:bold;font-size:16px;">$\mathbf{u}+\mathbf{v}$</div>
+      </foreignObject>
+
+      <!-- 原点标注 -->
+      <circle cx="60" cy="240" r="4" fill="#2C3E50"/>
+      <foreignObject x="30" y="242" width="30" height="25">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;color:#2C3E50;">$O$</div>
+      </foreignObject>
+    </svg>
+  </div>
+  <p class="svg-caption">图1: 向量加法的平行四边形法则 —— $\mathbf{u}+\mathbf{v}$ 是以 $\mathbf{u}$, $\mathbf{v}$ 为邻边的平行四边形的对角线</p>
+
+  <div class="math-block example">
+    <div class="block-title">例 1.1.1</div>
+    <p>设 $\mathbf{u} = \begin{pmatrix}3\\1\end{pmatrix}$，$\mathbf{v} = \begin{pmatrix}1\\2\end{pmatrix}$，计算：</p>
+    <ol>
+      <li>$\mathbf{u} + \mathbf{v} = \begin{pmatrix}3+1\\1+2\end{pmatrix} = \begin{pmatrix}4\\3\end{pmatrix}$</li>
+      <li>$2\mathbf{u} - \mathbf{v} = \begin{pmatrix}6\\2\end{pmatrix} - \begin{pmatrix}1\\2\end{pmatrix} = \begin{pmatrix}5\\0\end{pmatrix}$</li>
+    </ol>
+  </div>
+
+  <div class="math-block exercise">
+    <div class="block-title">练习 1.1.1</div>
+    <p>设 $\mathbf{a} = \begin{pmatrix}2\\-1\\3\end{pmatrix}$，$\mathbf{b} = \begin{pmatrix}-1\\4\\0\end{pmatrix}$。</p>
+    <ol>
+      <li>计算 $3\mathbf{a} + 2\mathbf{b}$。</li>
+      <li>找到标量 $c$，使得 $\mathbf{a} + c\mathbf{b}$ 的第二个分量为零。</li>
+    </ol>
+    <details><summary>展开答案</summary><div>
+      <ol>
+        <li>$3\mathbf{a} + 2\mathbf{b} = \begin{pmatrix}6\\-3\\9\end{pmatrix} + \begin{pmatrix}-2\\8\\0\end{pmatrix} = \begin{pmatrix}4\\5\\9\end{pmatrix}$</li>
+        <li>第二个分量：$-1 + 4c = 0 \Rightarrow c = \tfrac{1}{4}$。</li>
+      </ol>
+    </div></details>
+  </div>
+
+  <!-- ========== 3. 矩阵的定义 ========== -->
+  <h2 id="matrix-def">矩阵的定义与基本运算</h2>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 1.1.4（矩阵）</div>
+    <p>一个 $m \times n$<strong>矩阵</strong>（matrix）是一个由 $m$ 行、$n$ 列的数排成的矩形阵列：</p>
+    $$A = \begin{pmatrix} a_{11} & a_{12} & \cdots & a_{1n} \\ a_{21} & a_{22} & \cdots & a_{2n} \\ \vdots & \vdots & \ddots & \vdots \\ a_{m1} & a_{m2} & \cdots & a_{mn} \end{pmatrix}$$
+    <p>简记为 $A = (a_{ij})_{m \times n}$，其中 $a_{ij}$ 是第 $i$ 行第 $j$ 列的元素。</p>
+  </div>
+
+  <p><strong>直觉：</strong>矩阵可以看作多个列向量并排放在一起，也可以看作多个行向量叠在一起。这两种视角将在矩阵乘法中起到关键作用。</p>
+
+  <h3 id="matrix-basic-ops">矩阵的加法与数乘</h3>
+
+  <p>矩阵加法和数乘的定义与向量完全类似——逐元素进行：</p>
+  $$(A + B)_{ij} = a_{ij} + b_{ij}, \qquad (cA)_{ij} = c \cdot a_{ij}$$
+  <p>注意：只有同型矩阵（行数和列数都相同）才能相加。</p>
+
+  <h3 id="matrix-mult">矩阵乘法</h3>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 1.1.5（矩阵乘法）</div>
+    <p>设 $A$ 是 $m \times p$ 矩阵，$B$ 是 $p \times n$ 矩阵，则乘积 $C = AB$ 是 $m \times n$ 矩阵，其中：</p>
+    $$c_{ij} = \sum_{k=1}^{p} a_{ik} b_{kj}$$
+    <p>即 $C$ 的第 $(i,j)$ 元素等于 $A$ 的第 $i$ 行与 $B$ 的第 $j$ 列的<strong>点积</strong>。</p>
+  </div>
+
+  <p><strong>关键性质：</strong>矩阵乘法<strong>不满足交换律</strong>。一般而言 $AB \neq BA$（甚至可能 $AB$ 有意义而 $BA$ 无意义）。但矩阵乘法满足结合律：$(AB)C = A(BC)$。</p>
+
+  <h3 id="row-col-view">矩阵乘法的行视角与列视角</h3>
+
+  <p>理解矩阵乘法有多种等价的方式。设 $A$ 的列向量为 $\mathbf{a}_1, \ldots, \mathbf{a}_p$，$B$ 的行向量为 $\mathbf{b}_1^T, \ldots, \mathbf{b}_p^T$：</p>
+
+  <ul>
+    <li><strong>行×列视角</strong>（entry-level）：$c_{ij}$ = 第 $i$ 行 $\cdot$ 第 $j$ 列</li>
+    <li><strong>列视角</strong>：$AB$ 的第 $j$ 列 = $A$ 的各列的线性组合，系数为 $B$ 的第 $j$ 列</li>
+    <li><strong>行视角</strong>：$AB$ 的第 $i$ 行 = $B$ 的各行的线性组合，系数为 $A$ 的第 $i$ 行</li>
+  </ul>
+
+  <!-- SVG 2: 矩阵乘法的行×列图解 -->
+  <div class="svg-container">
+    <svg viewBox="0 0 520 260" xmlns="http://www.w3.org/2000/svg" style="max-width:520px;">
+      <rect x="0" y="0" width="520" height="260" fill="#FFFFFF" rx="8"/>
+
+      <!-- 矩阵 A -->
+      <rect x="20" y="60" width="120" height="120" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5" rx="4"/>
+      <!-- 高亮第i行 -->
+      <rect x="20" y="100" width="120" height="30" fill="#4A90D9" opacity="0.3" rx="2"/>
+      <foreignObject x="30" y="20" width="100" height="35">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-weight:bold;color:#4A90D9;">$A_{m\times p}$</div>
+      </foreignObject>
+      <foreignObject x="30" y="103" width="100" height="25">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#2C3E50;">第 $i$ 行</div>
+      </foreignObject>
+
+      <!-- 乘号 -->
+      <foreignObject x="148" y="100" width="30" height="30">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:20px;color:#2C3E50;">$\times$</div>
+      </foreignObject>
+
+      <!-- 矩阵 B -->
+      <rect x="185" y="60" width="130" height="120" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5" rx="4"/>
+      <!-- 高亮第j列 -->
+      <rect x="250" y="60" width="30" height="120" fill="#E67E22" opacity="0.3" rx="2"/>
+      <foreignObject x="200" y="20" width="100" height="35">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-weight:bold;color:#E67E22;">$B_{p\times n}$</div>
+      </foreignObject>
+      <foreignObject x="240" y="185" width="50" height="25">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#2C3E50;">第$j$列</div>
+      </foreignObject>
+
+      <!-- 等号 -->
+      <foreignObject x="325" y="100" width="30" height="30">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:20px;color:#2C3E50;">$=$</div>
+      </foreignObject>
+
+      <!-- 矩阵 C -->
+      <rect x="360" y="60" width="130" height="120" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5" rx="4"/>
+      <!-- 高亮 (i,j) 元素 -->
+      <rect x="428" y="100" width="28" height="28" fill="#27AE60" opacity="0.4" rx="2"/>
+      <foreignObject x="375" y="20" width="100" height="35">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-weight:bold;color:#27AE60;">$C_{m\times n}$</div>
+      </foreignObject>
+      <foreignObject x="418" y="102" width="50" height="25">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#2C3E50;">$c_{ij}$</div>
+      </foreignObject>
+
+      <!-- 箭头指向 -->
+      <path d="M140,115 Q180,80 265,60" fill="none" stroke="#95A5A6" stroke-width="1.2" stroke-dasharray="4,3"/>
+      <path d="M265,180 Q330,200 440,130" fill="none" stroke="#95A5A6" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+      <!-- 底部公式 -->
+      <foreignObject x="100" y="220" width="320" height="35">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:15px;color:#2C3E50;">$c_{ij} = \sum_{k=1}^{p} a_{ik}\,b_{kj}$</div>
+      </foreignObject>
+    </svg>
+  </div>
+  <p class="svg-caption">图2: 矩阵乘法 —— $C$ 的第 $(i,j)$ 元素等于 $A$ 的第 $i$ 行与 $B$ 的第 $j$ 列的点积</p>
+
+  <div class="math-block example">
+    <div class="block-title">例 1.1.2</div>
+    <p>计算矩阵乘积：</p>
+    $$\begin{pmatrix}1 & 2\\3 & 4\end{pmatrix}\begin{pmatrix}5 & 6\\7 & 8\end{pmatrix}$$
+    <p><strong>解：</strong></p>
+    $$c_{11} = 1\cdot5 + 2\cdot7 = 19,\quad c_{12} = 1\cdot6 + 2\cdot8 = 22$$
+    $$c_{21} = 3\cdot5 + 4\cdot7 = 43,\quad c_{22} = 3\cdot6 + 4\cdot8 = 50$$
+    $$AB = \begin{pmatrix}19 & 22\\43 & 50\end{pmatrix}$$
+  </div>
+
+  <div class="math-block exercise">
+    <div class="block-title">练习 1.1.2</div>
+    <p>计算以下乘积，并验证 $AB \neq BA$：</p>
+    $$A = \begin{pmatrix}1 & 0\\2 & 1\end{pmatrix},\quad B = \begin{pmatrix}0 & 3\\1 & -1\end{pmatrix}$$
+    <details><summary>展开答案</summary><div>
+      $$AB = \begin{pmatrix}0 & 3\\1 & 5\end{pmatrix},\quad BA = \begin{pmatrix}6 & 3\\-1 & -1\end{pmatrix}$$
+      <p>显然 $AB \neq BA$，矩阵乘法不可交换。</p>
+    </div></details>
+  </div>
+
+  <!-- ========== 4. 特殊矩阵 ========== -->
+  <h2 id="special-matrices">转置矩阵、单位矩阵与逆矩阵</h2>
+
+  <h3 id="transpose">转置矩阵</h3>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 1.1.6（转置矩阵）</div>
+    <p>$m \times n$ 矩阵 $A$ 的<strong>转置</strong>（transpose）$A^T$ 是 $n \times m$ 矩阵，满足 $(A^T)_{ij} = a_{ji}$。</p>
+    <p>即行变列、列变行。重要性质：$(AB)^T = B^T A^T$（注意顺序反转）。</p>
+  </div>
+
+  <h3 id="identity">单位矩阵</h3>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 1.1.7（单位矩阵）</div>
+    <p>$n$ 阶<strong>单位矩阵</strong>（identity matrix）$I_n$ 是对角线上全为 $1$、其余为 $0$ 的方阵：</p>
+    $$I_n = \begin{pmatrix}1 & 0 & \cdots & 0\\0 & 1 & \cdots & 0\\ \vdots & \vdots & \ddots & \vdots\\0 & 0 & \cdots & 1\end{pmatrix}$$
+    <p>满足 $AI_n = I_m A = A$，即单位矩阵是矩阵乘法的"单位元"。</p>
+  </div>
+
+  <h3 id="inverse">逆矩阵</h3>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 1.1.8（逆矩阵）</div>
+    <p>若 $n$ 阶方阵 $A$ 存在 $n$ 阶方阵 $A^{-1}$，使得</p>
+    $$AA^{-1} = A^{-1}A = I_n,$$
+    <p>则称 $A$ 是<strong>可逆的</strong>（invertible）或<strong>非奇异的</strong>（non-singular），$A^{-1}$ 称为 $A$ 的<strong>逆矩阵</strong>（inverse matrix）。</p>
+  </div>
+
+  <div class="math-block theorem">
+    <div class="block-title">定理 1.1.1（$2\times2$ 逆矩阵公式）</div>
+    <p>对 $2\times2$ 矩阵 $A = \begin{pmatrix}a & b\\c & d\end{pmatrix}$，若 $\det(A) = ad - bc \neq 0$，则：</p>
+    $$A^{-1} = \frac{1}{ad-bc}\begin{pmatrix}d & -b\\-c & a\end{pmatrix}$$
+  </div>
+
+  <details><summary>展开证明</summary><div>
+    <p>直接验证：</p>
+    $$A \cdot \frac{1}{ad-bc}\begin{pmatrix}d & -b\\-c & a\end{pmatrix} = \frac{1}{ad-bc}\begin{pmatrix}ad-bc & -ab+ab\\cd-cd & -bc+ad\end{pmatrix} = \begin{pmatrix}1 & 0\\0 & 1\end{pmatrix} = I_2$$
+    <p>类似地可验证右侧也成立。$\square$</p>
+  </div></details>
+
+  <div class="math-block example">
+    <div class="block-title">例 1.1.3</div>
+    <p>求矩阵 $A = \begin{pmatrix}2 & 1\\5 & 3\end{pmatrix}$ 的逆。</p>
+    <p><strong>解：</strong>$\det(A) = 2\cdot3 - 1\cdot5 = 1 \neq 0$，故</p>
+    $$A^{-1} = \frac{1}{1}\begin{pmatrix}3 & -1\\-5 & 2\end{pmatrix} = \begin{pmatrix}3 & -1\\-5 & 2\end{pmatrix}$$
+    <p>验证：$AA^{-1} = \begin{pmatrix}2\cdot3+1\cdot(-5) & 2\cdot(-1)+1\cdot2\\5\cdot3+3\cdot(-5) & 5\cdot(-1)+3\cdot2\end{pmatrix} = \begin{pmatrix}1 & 0\\0 & 1\end{pmatrix}$。 &#10003;</p>
+  </div>
+
+  <!-- ========== 5. 矩阵作为变换 ========== -->
+  <h2 id="matrix-transform">矩阵与线性变换</h2>
+
+  <p>矩阵不仅是静态的数表——每个 $2\times2$ 矩阵 $A$ 定义了一个从 $\mathbb{R}^2$ 到 $\mathbb{R}^2$ 的映射：$\mathbf{v} \mapsto A\mathbf{v}$。这个映射保持向量加法和数乘，因此叫做<strong>线性变换</strong>（linear transformation）。</p>
+
+  <p>不同的矩阵对应不同的几何效果：旋转、缩放、剪切、反射……</p>
+
+  <!-- SVG 3: 2×2 矩阵对平面向量的变换效果 -->
+  <div class="svg-container">
+    <svg viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg" style="max-width:600px;">
+      <defs>
+        <marker id="arrowDark" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#2C3E50"/>
+        </marker>
+        <marker id="arrowRed" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#E74C3C"/>
+        </marker>
+      </defs>
+      <rect x="0" y="0" width="600" height="280" fill="#FFFFFF" rx="8"/>
+
+      <!-- 左：原始单位正方形 -->
+      <g transform="translate(80,140)">
+        <!-- 坐标轴 -->
+        <line x1="-30" y1="0" x2="120" y2="0" stroke="#95A5A6" stroke-width="1"/>
+        <line x1="0" y1="30" x2="0" y2="-120" stroke="#95A5A6" stroke-width="1"/>
+        <!-- 单位正方形 -->
+        <polygon points="0,0 80,0 80,-80 0,-80" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2" opacity="0.7"/>
+        <!-- e1, e2 -->
+        <line x1="0" y1="0" x2="75" y2="0" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrowDark)"/>
+        <line x1="0" y1="0" x2="0" y2="-75" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrowDark)"/>
+        <foreignObject x="60" y="5" width="40" height="25">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#2C3E50;">$\mathbf{e}_1$</div>
+        </foreignObject>
+        <foreignObject x="5" y="-85" width="40" height="25">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#2C3E50;">$\mathbf{e}_2$</div>
+        </foreignObject>
+      </g>
+      <foreignObject x="30" y="10" width="140" height="25">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;font-weight:bold;color:#2C3E50;">变换前</div>
+      </foreignObject>
+
+      <!-- 箭头 -->
+      <foreignObject x="220" y="110" width="160" height="50">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#E74C3C;">$A = \begin{pmatrix}2 &amp; 1\\0 &amp; 1\end{pmatrix}$</div>
+      </foreignObject>
+      <line x1="230" y1="140" x2="360" y2="140" stroke="#E74C3C" stroke-width="2" marker-end="url(#arrowRed)"/>
+
+      <!-- 右：变换后的平行四边形 -->
+      <g transform="translate(430,140)">
+        <!-- 坐标轴 -->
+        <line x1="-30" y1="0" x2="140" y2="0" stroke="#95A5A6" stroke-width="1"/>
+        <line x1="0" y1="30" x2="0" y2="-120" stroke="#95A5A6" stroke-width="1"/>
+        <!-- 变换后形状: (0,0),(2,0),(3,-1),(1,-1) — scaled by 60 -->
+        <polygon points="0,0 120,0 120,-60 60,-60" fill="#FEF3E8" stroke="#E67E22" stroke-width="2" opacity="0.7"/>
+        <!-- A*e1 = (2,0), A*e2 = (1,1) -->
+        <line x1="0" y1="0" x2="115" y2="0" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrowDark)"/>
+        <line x1="0" y1="0" x2="55" y2="-55" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrowDark)"/>
+        <foreignObject x="90" y="5" width="60" height="25">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#2C3E50;">$A\mathbf{e}_1$</div>
+        </foreignObject>
+        <foreignObject x="15" y="-75" width="60" height="25">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#2C3E50;">$A\mathbf{e}_2$</div>
+        </foreignObject>
+      </g>
+      <foreignObject x="380" y="10" width="140" height="25">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;font-weight:bold;color:#2C3E50;">变换后</div>
+      </foreignObject>
+    </svg>
+  </div>
+  <p class="svg-caption">图3: $2\times 2$ 矩阵 $A = \begin{pmatrix}2 & 1\\0 & 1\end{pmatrix}$ 将单位正方形变换为平行四边形（剪切+拉伸效果）</p>
+
+  <p>观察上图可以发现一个重要事实：矩阵 $A$ 的两列就是标准基向量 $\mathbf{e}_1, \mathbf{e}_2$ 变换后的像。也就是说，<strong>矩阵的列告诉我们基向量去了哪里</strong>——这是理解矩阵的核心直觉。</p>
+
+  <div class="math-block exercise">
+    <div class="block-title">练习 1.1.3</div>
+    <ol>
+      <li>写出逆时针旋转 $90°$ 对应的 $2\times2$ 矩阵。<em>提示：$\mathbf{e}_1$ 旋转后变成谁？</em></li>
+      <li>写出关于 $x$ 轴反射对应的 $2\times2$ 矩阵。</li>
+      <li>验证"先旋转 $90°$，再关于 $x$ 轴反射"与"先反射，再旋转 $90°$"的结果不同。</li>
+    </ol>
+    <details><summary>展开答案</summary><div>
+      <ol>
+        <li>$\mathbf{e}_1 = (1,0)^T \mapsto (0,1)^T$，$\mathbf{e}_2 = (0,1)^T \mapsto (-1,0)^T$，故旋转矩阵 $R = \begin{pmatrix}0 & -1\\1 & 0\end{pmatrix}$。</li>
+        <li>$\mathbf{e}_1 \mapsto (1,0)^T$，$\mathbf{e}_2 \mapsto (0,-1)^T$，故反射矩阵 $S = \begin{pmatrix}1 & 0\\0 & -1\end{pmatrix}$。</li>
+        <li>$SR = \begin{pmatrix}0 & -1\\-1 & 0\end{pmatrix}$，$RS = \begin{pmatrix}0 & 1\\1 & 0\end{pmatrix}$。两者不等，再次验证了矩阵乘法不可交换。</li>
+      </ol>
+    </div></details>
+  </div>
+
+  <div class="side-note ag-link">
+    向量和矩阵是线性代数的基础工具。在代数几何中，仿射空间 $\mathbb{A}^n$ 的点就是 $n$ 维向量（坐标元组），矩阵则用于描述仿射变换和射影变换。后续我们将看到，矩阵方程直接对应代数簇的线性部分。
+  </div>
+
+  <div class="side-note dl-link">
+    在深度学习中，矩阵乘法是最核心的计算：全连接层（fully connected layer）就是一次矩阵乘法 $\mathbf{y} = W\mathbf{x} + \mathbf{b}$，其中权重矩阵 $W$ 和偏置向量 $\mathbf{b}$ 是通过训练学到的参数。GPU 之所以适合深度学习，正是因为它擅长并行的矩阵运算。
+  </div>
+
+  </main>
+
+  <div class="chapter-nav">
+    <a href="../stage0/03_induction_logic.html">← 上一章: 0.4 数学归纳法与集合逻辑</a>
+    <a href="01_linear_systems.html">下一章: 1.2 线性方程组 →</a>
+  </div>
+
+</div>
+</body>
+</html>

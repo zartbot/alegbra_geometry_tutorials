@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>子群与陪集 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段2</a><span>›</span>子群与陪集
+</div>
+
+<h1>2.2 子群与陪集</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong>2.1 群的定义与例子
+</div>
+
+<div class="toc">
+  <h4>本章目录</h4>
+  <ol></ol>
+</div>
+
+<main>
+
+<!-- ==================== 第一节 ==================== -->
+<h2>子群的定义</h2>
+
+<p>正如集合可以有子集，群也可以有"子群"——群中的一部分元素，在同样的运算下自己也构成一个群。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 2.2.1（子群 Subgroup）</div>
+  <p>设 $(G, \star)$ 是一个群。如果 $H \subseteq G$ 满足以下条件，则称 $(H, \star)$ 是 $G$ 的<strong>子群</strong>，记作 $H \leq G$：</p>
+  <ol>
+    <li><strong>非空：</strong>$H \neq \emptyset$（等价于 $e \in H$）。</li>
+    <li><strong>封闭性：</strong>对所有 $a, b \in H$，有 $a \star b \in H$。</li>
+    <li><strong>逆元封闭：</strong>对所有 $a \in H$，有 $a^{-1} \in H$。</li>
+  </ol>
+  <p>注意：结合律从 $G$ 继承，不需要单独验证。</p>
+</div>
+
+<p><strong>直觉理解：</strong>子群就是群中一个"自给自足"的子集——在这个子集内做运算，永远不会跑到子集外面去。</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 2.2.1（两步判定法）</div>
+  <p>$H \subseteq G$ 是 $G$ 的子群，当且仅当：</p>
+  <ol>
+    <li>$H \neq \emptyset$；</li>
+    <li>对所有 $a, b \in H$，有 $a \star b^{-1} \in H$。</li>
+  </ol>
+</div>
+
+<details><summary>展开证明</summary><div>
+  <p><strong>必要性：</strong>若 $H \leq G$，则 $H$ 非空，且对 $a, b \in H$，有 $b^{-1} \in H$（逆元封闭），从而 $a \star b^{-1} \in H$（运算封闭）。</p>
+  <p><strong>充分性：</strong>假设条件 1、2 成立。</p>
+  <ul>
+    <li>取 $a \in H$（$H$ 非空），令 $b = a$，则 $a \star a^{-1} = e \in H$。</li>
+    <li>对 $a \in H$，令 $a' = e, b' = a$，则 $e \star a^{-1} = a^{-1} \in H$（逆元封闭）。</li>
+    <li>对 $a, b \in H$，由上知 $b^{-1} \in H$，再用条件 2（令 $b'' = b^{-1}$）得 $a \star (b^{-1})^{-1} = a \star b \in H$（运算封闭）。</li>
+  </ul>
+  <p>$\blacksquare$</p>
+</div></details>
+
+<div class="math-block example">
+  <div class="block-title">例 2.2.1</div>
+  <p>每个群 $G$ 都至少有两个子群：</p>
+  <ul>
+    <li><strong>平凡子群</strong>（Trivial Subgroup）：$\{e\} \leq G$。</li>
+    <li><strong>自身</strong>：$G \leq G$。</li>
+  </ul>
+  <p>除了这两个之外的子群称为<strong>真子群</strong>（Proper Subgroup），记作 $H < G$。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 2.2.2</div>
+  <p>$(\mathbb{Z}, +)$ 的子群恰好是 $n\mathbb{Z} = \{nk : k \in \mathbb{Z}\}$，即 $n$ 的所有整数倍组成的集合。</p>
+  <ul>
+    <li>$n = 0$：$\{0\}$（平凡子群）</li>
+    <li>$n = 1$：$\mathbb{Z}$（自身）</li>
+    <li>$n = 2$：$2\mathbb{Z} = \{\ldots, -4, -2, 0, 2, 4, \ldots\}$（偶数集）</li>
+    <li>$n = 3$：$3\mathbb{Z} = \{\ldots, -6, -3, 0, 3, 6, \ldots\}$（3 的倍数集）</li>
+  </ul>
+</div>
+
+
+<!-- ==================== 第二节 ==================== -->
+<h2>生成子群与循环群</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 2.2.2（生成子群 Generated Subgroup）</div>
+  <p>设 $g \in G$。由 $g$ 生成的子群定义为：</p>
+  $$\langle g \rangle = \{g^n : n \in \mathbb{Z}\} = \{\ldots, g^{-2}, g^{-1}, e, g, g^2, \ldots\}$$
+  <p>更一般地，对子集 $S \subseteq G$，由 $S$ 生成的子群 $\langle S \rangle$ 是包含 $S$ 的最小子群。</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 2.2.3（循环群 Cyclic Group）</div>
+  <p>如果存在 $g \in G$ 使得 $G = \langle g \rangle$，则称 $G$ 为<strong>循环群</strong>，$g$ 称为 $G$ 的<strong>生成元</strong>（Generator）。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 2.2.3</div>
+  <ul>
+    <li>$(\mathbb{Z}, +) = \langle 1 \rangle = \langle -1 \rangle$，是无限循环群。</li>
+    <li>$\mathbb{Z}/n\mathbb{Z} = \langle 1 \rangle$，是 $n$ 阶循环群。</li>
+    <li>$\mathbb{Z}/6\mathbb{Z}$ 的生成元有 $1$ 和 $5$（因为 $\gcd(1,6) = \gcd(5,6) = 1$）。</li>
+    <li>$D_3$ <strong>不是</strong>循环群（没有一个元素能生成所有 6 个元素）。</li>
+  </ul>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 2.2.2（循环群的分类）</div>
+  <p>每个循环群要么同构于 $\mathbb{Z}$（无限情况），要么同构于 $\mathbb{Z}/n\mathbb{Z}$（有限情况，$n = |G|$）。</p>
+</div>
+
+<div class="svg-container">
+  <svg viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg" style="max-width:600px;">
+    <defs>
+      <marker id="arrowS" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#2C3E50"/>
+      </marker>
+    </defs>
+    <text x="300" y="25" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">Z/4Z 的子群格（Subgroup Lattice）</text>
+
+    <!-- Z/4Z -->
+    <rect x="210" y="40" width="180" height="50" rx="10" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+    <foreignObject x="220" y="48" width="160" height="34">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$\mathbb{Z}/4\mathbb{Z} = \{0,1,2,3\}$</div>
+    </foreignObject>
+
+    <!-- {0,2} -->
+    <rect x="210" y="150" width="180" height="50" rx="10" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
+    <foreignObject x="220" y="158" width="160" height="34">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$\{0, 2\} \cong \mathbb{Z}/2\mathbb{Z}$</div>
+    </foreignObject>
+
+    <!-- {0} -->
+    <rect x="210" y="260" width="180" height="50" rx="10" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
+    <foreignObject x="220" y="268" width="160" height="34">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$\{0\}$</div>
+    </foreignObject>
+
+    <!-- 连接线 -->
+    <line x1="300" y1="90" x2="300" y2="150" stroke="#2C3E50" stroke-width="2"/>
+    <line x1="300" y1="200" x2="300" y2="260" stroke="#2C3E50" stroke-width="2"/>
+
+    <!-- 标注 -->
+    <text x="325" y="125" font-size="12" fill="#95A5A6">指标 2</text>
+    <text x="325" y="235" font-size="12" fill="#95A5A6">指标 2</text>
+
+    <!-- 生成元注释 -->
+    <rect x="420" y="105" width="160" height="110" rx="8" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
+    <text x="500" y="125" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">生成元</text>
+    <foreignObject x="430" y="130" width="140" height="80">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;line-height:1.6;">
+        <p>$\langle 1 \rangle = \mathbb{Z}/4\mathbb{Z}$</p>
+        <p>$\langle 3 \rangle = \mathbb{Z}/4\mathbb{Z}$</p>
+        <p>$\langle 2 \rangle = \{0, 2\}$</p>
+        <p>$\langle 0 \rangle = \{0\}$</p>
+      </div>
+    </foreignObject>
+    <line x1="420" y1="160" x2="390" y2="160" stroke="#F39C12" stroke-width="1" stroke-dasharray="4,3"/>
+
+    <!-- 左侧注释 -->
+    <rect x="20" y="105" width="160" height="80" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <text x="100" y="125" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">阶数</text>
+    <foreignObject x="30" y="130" width="140" height="50">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;line-height:1.6;">
+        <p>ord(1) = 4, ord(3) = 4</p>
+        <p>ord(2) = 2, ord(0) = 1</p>
+      </div>
+    </foreignObject>
+    <line x1="180" y1="145" x2="210" y2="155" stroke="#8E44AD" stroke-width="1" stroke-dasharray="4,3"/>
+  </svg>
+  <p class="svg-caption">图1: $\mathbb{Z}/4\mathbb{Z}$ 的子群格——子群之间的包含关系形成格结构。向上表示更大的子群</p>
+</div>
+
+
+<!-- ==================== 第三节 ==================== -->
+<h2>陪集</h2>
+
+<p>子群把群分割成若干等大的"块"，这些块就是陪集。这是通往 Lagrange 定理的关键概念。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 2.2.4（陪集 Coset）</div>
+  <p>设 $H \leq G$，$g \in G$。</p>
+  <ul>
+    <li><strong>左陪集</strong>（Left Coset）：$gH = \{g \star h : h \in H\}$</li>
+    <li><strong>右陪集</strong>（Right Coset）：$Hg = \{h \star g : h \in H\}$</li>
+  </ul>
+  <p>不同左陪集的个数称为 $H$ 在 $G$ 中的<strong>指标</strong>（Index），记作 $[G:H]$。</p>
+</div>
+
+<p><strong>直觉理解：</strong>子群 $H$ 就像一个"模板"。每个陪集 $gH$ 都是这个模板的一个"平移副本"。所有陪集拼在一起，恰好无重叠地覆盖整个群。</p>
+
+<div class="math-block lemma">
+  <div class="block-title">引理 2.2.1（陪集的性质）</div>
+  <p>设 $H \leq G$，$a, b \in G$。以下各条等价：</p>
+  <ol>
+    <li>$aH = bH$</li>
+    <li>$a \in bH$</li>
+    <li>$b^{-1}a \in H$</li>
+  </ol>
+  <p>进一步，不同的左陪集构成 $G$ 的一个<strong>划分</strong>（Partition），且每个陪集的大小相同：$|gH| = |H|$。</p>
+</div>
+
+<div class="svg-container">
+  <svg viewBox="0 0 650 280" xmlns="http://www.w3.org/2000/svg" style="max-width:650px;">
+    <text x="325" y="25" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">陪集将群划分为等大的"条带"</text>
+
+    <!-- 整个群 G 的外框 -->
+    <rect x="30" y="40" width="590" height="200" rx="15" fill="white" stroke="#2C3E50" stroke-width="2"/>
+    <text x="625" y="145" font-size="16" fill="#2C3E50" font-weight="bold">G</text>
+
+    <!-- H = eH -->
+    <rect x="45" y="55" width="125" height="170" rx="10" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+    <foreignObject x="50" y="60" width="115" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#4A90D9;font-weight:bold;">$H = eH$</div>
+    </foreignObject>
+    <foreignObject x="55" y="90" width="105" height="120">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;line-height:1.8;">
+        $e$<br/>$h_1$<br/>$h_2$<br/>$\vdots$
+      </div>
+    </foreignObject>
+
+    <!-- g1H -->
+    <rect x="185" y="55" width="125" height="170" rx="10" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
+    <foreignObject x="190" y="60" width="115" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#E67E22;font-weight:bold;">$g_1 H$</div>
+    </foreignObject>
+    <foreignObject x="195" y="90" width="105" height="120">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;line-height:1.8;">
+        $g_1$<br/>$g_1 h_1$<br/>$g_1 h_2$<br/>$\vdots$
+      </div>
+    </foreignObject>
+
+    <!-- g2H -->
+    <rect x="325" y="55" width="125" height="170" rx="10" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
+    <foreignObject x="330" y="60" width="115" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#27AE60;font-weight:bold;">$g_2 H$</div>
+    </foreignObject>
+    <foreignObject x="335" y="90" width="105" height="120">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;line-height:1.8;">
+        $g_2$<br/>$g_2 h_1$<br/>$g_2 h_2$<br/>$\vdots$
+      </div>
+    </foreignObject>
+
+    <!-- ... -->
+    <rect x="465" y="55" width="125" height="170" rx="10" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
+    <text x="527" y="120" text-anchor="middle" font-size="30" fill="#8E44AD">...</text>
+    <foreignObject x="470" y="140" width="115" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#8E44AD;">每块大小 $= |H|$</div>
+    </foreignObject>
+
+    <!-- 标注 -->
+    <text x="325" y="260" text-anchor="middle" font-size="13" fill="#95A5A6">共 [G:H] 个陪集，每个大小 |H|，互不相交，并集为 G</text>
+  </svg>
+  <p class="svg-caption">图2: 陪集将群 $G$ 无缝划分为若干等大的"条带"，每条都与子群 $H$ 一样大</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 2.2.4</div>
+  <p>考虑 $G = \mathbb{Z}$，$H = 3\mathbb{Z} = \{\ldots, -6, -3, 0, 3, 6, \ldots\}$。左陪集有：</p>
+  <ul>
+    <li>$0 + 3\mathbb{Z} = 3\mathbb{Z} = \{\ldots, -6, -3, 0, 3, 6, \ldots\}$</li>
+    <li>$1 + 3\mathbb{Z} = \{\ldots, -5, -2, 1, 4, 7, \ldots\}$</li>
+    <li>$2 + 3\mathbb{Z} = \{\ldots, -4, -1, 2, 5, 8, \ldots\}$</li>
+  </ul>
+  <p>这三个陪集恰好将 $\mathbb{Z}$ 分成"被3除余数为 0, 1, 2"的三类。指标 $[\mathbb{Z} : 3\mathbb{Z}] = 3$。</p>
+</div>
+
+
+<!-- ==================== 第四节 ==================== -->
+<h2>Lagrange 定理</h2>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 2.2.3（Lagrange 定理）</div>
+  <p>设 $G$ 是有限群，$H \leq G$。则：</p>
+  $$|G| = |H| \cdot [G:H]$$
+  <p>特别地，$|H|$ 整除 $|G|$。</p>
+</div>
+
+<details><summary>展开证明</summary><div>
+  <p>由陪集的性质：</p>
+  <ol>
+    <li>不同的左陪集互不相交。</li>
+    <li>所有左陪集的并集等于 $G$。</li>
+    <li>每个左陪集的大小等于 $|H|$。</li>
+  </ol>
+  <p>设共有 $k = [G:H]$ 个不同的左陪集 $g_1 H, g_2 H, \ldots, g_k H$。则：</p>
+  $$|G| = |g_1 H| + |g_2 H| + \cdots + |g_k H| = k \cdot |H| = [G:H] \cdot |H|$$
+  <p>$\blacksquare$</p>
+</div></details>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 2.2.4（Lagrange 定理的推论）</div>
+  <ol>
+    <li><strong>元素阶整除群阶：</strong>对每个 $g \in G$，$\mathrm{ord}(g)$ 整除 $|G|$。</li>
+    <li><strong>幂次消除：</strong>对每个 $g \in G$，$g^{|G|} = e$。</li>
+    <li><strong>素数阶群是循环群：</strong>若 $|G| = p$（素数），则 $G \cong \mathbb{Z}/p\mathbb{Z}$。</li>
+  </ol>
+</div>
+
+<details><summary>展开证明</summary><div>
+  <p>1. 由 $\langle g \rangle \leq G$ 和 Lagrange 定理，$|\langle g \rangle| = \mathrm{ord}(g)$ 整除 $|G|$。</p>
+  <p>2. 设 $|G| = \mathrm{ord}(g) \cdot k$，则 $g^{|G|} = g^{\mathrm{ord}(g) \cdot k} = (g^{\mathrm{ord}(g)})^k = e^k = e$。</p>
+  <p>3. 若 $|G| = p$ 是素数，取 $g \neq e$，则 $\mathrm{ord}(g) \mid p$ 且 $\mathrm{ord}(g) > 1$，所以 $\mathrm{ord}(g) = p$，即 $G = \langle g \rangle \cong \mathbb{Z}/p\mathbb{Z}$。$\blacksquare$</p>
+</div></details>
+
+<div class="math-block example">
+  <div class="block-title">例 2.2.5</div>
+  <p>$|D_3| = 6$ 的因子有 $1, 2, 3, 6$。所以 $D_3$ 的子群只能有阶 $1, 2, 3, 6$：</p>
+  <ul>
+    <li>阶 1：$\{e\}$</li>
+    <li>阶 2：$\{e, s\}$, $\{e, sr\}$, $\{e, sr^2\}$（每个翻转生成一个 2 阶子群）</li>
+    <li>阶 3：$\{e, r, r^2\}$（旋转子群）</li>
+    <li>阶 6：$D_3$ 自身</li>
+  </ul>
+  <p>注意：不存在阶为 4 或 5 的子群，因为 4 和 5 不整除 6。</p>
+</div>
+
+
+<!-- ==================== 第五节 ==================== -->
+<h2>正规子群</h2>
+
+<p>并非所有子群都"表现良好"。正规子群是一类特别好的子群——它的左陪集和右陪集相同，这使得我们能在陪集上定义群运算。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 2.2.5（正规子群 Normal Subgroup）</div>
+  <p>设 $N \leq G$。如果对所有 $g \in G$，都有</p>
+  $$gN = Ng$$
+  <p>（即左陪集等于右陪集），则称 $N$ 为 $G$ 的<strong>正规子群</strong>，记作 $N \trianglelefteq G$。</p>
+  <p>等价条件：对所有 $g \in G$ 和 $n \in N$，有 $gng^{-1} \in N$。</p>
+</div>
+
+<div class="svg-container">
+  <svg viewBox="0 0 650 280" xmlns="http://www.w3.org/2000/svg" style="max-width:650px;">
+    <text x="325" y="25" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">正规子群 vs 非正规子群：左右陪集是否重合</text>
+
+    <!-- 正规子群（左） -->
+    <rect x="20" y="40" width="280" height="220" rx="12" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
+    <text x="160" y="65" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="bold">正规子群 N ◁ G</text>
+
+    <rect x="35" y="80" width="110" height="60" rx="8" fill="white" stroke="#27AE60" stroke-width="1.5"/>
+    <foreignObject x="40" y="85" width="100" height="22">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#27AE60;">左陪集 $gN$</div>
+    </foreignObject>
+    <foreignObject x="40" y="108" width="100" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:18px;color:#27AE60;">{ }</div>
+    </foreignObject>
+
+    <text x="160" y="115" text-anchor="middle" font-size="24" fill="#27AE60">=</text>
+
+    <rect x="175" y="80" width="110" height="60" rx="8" fill="white" stroke="#27AE60" stroke-width="1.5"/>
+    <foreignObject x="180" y="85" width="100" height="22">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#27AE60;">右陪集 $Ng$</div>
+    </foreignObject>
+    <foreignObject x="180" y="108" width="100" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:18px;color:#27AE60;">{ }</div>
+    </foreignObject>
+
+    <foreignObject x="40" y="155" width="240" height="90">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;line-height:1.6;">
+        <p>例：$\{e, r, r^2\} \trianglelefteq D_3$</p>
+        <p>$s\{e,r,r^2\} = \{s,sr,sr^2\}$</p>
+        <p>$\{e,r,r^2\}s = \{s,r^2 s,rs\} = \{s,sr,sr^2\}$ ✓</p>
+      </div>
+    </foreignObject>
+
+    <!-- 非正规子群（右） -->
+    <rect x="350" y="40" width="280" height="220" rx="12" fill="#FFE8E8" stroke="#E74C3C" stroke-width="2"/>
+    <text x="490" y="65" text-anchor="middle" font-size="14" fill="#E74C3C" font-weight="bold">非正规子群 H ≤ G</text>
+
+    <rect x="365" y="80" width="110" height="60" rx="8" fill="white" stroke="#E74C3C" stroke-width="1.5"/>
+    <foreignObject x="370" y="85" width="100" height="22">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#E74C3C;">左陪集 $gH$</div>
+    </foreignObject>
+    <foreignObject x="370" y="108" width="100" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:18px;color:#E74C3C;">{ }</div>
+    </foreignObject>
+
+    <text x="490" y="115" text-anchor="middle" font-size="24" fill="#E74C3C">≠</text>
+
+    <rect x="505" y="80" width="110" height="60" rx="8" fill="white" stroke="#E74C3C" stroke-width="1.5"/>
+    <foreignObject x="510" y="85" width="100" height="22">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#E74C3C;">右陪集 $Hg$</div>
+    </foreignObject>
+    <foreignObject x="510" y="108" width="100" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:18px;color:#E74C3C;">{ }</div>
+    </foreignObject>
+
+    <foreignObject x="370" y="155" width="240" height="90">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;line-height:1.6;">
+        <p>例：$H = \{e, s\} \leq D_3$</p>
+        <p>$rH = r\{e,s\} = \{r, rs\}$</p>
+        <p>$Hr = \{e,s\}r = \{r, sr\}$</p>
+        <p>$rs \neq sr$，所以 $rH \neq Hr$ ✗</p>
+      </div>
+    </foreignObject>
+  </svg>
+  <p class="svg-caption">图3: 正规子群的左右陪集完全重合，非正规子群的左右陪集可能不同</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 2.2.6</div>
+  <ul>
+    <li>阿贝尔群的<strong>每个</strong>子群都是正规子群（因为 $gH = Hg$ 总是成立）。</li>
+    <li>$D_3$ 中，$\{e, r, r^2\} \trianglelefteq D_3$，但 $\{e, s\}$ 不是正规子群。</li>
+    <li>$\{e\}$ 和 $G$ 总是 $G$ 的正规子群。</li>
+  </ul>
+</div>
+
+
+<!-- ==================== 第六节 ==================== -->
+<h2>商群</h2>
+
+<p>当 $N$ 是正规子群时，左右陪集相同，于是我们可以把"陪集"当作新的"元素"，在陪集之间定义群运算，得到一个全新的群——商群。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 2.2.6（商群 Quotient Group）</div>
+  <p>设 $N \trianglelefteq G$。定义陪集之间的运算为：</p>
+  $$(aN) \cdot (bN) = (ab)N$$
+  <p>则所有陪集的集合 $G/N = \{gN : g \in G\}$ 在此运算下构成群，称为 $G$ 关于 $N$ 的<strong>商群</strong>。</p>
+  <p>商群的单位元是 $eN = N$，$(gN)$ 的逆元是 $g^{-1}N$。</p>
+</div>
+
+<p><strong>直觉理解：</strong>商群把正规子群中的元素"看作一样的"——本质上是一种"粗粒化"操作。如果群是高清照片，商群就是打了马赛克的版本，每个陪集是一个像素块。</p>
+
+<div class="svg-container">
+  <svg viewBox="0 0 650 380" xmlns="http://www.w3.org/2000/svg" style="max-width:650px;">
+    <defs>
+      <marker id="arrowQ" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#2C3E50"/>
+      </marker>
+    </defs>
+    <text x="325" y="25" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">商群的构造：Z → Z/3Z</text>
+
+    <!-- 整数轴 -->
+    <text x="325" y="55" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Z（整数）</text>
+    <line x1="20" y1="80" x2="630" y2="80" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrowQ)"/>
+
+    <!-- 整数点，颜色编码 -->
+    <circle cx="80" cy="80" r="12" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/><text x="80" y="84" text-anchor="middle" font-size="11" fill="#2C3E50">-3</text>
+    <circle cx="140" cy="80" r="12" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/><text x="140" y="84" text-anchor="middle" font-size="11" fill="#2C3E50">-2</text>
+    <circle cx="200" cy="80" r="12" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/><text x="200" y="84" text-anchor="middle" font-size="11" fill="#2C3E50">-1</text>
+    <circle cx="270" cy="80" r="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2.5"/><text x="270" y="85" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">0</text>
+    <circle cx="340" cy="80" r="12" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/><text x="340" y="84" text-anchor="middle" font-size="11" fill="#2C3E50">1</text>
+    <circle cx="400" cy="80" r="12" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/><text x="400" y="84" text-anchor="middle" font-size="11" fill="#2C3E50">2</text>
+    <circle cx="470" cy="80" r="12" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/><text x="470" y="84" text-anchor="middle" font-size="11" fill="#2C3E50">3</text>
+    <circle cx="530" cy="80" r="12" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/><text x="530" y="84" text-anchor="middle" font-size="11" fill="#2C3E50">4</text>
+    <circle cx="590" cy="80" r="12" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/><text x="590" y="84" text-anchor="middle" font-size="11" fill="#2C3E50">5</text>
+
+    <!-- 映射箭头 -->
+    <text x="325" y="135" text-anchor="middle" font-size="14" fill="#95A5A6">除以 3 取余数（模 3）</text>
+    <path d="M270,100 L270,170" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrowQ)" stroke-dasharray="6,3"/>
+    <path d="M340,100 L340,170" stroke="#E67E22" stroke-width="2" marker-end="url(#arrowQ)" stroke-dasharray="6,3"/>
+    <path d="M400,100 L400,170" stroke="#27AE60" stroke-width="2" marker-end="url(#arrowQ)" stroke-dasharray="6,3"/>
+
+    <!-- 商群 -->
+    <text x="325" y="195" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Z/3Z = {0+3Z, 1+3Z, 2+3Z}</text>
+
+    <!-- 三个陪集 -->
+    <rect x="60" y="210" width="160" height="80" rx="10" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+    <foreignObject x="65" y="215" width="150" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#4A90D9;font-weight:bold;">$\bar{0} = 0 + 3\mathbb{Z}$</div>
+    </foreignObject>
+    <text x="140" y="265" text-anchor="middle" font-size="12" fill="#2C3E50">...,-6,-3,0,3,6,...</text>
+
+    <rect x="245" y="210" width="160" height="80" rx="10" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
+    <foreignObject x="250" y="215" width="150" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#E67E22;font-weight:bold;">$\bar{1} = 1 + 3\mathbb{Z}$</div>
+    </foreignObject>
+    <text x="325" y="265" text-anchor="middle" font-size="12" fill="#2C3E50">...,-5,-2,1,4,7,...</text>
+
+    <rect x="430" y="210" width="160" height="80" rx="10" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
+    <foreignObject x="435" y="215" width="150" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#27AE60;font-weight:bold;">$\bar{2} = 2 + 3\mathbb{Z}$</div>
+    </foreignObject>
+    <text x="510" y="265" text-anchor="middle" font-size="12" fill="#2C3E50">...,-4,-1,2,5,8,...</text>
+
+    <!-- 运算示例 -->
+    <rect x="100" y="310" width="450" height="50" rx="10" fill="#FFF9E8" stroke="#F39C12" stroke-width="2"/>
+    <foreignObject x="110" y="315" width="430" height="40">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">
+        运算示例：$\bar{1} + \bar{2} = \overline{1+2} = \bar{3} = \bar{0}$（因为 $3 \equiv 0 \pmod{3}$）
+      </div>
+    </foreignObject>
+  </svg>
+  <p class="svg-caption">图4: 商群 $\mathbb{Z}/3\mathbb{Z}$ 的构造——相同颜色的整数被"粘合"成一个陪集元素</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 2.2.7</div>
+  <p>$D_3 / \{e, r, r^2\}$ 是一个阶为 2 的商群：</p>
+  <ul>
+    <li>陪集 1：$\{e, r, r^2\}$（旋转操作）</li>
+    <li>陪集 2：$\{s, sr, sr^2\}$（翻转操作）</li>
+  </ul>
+  <p>运算表：旋转 $\times$ 旋转 = 旋转，翻转 $\times$ 翻转 = 旋转，旋转 $\times$ 翻转 = 翻转。</p>
+  <p>所以 $D_3/\{e,r,r^2\} \cong \mathbb{Z}/2\mathbb{Z}$。</p>
+</div>
+
+
+<!-- ==================== 练习 ==================== -->
+<h2>练习</h2>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 2.2.1</div>
+  <p>找出 $\mathbb{Z}/12\mathbb{Z}$ 的所有子群，并画出子群格图。</p>
+  <p>（提示：$\mathbb{Z}/n\mathbb{Z}$ 的子群与 $n$ 的因子一一对应。）</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 2.2.2</div>
+  <p>设 $G$ 是 20 阶群，$H$ 是 $G$ 的子群。$H$ 的阶可能是哪些值？$[G:H]$ 对应的可能值是什么？</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 2.2.3</div>
+  <p>证明：如果 $[G:H] = 2$（子群的指标为 2），则 $H \trianglelefteq G$。</p>
+  <p>（提示：只有两个陪集——$H$ 和 $G \setminus H$。）</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 2.2.4</div>
+  <p>构造商群 $\mathbb{Z}/4\mathbb{Z}$ 的加法运算表（提示：只有 4 个元素 $\bar{0}, \bar{1}, \bar{2}, \bar{3}$）。验证它确实是一个群。</p>
+</div>
+
+
+<!-- ==================== 联系 ==================== -->
+<div class="side-note ag-link">
+  <p>群的商构造在代数几何中有深刻的几何对应。当代数群 $G$ 作用在代数簇 $X$ 上时，轨道空间 $X/G$ 就是一种"商"。<strong>几何不变量理论</strong>（Geometric Invariant Theory, GIT）由 David Mumford 发展，提供了严格构造这种商簇的方法。GIT 商不是简单地取轨道空间，而是需要剔除"不稳定"的点，只保留"半稳定"的轨道。</p>
+</div>
+
+<div class="side-note dl-link">
+  <p>深度学习中的<strong>权重共享</strong>（Weight Sharing）可以从商群的角度理解。例如，循环神经网络（RNN）在所有时间步共享权重，本质上是将时间平移群的作用"模掉"（取商），从而大幅减少参数量。</p>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="00_groups_definition.html">&larr; 上一章: 群的定义与例子</a>
+  <a href="02_homomorphisms.html">下一章: 群同态 &rarr;</a>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>极限与连续 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="#">阶段1</a><span>›</span>极限与连续
+</div>
+
+<h1>1.7 极限与连续</h1>
+
+<div class="toc"><h4>本章目录</h4><ol></ol></div>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong>阶段0中的函数概念、实数的性质、不等式运算。
+</div>
+
+<p>极限（Limit）是整个微积分的基石。它精确描述了"无限趋近"这一直觉概念，将高中阶段对函数"趋势"的模糊理解提升为严格的数学定义。连续性（Continuity）则建立在极限之上，刻画了函数"没有跳跃和断裂"的性质。这两个概念是分析学（Analysis）的起点，也是通向微分学和积分学的必经之路。</p>
+
+<!-- ============================================================ -->
+<h2>1.7.1 数列极限的 $\varepsilon$-$N$ 定义</h2>
+
+<p>在高中阶段，我们直觉地认为数列 $a_1, a_2, a_3, \ldots$ "趋向"某个值 $L$，意思是随着 $n$ 越来越大，$a_n$ 越来越接近 $L$。但"越来越接近"并不精确——我们需要量化"多近算近"和"从哪个位置开始够近"。这正是 $\varepsilon$-$N$ 定义所做的事情。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 1.7.1（数列极限）</div>
+  <p>设 $\{a_n\}_{n=1}^{\infty}$ 是一个实数列，$L \in \mathbb{R}$。若对任意 $\varepsilon > 0$，存在正整数 $N$，使得当 $n > N$ 时，有 $|a_n - L| < \varepsilon$，则称数列 $\{a_n\}$ <strong>收敛</strong>（converge）于 $L$，记作</p>
+  <p>$$\lim_{n \to \infty} a_n = L$$</p>
+  <p>用逻辑符号表示：$\forall \varepsilon > 0,\ \exists N \in \mathbb{N}^+,\ \forall n > N:\ |a_n - L| < \varepsilon$。</p>
+</div>
+
+<p><strong>直觉理解：</strong>想象 $L$ 周围有一条宽度为 $2\varepsilon$ 的"带子"（即区间 $(L - \varepsilon, L + \varepsilon)$）。无论这条带子多么窄（$\varepsilon$ 多么小），数列从某一项开始（$n > N$ 之后）就永远落在这条带子内。</p>
+
+<div class="math-block example">
+  <div class="block-title">例 1.7.1</div>
+  <p>证明 $\lim_{n \to \infty} \frac{1}{n} = 0$。</p>
+  <p><strong>证明：</strong>对任意 $\varepsilon > 0$，取 $N = \lceil 1/\varepsilon \rceil$（即大于 $1/\varepsilon$ 的最小正整数）。当 $n > N$ 时，</p>
+  <p>$$\left|\frac{1}{n} - 0\right| = \frac{1}{n} < \frac{1}{N} \le \varepsilon$$</p>
+  <p>所以 $\lim_{n \to \infty} \frac{1}{n} = 0$。$\square$</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 1.7.2</div>
+  <p>证明 $\lim_{n \to \infty} \frac{n+1}{n} = 1$。</p>
+  <p><strong>证明：</strong>$\left|\frac{n+1}{n} - 1\right| = \frac{1}{n}$。对任意 $\varepsilon > 0$，取 $N = \lceil 1/\varepsilon \rceil$，当 $n > N$ 时，$\frac{1}{n} < \varepsilon$。$\square$</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 1.7.1</div>
+  <p>用 $\varepsilon$-$N$ 定义证明：$\lim_{n \to \infty} \frac{3n+1}{2n+5} = \frac{3}{2}$。</p>
+  <p><em>提示：先化简 $\left|\frac{3n+1}{2n+5} - \frac{3}{2}\right|$。</em></p>
+</div>
+
+<!-- ============================================================ -->
+<h2>1.7.2 函数极限的 $\varepsilon$-$\delta$ 定义</h2>
+
+<p>函数极限将数列极限的思想推广到连续变量。当自变量 $x$ 趋近于某一点 $a$ 时，函数值 $f(x)$ 趋近于某个值 $L$。这里"趋近"同样需要精确化。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 1.7.2（函数极限）</div>
+  <p>设函数 $f$ 在 $a$ 的某去心邻域内有定义。若对任意 $\varepsilon > 0$，存在 $\delta > 0$，使得当 $0 < |x - a| < \delta$ 时，有 $|f(x) - L| < \varepsilon$，则称 $f(x)$ 当 $x$ 趋近 $a$ 时极限为 $L$，记作</p>
+  <p>$$\lim_{x \to a} f(x) = L$$</p>
+</div>
+
+<p><strong>直觉理解：</strong>在函数图像上，$y = L$ 附近画一条宽度为 $2\varepsilon$ 的水平带（$\varepsilon$-带），我们总能找到 $x = a$ 附近一个足够窄的垂直带（$\delta$-邻域），使得当 $x$ 落在这个 $\delta$-邻域内（但不等于 $a$）时，$f(x)$ 一定落在 $\varepsilon$-带内。</p>
+
+<div class="svg-container">
+  <svg width="520" height="380" viewBox="0 0 520 380" xmlns="http://www.w3.org/2000/svg">
+    <!-- Background -->
+    <!-- epsilon band -->
+    <rect x="60" y="110" width="420" height="80" fill="#E8F0FE" opacity="0.6"/>
+    <!-- delta band -->
+    <rect x="210" y="30" width="100" height="320" fill="#FEF3E8" opacity="0.5"/>
+    <!-- Axes -->
+    <line x1="60" y1="310" x2="480" y2="310" stroke="#2C3E50" stroke-width="1.5"/>
+    <line x1="60" y1="30" x2="60" y2="310" stroke="#2C3E50" stroke-width="1.5"/>
+    <!-- Curve f(x) -->
+    <path d="M 80,280 Q 150,250 200,200 Q 260,140 310,155 Q 360,165 400,100 Q 440,60 470,45"
+          stroke="#4A90D9" stroke-width="2.5" fill="none"/>
+    <!-- epsilon lines -->
+    <line x1="60" y1="110" x2="480" y2="110" stroke="#E74C3C" stroke-width="1" stroke-dasharray="6,4"/>
+    <line x1="60" y1="190" x2="480" y2="190" stroke="#E74C3C" stroke-width="1" stroke-dasharray="6,4"/>
+    <!-- L line -->
+    <line x1="60" y1="150" x2="480" y2="150" stroke="#95A5A6" stroke-width="0.8" stroke-dasharray="3,3"/>
+    <!-- delta lines -->
+    <line x1="210" y1="30" x2="210" y2="310" stroke="#27AE60" stroke-width="1" stroke-dasharray="6,4"/>
+    <line x1="310" y1="30" x2="310" y2="310" stroke="#27AE60" stroke-width="1" stroke-dasharray="6,4"/>
+    <!-- a line -->
+    <line x1="260" y1="30" x2="260" y2="310" stroke="#95A5A6" stroke-width="0.8" stroke-dasharray="3,3"/>
+    <!-- Labels -->
+    <foreignObject x="35" y="140" width="25" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;color:#2C3E50;">$L$</div>
+    </foreignObject>
+    <foreignObject x="15" y="100" width="50" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E74C3C;">$L+\varepsilon$</div>
+    </foreignObject>
+    <foreignObject x="15" y="180" width="50" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E74C3C;">$L-\varepsilon$</div>
+    </foreignObject>
+    <foreignObject x="248" y="315" width="30" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;color:#2C3E50;">$a$</div>
+    </foreignObject>
+    <foreignObject x="190" y="315" width="40" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#27AE60;">$a\!-\!\delta$</div>
+    </foreignObject>
+    <foreignObject x="295" y="315" width="40" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#27AE60;">$a\!+\!\delta$</div>
+    </foreignObject>
+    <!-- Brace labels -->
+    <foreignObject x="420" y="130" width="80" height="30">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E74C3C;">$\varepsilon$-带</div>
+    </foreignObject>
+    <foreignObject x="215" y="35" width="80" height="30">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#27AE60;">$\delta$-邻域</div>
+    </foreignObject>
+    <!-- Curve label -->
+    <foreignObject x="440" y="30" width="70" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#4A90D9;">$y = f(x)$</div>
+    </foreignObject>
+  </svg>
+</div>
+<p class="svg-caption">图 1.7.1 — $\varepsilon$-$\delta$ 定义的几何图解：蓝色带是 $\varepsilon$-带，橙色带是 $\delta$-邻域。当 $x$ 落在 $\delta$-邻域内时，$f(x)$ 落在 $\varepsilon$-带内。</p>
+
+<div class="math-block example">
+  <div class="block-title">例 1.7.3</div>
+  <p>用 $\varepsilon$-$\delta$ 定义证明 $\lim_{x \to 2} (3x - 1) = 5$。</p>
+  <p><strong>证明：</strong>$|f(x) - L| = |3x - 1 - 5| = |3x - 6| = 3|x - 2|$。</p>
+  <p>对任意 $\varepsilon > 0$，取 $\delta = \varepsilon/3$。当 $0 < |x - 2| < \delta$ 时，</p>
+  <p>$$|3x - 1 - 5| = 3|x - 2| < 3\delta = \varepsilon$$</p>
+  <p>所以 $\lim_{x \to 2}(3x-1) = 5$。$\square$</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 1.7.2</div>
+  <p>用 $\varepsilon$-$\delta$ 定义证明 $\lim_{x \to 1} x^2 = 1$。</p>
+  <p><em>提示：$|x^2 - 1| = |x-1||x+1|$，先限制 $|x-1| < 1$ 以控制 $|x+1|$。</em></p>
+</div>
+
+<!-- ============================================================ -->
+<h2>1.7.3 极限运算法则</h2>
+
+<p>有了极限的严格定义，我们可以证明极限运算满足一系列代数法则，使得我们不必每次都回到 $\varepsilon$-$\delta$ 定义去验证。</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 1.7.1（极限四则运算）</div>
+  <p>设 $\lim_{x \to a} f(x) = L_1$，$\lim_{x \to a} g(x) = L_2$，则：</p>
+  <ol>
+    <li>$\lim_{x \to a}[f(x) \pm g(x)] = L_1 \pm L_2$</li>
+    <li>$\lim_{x \to a}[f(x) \cdot g(x)] = L_1 \cdot L_2$</li>
+    <li>$\lim_{x \to a}\frac{f(x)}{g(x)} = \frac{L_1}{L_2}$，前提是 $L_2 \ne 0$</li>
+    <li>$\lim_{x \to a}[c \cdot f(x)] = c \cdot L_1$，其中 $c$ 为常数</li>
+  </ol>
+</div>
+
+<details><summary>展开证明（加法法则）</summary><div>
+  <p>对任意 $\varepsilon > 0$，由于 $\lim f(x) = L_1$，存在 $\delta_1 > 0$ 使得 $0 < |x-a| < \delta_1$ 时 $|f(x) - L_1| < \varepsilon/2$。</p>
+  <p>由于 $\lim g(x) = L_2$，存在 $\delta_2 > 0$ 使得 $0 < |x-a| < \delta_2$ 时 $|g(x) - L_2| < \varepsilon/2$。</p>
+  <p>取 $\delta = \min(\delta_1, \delta_2)$。当 $0 < |x-a| < \delta$ 时，</p>
+  <p>$$|(f(x) + g(x)) - (L_1 + L_2)| \le |f(x) - L_1| + |g(x) - L_2| < \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon$$</p>
+  <p>$\square$</p>
+</div></details>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 1.7.2（夹逼定理 / 三明治定理）</div>
+  <p>若在 $a$ 的某去心邻域内 $g(x) \le f(x) \le h(x)$，且 $\lim_{x\to a} g(x) = \lim_{x\to a} h(x) = L$，则 $\lim_{x\to a} f(x) = L$。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 1.7.4</div>
+  <p>利用夹逼定理求 $\lim_{x \to 0} x^2 \sin\frac{1}{x}$。</p>
+  <p>由于 $|\sin(1/x)| \le 1$，有 $-x^2 \le x^2 \sin\frac{1}{x} \le x^2$。</p>
+  <p>因为 $\lim_{x\to 0} (-x^2) = \lim_{x\to 0} x^2 = 0$，由夹逼定理得 $\lim_{x\to 0} x^2 \sin\frac{1}{x} = 0$。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>1.7.4 连续函数的定义</h2>
+
+<p>有了极限概念，连续性的定义变得自然：函数在某一点连续，意味着函数在该点的极限等于函数在该点的值——"极限值等于函数值"。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 1.7.3（连续函数）</div>
+  <p>设函数 $f$ 在点 $a$ 的某邻域内有定义。若 $\lim_{x \to a} f(x) = f(a)$，则称 $f$ 在点 $a$ <strong>连续</strong>（continuous）。</p>
+  <p>等价地，$f$ 在 $a$ 连续当且仅当：$\forall \varepsilon > 0,\ \exists \delta > 0$ 使得 $|x - a| < \delta \Rightarrow |f(x) - f(a)| < \varepsilon$。</p>
+  <p>若 $f$ 在定义域内每个点都连续，则称 $f$ 为<strong>连续函数</strong>。</p>
+</div>
+
+<p><strong>不连续的三种类型：</strong></p>
+<ul>
+  <li><strong>可去间断点（Removable discontinuity）</strong>：极限存在但不等于函数值（或函数未定义）。</li>
+  <li><strong>跳跃间断点（Jump discontinuity）</strong>：左极限和右极限都存在但不相等。</li>
+  <li><strong>本性间断点（Essential discontinuity）</strong>：至少一个单侧极限不存在。</li>
+</ul>
+
+<div class="svg-container">
+  <svg width="700" height="280" viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg">
+    <!-- Panel 1: Continuous -->
+    <rect x="10" y="10" width="210" height="260" rx="8" fill="#E8FEF0" stroke="#B0D8C0" stroke-width="1"/>
+    <text x="115" y="35" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="600">连续</text>
+    <line x1="40" y1="230" x2="200" y2="230" stroke="#2C3E50" stroke-width="1"/>
+    <line x1="40" y1="50" x2="40" y2="230" stroke="#2C3E50" stroke-width="1"/>
+    <path d="M 50,200 Q 90,180 120,120 Q 150,60 190,80" stroke="#4A90D9" stroke-width="2.5" fill="none"/>
+    <circle cx="120" cy="120" r="4" fill="#4A90D9"/>
+
+    <!-- Panel 2: Removable -->
+    <rect x="245" y="10" width="210" height="260" rx="8" fill="#FEF3E8" stroke="#D8C8A0" stroke-width="1"/>
+    <text x="350" y="35" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="600">可去间断</text>
+    <line x1="275" y1="230" x2="435" y2="230" stroke="#2C3E50" stroke-width="1"/>
+    <line x1="275" y1="50" x2="275" y2="230" stroke="#2C3E50" stroke-width="1"/>
+    <path d="M 285,200 Q 325,180 355,120" stroke="#4A90D9" stroke-width="2.5" fill="none"/>
+    <path d="M 355,120 Q 385,60 425,80" stroke="#4A90D9" stroke-width="2.5" fill="none"/>
+    <circle cx="355" cy="120" r="5" fill="white" stroke="#E74C3C" stroke-width="2"/>
+    <circle cx="355" cy="170" r="4" fill="#E74C3C"/>
+
+    <!-- Panel 3: Jump -->
+    <rect x="480" y="10" width="210" height="260" rx="8" fill="#E8F0FE" stroke="#C8D8F0" stroke-width="1"/>
+    <text x="585" y="35" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="600">跳跃间断</text>
+    <line x1="510" y1="230" x2="670" y2="230" stroke="#2C3E50" stroke-width="1"/>
+    <line x1="510" y1="50" x2="510" y2="230" stroke="#2C3E50" stroke-width="1"/>
+    <path d="M 520,190 Q 555,170 590,140" stroke="#4A90D9" stroke-width="2.5" fill="none"/>
+    <path d="M 590,90 Q 625,70 660,80" stroke="#4A90D9" stroke-width="2.5" fill="none"/>
+    <circle cx="590" cy="140" r="4" fill="#4A90D9"/>
+    <circle cx="590" cy="90" r="5" fill="white" stroke="#4A90D9" stroke-width="2"/>
+  </svg>
+</div>
+<p class="svg-caption">图 1.7.2 — 连续 vs 不连续对比：左为连续函数（无断裂），中为可去间断（空心圆处极限存在但函数值不同），右为跳跃间断（左右极限不等）。</p>
+
+<div class="math-block example">
+  <div class="block-title">例 1.7.5</div>
+  <p>讨论函数 $f(x) = \begin{cases} x^2 & x \ne 1 \\ 3 & x = 1 \end{cases}$ 在 $x = 1$ 处的连续性。</p>
+  <p>$\lim_{x \to 1} f(x) = \lim_{x \to 1} x^2 = 1 \ne 3 = f(1)$，所以 $f$ 在 $x = 1$ 处不连续，且为可去间断点。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>1.7.5 连续函数的性质</h2>
+
+<p>连续函数在闭区间上具有极其优美的性质。以下两个定理是分析学中最基本、最常用的结论。</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 1.7.3（介值定理 / Intermediate Value Theorem）</div>
+  <p>设 $f$ 在闭区间 $[a, b]$ 上连续，且 $f(a) \ne f(b)$。则对 $f(a)$ 与 $f(b)$ 之间的任意值 $c$，存在 $\xi \in (a, b)$ 使得 $f(\xi) = c$。</p>
+  <p>特别地，若 $f(a) \cdot f(b) < 0$（即 $f(a)$ 和 $f(b)$ 异号），则存在 $\xi \in (a, b)$ 使得 $f(\xi) = 0$（<strong>零值定理</strong>）。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="480" height="340" viewBox="0 0 480 340" xmlns="http://www.w3.org/2000/svg">
+    <!-- Axes -->
+    <line x1="50" y1="290" x2="450" y2="290" stroke="#2C3E50" stroke-width="1.5"/>
+    <line x1="50" y1="20" x2="50" y2="290" stroke="#2C3E50" stroke-width="1.5"/>
+    <!-- c-line -->
+    <line x1="50" y1="150" x2="450" y2="150" stroke="#E74C3C" stroke-width="1" stroke-dasharray="6,4"/>
+    <!-- Curve -->
+    <path d="M 100,250 Q 160,200 200,100 Q 240,40 280,120 Q 320,200 360,80 Q 400,30 430,60"
+          stroke="#4A90D9" stroke-width="2.5" fill="none"/>
+    <!-- Vertical dashed at a, b -->
+    <line x1="100" y1="250" x2="100" y2="290" stroke="#95A5A6" stroke-width="1" stroke-dasharray="3,3"/>
+    <line x1="430" y1="60" x2="430" y2="290" stroke="#95A5A6" stroke-width="1" stroke-dasharray="3,3"/>
+    <!-- Intersection points with c-line -->
+    <circle cx="175" cy="150" r="5" fill="#E74C3C"/>
+    <circle cx="252" cy="150" r="5" fill="#E74C3C"/>
+    <circle cx="340" cy="150" r="5" fill="#E74C3C"/>
+    <!-- Vertical dashed from intersections -->
+    <line x1="175" y1="150" x2="175" y2="290" stroke="#E74C3C" stroke-width="0.8" stroke-dasharray="3,3"/>
+    <line x1="252" y1="150" x2="252" y2="290" stroke="#E74C3C" stroke-width="0.8" stroke-dasharray="3,3"/>
+    <line x1="340" y1="150" x2="340" y2="290" stroke="#E74C3C" stroke-width="0.8" stroke-dasharray="3,3"/>
+    <!-- Labels -->
+    <foreignObject x="90" y="293" width="30" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#2C3E50;">$a$</div>
+    </foreignObject>
+    <foreignObject x="420" y="293" width="30" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#2C3E50;">$b$</div>
+    </foreignObject>
+    <foreignObject x="20" y="140" width="30" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#E74C3C;">$c$</div>
+    </foreignObject>
+    <foreignObject x="15" y="240" width="40" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#2C3E50;">$f(a)$</div>
+    </foreignObject>
+    <foreignObject x="435" y="48" width="40" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#2C3E50;">$f(b)$</div>
+    </foreignObject>
+    <foreignObject x="160" y="293" width="30" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E74C3C;">$\xi_1$</div>
+    </foreignObject>
+    <foreignObject x="240" y="293" width="30" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E74C3C;">$\xi_2$</div>
+    </foreignObject>
+    <foreignObject x="328" y="293" width="30" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E74C3C;">$\xi_3$</div>
+    </foreignObject>
+  </svg>
+</div>
+<p class="svg-caption">图 1.7.3 — 介值定理图示：水平红线 $y = c$ 位于 $f(a)$ 与 $f(b)$ 之间，与连续曲线至少交于一点 $\xi$（此例中交于三点）。</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 1.7.4（最值定理 / Extreme Value Theorem）</div>
+  <p>设 $f$ 在闭区间 $[a, b]$ 上连续，则 $f$ 在 $[a, b]$ 上有最大值和最小值。即存在 $x_1, x_2 \in [a, b]$ 使得对所有 $x \in [a, b]$，$f(x_1) \le f(x) \le f(x_2)$。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 1.7.6</div>
+  <p>证明方程 $x^3 - x - 1 = 0$ 在 $(1, 2)$ 内至少有一个根。</p>
+  <p><strong>证明：</strong>令 $f(x) = x^3 - x - 1$。$f$ 是多项式函数，在 $[1, 2]$ 上连续。$f(1) = 1 - 1 - 1 = -1 < 0$，$f(2) = 8 - 2 - 1 = 5 > 0$。</p>
+  <p>由零值定理，存在 $\xi \in (1, 2)$ 使得 $f(\xi) = 0$。$\square$</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 1.7.3</div>
+  <p>设 $f$ 在 $[0, 1]$ 上连续，且 $f(0) = 0$，$f(1) = 1$。证明存在 $c \in (0, 1)$ 使得 $f(c) = c$（即 $f$ 有不动点）。</p>
+  <p><em>提示：考虑辅助函数 $g(x) = f(x) - x$。</em></p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 1.7.4</div>
+  <p>判断以下函数在 $x = 0$ 处是否连续，若不连续指出间断类型：</p>
+  <ol>
+    <li>$f(x) = \begin{cases} \sin(1/x) & x \ne 0 \\ 0 & x = 0 \end{cases}$</li>
+    <li>$f(x) = \begin{cases} x\sin(1/x) & x \ne 0 \\ 0 & x = 0 \end{cases}$</li>
+  </ol>
+</div>
+
+<!-- ============================================================ -->
+<h2>1.7.6 与后续学习的联系</h2>
+
+<div class="side-note ag-link">
+  在代数几何中，我们研究的是 Zariski 拓扑（Zariski topology）下的连续性。Zariski 拓扑比通常的欧几里得拓扑粗得多——闭集由多项式方程的零点集（代数簇）定义。一个关键的事实是：多项式映射在 Zariski 拓扑下总是连续的。这一连续性概念源于此处学习的分析学连续性，但又有着根本的不同。理解两种拓扑下连续性的差异，是进入代数几何的重要一步。
+</div>
+
+<div class="side-note dl-link">
+  在深度学习中，激活函数（Activation function）的连续性直接影响神经网络的优化性质。例如，ReLU 函数 $\text{ReLU}(x) = \max(0, x)$ 在 $x = 0$ 处连续但不可微，而 Sigmoid 函数 $\sigma(x) = \frac{1}{1+e^{-x}}$ 处处连续且光滑。优化算法（如梯度下降）要求损失函数关于参数连续（甚至可微），这正是本章概念在实际中的应用。
+</div>
+
+<div class="chapter-nav">
+  <a href="05_inner_product.html">← 上一章：内积空间</a>
+  <a href="07_derivatives.html">下一章：微分学 →</a>
+</div>
+
+</div>
+</body>
+</html>

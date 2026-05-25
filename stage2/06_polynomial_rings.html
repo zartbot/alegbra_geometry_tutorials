@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2.7 多项式环 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <div class="breadcrumb">
+    <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段2</a><span>›</span>2.7 多项式环
+  </div>
+
+  <h1>2.7 多项式环 — 代数几何的计算引擎</h1>
+
+  <div class="prerequisites">
+    <strong>前置知识：</strong><a href="05_ideals.html">2.6 理想与商环</a> — 理想、素理想、极大理想、商环、同态基本定理
+  </div>
+
+  <div class="toc"><h4>本章目录</h4><ol>
+    <li><a href="#polynomial-ring">一元多项式环 $k[x]$</a></li>
+    <li><a href="#division-algorithm">多项式除法与整除</a></li>
+    <li><a href="#ed-pid-ufd">ED、PID、UFD 三级结构</a></li>
+    <li><a href="#multivariate">多元多项式环</a></li>
+    <li><a href="#irreducibility">不可约多项式</a></li>
+    <li><a href="#geometry-connection">多项式 $\leftrightarrow$ 几何：核心对应</a></li>
+    <li><a href="#exercises">练习</a></li>
+  </ol></div>
+
+  <main>
+
+  <p style="background: #E8FEF0; border-left: 4px solid #27AE60; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
+    <strong>多项式环是代数几何的计算基础。</strong>代数几何研究的"几何对象"——代数簇——正是由多项式方程定义的。多项式环的理想结构直接编码了几何信息。本章是抽象代数与代数几何真正"握手"的地方。
+  </p>
+
+  <!-- ========== 1. 一元多项式环 ========== -->
+  <h2 id="polynomial-ring">一元多项式环 $k[x]$</h2>
+
+  <p>设 $k$ 是一个域（例如 $\mathbb{Q}$, $\mathbb{R}$, $\mathbb{C}$, $\mathbb{F}_p$）。<strong>一元多项式环</strong> $k[x]$ 是所有以 $k$ 中元素为系数的多项式的集合：</p>
+  $$k[x] = \left\{ a_n x^n + a_{n-1} x^{n-1} + \cdots + a_1 x + a_0 \;:\; a_i \in k,\, n \geq 0 \right\}$$
+
+  <div class="math-block definition">
+    <div class="block-title">定义 2.7.1（多项式的次数）</div>
+    <p>非零多项式 $f(x) = a_n x^n + \cdots + a_0$（$a_n \neq 0$）的<strong>次数</strong>（Degree）为 $\deg f = n$。</p>
+    <p><strong>首项系数</strong>（Leading Coefficient）为 $a_n$。若 $a_n = 1$，称 $f$ 为<strong>首一多项式</strong>（Monic Polynomial）。</p>
+    <p>约定：零多项式的次数为 $-\infty$。</p>
+    <p><strong>关键性质：</strong>$\deg(fg) = \deg f + \deg g$（当 $k$ 是整环时）。这说明 $k[x]$ 也是整环。</p>
+  </div>
+
+  <!-- ========== 2. 多项式除法 ========== -->
+  <h2 id="division-algorithm">多项式除法与整除</h2>
+
+  <div class="math-block theorem">
+    <div class="block-title">定理 2.7.1（多项式除法算法）</div>
+    <p>设 $k$ 是域，$f, g \in k[x]$，$g \neq 0$。则存在唯一的 $q, r \in k[x]$ 使得：</p>
+    $$f = qg + r, \quad \deg r < \deg g$$
+    <p>$q$ 称为<strong>商</strong>（Quotient），$r$ 称为<strong>余数</strong>（Remainder）。</p>
+  </div>
+
+  <p><strong>关键意义：</strong>这个除法算法使 $k[x]$ 成为<strong>欧几里得整环</strong>——类比整数的带余除法。这是 $k[x]$ 拥有许多好性质的根源。</p>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 2.7.2（欧几里得整环、主理想整环、唯一分解整环）</div>
+    <p><strong>欧几里得整环</strong>（Euclidean Domain, ED）：整环 $R$ 上存在范数函数 $N: R \setminus \{0\} \to \mathbb{Z}_{\geq 0}$，使得带余除法成立。</p>
+    <p><strong>主理想整环</strong>（Principal Ideal Domain, PID）：整环 $R$ 中每个理想都是主理想（由单个元素生成）。</p>
+    <p><strong>唯一分解整环</strong>（Unique Factorization Domain, UFD）：整环 $R$ 中每个非零非单位元素都可以唯一分解为不可约元素的乘积（在相伴的意义下唯一）。</p>
+  </div>
+
+  <div class="math-block theorem">
+    <div class="block-title">定理 2.7.2（三级包含关系）</div>
+    <p>$$\text{域} \subsetneq \text{ED} \subsetneq \text{PID} \subsetneq \text{UFD} \subsetneq \text{整环}$$</p>
+    <p>每个包含都是严格的。</p>
+  </div>
+
+  <!-- SVG 1: ED ⊂ PID ⊂ UFD 层级图 -->
+  <div class="svg-container">
+    <svg viewBox="0 0 600 340" xmlns="http://www.w3.org/2000/svg" style="max-width:600px;">
+      <rect x="0" y="0" width="600" height="340" fill="#FFFFFF" rx="8"/>
+      <text x="300" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#2C3E50">整环的精细分类</text>
+
+      <!-- 最外层：整环 -->
+      <rect x="20" y="40" width="560" height="280" rx="20" fill="#FFF9E8" stroke="#F39C12" stroke-width="2"/>
+      <text x="555" y="65" text-anchor="end" font-size="13" font-weight="600" fill="#F39C12">整环</text>
+
+      <!-- UFD -->
+      <rect x="50" y="65" width="490" height="235" rx="16" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
+      <text x="520" y="88" text-anchor="end" font-size="13" font-weight="600" fill="#E67E22">UFD</text>
+
+      <!-- PID -->
+      <rect x="80" y="95" width="400" height="185" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
+      <text x="460" y="115" text-anchor="end" font-size="13" font-weight="600" fill="#27AE60">PID</text>
+
+      <!-- ED -->
+      <rect x="110" y="120" width="300" height="140" rx="12" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+      <text x="395" y="142" text-anchor="end" font-size="13" font-weight="600" fill="#4A90D9">ED</text>
+
+      <!-- 域 -->
+      <rect x="140" y="150" width="120" height="45" rx="10" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2.5"/>
+      <foreignObject x="142" y="155" width="116" height="35">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; font-weight:700; color:#8E44AD;">域<br/><span style="font-size:11px;">$\mathbb{Q}, \mathbb{R}, \mathbb{C}, \mathbb{F}_p$</span></div>
+      </foreignObject>
+
+      <!-- ED 中的例子 -->
+      <foreignObject x="280" y="150" width="120" height="40">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; color:#4A90D9; line-height:1.4;">
+          $\mathbb{Z}$（范数 $|n|$）<br/>
+          $k[x]$（范数 $\deg f$）
+        </div>
+      </foreignObject>
+
+      <!-- ED 例 2 -->
+      <foreignObject x="140" y="210" width="260" height="40">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; color:#4A90D9; line-height:1.4;">
+          $\mathbb{Z}[i]$（高斯整数，范数 $a^2+b^2$）
+        </div>
+      </foreignObject>
+
+      <!-- PID 但非 ED 的例子 -->
+      <foreignObject x="100" y="255" width="360" height="20">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; color:#27AE60;">
+          PID 但非 ED：$\mathbb{Z}\left[\frac{1+\sqrt{-19}}{2}\right]$
+        </div>
+      </foreignObject>
+
+      <!-- UFD 但非 PID 的例子 -->
+      <foreignObject x="380" y="175" width="140" height="60">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; color:#E67E22; line-height:1.5;">
+          UFD 但非 PID：<br/>
+          $\mathbb{Z}[x]$<br/>
+          $k[x, y]$
+        </div>
+      </foreignObject>
+
+      <!-- 整环但非 UFD 的例子 -->
+      <foreignObject x="420" y="295" width="150" height="20">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; color:#F39C12;">
+          非 UFD：$\mathbb{Z}[\sqrt{-5}]$
+        </div>
+      </foreignObject>
+    </svg>
+    <p class="svg-caption">图1: ED $\subset$ PID $\subset$ UFD $\subset$ 整环——每层都有严格的例子区分</p>
+  </div>
+
+  <div class="math-block theorem">
+    <div class="block-title">定理 2.7.3（$k[x]$ 是主理想整环）</div>
+    <p>若 $k$ 是域，则 $k[x]$ 是主理想整环。即 $k[x]$ 的每个理想都由一个多项式生成：</p>
+    $$I \text{ 是 } k[x] \text{ 的理想} \implies I = (f) \text{ 对某个 } f \in k[x]$$
+    <details><summary>展开证明</summary><div>
+      <p>设 $I$ 是 $k[x]$ 的非零理想。取 $I$ 中次数最小的非零多项式 $f$（取首一的）。</p>
+      <p>显然 $(f) \subseteq I$。反过来，对任意 $g \in I$，由除法算法 $g = qf + r$，$\deg r < \deg f$。因为 $r = g - qf \in I$，且 $f$ 是 $I$ 中次数最小的，所以 $r = 0$。即 $g = qf \in (f)$。$\square$</p>
+    </div></details>
+  </div>
+
+  <div class="math-block example">
+    <div class="block-title">例 2.7.1（$k[x]$ 的理想分类）</div>
+    <p>$k[x]$ 中的理想完全由首一多项式参数化：</p>
+    <ul>
+      <li>$(0)$：零理想（$f = 0$）</li>
+      <li>$(1) = k[x]$：全环（$f = 1$，单位元生成一切）</li>
+      <li>$(x - a)$：所有在 $a$ 处为零的多项式。这是极大理想！因为 $k[x]/(x-a) \cong k$（域）</li>
+      <li>$(x^2 + 1) \subset \mathbb{R}[x]$：极大理想，$\mathbb{R}[x]/(x^2+1) \cong \mathbb{C}$</li>
+    </ul>
+    <p><strong>重要：</strong>在 PID 中，非零素理想 = 极大理想（由不可约元素生成）。</p>
+  </div>
+
+  <!-- ========== 4. 多元多项式环 ========== -->
+  <h2 id="multivariate">多元多项式环</h2>
+
+  <p>代数几何不只是关于曲线（一个变量的方程），而是关于高维空间中的几何对象。这就需要多元多项式。</p>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 2.7.3（多元多项式环）</div>
+    <p><strong>$n$ 元多项式环</strong> $k[x_1, \ldots, x_n]$ 是所有 $n$ 个变量的多项式的集合。一个多项式是<strong>单项式</strong>（Monomial）$x_1^{a_1} \cdots x_n^{a_n}$（$a_i \geq 0$）的有限 $k$-线性组合：</p>
+    $$f = \sum_{\alpha} c_\alpha \, x^\alpha, \quad x^\alpha = x_1^{\alpha_1} \cdots x_n^{\alpha_n}, \quad c_\alpha \in k$$
+    <p>单项式 $x^\alpha$ 的<strong>全次数</strong>（Total Degree）为 $|\alpha| = \alpha_1 + \cdots + \alpha_n$。</p>
+  </div>
+
+  <div class="math-block theorem">
+    <div class="block-title">定理 2.7.4（Hilbert 基定理）</div>
+    <p>若 $R$ 是诺特环（Noetherian Ring，即每个理想都有限生成），则 $R[x]$ 也是诺特环。</p>
+    <p><strong>推论：</strong>$k[x_1, \ldots, x_n]$ 是诺特环——它的每个理想都由有限多个多项式生成。</p>
+    <p>这是代数几何的基石之一：每个代数集都可以由<strong>有限个</strong>方程定义。</p>
+  </div>
+
+  <p><strong>重要区别：</strong>$k[x]$ 是 PID，但 $k[x, y]$（$n \geq 2$）<strong>不是</strong> PID！</p>
+
+  <div class="math-block example">
+    <div class="block-title">例 2.7.2</div>
+    <p>在 $k[x, y]$ 中，理想 $(x, y) = \{f \in k[x,y] : f(0,0) = 0\}$ 不是主理想。</p>
+    <p><strong>证明：</strong>若 $(x, y) = (g)$，则 $x = hg$ 和 $y = h'g$ 对某些 $h, h'$。比较次数，$\deg g \leq 1$。若 $\deg g = 1$，则 $g = ax + by + c$，但 $x$ 和 $y$ 不可能同时被 $ax + by + c$ 整除。若 $\deg g = 0$，则 $g$ 是常数，$(g) = k[x,y] \neq (x,y)$。矛盾。</p>
+    <p>但 $k[x, y]$ 仍然是 UFD（这是一个非平凡的定理）。</p>
+  </div>
+
+  <h3>单项式序</h3>
+
+  <p>在一元多项式中，单项式有自然的排序（按次数）。但在多元情况下，需要选择一种<strong>单项式序</strong>（Monomial Ordering）。</p>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 2.7.4（常用单项式序）</div>
+    <p>设 $\alpha, \beta \in \mathbb{Z}_{\geq 0}^n$ 是两个多指标。</p>
+    <p><strong>字典序</strong>（Lexicographic Order, lex）：$x^\alpha >_{\mathrm{lex}} x^\beta$ 当 $\alpha - \beta$ 的第一个非零分量为正。例如在 $k[x, y, z]$ 中：</p>
+    $$x^3 > x^2 y > x^2 z > xy^2 > \cdots > y^3 > \cdots > z^3$$
+    <p><strong>分次字典序</strong>（Graded Lex, grlex）：先比较全次数 $|\alpha|$ vs $|\beta|$，全次数相同时用字典序。</p>
+    <p><strong>分次反字典序</strong>（Graded Reverse Lex, grevlex）：先比较全次数，全次数相同时用<strong>反</strong>字典序（计算效率最好，Groebner 基计算中常用）。</p>
+  </div>
+
+  <!-- ========== 5. 不可约多项式 ========== -->
+  <h2 id="irreducibility">不可约多项式</h2>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 2.7.5（不可约多项式）</div>
+    <p>$k[x]$ 中次数 $\geq 1$ 的多项式 $f$ 称为<strong>不可约的</strong>（Irreducible），若 $f$ 不能写成两个次数更低的非常数多项式之积。即：</p>
+    $$f = gh \implies g \in k^* \text{ 或 } h \in k^*$$
+    <p>（$k^* = k \setminus \{0\}$ 是 $k$ 中的可逆元/单位元。）</p>
+  </div>
+
+  <p><strong>注意：</strong>不可约性依赖于基域 $k$！例如 $x^2 + 1$：</p>
+  <ul>
+    <li>在 $\mathbb{R}[x]$ 中<strong>不可约</strong>（没有实数根）</li>
+    <li>在 $\mathbb{C}[x]$ 中<strong>可约</strong>：$x^2 + 1 = (x + i)(x - i)$</li>
+    <li>在 $\mathbb{F}_2[x]$ 中<strong>可约</strong>：$x^2 + 1 = (x + 1)^2$</li>
+  </ul>
+
+  <div class="math-block theorem">
+    <div class="block-title">定理 2.7.5（Eisenstein 判别法）</div>
+    <p>设 $f(x) = a_n x^n + \cdots + a_1 x + a_0 \in \mathbb{Z}[x]$。若存在素数 $p$ 使得：</p>
+    <ol>
+      <li>$p \nmid a_n$（$p$ 不整除首项系数）</li>
+      <li>$p \mid a_i$ 对所有 $0 \leq i < n$</li>
+      <li>$p^2 \nmid a_0$</li>
+    </ol>
+    <p>则 $f$ 在 $\mathbb{Q}[x]$ 中不可约。</p>
+  </div>
+
+  <div class="math-block example">
+    <div class="block-title">例 2.7.3</div>
+    <p>$f(x) = x^4 + 10x^3 + 15x^2 + 20x + 5$。取 $p = 5$：</p>
+    <ul>
+      <li>$5 \nmid 1$（首项系数）✓</li>
+      <li>$5 \mid 10, 5 \mid 15, 5 \mid 20, 5 \mid 5$ ✓</li>
+      <li>$25 \nmid 5$ ✓</li>
+    </ul>
+    <p>由 Eisenstein 判别法，$f$ 在 $\mathbb{Q}[x]$ 中不可约。</p>
+  </div>
+
+  <div class="math-block theorem">
+    <div class="block-title">定理 2.7.6（$k[x]$ 中不可约多项式与理想的关系）</div>
+    <p>在 $k[x]$（$k$ 为域）中：</p>
+    <ol>
+      <li>$f$ 不可约 $\iff$ $(f)$ 是素理想 $\iff$ $(f)$ 是极大理想</li>
+      <li>$k[x]/(f)$ 是域 $\iff$ $f$ 不可约</li>
+    </ol>
+    <p>（在 PID 中，非零素理想自动极大。）</p>
+  </div>
+
+  <!-- ========== 6. 多项式 ↔ 几何 ========== -->
+  <h2 id="geometry-connection">多项式 $\leftrightarrow$ 几何：核心对应</h2>
+
+  <p>现在我们到达了本教程最激动人心的部分：多项式方程如何定义几何对象。</p>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 2.7.6（代数集 / 仿射代数簇）</div>
+    <p>设 $k$ 是域，$S \subseteq k[x_1, \ldots, x_n]$ 是一组多项式。$S$ 定义的<strong>代数集</strong>（Algebraic Set）为：</p>
+    $$V(S) = \{(a_1, \ldots, a_n) \in k^n : f(a_1, \ldots, a_n) = 0, \, \forall f \in S\}$$
+    <p>即所有使 $S$ 中每个多项式同时为零的点的集合。</p>
+    <p>若 $I = (S)$ 是 $S$ 生成的理想，则 $V(S) = V(I)$。由 Hilbert 基定理，每个代数集可以由有限多个方程定义。</p>
+  </div>
+
+  <div class="math-block example">
+    <div class="block-title">例 2.7.4（平面曲线）</div>
+    <p>在 $k^2$（$k = \mathbb{R}$ 或 $\mathbb{C}$）中：</p>
+    <ul>
+      <li>$V(y - x^2) = \{(a, a^2) : a \in k\}$ — 抛物线</li>
+      <li>$V(x^2 + y^2 - 1)$ — 圆（$k = \mathbb{R}$ 时）</li>
+      <li>$V(y^2 - x^3 + x) = \{(a, b) : b^2 = a^3 - a\}$ — 椭圆曲线</li>
+      <li>$V(xy) = \{(a, 0)\} \cup \{(0, b)\}$ — 两条坐标轴的并</li>
+    </ul>
+  </div>
+
+  <!-- SVG 2: 椭圆曲线 y² = x³ - x 与对应理想 -->
+  <div class="svg-container">
+    <svg viewBox="0 0 600 340" xmlns="http://www.w3.org/2000/svg" style="max-width:600px;">
+      <defs>
+        <marker id="arrPC1" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto">
+          <polygon points="0 0, 6 2.5, 0 5" fill="#95A5A6"/>
+        </marker>
+      </defs>
+      <rect x="0" y="0" width="600" height="340" fill="#FFFFFF" rx="8"/>
+
+      <!-- 左半：几何 -->
+      <rect x="10" y="10" width="280" height="320" rx="8" fill="#F8F9FA" stroke="#E8ECF1" stroke-width="1"/>
+      <text x="150" y="35" text-anchor="middle" font-size="14" font-weight="700" fill="#2C3E50">几何：$V(y^2 - x^3 + x)$</text>
+
+      <!-- 坐标轴 -->
+      <g transform="translate(150, 185)">
+        <line x1="-120" y1="0" x2="120" y2="0" stroke="#E8ECF1" stroke-width="1" marker-end="url(#arrPC1)"/>
+        <line x1="0" y1="130" x2="0" y2="-140" stroke="#E8ECF1" stroke-width="1" marker-end="url(#arrPC1)"/>
+        <text x="125" y="15" font-size="11" fill="#95A5A6">$x$</text>
+        <text x="8" y="-132" font-size="11" fill="#95A5A6">$y$</text>
+
+        <!-- 椭圆曲线 y² = x³ - x = x(x-1)(x+1) -->
+        <!-- 曲线在 x ∈ [-1,0] 和 x ∈ [1, ∞) 有实数解 -->
+        <!-- 左椭圆部分 x ∈ [-1, 0] -->
+        <path d="M -100,0 Q -85,-55 -50,-62 Q -25,-50 0,0 Q -25,50 -50,62 Q -85,55 -100,0 Z" fill="none" stroke="#4A90D9" stroke-width="2.5"/>
+
+        <!-- 右分支 x ∈ [1, ∞) -->
+        <path d="M 100,0 Q 105,-25 112,-68 Q 118,-100 125,-125" fill="none" stroke="#4A90D9" stroke-width="2.5"/>
+        <path d="M 100,0 Q 105,25 112,68 Q 118,100 125,125" fill="none" stroke="#4A90D9" stroke-width="2.5"/>
+
+        <!-- 标记关键点 -->
+        <circle cx="-100" cy="0" r="4" fill="#E74C3C"/>
+        <circle cx="0" cy="0" r="4" fill="#E74C3C"/>
+        <circle cx="100" cy="0" r="4" fill="#E74C3C"/>
+        <text x="-105" y="18" font-size="10" fill="#E74C3C">$-1$</text>
+        <text x="5" y="18" font-size="10" fill="#E74C3C">$0$</text>
+        <text x="95" y="18" font-size="10" fill="#E74C3C">$1$</text>
+      </g>
+
+      <!-- 右半：代数 -->
+      <rect x="310" y="10" width="280" height="320" rx="8" fill="#F8F9FA" stroke="#E8ECF1" stroke-width="1"/>
+      <text x="450" y="35" text-anchor="middle" font-size="14" font-weight="700" fill="#2C3E50">代数：理想与环</text>
+
+      <foreignObject x="320" y="50" width="260" height="270">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; color:#2C3E50; line-height:1.8;">
+          <div style="background:#E8F0FE; padding:8px; border-radius:6px; margin-bottom:8px;">
+            <strong>多项式：</strong><br/>
+            $f = y^2 - x^3 + x$
+          </div>
+          <div style="background:#FEF3E8; padding:8px; border-radius:6px; margin-bottom:8px;">
+            <strong>理想：</strong><br/>
+            $I = (y^2 - x^3 + x) \subset k[x,y]$<br/>
+            $I$ 是<strong>素理想</strong>（$f$ 不可约）
+          </div>
+          <div style="background:#E8FEF0; padding:8px; border-radius:6px; margin-bottom:8px;">
+            <strong>坐标环：</strong><br/>
+            $k[V] = k[x,y]/(y^2-x^3+x)$<br/>
+            这是一个<strong>整环</strong>（因为 $I$ 素）
+          </div>
+          <div style="background:#F0E8FE; padding:8px; border-radius:6px;">
+            <strong>几何 $\leftrightarrow$ 代数：</strong><br/>
+            不可约曲线 $\leftrightarrow$ 素理想<br/>
+            曲线上的点 $\leftrightarrow$ 极大理想<br/>
+            例：点 $(0,0)$ $\leftrightarrow$ $\mathfrak{m} = (x, y)$
+          </div>
+        </div>
+      </foreignObject>
+
+      <!-- 双向箭头 -->
+      <text x="300" y="175" text-anchor="middle" font-size="22" font-weight="700" fill="#E74C3C">$\leftrightarrow$</text>
+    </svg>
+    <p class="svg-caption">图2: 椭圆曲线 $y^2 = x^3 - x$ 的几何与代数对偶——曲线 $\leftrightarrow$ 素理想，坐标环编码几何信息</p>
+  </div>
+
+  <!-- SVG 3: 奇异曲线对比 -->
+  <div class="svg-container">
+    <svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg" style="max-width:600px;">
+      <defs>
+        <marker id="arrSing" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto">
+          <polygon points="0 0, 6 2.5, 0 5" fill="#95A5A6"/>
+        </marker>
+      </defs>
+      <rect x="0" y="0" width="600" height="300" fill="#FFFFFF" rx="8"/>
+
+      <!-- 左：尖点 y² = x³ -->
+      <g transform="translate(10,10)">
+        <rect x="0" y="0" width="280" height="280" rx="8" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
+        <text x="140" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#F39C12">尖点 (Cusp): $y^2 = x^3$</text>
+
+        <g transform="translate(140, 170)">
+          <line x1="-110" y1="0" x2="120" y2="0" stroke="#E8ECF1" stroke-width="1" marker-end="url(#arrSing)"/>
+          <line x1="0" y1="110" x2="0" y2="-120" stroke="#E8ECF1" stroke-width="1" marker-end="url(#arrSing)"/>
+
+          <!-- y² = x³ 曲线 -->
+          <path d="M 0,0 Q 30,-40 60,-72 Q 80,-92 100,-108" fill="none" stroke="#E74C3C" stroke-width="2.5"/>
+          <path d="M 0,0 Q 30,40 60,72 Q 80,92 100,108" fill="none" stroke="#E74C3C" stroke-width="2.5"/>
+
+          <!-- 奇异点标记 -->
+          <circle cx="0" cy="0" r="5" fill="#E74C3C" stroke="#fff" stroke-width="1.5"/>
+          <text x="8" y="-10" font-size="10" fill="#E74C3C" font-weight="600">尖点!</text>
+        </g>
+
+        <foreignObject x="10" y="248" width="260" height="30">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:11px; color:#F39C12;">
+            $I = (y^2 - x^3)$，坐标环 $k[x,y]/(y^2-x^3)$ 不是正规环
+          </div>
+        </foreignObject>
+      </g>
+
+      <!-- 右：结点 y² = x²(x+1) -->
+      <g transform="translate(310,10)">
+        <rect x="0" y="0" width="280" height="280" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+        <text x="140" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#8E44AD">结点 (Node): $y^2 = x^2(x+1)$</text>
+
+        <g transform="translate(140, 170)">
+          <line x1="-110" y1="0" x2="120" y2="0" stroke="#E8ECF1" stroke-width="1" marker-end="url(#arrSing)"/>
+          <line x1="0" y1="110" x2="0" y2="-120" stroke="#E8ECF1" stroke-width="1" marker-end="url(#arrSing)"/>
+
+          <!-- y² = x²(x+1) 曲线 — 在原点自交 -->
+          <!-- 左边小环 -->
+          <path d="M 0,0 Q -30,-20 -55,-22 Q -80,-15 -90,0 Q -80,15 -55,22 Q -30,20 0,0" fill="none" stroke="#8E44AD" stroke-width="2.5"/>
+
+          <!-- 右边分支 -->
+          <path d="M 0,0 Q 40,-50 70,-78 Q 90,-98 110,-115" fill="none" stroke="#8E44AD" stroke-width="2.5"/>
+          <path d="M 0,0 Q 40,50 70,78 Q 90,98 110,115" fill="none" stroke="#8E44AD" stroke-width="2.5"/>
+
+          <!-- 奇异点标记 -->
+          <circle cx="0" cy="0" r="5" fill="#8E44AD" stroke="#fff" stroke-width="1.5"/>
+          <text x="8" y="-10" font-size="10" fill="#8E44AD" font-weight="600">结点!</text>
+        </g>
+
+        <foreignObject x="10" y="248" width="260" height="30">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:11px; color:#8E44AD;">
+            $I = (y^2 - x^3 - x^2)$，原点处曲线自交叉
+          </div>
+        </foreignObject>
+      </g>
+    </svg>
+    <p class="svg-caption">图3: 奇异曲线对比——尖点 $y^2 = x^3$ 和结点 $y^2 = x^2(x+1)$ 都在原点具有奇点，但类型不同</p>
+  </div>
+
+  <!-- SVG 4: 多项式环的理想 ↔ 平面曲线 大型对应图 -->
+  <div class="svg-container">
+    <svg viewBox="0 0 620 500" xmlns="http://www.w3.org/2000/svg" style="max-width:620px;">
+      <defs>
+        <marker id="arrBig" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#E74C3C"/>
+        </marker>
+      </defs>
+      <rect x="0" y="0" width="620" height="500" fill="#FFFFFF" rx="8"/>
+      <text x="310" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#2C3E50">代数几何的核心字典：理想 $\longleftrightarrow$ 几何</text>
+
+      <!-- 左列：代数 -->
+      <text x="155" y="55" text-anchor="middle" font-size="15" font-weight="700" fill="#4A90D9">代数世界</text>
+
+      <!-- 右列：几何 -->
+      <text x="465" y="55" text-anchor="middle" font-size="15" font-weight="700" fill="#E67E22">几何世界</text>
+
+      <!-- 中间双箭头 -->
+      <text x="310" y="55" text-anchor="middle" font-size="16" font-weight="700" fill="#E74C3C">$\longleftrightarrow$</text>
+
+      <!-- 行1: 多项式环 ↔ 仿射空间 -->
+      <rect x="20" y="70" width="260" height="50" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+      <foreignObject x="25" y="78" width="250" height="35">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#4A90D9;">
+          多项式环 $k[x_1, \ldots, x_n]$
+        </div>
+      </foreignObject>
+
+      <text x="310" y="100" text-anchor="middle" font-size="16" fill="#E74C3C">$\longleftrightarrow$</text>
+
+      <rect x="340" y="70" width="260" height="50" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+      <foreignObject x="345" y="78" width="250" height="35">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#E67E22;">
+          仿射空间 $\mathbb{A}^n = k^n$
+        </div>
+      </foreignObject>
+
+      <!-- 行2: 理想 I ↔ 代数集 V(I) -->
+      <rect x="20" y="135" width="260" height="50" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+      <foreignObject x="25" y="140" width="250" height="40">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#4A90D9;">
+          理想 $I \subset k[x_1, \ldots, x_n]$
+        </div>
+      </foreignObject>
+
+      <text x="310" y="165" text-anchor="middle" font-size="16" fill="#E74C3C">$\longleftrightarrow$</text>
+
+      <rect x="340" y="135" width="260" height="50" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+      <foreignObject x="345" y="140" width="250" height="40">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#E67E22;">
+          代数集 $V(I) \subseteq \mathbb{A}^n$
+        </div>
+      </foreignObject>
+
+      <!-- 行3: 素理想 ↔ 不可约子簇 -->
+      <rect x="20" y="200" width="260" height="50" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
+      <foreignObject x="25" y="205" width="250" height="40">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#27AE60; font-weight:600;">
+          素理想 $\mathfrak{p}$
+        </div>
+      </foreignObject>
+
+      <text x="310" y="230" text-anchor="middle" font-size="16" fill="#E74C3C">$\longleftrightarrow$</text>
+
+      <rect x="340" y="200" width="260" height="50" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
+      <foreignObject x="345" y="205" width="250" height="40">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#27AE60; font-weight:600;">
+          不可约子簇
+        </div>
+      </foreignObject>
+
+      <!-- 行4: 极大理想 ↔ 点 -->
+      <rect x="20" y="265" width="260" height="50" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
+      <foreignObject x="25" y="270" width="250" height="40">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#8E44AD; font-weight:600;">
+          极大理想 $\mathfrak{m}_P = (x_1-a_1, \ldots)$
+        </div>
+      </foreignObject>
+
+      <text x="310" y="295" text-anchor="middle" font-size="16" fill="#E74C3C">$\longleftrightarrow$</text>
+
+      <rect x="340" y="265" width="260" height="50" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
+      <foreignObject x="345" y="270" width="250" height="40">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#8E44AD; font-weight:600;">
+          点 $P = (a_1, \ldots, a_n)$
+        </div>
+      </foreignObject>
+
+      <!-- 行5: R/I ↔ 坐标环 -->
+      <rect x="20" y="330" width="260" height="50" rx="8" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
+      <foreignObject x="25" y="335" width="250" height="40">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#F39C12;">
+          商环 $k[x_1,\ldots,x_n]/I$
+        </div>
+      </foreignObject>
+
+      <text x="310" y="360" text-anchor="middle" font-size="16" fill="#E74C3C">$\longleftrightarrow$</text>
+
+      <rect x="340" y="330" width="260" height="50" rx="8" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
+      <foreignObject x="345" y="335" width="250" height="40">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#F39C12;">
+          $V(I)$ 上的多项式函数 $k[V]$
+        </div>
+      </foreignObject>
+
+      <!-- 行6: 环同态 ↔ 态射 -->
+      <rect x="20" y="395" width="260" height="50" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+      <foreignObject x="25" y="400" width="250" height="40">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#4A90D9;">
+          环同态 $k[W] \to k[V]$
+        </div>
+      </foreignObject>
+
+      <text x="310" y="425" text-anchor="middle" font-size="16" fill="#E74C3C">$\longleftrightarrow$</text>
+
+      <rect x="340" y="395" width="260" height="50" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+      <foreignObject x="345" y="400" width="250" height="40">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#E67E22;">
+          态射（代数映射）$V \to W$
+        </div>
+      </foreignObject>
+
+      <!-- 底部注释 -->
+      <foreignObject x="40" y="460" width="540" height="35">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#E74C3C; font-weight:600;">
+          注意方向反转！理想越大 → 代数集越小。环同态 $k[W] \to k[V]$ ↔ 态射 $V \to W$
+        </div>
+      </foreignObject>
+    </svg>
+    <p class="svg-caption">图4: 代数几何的核心字典——这张对应表是整个代数几何的基石（Hilbert 零点定理的精神）</p>
+  </div>
+
+  <div class="side-note ag-link">
+    <strong>代数几何联系——Hilbert 零点定理预告：</strong>
+    <p>上面的对应表并不是随意的类比，而是严格的定理——<strong>Hilbert 零点定理</strong>（Nullstellensatz）。其精确形式为：</p>
+    <ul>
+      <li><strong>弱形式：</strong>$k$ 代数闭时，$k[x_1, \ldots, x_n]$ 的极大理想恰好是 $(x_1-a_1, \ldots, x_n-a_n)$ 的形式</li>
+      <li><strong>强形式：</strong>$I(V(J)) = \sqrt{J}$（理想的零点集的理想 = 根式理想）</li>
+    </ul>
+    <p>这个定理是代数 $\leftrightarrow$ 几何对应的精确数学表述，是阶段3的核心内容。多项式环 $k[x_1, \ldots, x_n]$ 正是代数几何的"计算引擎"。</p>
+  </div>
+
+  <!-- ========== 7. 练习 ========== -->
+  <h2 id="exercises">练习</h2>
+
+  <div class="math-block exercise">
+    <div class="block-title">练习 2.7.1</div>
+    <p>用辗转相除法计算 $\gcd(x^4 - 1, x^3 - 1)$，其中多项式在 $\mathbb{Q}[x]$ 中。</p>
+  </div>
+
+  <div class="math-block exercise">
+    <div class="block-title">练习 2.7.2</div>
+    <p>判断 $x^3 + 2x + 1$ 在以下环中是否不可约：(a) $\mathbb{Q}[x]$；(b) $\mathbb{F}_3[x]$；(c) $\mathbb{F}_5[x]$。</p>
+  </div>
+
+  <div class="math-block exercise">
+    <div class="block-title">练习 2.7.3</div>
+    <p>用 Eisenstein 判别法证明：对素数 $p$，<strong>分圆多项式</strong> $\Phi_p(x) = x^{p-1} + x^{p-2} + \cdots + x + 1$ 在 $\mathbb{Q}[x]$ 中不可约。提示：做代换 $x \mapsto x + 1$。</p>
+  </div>
+
+  <div class="math-block exercise">
+    <div class="block-title">练习 2.7.4</div>
+    <p>在 $\mathbb{R}[x, y]$ 中，描述理想 $(x^2 + y^2 - 1)$ 对应的代数集。这个理想是素理想吗？</p>
+  </div>
+
+  <div class="math-block exercise">
+    <div class="block-title">练习 2.7.5</div>
+    <p>证明 $\mathbb{Z}[\sqrt{-5}]$ 不是 UFD。提示：考虑 $6 = 2 \cdot 3 = (1 + \sqrt{-5})(1 - \sqrt{-5})$ 的两种分解，并证明 $2, 3, 1 \pm \sqrt{-5}$ 都不可约。</p>
+  </div>
+
+  <div class="math-block exercise">
+    <div class="block-title">练习 2.7.6</div>
+    <p>设 $f = y - x^2 \in k[x, y]$。</p>
+    <ol>
+      <li>画出 $V(f)$（抛物线）</li>
+      <li>证明 $(f)$ 是 $k[x,y]$ 的素理想</li>
+      <li>描述坐标环 $k[x,y]/(y-x^2)$，证明它同构于 $k[x]$</li>
+    </ol>
+  </div>
+
+  </main>
+
+  <div class="chapter-nav">
+    <a href="05_ideals.html">&larr; 上一章: 理想与商环</a>
+    <a href="07_fields.html">下一章: 域论与 Galois 理论初步 &rarr;</a>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2.8 域论与 Galois 理论初步 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <div class="breadcrumb">
+    <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段2</a><span>›</span>2.8 域论与 Galois 理论初步
+  </div>
+
+  <h1>2.8 域论与 Galois 理论初步</h1>
+
+  <div class="prerequisites">
+    <strong>前置知识：</strong><a href="04_rings.html">2.5 环的定义</a>（域的定义），<a href="05_ideals.html">2.6 理想与商环</a>（极大理想 → 域），<a href="06_polynomial_rings.html">2.7 多项式环</a>（不可约多项式）
+  </div>
+
+  <div class="toc"><h4>本章目录</h4><ol>
+    <li><a href="#field-extension">域扩张</a></li>
+    <li><a href="#algebraic-transcendental">代数元与超越元</a></li>
+    <li><a href="#degree">扩张的次数</a></li>
+    <li><a href="#splitting-field">分裂域</a></li>
+    <li><a href="#finite-fields">有限域</a></li>
+    <li><a href="#galois-group">Galois 群</a></li>
+    <li><a href="#fundamental-theorem">Galois 理论基本定理</a></li>
+    <li><a href="#quintic">五次方程的不可解性</a></li>
+    <li><a href="#exercises">练习</a></li>
+  </ol></div>
+
+  <main>
+
+  <p>域论研究域之间的关系——一个域如何"扩张"为更大的域。Galois 理论则揭示了域扩张与群之间的深刻对应，是数学中最美丽的理论之一。</p>
+
+  <!-- ========== 1. 域扩张 ========== -->
+  <h2 id="field-extension">域扩张</h2>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 2.8.1（域扩张）</div>
+    <p>若域 $F$ 是域 $K$ 的子域（即 $F \subseteq K$ 且它们共享相同的加法和乘法运算），则称 $K$ 是 $F$ 的<strong>域扩张</strong>（Field Extension），记为 $K/F$ 或 $F \subseteq K$。</p>
+    <p>此时 $K$ 自然成为 $F$ 上的向量空间（$F$ 中的元素作为标量，$K$ 中的元素作为向量）。</p>
+  </div>
+
+  <p><strong>直觉：</strong>"域扩张"就是在一个域中"加入新元素"——比如 $\mathbb{Q}$ 中没有 $\sqrt{2}$，但我们可以把 $\sqrt{2}$ "添加"进去，得到 $\mathbb{Q}(\sqrt{2})$。</p>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 2.8.2（添加元素生成的扩张）</div>
+    <p>设 $K/F$ 是域扩张，$\alpha \in K$。$F(\alpha)$ 表示 $K$ 中包含 $F$ 和 $\alpha$ 的<strong>最小子域</strong>，称为<strong>$F$ 添加 $\alpha$ 生成的单扩张</strong>（Simple Extension）。</p>
+    <p>更一般地，$F(\alpha_1, \ldots, \alpha_n)$ 是包含 $F$ 和所有 $\alpha_i$ 的最小子域。</p>
+  </div>
+
+  <div class="math-block example">
+    <div class="block-title">例 2.8.1</div>
+    <p>$\mathbb{Q}(\sqrt{2}) = \{a + b\sqrt{2} : a, b \in \mathbb{Q}\}$</p>
+    <p>验证这确实是一个域：</p>
+    <ul>
+      <li>加法/减法封闭：$(a+b\sqrt{2}) + (c+d\sqrt{2}) = (a+c) + (b+d)\sqrt{2}$ ✓</li>
+      <li>乘法封闭：$(a+b\sqrt{2})(c+d\sqrt{2}) = (ac+2bd) + (ad+bc)\sqrt{2}$ ✓</li>
+      <li>乘法逆元：$(a+b\sqrt{2})^{-1} = \frac{a-b\sqrt{2}}{a^2-2b^2}$（$a^2 - 2b^2 \neq 0$，因为 $\sqrt{2} \notin \mathbb{Q}$）✓</li>
+    </ul>
+    <p>关键观察：$\mathbb{Q}(\sqrt{2}) \cong \mathbb{Q}[x]/(x^2 - 2)$，其中 $\sqrt{2}$ 对应 $\bar{x}$（$x$ 在商环中的像）。</p>
+  </div>
+
+  <!-- ========== 2. 代数元与超越元 ========== -->
+  <h2 id="algebraic-transcendental">代数元与超越元</h2>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 2.8.3（代数元、超越元）</div>
+    <p>设 $K/F$ 是域扩张，$\alpha \in K$。</p>
+    <ul>
+      <li>$\alpha$ 称为 $F$ 上的<strong>代数元</strong>（Algebraic Element），若存在非零多项式 $f(x) \in F[x]$ 使得 $f(\alpha) = 0$。</li>
+      <li>$\alpha$ 称为 $F$ 上的<strong>超越元</strong>（Transcendental Element），若不存在这样的多项式。</li>
+    </ul>
+    <p>代数元 $\alpha$ 的<strong>极小多项式</strong>（Minimal Polynomial）$m_\alpha(x)$ 是使 $m_\alpha(\alpha) = 0$ 的次数最小的首一多项式。</p>
+    <p>关键性质：$m_\alpha$ 在 $F[x]$ 中不可约，且 $F(\alpha) \cong F[x]/(m_\alpha)$。</p>
+  </div>
+
+  <div class="math-block example">
+    <div class="block-title">例 2.8.2</div>
+    <ul>
+      <li>$\sqrt{2}$ 是 $\mathbb{Q}$ 上的代数元，极小多项式为 $x^2 - 2$</li>
+      <li>$i = \sqrt{-1}$ 是 $\mathbb{R}$ 上的代数元，极小多项式为 $x^2 + 1$</li>
+      <li>$\sqrt[3]{2}$ 是 $\mathbb{Q}$ 上的代数元，极小多项式为 $x^3 - 2$</li>
+      <li>$\pi$ 和 $e$ 都是 $\mathbb{Q}$ 上的超越元（Lindemann 和 Hermite 分别证明）</li>
+      <li>$\sqrt{2} + \sqrt{3}$ 是 $\mathbb{Q}$ 上的代数元，极小多项式为 $x^4 - 10x^2 + 1$</li>
+    </ul>
+  </div>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 2.8.4（代数扩张、超越扩张）</div>
+    <p>域扩张 $K/F$ 称为<strong>代数扩张</strong>（Algebraic Extension），若 $K$ 中每个元素都是 $F$ 上的代数元。否则称为<strong>超越扩张</strong>。</p>
+    <p>域 $F$ 称为<strong>代数闭域</strong>（Algebraically Closed Field），若 $F[x]$ 中每个非常数多项式都在 $F$ 中有根。</p>
+    <p>$\mathbb{C}$ 是代数闭域——这就是<strong>代数基本定理</strong>。</p>
+  </div>
+
+  <!-- ========== 3. 扩张的次数 ========== -->
+  <h2 id="degree">扩张的次数</h2>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 2.8.5（扩张次数）</div>
+    <p>域扩张 $K/F$ 的<strong>次数</strong>（Degree）$[K:F]$ 定义为 $K$ 作为 $F$-向量空间的维数：</p>
+    $$[K:F] = \dim_F K$$
+    <p>若 $[K:F] < \infty$，称为<strong>有限扩张</strong>。</p>
+  </div>
+
+  <div class="math-block example">
+    <div class="block-title">例 2.8.3</div>
+    <ul>
+      <li>$[\mathbb{Q}(\sqrt{2}):\mathbb{Q}] = 2$，基为 $\{1, \sqrt{2}\}$</li>
+      <li>$[\mathbb{C}:\mathbb{R}] = 2$，基为 $\{1, i\}$</li>
+      <li>$[\mathbb{Q}(\sqrt[3]{2}):\mathbb{Q}] = 3$，基为 $\{1, \sqrt[3]{2}, \sqrt[3]{4}\}$</li>
+      <li>$[\mathbb{R}:\mathbb{Q}] = \infty$（$\mathbb{R}$ 不可数，$\mathbb{Q}$ 可数）</li>
+    </ul>
+    <p><strong>一般规律：</strong>若 $\alpha$ 的极小多项式 $m_\alpha$ 的次数为 $n$，则 $[F(\alpha):F] = n$，基为 $\{1, \alpha, \alpha^2, \ldots, \alpha^{n-1}\}$。</p>
+  </div>
+
+  <div class="math-block theorem">
+    <div class="block-title">定理 2.8.1（次数的乘法公式 / 塔定理）</div>
+    <p>若 $F \subseteq K \subseteq L$ 是域扩张，则：</p>
+    $$[L:F] = [L:K] \cdot [K:F]$$
+    <details><summary>展开证明</summary><div>
+      <p>设 $\{u_1, \ldots, u_m\}$ 是 $K/F$ 的基（$m = [K:F]$），$\{v_1, \ldots, v_n\}$ 是 $L/K$ 的基（$n = [L:K]$）。</p>
+      <p>断言 $\{u_i v_j : 1 \leq i \leq m, 1 \leq j \leq n\}$ 是 $L/F$ 的基。</p>
+      <p><strong>生成性：</strong>$\forall \ell \in L$，$\ell = \sum_j c_j v_j$（$c_j \in K$），$c_j = \sum_i a_{ij} u_i$（$a_{ij} \in F$），所以 $\ell = \sum_{i,j} a_{ij} u_i v_j$。</p>
+      <p><strong>线性无关：</strong>设 $\sum_{i,j} a_{ij} u_i v_j = 0$（$a_{ij} \in F$）。重组为 $\sum_j (\sum_i a_{ij} u_i) v_j = 0$。因为 $v_j$ 在 $K$ 上线性无关，$\sum_i a_{ij} u_i = 0$ 对每个 $j$。又 $u_i$ 在 $F$ 上线性无关，$a_{ij} = 0$。$\square$</p>
+    </div></details>
+  </div>
+
+  <!-- SVG 1: 域扩张塔 -->
+  <div class="svg-container">
+    <svg viewBox="0 0 560 380" xmlns="http://www.w3.org/2000/svg" style="max-width:560px;">
+      <defs>
+        <marker id="arrTower" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#2C3E50"/>
+        </marker>
+      </defs>
+      <rect x="0" y="0" width="560" height="380" fill="#FFFFFF" rx="8"/>
+      <text x="280" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#2C3E50">域扩张塔与次数的乘法</text>
+
+      <!-- Q -->
+      <rect x="130" y="300" width="160" height="45" rx="10" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2.5"/>
+      <foreignObject x="135" y="308" width="150" height="30">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:16px; font-weight:700; color:#4A90D9;">$\mathbb{Q}$</div>
+      </foreignObject>
+
+      <!-- Q(√2) -->
+      <rect x="130" y="195" width="160" height="45" rx="10" fill="#E8FEF0" stroke="#27AE60" stroke-width="2.5"/>
+      <foreignObject x="135" y="203" width="150" height="30">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:16px; font-weight:700; color:#27AE60;">$\mathbb{Q}(\sqrt{2})$</div>
+      </foreignObject>
+
+      <!-- Q(√2, √3) -->
+      <rect x="100" y="90" width="220" height="45" rx="10" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2.5"/>
+      <foreignObject x="105" y="98" width="210" height="30">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:16px; font-weight:700; color:#8E44AD;">$\mathbb{Q}(\sqrt{2}, \sqrt{3})$</div>
+      </foreignObject>
+
+      <!-- 连接线和次数 -->
+      <line x1="210" y1="295" x2="210" y2="245" stroke="#2C3E50" stroke-width="2"/>
+      <rect x="220" y="258" width="70" height="28" rx="6" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
+      <foreignObject x="222" y="260" width="66" height="24">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#F39C12; font-weight:600;">次数 $2$</div>
+      </foreignObject>
+
+      <line x1="210" y1="190" x2="210" y2="140" stroke="#2C3E50" stroke-width="2"/>
+      <rect x="220" y="153" width="70" height="28" rx="6" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
+      <foreignObject x="222" y="155" width="66" height="24">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#F39C12; font-weight:600;">次数 $2$</div>
+      </foreignObject>
+
+      <!-- 总次数 -->
+      <line x1="80" y1="320" x2="80" y2="112" stroke="#E74C3C" stroke-width="2" stroke-dasharray="6,3"/>
+      <foreignObject x="15" y="190" width="70" height="60">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#E74C3C; font-weight:700; line-height:1.5;">
+          总次数<br/>$2 \times 2$<br/>$= 4$
+        </div>
+      </foreignObject>
+
+      <!-- 右侧：基的描述 -->
+      <foreignObject x="340" y="298" width="200" height="40">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; color:#4A90D9;">基: $\{1\}$</div>
+      </foreignObject>
+
+      <foreignObject x="340" y="193" width="200" height="40">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; color:#27AE60;">
+          $\mathbb{Q}$-基: $\{1, \sqrt{2}\}$
+        </div>
+      </foreignObject>
+
+      <foreignObject x="340" y="85" width="210" height="55">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; color:#8E44AD; line-height:1.5;">
+          $\mathbb{Q}$-基: $\{1, \sqrt{2}, \sqrt{3}, \sqrt{6}\}$<br/>
+          <span style="font-size:11px;">（$\sqrt{6} = \sqrt{2} \cdot \sqrt{3}$）</span>
+        </div>
+      </foreignObject>
+
+      <!-- 底部公式 -->
+      <foreignObject x="80" y="355" width="400" height="25">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#2C3E50;">
+          塔定理：$[\mathbb{Q}(\sqrt{2},\sqrt{3}):\mathbb{Q}] = [\mathbb{Q}(\sqrt{2},\sqrt{3}):\mathbb{Q}(\sqrt{2})] \cdot [\mathbb{Q}(\sqrt{2}):\mathbb{Q}] = 2 \times 2 = 4$
+        </div>
+      </foreignObject>
+    </svg>
+    <p class="svg-caption">图1: 域扩张塔 $\mathbb{Q} \subset \mathbb{Q}(\sqrt{2}) \subset \mathbb{Q}(\sqrt{2}, \sqrt{3})$ — 次数的乘法公式</p>
+  </div>
+
+  <!-- ========== 4. 分裂域 ========== -->
+  <h2 id="splitting-field">分裂域</h2>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 2.8.6（分裂域）</div>
+    <p>设 $f(x) \in F[x]$ 是次数 $\geq 1$ 的多项式。$f$ 在 $F$ 上的<strong>分裂域</strong>（Splitting Field）是 $F$ 的一个扩域 $K$，使得：</p>
+    <ol>
+      <li>$f$ 在 $K[x]$ 中完全分解为一次因子：$f(x) = c(x-\alpha_1)(x-\alpha_2)\cdots(x-\alpha_n)$</li>
+      <li>$K = F(\alpha_1, \ldots, \alpha_n)$（$K$ 由根生成，是最小的这样的域）</li>
+    </ol>
+    <p>分裂域在同构意义下是唯一的。</p>
+  </div>
+
+  <div class="math-block example">
+    <div class="block-title">例 2.8.4</div>
+    <ul>
+      <li>$x^2 - 2$ 在 $\mathbb{Q}$ 上的分裂域：$\mathbb{Q}(\sqrt{2})$（$x^2 - 2 = (x-\sqrt{2})(x+\sqrt{2})$）</li>
+      <li>$x^2 + 1$ 在 $\mathbb{R}$ 上的分裂域：$\mathbb{C} = \mathbb{R}(i)$</li>
+      <li>$x^3 - 2$ 在 $\mathbb{Q}$ 上的分裂域：$\mathbb{Q}(\sqrt[3]{2}, \omega)$，其中 $\omega = e^{2\pi i/3}$ 是三次原根。三个根为 $\sqrt[3]{2}, \omega\sqrt[3]{2}, \omega^2\sqrt[3]{2}$。次数 $[\mathbb{Q}(\sqrt[3]{2}, \omega):\mathbb{Q}] = 6$。</li>
+    </ul>
+  </div>
+
+  <!-- ========== 5. 有限域 ========== -->
+  <h2 id="finite-fields">有限域</h2>
+
+  <div class="math-block theorem">
+    <div class="block-title">定理 2.8.2（有限域的分类）</div>
+    <p>有限域的元素个数必为素数幂 $p^n$（$p$ 为素数，$n \geq 1$）。对每个素数幂 $q = p^n$，恰好存在一个（同构意义下）$q$ 元有限域，记为 $\mathbb{F}_q$ 或 $\mathrm{GF}(q)$。</p>
+    <p>$\mathbb{F}_{p^n}$ 可以构造为 $\mathbb{F}_p[x]/(f)$，其中 $f$ 是 $\mathbb{F}_p[x]$ 中的 $n$ 次不可约多项式。</p>
+  </div>
+
+  <div class="math-block example">
+    <div class="block-title">例 2.8.5（$\mathbb{F}_4$ 的构造）</div>
+    <p>$x^2 + x + 1$ 在 $\mathbb{F}_2[x]$ 中不可约（因为 $0$ 和 $1$ 都不是根）。</p>
+    <p>所以 $\mathbb{F}_4 = \mathbb{F}_2[x]/(x^2 + x + 1) = \{0, 1, \alpha, \alpha + 1\}$，其中 $\alpha^2 = \alpha + 1$（注意在 $\mathbb{F}_2$ 中 $-1 = 1$）。</p>
+  </div>
+
+  <!-- SVG 2: F_4 的加法和乘法表 -->
+  <div class="svg-container">
+    <svg viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg" style="max-width:600px;">
+      <rect x="0" y="0" width="600" height="320" fill="#FFFFFF" rx="8"/>
+      <text x="300" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#2C3E50">有限域 $\mathbb{F}_4 = \{0, 1, \alpha, \alpha+1\}$，$\alpha^2 = \alpha + 1$</text>
+
+      <!-- 加法表 -->
+      <text x="145" y="55" text-anchor="middle" font-size="14" font-weight="600" fill="#4A90D9">加法表</text>
+      <g transform="translate(25, 65)">
+        <!-- 表头背景 -->
+        <rect x="0" y="0" width="50" height="30" fill="#E8F0FE"/>
+        <rect x="50" y="0" width="50" height="30" fill="#E8F0FE"/>
+        <rect x="100" y="0" width="50" height="30" fill="#E8F0FE"/>
+        <rect x="150" y="0" width="50" height="30" fill="#E8F0FE"/>
+        <rect x="200" y="0" width="50" height="30" fill="#E8F0FE"/>
+        <rect x="0" y="30" width="50" height="30" fill="#E8F0FE"/>
+        <rect x="0" y="60" width="50" height="30" fill="#E8F0FE"/>
+        <rect x="0" y="90" width="50" height="30" fill="#E8F0FE"/>
+        <rect x="0" y="120" width="50" height="30" fill="#E8F0FE"/>
+
+        <!-- 网格 -->
+        <line x1="0" y1="0" x2="250" y2="0" stroke="#95A5A6" stroke-width="0.5"/>
+        <line x1="0" y1="30" x2="250" y2="30" stroke="#95A5A6" stroke-width="0.5"/>
+        <line x1="0" y1="60" x2="250" y2="60" stroke="#95A5A6" stroke-width="0.5"/>
+        <line x1="0" y1="90" x2="250" y2="90" stroke="#95A5A6" stroke-width="0.5"/>
+        <line x1="0" y1="120" x2="250" y2="120" stroke="#95A5A6" stroke-width="0.5"/>
+        <line x1="0" y1="150" x2="250" y2="150" stroke="#95A5A6" stroke-width="0.5"/>
+        <line x1="0" y1="0" x2="0" y2="150" stroke="#95A5A6" stroke-width="0.5"/>
+        <line x1="50" y1="0" x2="50" y2="150" stroke="#95A5A6" stroke-width="0.5"/>
+        <line x1="100" y1="0" x2="100" y2="150" stroke="#95A5A6" stroke-width="0.5"/>
+        <line x1="150" y1="0" x2="150" y2="150" stroke="#95A5A6" stroke-width="0.5"/>
+        <line x1="200" y1="0" x2="200" y2="150" stroke="#95A5A6" stroke-width="0.5"/>
+        <line x1="250" y1="0" x2="250" y2="150" stroke="#95A5A6" stroke-width="0.5"/>
+
+        <!-- 表头 -->
+        <foreignObject x="0" y="2" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; font-weight:700;">$+$</div></foreignObject>
+        <foreignObject x="50" y="2" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; font-weight:700;">$0$</div></foreignObject>
+        <foreignObject x="100" y="2" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; font-weight:700;">$1$</div></foreignObject>
+        <foreignObject x="150" y="2" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; font-weight:700;">$\alpha$</div></foreignObject>
+        <foreignObject x="200" y="2" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; font-weight:700;">$\alpha\!+\!1$</div></foreignObject>
+
+        <!-- 行标题 -->
+        <foreignObject x="0" y="32" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; font-weight:700;">$0$</div></foreignObject>
+        <foreignObject x="0" y="62" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; font-weight:700;">$1$</div></foreignObject>
+        <foreignObject x="0" y="92" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; font-weight:700;">$\alpha$</div></foreignObject>
+        <foreignObject x="0" y="122" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; font-weight:700;">$\alpha\!+\!1$</div></foreignObject>
+
+        <!-- 数据 (注意 char=2, 所以 a+a=0) -->
+        <!-- 行 0 -->
+        <foreignObject x="50" y="32" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$0$</div></foreignObject>
+        <foreignObject x="100" y="32" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$1$</div></foreignObject>
+        <foreignObject x="150" y="32" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$\alpha$</div></foreignObject>
+        <foreignObject x="200" y="32" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$\alpha\!+\!1$</div></foreignObject>
+
+        <!-- 行 1 -->
+        <foreignObject x="50" y="62" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$1$</div></foreignObject>
+        <foreignObject x="100" y="62" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$0$</div></foreignObject>
+        <foreignObject x="150" y="62" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$\alpha\!+\!1$</div></foreignObject>
+        <foreignObject x="200" y="62" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$\alpha$</div></foreignObject>
+
+        <!-- 行 α -->
+        <foreignObject x="50" y="92" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$\alpha$</div></foreignObject>
+        <foreignObject x="100" y="92" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$\alpha\!+\!1$</div></foreignObject>
+        <foreignObject x="150" y="92" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$0$</div></foreignObject>
+        <foreignObject x="200" y="92" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$1$</div></foreignObject>
+
+        <!-- 行 α+1 -->
+        <foreignObject x="50" y="122" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$\alpha\!+\!1$</div></foreignObject>
+        <foreignObject x="100" y="122" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$\alpha$</div></foreignObject>
+        <foreignObject x="150" y="122" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$1$</div></foreignObject>
+        <foreignObject x="200" y="122" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$0$</div></foreignObject>
+      </g>
+
+      <!-- 乘法表 -->
+      <text x="455" y="55" text-anchor="middle" font-size="14" font-weight="600" fill="#E67E22">乘法表（非零元）</text>
+      <g transform="translate(340, 65)">
+        <!-- 表头背景 -->
+        <rect x="0" y="0" width="50" height="30" fill="#FEF3E8"/>
+        <rect x="50" y="0" width="50" height="30" fill="#FEF3E8"/>
+        <rect x="100" y="0" width="50" height="30" fill="#FEF3E8"/>
+        <rect x="150" y="0" width="50" height="30" fill="#FEF3E8"/>
+        <rect x="0" y="30" width="50" height="30" fill="#FEF3E8"/>
+        <rect x="0" y="60" width="50" height="30" fill="#FEF3E8"/>
+        <rect x="0" y="90" width="50" height="30" fill="#FEF3E8"/>
+
+        <!-- 网格 -->
+        <line x1="0" y1="0" x2="200" y2="0" stroke="#95A5A6" stroke-width="0.5"/>
+        <line x1="0" y1="30" x2="200" y2="30" stroke="#95A5A6" stroke-width="0.5"/>
+        <line x1="0" y1="60" x2="200" y2="60" stroke="#95A5A6" stroke-width="0.5"/>
+        <line x1="0" y1="90" x2="200" y2="90" stroke="#95A5A6" stroke-width="0.5"/>
+        <line x1="0" y1="120" x2="200" y2="120" stroke="#95A5A6" stroke-width="0.5"/>
+        <line x1="0" y1="0" x2="0" y2="120" stroke="#95A5A6" stroke-width="0.5"/>
+        <line x1="50" y1="0" x2="50" y2="120" stroke="#95A5A6" stroke-width="0.5"/>
+        <line x1="100" y1="0" x2="100" y2="120" stroke="#95A5A6" stroke-width="0.5"/>
+        <line x1="150" y1="0" x2="150" y2="120" stroke="#95A5A6" stroke-width="0.5"/>
+        <line x1="200" y1="0" x2="200" y2="120" stroke="#95A5A6" stroke-width="0.5"/>
+
+        <!-- 表头 -->
+        <foreignObject x="0" y="2" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; font-weight:700;">$\times$</div></foreignObject>
+        <foreignObject x="50" y="2" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; font-weight:700;">$1$</div></foreignObject>
+        <foreignObject x="100" y="2" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; font-weight:700;">$\alpha$</div></foreignObject>
+        <foreignObject x="150" y="2" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; font-weight:700;">$\alpha\!+\!1$</div></foreignObject>
+
+        <!-- 行标题 -->
+        <foreignObject x="0" y="32" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; font-weight:700;">$1$</div></foreignObject>
+        <foreignObject x="0" y="62" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; font-weight:700;">$\alpha$</div></foreignObject>
+        <foreignObject x="0" y="92" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; font-weight:700;">$\alpha\!+\!1$</div></foreignObject>
+
+        <!-- 数据 -->
+        <!-- 行 1 -->
+        <foreignObject x="50" y="32" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$1$</div></foreignObject>
+        <foreignObject x="100" y="32" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$\alpha$</div></foreignObject>
+        <foreignObject x="150" y="32" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$\alpha\!+\!1$</div></foreignObject>
+
+        <!-- 行 α: α·1=α, α·α=α²=α+1, α·(α+1)=α²+α=(α+1)+α=1 -->
+        <foreignObject x="50" y="62" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$\alpha$</div></foreignObject>
+        <foreignObject x="100" y="62" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$\alpha\!+\!1$</div></foreignObject>
+        <foreignObject x="150" y="62" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$1$</div></foreignObject>
+
+        <!-- 行 α+1: (α+1)·1=α+1, (α+1)·α=1, (α+1)·(α+1)=(α+1)²=α²+1=(α+1)+1=α -->
+        <foreignObject x="50" y="92" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$\alpha\!+\!1$</div></foreignObject>
+        <foreignObject x="100" y="92" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$1$</div></foreignObject>
+        <foreignObject x="150" y="92" width="50" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px;">$\alpha$</div></foreignObject>
+      </g>
+
+      <!-- 注释 -->
+      <foreignObject x="30" y="240" width="540" height="70">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; color:#2C3E50; line-height:1.6; background:#FFF9E8; padding:8px; border-radius:6px;">
+          <strong>注意：</strong>$\mathbb{F}_4$ 的特征为 $2$（$1 + 1 = 0$），所以每个元素是自己的加法逆元。
+          乘法群 $\mathbb{F}_4^* = \{1, \alpha, \alpha+1\}$ 是 $3$ 阶循环群：$\alpha^1 = \alpha$, $\alpha^2 = \alpha+1$, $\alpha^3 = 1$。
+        </div>
+      </foreignObject>
+    </svg>
+    <p class="svg-caption">图2: 有限域 $\mathbb{F}_4$ 的运算表——4个元素，加法群 $\cong \mathbb{Z}_2 \times \mathbb{Z}_2$，乘法群 $\cong \mathbb{Z}_3$</p>
+  </div>
+
+  <!-- ========== 6. Galois 群 ========== -->
+  <h2 id="galois-group">Galois 群</h2>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 2.8.7（Galois 群）</div>
+    <p>设 $K/F$ 是域扩张。$K/F$ 的<strong>Galois 群</strong>（Galois Group）定义为所有固定 $F$ 的 $K$ 的自同构的集合：</p>
+    $$\mathrm{Gal}(K/F) = \{\sigma: K \xrightarrow{\sim} K \;:\; \sigma|_F = \mathrm{id}_F\}$$
+    <p>即 $\sigma$ 是 $K$ 的环自同构（保加法保乘法的双射），且 $\sigma(a) = a$ 对所有 $a \in F$。</p>
+    <p>$\mathrm{Gal}(K/F)$ 在映射复合下构成一个群。</p>
+  </div>
+
+  <p><strong>直觉：</strong>Galois 群衡量了"$K$ 比 $F$ 多出来的对称性"。它的元素是置换 $K$ 中根的方式，同时保持 $F$ 中的一切不变。</p>
+
+  <div class="math-block example">
+    <div class="block-title">例 2.8.6</div>
+    <p>$\mathrm{Gal}(\mathbb{Q}(\sqrt{2})/\mathbb{Q})$：</p>
+    <p>设 $\sigma \in \mathrm{Gal}(\mathbb{Q}(\sqrt{2})/\mathbb{Q})$。$\sigma$ 固定 $\mathbb{Q}$，所以 $\sigma$ 由 $\sigma(\sqrt{2})$ 的值完全决定。</p>
+    <p>因为 $\sigma(\sqrt{2})^2 = \sigma(2) = 2$，所以 $\sigma(\sqrt{2}) = \pm\sqrt{2}$。两种可能：</p>
+    <ul>
+      <li>$\sigma_1 = \mathrm{id}$：$\sqrt{2} \mapsto \sqrt{2}$</li>
+      <li>$\sigma_2$：$\sqrt{2} \mapsto -\sqrt{2}$（"共轭"映射）</li>
+    </ul>
+    <p>$\mathrm{Gal}(\mathbb{Q}(\sqrt{2})/\mathbb{Q}) = \{\mathrm{id}, \sigma_2\} \cong \mathbb{Z}/2\mathbb{Z}$</p>
+  </div>
+
+  <div class="math-block example">
+    <div class="block-title">例 2.8.7</div>
+    <p>$\mathrm{Gal}(\mathbb{C}/\mathbb{R}) = \{\mathrm{id}, \bar{\cdot}\} \cong \mathbb{Z}/2\mathbb{Z}$，其中 $\bar{\cdot}$ 是复共轭 $a + bi \mapsto a - bi$。</p>
+  </div>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 2.8.8（Galois 扩张）</div>
+    <p>有限扩张 $K/F$ 称为 <strong>Galois 扩张</strong>（Galois Extension），若 $|\mathrm{Gal}(K/F)| = [K:F]$。</p>
+    <p>等价条件：$K$ 是 $F[x]$ 中某个可分多项式的分裂域。</p>
+  </div>
+
+  <!-- ========== 7. Galois 理论基本定理 ========== -->
+  <h2 id="fundamental-theorem">Galois 理论基本定理</h2>
+
+  <div class="math-block theorem">
+    <div class="block-title">定理 2.8.3（Galois 理论基本定理）</div>
+    <p>设 $K/F$ 是有限 Galois 扩张，$G = \mathrm{Gal}(K/F)$。则存在以下一一对应（反序）：</p>
+    $$\left\{\begin{array}{c}\text{$K/F$ 的中间域}\\ F \subseteq E \subseteq K\end{array}\right\} \xleftrightarrow{1:1} \left\{\begin{array}{c}\text{$G$ 的子群}\\ H \leq G\end{array}\right\}$$
+    <p>对应规则为：</p>
+    <ul>
+      <li>$E \mapsto \mathrm{Gal}(K/E) = \{\sigma \in G : \sigma|_E = \mathrm{id}\}$</li>
+      <li>$H \mapsto K^H = \{a \in K : \sigma(a) = a, \forall \sigma \in H\}$（$H$ 的不动域）</li>
+    </ul>
+    <p>且满足：</p>
+    <ul>
+      <li>$[K:E] = |\mathrm{Gal}(K/E)|$，$[E:F] = [G:\mathrm{Gal}(K/E)]$（指标）</li>
+      <li>$E/F$ 是 Galois 扩张 $\iff$ $\mathrm{Gal}(K/E)$ 是 $G$ 的正规子群，此时 $\mathrm{Gal}(E/F) \cong G/\mathrm{Gal}(K/E)$</li>
+      <li>包含关系反序：$E_1 \subseteq E_2 \iff \mathrm{Gal}(K/E_1) \supseteq \mathrm{Gal}(K/E_2)$</li>
+    </ul>
+  </div>
+
+  <!-- SVG 3: Galois 对应格图 -->
+  <div class="svg-container">
+    <svg viewBox="0 0 600 420" xmlns="http://www.w3.org/2000/svg" style="max-width:600px;">
+      <rect x="0" y="0" width="600" height="420" fill="#FFFFFF" rx="8"/>
+      <text x="300" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#2C3E50">Galois 对应：$\mathbb{Q}(\sqrt{2},\sqrt{3})/\mathbb{Q}$ 的例子</text>
+
+      <!-- 左列：中间域 -->
+      <text x="150" y="55" text-anchor="middle" font-size="14" font-weight="700" fill="#4A90D9">中间域格</text>
+
+      <!-- K -->
+      <rect x="75" y="70" width="150" height="35" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
+      <foreignObject x="80" y="75" width="140" height="25">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; font-weight:600; color:#8E44AD;">$\mathbb{Q}(\sqrt{2},\sqrt{3})$</div>
+      </foreignObject>
+
+      <!-- 中间域们 -->
+      <rect x="15" y="165" width="100" height="35" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+      <foreignObject x="17" y="170" width="96" height="25">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px; color:#27AE60;">$\mathbb{Q}(\sqrt{2})$</div>
+      </foreignObject>
+
+      <rect x="125" y="165" width="100" height="35" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+      <foreignObject x="127" y="170" width="96" height="25">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px; color:#27AE60;">$\mathbb{Q}(\sqrt{3})$</div>
+      </foreignObject>
+
+      <rect x="15" y="230" width="100" height="35" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+      <foreignObject x="17" y="235" width="96" height="25">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px; color:#27AE60;">$\mathbb{Q}(\sqrt{6})$</div>
+      </foreignObject>
+
+      <!-- F -->
+      <rect x="75" y="320" width="150" height="35" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+      <foreignObject x="80" y="325" width="140" height="25">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; font-weight:600; color:#4A90D9;">$\mathbb{Q}$</div>
+      </foreignObject>
+
+      <!-- 连线 -->
+      <line x1="110" y1="105" x2="65" y2="165" stroke="#2C3E50" stroke-width="1.2"/>
+      <line x1="150" y1="105" x2="175" y2="165" stroke="#2C3E50" stroke-width="1.2"/>
+      <line x1="125" y1="105" x2="65" y2="230" stroke="#2C3E50" stroke-width="1" stroke-dasharray="3,3"/>
+
+      <line x1="65" y1="200" x2="110" y2="320" stroke="#2C3E50" stroke-width="1.2"/>
+      <line x1="175" y1="200" x2="155" y2="320" stroke="#2C3E50" stroke-width="1.2"/>
+      <line x1="65" y1="265" x2="120" y2="320" stroke="#2C3E50" stroke-width="1.2"/>
+
+      <!-- 中间的双箭头 -->
+      <foreignObject x="260" y="185" width="80" height="40">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:28px; color:#E74C3C; font-weight:700;">$\leftrightarrow$</div>
+      </foreignObject>
+      <text x="300" y="240" text-anchor="middle" font-size="11" fill="#E74C3C">反序对应!</text>
+
+      <!-- 右列：子群 -->
+      <text x="450" y="55" text-anchor="middle" font-size="14" font-weight="700" fill="#E67E22">子群格</text>
+
+      <!-- G = V4 -->
+      <foreignObject x="380" y="310" width="140" height="55">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;">
+          <div style="background:#FEF3E8; border:2px solid #E67E22; border-radius:8px; padding:4px;">
+            <span style="font-size:13px; font-weight:600; color:#E67E22;">$G \cong V_4 \cong \mathbb{Z}_2^2$</span><br/>
+            <span style="font-size:10px; color:#666;">$\{e, \sigma, \tau, \sigma\tau\}$</span>
+          </div>
+        </div>
+      </foreignObject>
+
+      <!-- 子群们 -->
+      <rect x="355" y="165" width="70" height="35" rx="8" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
+      <foreignObject x="357" y="170" width="66" height="25">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:11px; color:#F39C12;">$\langle\sigma\rangle$</div>
+      </foreignObject>
+
+      <rect x="435" y="165" width="70" height="35" rx="8" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
+      <foreignObject x="437" y="170" width="66" height="25">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:11px; color:#F39C12;">$\langle\tau\rangle$</div>
+      </foreignObject>
+
+      <rect x="355" y="230" width="70" height="35" rx="8" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
+      <foreignObject x="357" y="235" width="66" height="25">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:11px; color:#F39C12;">$\langle\sigma\tau\rangle$</div>
+      </foreignObject>
+
+      <!-- {e} -->
+      <rect x="395" y="70" width="110" height="35" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
+      <foreignObject x="397" y="75" width="106" height="25">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; font-weight:600; color:#E67E22;">$\{e\}$</div>
+      </foreignObject>
+
+      <!-- 连线 -->
+      <line x1="450" y1="105" x2="390" y2="165" stroke="#2C3E50" stroke-width="1.2"/>
+      <line x1="450" y1="105" x2="470" y2="165" stroke="#2C3E50" stroke-width="1.2"/>
+      <line x1="450" y1="105" x2="390" y2="230" stroke="#2C3E50" stroke-width="1" stroke-dasharray="3,3"/>
+
+      <line x1="390" y1="200" x2="430" y2="310" stroke="#2C3E50" stroke-width="1.2"/>
+      <line x1="470" y1="200" x2="460" y2="310" stroke="#2C3E50" stroke-width="1.2"/>
+      <line x1="390" y1="265" x2="435" y2="310" stroke="#2C3E50" stroke-width="1.2"/>
+
+      <!-- 对应说明 -->
+      <foreignObject x="30" y="380" width="540" height="35">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; color:#2C3E50; line-height:1.5; text-align:center;">
+          $\sigma: \sqrt{2}\mapsto -\sqrt{2}, \sqrt{3}\mapsto\sqrt{3}$；$\tau: \sqrt{2}\mapsto\sqrt{2}, \sqrt{3}\mapsto -\sqrt{3}$；$\sigma\tau: \sqrt{2}\mapsto -\sqrt{2}, \sqrt{3}\mapsto -\sqrt{3}$
+        </div>
+      </foreignObject>
+    </svg>
+    <p class="svg-caption">图3: Galois 对应的格图——中间域的格和子群的格完美"镜像"（方向反转）</p>
+  </div>
+
+  <!-- ========== SVG 4: x^4 - 2 的分裂域 ========== -->
+  <div class="math-block example">
+    <div class="block-title">例 2.8.8（$x^4 - 2$ 的分裂域）</div>
+    <p>$x^4 - 2$ 的四个根为 $\sqrt[4]{2}, i\sqrt[4]{2}, -\sqrt[4]{2}, -i\sqrt[4]{2}$（即 $\sqrt[4]{2} \cdot i^k$，$k=0,1,2,3$）。</p>
+    <p>分裂域为 $\mathbb{Q}(\sqrt[4]{2}, i)$。扩张次数 $[\mathbb{Q}(\sqrt[4]{2}, i):\mathbb{Q}] = 8$。</p>
+    <p>$\mathrm{Gal}(\mathbb{Q}(\sqrt[4]{2}, i)/\mathbb{Q}) \cong D_4$（二面体群，8阶）。</p>
+  </div>
+
+  <div class="svg-container">
+    <svg viewBox="0 0 560 350" xmlns="http://www.w3.org/2000/svg" style="max-width:560px;">
+      <rect x="0" y="0" width="560" height="350" fill="#FFFFFF" rx="8"/>
+      <text x="280" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#2C3E50">$x^4 - 2$ 的分裂域扩张塔</text>
+
+      <!-- Q -->
+      <rect x="200" y="290" width="160" height="40" rx="10" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+      <foreignObject x="205" y="298" width="150" height="28">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:15px; font-weight:700; color:#4A90D9;">$\mathbb{Q}$</div>
+      </foreignObject>
+
+      <!-- Q(√2) -->
+      <rect x="60" y="210" width="130" height="40" rx="10" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+      <foreignObject x="62" y="218" width="126" height="28">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#27AE60;">$\mathbb{Q}(\sqrt{2})$</div>
+      </foreignObject>
+
+      <!-- Q(i) -->
+      <rect x="370" y="210" width="130" height="40" rx="10" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
+      <foreignObject x="372" y="218" width="126" height="28">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#F39C12;">$\mathbb{Q}(i)$</div>
+      </foreignObject>
+
+      <!-- Q(⁴√2) -->
+      <rect x="60" y="120" width="130" height="40" rx="10" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
+      <foreignObject x="62" y="128" width="126" height="28">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; font-weight:600; color:#27AE60;">$\mathbb{Q}(\sqrt[4]{2})$</div>
+      </foreignObject>
+
+      <!-- Q(⁴√2, i) = 分裂域 -->
+      <rect x="160" y="50" width="240" height="40" rx="10" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2.5"/>
+      <foreignObject x="165" y="55" width="230" height="32">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:15px; font-weight:700; color:#8E44AD;">$\mathbb{Q}(\sqrt[4]{2}, i)$ — 分裂域</div>
+      </foreignObject>
+
+      <!-- 连线和次数 -->
+      <line x1="250" y1="290" x2="145" y2="250" stroke="#2C3E50" stroke-width="1.5"/>
+      <text x="170" y="280" font-size="12" fill="#E74C3C" font-weight="600">2</text>
+
+      <line x1="310" y1="290" x2="415" y2="250" stroke="#2C3E50" stroke-width="1.5"/>
+      <text x="380" y="280" font-size="12" fill="#E74C3C" font-weight="600">2</text>
+
+      <line x1="125" y1="210" x2="125" y2="165" stroke="#2C3E50" stroke-width="1.5"/>
+      <text x="140" y="190" font-size="12" fill="#E74C3C" font-weight="600">2</text>
+
+      <line x1="125" y1="120" x2="230" y2="90" stroke="#2C3E50" stroke-width="1.5"/>
+      <text x="165" y="100" font-size="12" fill="#E74C3C" font-weight="600">2</text>
+
+      <line x1="435" y1="210" x2="340" y2="90" stroke="#2C3E50" stroke-width="1.5"/>
+      <text x="400" y="145" font-size="12" fill="#E74C3C" font-weight="600">4</text>
+
+      <!-- 总次数 -->
+      <foreignObject x="410" y="55" width="140" height="30">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; color:#8E44AD;">$[\cdot:\mathbb{Q}] = 8$</div>
+      </foreignObject>
+      <foreignObject x="410" y="78" width="140" height="30">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; color:#666;">$\mathrm{Gal} \cong D_4$</div>
+      </foreignObject>
+    </svg>
+    <p class="svg-caption">图4: $x^4 - 2$ 的分裂域扩张塔——总次数为 8，Galois 群是二面体群 $D_4$</p>
+  </div>
+
+  <!-- ========== 8. 五次方程不可解 ========== -->
+  <h2 id="quintic">五次方程的不可解性</h2>
+
+  <p>数学史上最著名的问题之一：五次及以上的一般多项式方程是否有根式解？</p>
+
+  <div class="math-block theorem">
+    <div class="block-title">定理 2.8.4（Abel-Ruffini 定理的 Galois 理论解释）</div>
+    <p>一般的五次多项式方程<strong>没有根式解</strong>。即，不存在只用加减乘除和开方运算的公式来表达五次方程的根。</p>
+    <p><strong>Galois 理论的解释：</strong></p>
+    <ol>
+      <li>"方程可以用根式解" $\iff$ 其 Galois 群是<strong>可解群</strong>（Solvable Group）</li>
+      <li>一般 $n$ 次方程的 Galois 群是对称群 $S_n$</li>
+      <li>$S_n$ 在 $n \leq 4$ 时是可解群（这就是为什么二/三/四次方程有求根公式）</li>
+      <li>$S_5$ <strong>不是</strong>可解群（因为它的交替群 $A_5$ 是单群，是最小的非阿贝尔单群）</li>
+    </ol>
+    <p>所以五次及以上的一般方程没有根式解。</p>
+  </div>
+
+  <p><strong>历史意义：</strong>这是数学史上第一次用群论解决经典问题的范例。年轻的 Galois（1811-1832，仅活了20岁）创造了群论和域论来回答这个问题。现代抽象代数的诞生正是源于此。</p>
+
+  <div class="side-note ag-link">
+    <strong>代数几何联系：</strong>
+    <ul>
+      <li><strong>代数闭域</strong>上的代数几何更简洁——Hilbert 零点定理需要代数闭域条件，所有多项式都有根意味着极大理想与点的对应是完美的</li>
+      <li><strong>有限域</strong>上的代数几何与数论深刻相关——<strong>Weil 猜想</strong>（已由 Grothendieck 学派证明）将有限域上的代数簇的点的计数与拓扑不变量联系起来</li>
+      <li>Galois 群在代数几何中以<strong>基本群</strong>和<strong>etale 上同调</strong>的形式重新出现——Galois 对应推广为覆盖空间与基本群的对应</li>
+    </ul>
+  </div>
+
+  <div class="side-note dl-link">
+    <strong>深度学习/密码学联系：</strong>
+    <ul>
+      <li>有限域 $\mathbb{F}_{2^n}$ 上的运算是 <strong>AES 加密</strong>的数学基础</li>
+      <li><strong>椭圆曲线密码学</strong>（ECC）使用有限域上的椭圆曲线群</li>
+      <li><strong>纠错码</strong>（Reed-Solomon 码等）建立在有限域算术之上</li>
+      <li>这些技术在安全 AI 通信、模型参数保护中扮演关键角色</li>
+    </ul>
+  </div>
+
+  <!-- ========== 9. 练习 ========== -->
+  <h2 id="exercises">练习</h2>
+
+  <div class="math-block exercise">
+    <div class="block-title">练习 2.8.1</div>
+    <p>求 $\sqrt{2} + \sqrt{3}$ 在 $\mathbb{Q}$ 上的极小多项式。提示：设 $\alpha = \sqrt{2} + \sqrt{3}$，计算 $\alpha^2$，然后想办法消除根号。</p>
+  </div>
+
+  <div class="math-block exercise">
+    <div class="block-title">练习 2.8.2</div>
+    <p>证明 $[\mathbb{Q}(\sqrt{2}, \sqrt{3}):\mathbb{Q}] = 4$。提示：先证明 $\sqrt{3} \notin \mathbb{Q}(\sqrt{2})$。</p>
+  </div>
+
+  <div class="math-block exercise">
+    <div class="block-title">练习 2.8.3</div>
+    <p>构造 $\mathbb{F}_8$（8元有限域）。提示：找一个 $\mathbb{F}_2[x]$ 中的3次不可约多项式。写出加法表和乘法表的关键部分。</p>
+  </div>
+
+  <div class="math-block exercise">
+    <div class="block-title">练习 2.8.4</div>
+    <p>确定 $\mathrm{Gal}(\mathbb{Q}(\sqrt{2}, \sqrt{3})/\mathbb{Q})$ 的所有元素，验证它同构于 Klein 四元群 $V_4 \cong \mathbb{Z}_2 \times \mathbb{Z}_2$。</p>
+  </div>
+
+  <div class="math-block exercise">
+    <div class="block-title">练习 2.8.5</div>
+    <p>为什么 $\mathbb{Q}(\sqrt[3]{2})/\mathbb{Q}$ <strong>不是</strong> Galois 扩张？提示：$\mathrm{Gal}(\mathbb{Q}(\sqrt[3]{2})/\mathbb{Q})$ 有多少个元素？</p>
+  </div>
+
+  <div class="math-block exercise">
+    <div class="block-title">练习 2.8.6</div>
+    <p>证明有限域 $\mathbb{F}_{p^n}$ 的乘法群 $\mathbb{F}_{p^n}^*$ 是一个 $p^n - 1$ 阶循环群。这对代数几何意味着什么？</p>
+  </div>
+
+  </main>
+
+  <div class="chapter-nav">
+    <a href="06_polynomial_rings.html">&larr; 上一章: 多项式环</a>
+    <a href="../stage3/00_topological_spaces.html">下一章: 拓扑空间 &rarr;</a>
+  </div>
+
+</div>
+</body>
+</html>

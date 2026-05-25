@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>射影曲线与 Bezout 定理 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段5</a><span>›</span>射影曲线与 Bezout 定理
+</div>
+
+<h1>5.8 射影曲线与 Bezout 定理</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong><a href="05_projective_space.html">5.6 射影空间</a>（齐次坐标），<a href="06_projective_varieties.html">5.7 射影簇</a>（齐次多项式、射影代数集）。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol>
+  <li><a href="#plane-curves">射影平面曲线</a></li>
+  <li><a href="#bezout">Bezout 定理</a></li>
+  <li><a href="#intersection-multiplicity">交叉重数</a></li>
+  <li><a href="#genus">曲线的亏格</a></li>
+  <li><a href="#rational-elliptic">有理曲线与椭圆曲线</a></li>
+  <li><a href="#exercises">练习</a></li>
+</ol></div>
+
+<main>
+
+<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
+  <strong>代数几何最优美的定理之一。</strong>Bezout 定理告诉我们一个令人惊叹的事实：在射影平面上，两条曲线的交点个数完全由它们的<strong>次数</strong>决定——$d$ 次曲线与 $e$ 次曲线恰好交于 $d \cdot e$ 个点（在代数闭域上，计入重数）。这个简洁有力的结论是从高中数学（"二次方程有两个根"）到代数几何的自然推广。
+</p>
+
+<!-- ========== 1. 射影平面曲线 ========== -->
+<h2 id="plane-curves">射影平面曲线</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 5.8.1（射影平面曲线，Projective Plane Curve）</div>
+  <p>设 $F \in k[x_0, x_1, x_2]$ 是一个 $d$ 次不可约齐次多项式（$d \geq 1$）。则</p>
+  $$C = V_+(F) = \{(x_0:x_1:x_2) \in \mathbb{P}^2 \mid F(x_0,x_1,x_2) = 0\}$$
+  <p>称为一条 $d$ 次<strong>射影平面曲线</strong>。数 $d = \deg F$ 称为曲线的<strong>次数</strong>（Degree）。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 5.8.1（各种次数的曲线）</div>
+  <ul>
+    <li><strong>$d = 1$（直线）</strong>：$V_+(ax_0 + bx_1 + cx_2)$。</li>
+    <li><strong>$d = 2$（二次曲线 / 圆锥曲线，Conic）</strong>：$V_+(x_0^2 + x_1^2 - x_2^2)$（圆），$V_+(x_0 x_2 - x_1^2)$（抛物线），$V_+(x_0 x_1 - x_2^2)$（双曲线）。在射影平面上，所有非退化圆锥曲线在 $\mathrm{PGL}(3,k)$ 作用下等价！</li>
+    <li><strong>$d = 3$（三次曲线 / Cubic）</strong>：$V_+(x_1^2 x_2 - x_0^3 + x_0 x_2^2)$（椭圆曲线）。</li>
+    <li><strong>$d = 4$（四次曲线 / Quartic）</strong>：如 $V_+(x_0^4 + x_1^4 - x_2^4)$（Klein 四次曲线与此相关）。</li>
+  </ul>
+</div>
+
+<!-- ========== 2. Bezout 定理 ========== -->
+<h2 id="bezout">Bezout 定理</h2>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 5.8.1（Bezout 定理，Bezout's Theorem）</div>
+  <p>设 $k$ 是代数闭域，$C = V_+(F)$ 和 $D = V_+(G)$ 是 $\mathbb{P}^2_k$ 中两条<strong>没有公共分量</strong>的射影平面曲线，其次数分别为 $d = \deg F$ 和 $e = \deg G$。则：</p>
+  $$\sum_{P \in C \cap D} I_P(C, D) = d \cdot e$$
+  <p>其中 $I_P(C, D) \geq 1$ 是曲线 $C$ 和 $D$ 在点 $P$ 处的<strong>交叉重数</strong>（Intersection Multiplicity）。</p>
+  <p><strong>特别地</strong>：$|C \cap D| \leq d \cdot e$，且当所有交点都是横截相交（Transversal，即 $I_P = 1$）时等号成立。</p>
+</div>
+
+<p>Bezout 定理的优美之处在于它的<strong>完美精确性</strong>：只要满足三个条件——(1) 代数闭域，(2) 射影空间，(3) 计入重数——交点计数就恰好等于次数的乘积。这三个条件中任何一个被违反都会导致"交点丢失"。</p>
+
+<div class="svg-container">
+  <svg width="700" height="420" viewBox="0 0 700 420" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-b" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+        <path d="M0,0 L7,2.5 L0,5" fill="#2C3E50"/>
+      </marker>
+    </defs>
+    <rect x="5" y="5" width="690" height="410" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="350" y="32" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">Bezout 定理图解：直线($d=1$)与二次曲线($e=2$)交于 $1 \times 2 = 2$ 点</text>
+
+    <!-- 坐标系 -->
+    <g transform="translate(50,60)">
+      <line x1="150" y1="20" x2="150" y2="330" stroke="#95A5A6" stroke-width="1"/>
+      <line x1="20" y1="190" x2="300" y2="190" stroke="#95A5A6" stroke-width="1"/>
+      <text x="302" y="188" font-size="10" fill="#95A5A6">x</text>
+      <text x="155" y="18" font-size="10" fill="#95A5A6">y</text>
+
+      <!-- 椭圆（二次曲线） -->
+      <ellipse cx="150" cy="180" rx="120" ry="90" fill="none" stroke="#4A90D9" stroke-width="3"/>
+      <text x="280" y="140" font-size="12" fill="#4A90D9" font-weight="bold">$e = 2$</text>
+      <text x="280" y="158" font-size="10" fill="#4A90D9">（椭圆）</text>
+
+      <!-- 直线 -->
+      <line x1="30" y1="280" x2="290" y2="90" stroke="#E74C3C" stroke-width="2.5"/>
+      <text x="285" y="82" font-size="12" fill="#E74C3C" font-weight="bold">$d = 1$</text>
+      <text x="285" y="98" font-size="10" fill="#E74C3C">（直线）</text>
+
+      <!-- 交点 -->
+      <circle cx="90" cy="238" r="8" fill="#27AE60" stroke="#27AE60" stroke-width="2"/>
+      <text x="60" y="260" font-size="11" fill="#27AE60" font-weight="bold">P₁</text>
+      <circle cx="230" cy="136" r="8" fill="#27AE60" stroke="#27AE60" stroke-width="2"/>
+      <text x="238" y="128" font-size="11" fill="#27AE60" font-weight="bold">P₂</text>
+
+      <!-- 计数 -->
+      <rect x="60" y="290" width="200" height="40" rx="5" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+      <text x="160" y="315" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">1 × 2 = 2 个交点 ✓</text>
+    </g>
+
+    <!-- 右侧：切线情况 -->
+    <g transform="translate(380,60)">
+      <line x1="140" y1="20" x2="140" y2="330" stroke="#95A5A6" stroke-width="1"/>
+      <line x1="20" y1="190" x2="280" y2="190" stroke="#95A5A6" stroke-width="1"/>
+
+      <!-- 圆 -->
+      <circle cx="140" cy="180" r="100" fill="none" stroke="#4A90D9" stroke-width="3"/>
+      <text x="250" y="130" font-size="12" fill="#4A90D9" font-weight="bold">$e = 2$</text>
+
+      <!-- 切线 -->
+      <line x1="20" y1="80" x2="260" y2="80" stroke="#E74C3C" stroke-width="2.5"/>
+      <text x="265" y="78" font-size="12" fill="#E74C3C" font-weight="bold">$d = 1$</text>
+      <text x="265" y="94" font-size="10" fill="#E74C3C">（切线）</text>
+
+      <!-- 切点（重数2） -->
+      <circle cx="140" cy="80" r="8" fill="#F39C12" stroke="#F39C12" stroke-width="2"/>
+      <text x="155" y="72" font-size="11" fill="#F39C12" font-weight="bold">P (重数 2)</text>
+
+      <!-- 计数 -->
+      <rect x="40" y="290" width="200" height="40" rx="5" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
+      <text x="140" y="315" text-anchor="middle" font-size="13" fill="#F39C12" font-weight="bold">I_P = 2, 仍有 1×2 = 2 ✓</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图1: Bezout 定理——直线($d=1$)与二次曲线($e=2$)交于 $1 \times 2 = 2$ 个点。右图中切线与圆的切点计入重数 2。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="700" height="380" viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="690" height="370" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+    <text x="350" y="32" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">两条二次曲线交于 $2 \times 2 = 4$ 个点</text>
+
+    <!-- 坐标系 -->
+    <g transform="translate(70,55)">
+      <line x1="180" y1="10" x2="180" y2="300" stroke="#95A5A6" stroke-width="1"/>
+      <line x1="20" y1="160" x2="350" y2="160" stroke="#95A5A6" stroke-width="1"/>
+
+      <!-- 椭圆1（水平） -->
+      <ellipse cx="180" cy="160" rx="150" ry="80" fill="none" stroke="#4A90D9" stroke-width="3"/>
+      <text x="338" y="105" font-size="12" fill="#4A90D9" font-weight="bold">C: $d=2$</text>
+
+      <!-- 椭圆2（竖直） -->
+      <ellipse cx="180" cy="160" rx="70" ry="130" fill="none" stroke="#8E44AD" stroke-width="3"/>
+      <text x="258" y="50" font-size="12" fill="#8E44AD" font-weight="bold">D: $e=2$</text>
+
+      <!-- 4个交点 -->
+      <circle cx="133" cy="85" r="8" fill="#E74C3C" stroke="#E74C3C" stroke-width="2"/>
+      <text x="100" y="78" font-size="11" fill="#E74C3C" font-weight="bold">P₁</text>
+
+      <circle cx="227" cy="85" r="8" fill="#E74C3C" stroke="#E74C3C" stroke-width="2"/>
+      <text x="237" y="78" font-size="11" fill="#E74C3C" font-weight="bold">P₂</text>
+
+      <circle cx="133" cy="235" r="8" fill="#E74C3C" stroke="#E74C3C" stroke-width="2"/>
+      <text x="100" y="248" font-size="11" fill="#E74C3C" font-weight="bold">P₃</text>
+
+      <circle cx="227" cy="235" r="8" fill="#E74C3C" stroke="#E74C3C" stroke-width="2"/>
+      <text x="237" y="248" font-size="11" fill="#E74C3C" font-weight="bold">P₄</text>
+
+      <!-- 标注 -->
+      <rect x="80" y="270" width="210" height="35" rx="5" fill="#FFF9E8" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="185" y="293" text-anchor="middle" font-size="14" fill="#E67E22" font-weight="bold">2 × 2 = 4 个交点 ✓</text>
+    </g>
+
+    <!-- 右侧说明 -->
+    <g transform="translate(480,70)">
+      <rect x="0" y="0" width="200" height="260" rx="6" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
+      <text x="100" y="25" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">Bezout 计数表</text>
+      <line x1="10" y1="35" x2="190" y2="35" stroke="#F39C12" stroke-width="1"/>
+
+      <text x="15" y="58" font-size="11" fill="#2C3E50">d × e → 交点数</text>
+      <text x="15" y="85" font-size="11" fill="#4A90D9">1 × 1 = 1  (两直线)</text>
+      <text x="15" y="108" font-size="11" fill="#4A90D9">1 × 2 = 2  (直线∩锥线)</text>
+      <text x="15" y="131" font-size="11" fill="#4A90D9">1 × 3 = 3  (直线∩三次)</text>
+      <text x="15" y="154" font-size="11" fill="#E67E22">2 × 2 = 4  (两锥线)</text>
+      <text x="15" y="177" font-size="11" fill="#E67E22">2 × 3 = 6  (锥线∩三次)</text>
+      <text x="15" y="200" font-size="11" fill="#8E44AD">3 × 3 = 9  (两三次曲线)</text>
+
+      <line x1="10" y1="215" x2="190" y2="215" stroke="#F39C12" stroke-width="1"/>
+      <text x="100" y="238" text-anchor="middle" font-size="11" fill="#E74C3C" font-weight="bold">一律 $d \cdot e$，毫无例外！</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图2: 两条二次曲线（两个椭圆）在射影平面上恰好交于 $2 \times 2 = 4$ 个点。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="700" height="420" viewBox="0 0 700 420" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="690" height="410" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="350" y="32" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">直线($d=1$)与三次曲线($e=3$)交于 $1 \times 3 = 3$ 点（含重数）</text>
+
+    <!-- 左图：3个不同交点 -->
+    <g transform="translate(30,55)">
+      <text x="140" y="15" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">情况1：横截相交（3个不同点）</text>
+
+      <!-- 坐标系 -->
+      <line x1="140" y1="30" x2="140" y2="310" stroke="#95A5A6" stroke-width="1"/>
+      <line x1="15" y1="200" x2="280" y2="200" stroke="#95A5A6" stroke-width="1"/>
+
+      <!-- 三次曲线（S形） -->
+      <path d="M30,280 C 60,320 90,200 140,200 C 190,200 220,80 260,50" fill="none" stroke="#8E44AD" stroke-width="3"/>
+      <text x="262" y="48" font-size="10" fill="#8E44AD" font-weight="bold">$e = 3$</text>
+
+      <!-- 直线 -->
+      <line x1="20" y1="230" x2="280" y2="150" stroke="#E74C3C" stroke-width="2"/>
+      <text x="270" y="144" font-size="10" fill="#E74C3C" font-weight="bold">$d = 1$</text>
+
+      <!-- 3个交点 -->
+      <circle cx="62" cy="222" r="7" fill="#27AE60"/>
+      <text x="42" y="238" font-size="10" fill="#27AE60" font-weight="bold">P₁</text>
+      <circle cx="148" cy="194" r="7" fill="#27AE60"/>
+      <text x="158" y="188" font-size="10" fill="#27AE60" font-weight="bold">P₂</text>
+      <circle cx="228" cy="168" r="7" fill="#27AE60"/>
+      <text x="238" y="162" font-size="10" fill="#27AE60" font-weight="bold">P₃</text>
+
+      <rect x="50" y="280" width="180" height="30" rx="4" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
+      <text x="140" y="300" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">I = 1+1+1 = 3 ✓</text>
+    </g>
+
+    <!-- 右图：含切点 -->
+    <g transform="translate(370,55)">
+      <text x="150" y="15" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">情况2：含切点（重数计数）</text>
+
+      <!-- 坐标系 -->
+      <line x1="150" y1="30" x2="150" y2="310" stroke="#95A5A6" stroke-width="1"/>
+      <line x1="15" y1="200" x2="300" y2="200" stroke="#95A5A6" stroke-width="1"/>
+
+      <!-- 三次曲线 -->
+      <path d="M30,270 C 70,320 110,200 150,190 C 190,180 230,100 270,60" fill="none" stroke="#8E44AD" stroke-width="3"/>
+      <text x="272" y="55" font-size="10" fill="#8E44AD" font-weight="bold">$e = 3$</text>
+
+      <!-- 切线 -->
+      <line x1="20" y1="206" x2="290" y2="176" stroke="#E74C3C" stroke-width="2"/>
+      <text x="280" y="170" font-size="10" fill="#E74C3C" font-weight="bold">$d = 1$</text>
+
+      <!-- 交点：1个简单交点 + 1个切点 -->
+      <circle cx="68" cy="203" r="7" fill="#27AE60"/>
+      <text x="48" y="218" font-size="10" fill="#27AE60" font-weight="bold">P₁</text>
+      <text x="48" y="232" font-size="9" fill="#27AE60">I = 1</text>
+
+      <!-- 切点（重数2） -->
+      <circle cx="155" cy="194" r="10" fill="none" stroke="#F39C12" stroke-width="3"/>
+      <circle cx="155" cy="194" r="4" fill="#F39C12"/>
+      <text x="170" y="186" font-size="10" fill="#F39C12" font-weight="bold">P₂ (切点)</text>
+      <text x="170" y="200" font-size="9" fill="#F39C12">I = 2</text>
+
+      <!-- 说明双圆圈 -->
+      <rect x="50" y="250" width="210" height="60" rx="4" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
+      <text x="155" y="270" text-anchor="middle" font-size="11" fill="#F39C12" font-weight="bold">切点计重数 2：</text>
+      <text x="155" y="290" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">I = 1 + 2 = 3 = 1 × 3 ✓</text>
+    </g>
+
+    <!-- 底部总结 -->
+    <rect x="100" y="380" width="500" height="30" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
+    <text x="350" y="400" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">无论交点如何分布，重数之和始终等于 $d \cdot e$——这就是 Bezout 定理的力量</text>
+  </svg>
+  <p class="svg-caption">图3: 直线与三次曲线交于3点。左图：3个简单交点。右图：1个简单交点 + 1个切点（重数2），总和仍为3。</p>
+</div>
+
+<!-- ========== 3. 交叉重数 ========== -->
+<h2 id="intersection-multiplicity">交叉重数</h2>
+
+<p>Bezout 定理中的<strong>交叉重数</strong>（Intersection Multiplicity）$I_P(C, D)$ 是一个精确的代数量。直觉上：</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 5.8.2（交叉重数，直觉描述）</div>
+  <p>设 $C = V_+(F)$ 和 $D = V_+(G)$ 在 $P$ 处相交。交叉重数 $I_P(C, D)$ 衡量了 $C$ 和 $D$ 在 $P$ 处"接触"的紧密程度：</p>
+  <ul>
+    <li>$I_P = 1$：<strong>横截相交</strong>（Transversal）——两条曲线在 $P$ 处有不同的切线方向；</li>
+    <li>$I_P = 2$：两条曲线在 $P$ 处<strong>相切</strong>（Tangent）——共享切线方向，但曲率不同；</li>
+    <li>$I_P \geq 3$：更高阶的接触（曲线在 $P$ 处"贴得更紧"）。</li>
+  </ul>
+  <p><strong>代数定义：</strong>取 $P$ 附近的仿射坐标，$I_P(C,D) = \dim_k \mathcal{O}_{P,\mathbb{P}^2} / (f, g)$，其中 $f, g$ 是 $F, G$ 在 $P$ 处的去齐次化，$\mathcal{O}_{P,\mathbb{P}^2}$ 是 $P$ 处的局部环。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 5.8.2（交叉重数的计算）</div>
+  <ul>
+    <li>$V(y)$ 与 $V(y - x^2)$ 在原点：$\mathcal{O} / (y, y - x^2) = k[x,y]_{(x,y)} / (y, x^2) \cong k[x]_{(x)} / (x^2)$，基为 $\{1, x\}$，故 $I_0 = 2$。（抛物线与 $x$ 轴在原点相切。）</li>
+    <li>$V(y)$ 与 $V(y - x^3)$ 在原点：$I_0 = 3$。（三次曲线与 $x$ 轴在原点有更高阶接触。）</li>
+    <li>$V(y - x)$ 与 $V(y + x)$ 在原点：$I_0 = 1$。（两直线横截相交。）</li>
+  </ul>
+</div>
+
+<!-- ========== 4. 亏格 ========== -->
+<h2 id="genus">曲线的亏格</h2>
+
+<p>次数之外，描述射影曲线最重要的不变量是<strong>亏格</strong>（Genus）——它衡量曲线的"拓扑复杂度"。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 5.8.3（光滑平面曲线的亏格）</div>
+  <p>设 $C \subset \mathbb{P}^2$ 是一条 $d$ 次<strong>光滑</strong>（Smooth / Nonsingular）射影平面曲线。则 $C$ 的<strong>亏格</strong>为：</p>
+  $$g(C) = \frac{(d-1)(d-2)}{2}$$
+  <p>这个公式称为<strong>亏格-次数公式</strong>（Degree-Genus Formula）。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 5.8.3（各次数曲线的亏格）</div>
+  <ul>
+    <li>$d = 1$（直线）：$g = \frac{0 \cdot (-1)}{2} = 0$。拓扑上：$\mathbb{P}^1 \cong S^2$（球面）。</li>
+    <li>$d = 2$（圆锥曲线）：$g = \frac{1 \cdot 0}{2} = 0$。同样同构于 $\mathbb{P}^1$（球面）。</li>
+    <li>$d = 3$（三次曲线）：$g = \frac{2 \cdot 1}{2} = 1$。拓扑上：环面（Torus）$T^2$。这就是<strong>椭圆曲线</strong>！</li>
+    <li>$d = 4$（四次曲线）：$g = \frac{3 \cdot 2}{2} = 3$。三孔环面。</li>
+    <li>$d = 5$（五次曲线）：$g = \frac{4 \cdot 3}{2} = 6$。</li>
+  </ul>
+</div>
+
+<div class="svg-container">
+  <svg width="700" height="340" viewBox="0 0 700 340" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="690" height="330" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <text x="350" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">不同亏格曲线的拓扑形状（在 $\mathbb{C}$ 上的 Riemann 曲面）</text>
+
+    <!-- g=0：球面 -->
+    <g transform="translate(40,55)">
+      <text x="75" y="15" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">$g = 0$（球面）</text>
+      <text x="75" y="32" text-anchor="middle" font-size="10" fill="#4A90D9">d = 1 或 2</text>
+
+      <!-- 球 -->
+      <ellipse cx="75" cy="130" rx="60" ry="60" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2.5"/>
+      <!-- 赤道线 -->
+      <ellipse cx="75" cy="135" rx="60" ry="15" fill="none" stroke="#4A90D9" stroke-width="1" stroke-dasharray="4,3"/>
+      <!-- 经线 -->
+      <ellipse cx="75" cy="130" rx="15" ry="60" fill="none" stroke="#4A90D9" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <text x="75" y="215" text-anchor="middle" font-size="10" fill="#4A90D9">有理曲线</text>
+      <text x="75" y="230" text-anchor="middle" font-size="10" fill="#4A90D9">$\cong \mathbb{P}^1$</text>
+    </g>
+
+    <!-- g=1：环面 -->
+    <g transform="translate(220,55)">
+      <text x="100" y="15" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">$g = 1$（环面）</text>
+      <text x="100" y="32" text-anchor="middle" font-size="10" fill="#E67E22">d = 3</text>
+
+      <!-- 环面（用两个椭圆表示） -->
+      <ellipse cx="100" cy="130" rx="80" ry="50" fill="#FEF3E8" stroke="#E67E22" stroke-width="2.5"/>
+      <!-- 内部洞 -->
+      <ellipse cx="100" cy="125" rx="30" ry="15" fill="#FFFFFF" stroke="#E67E22" stroke-width="2"/>
+      <!-- 顶部弧线增加立体感 -->
+      <path d="M60,110 Q 100,85 140,110" fill="none" stroke="#E67E22" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+      <text x="100" y="215" text-anchor="middle" font-size="10" fill="#E67E22">椭圆曲线</text>
+      <text x="100" y="230" text-anchor="middle" font-size="10" fill="#E67E22">有群结构！</text>
+    </g>
+
+    <!-- g=2：双环面 -->
+    <g transform="translate(420,55)">
+      <text x="120" y="15" text-anchor="middle" font-size="12" fill="#8E44AD" font-weight="bold">$g = 2$（双环面）</text>
+      <text x="120" y="32" text-anchor="middle" font-size="10" fill="#8E44AD">d = 4（非平面曲线）</text>
+
+      <!-- 双环面 -->
+      <ellipse cx="65" cy="130" rx="55" ry="45" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
+      <ellipse cx="175" cy="130" rx="55" ry="45" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
+      <!-- 连接部分 -->
+      <rect x="63" y="88" width="114" height="84" fill="#F0E8FE" stroke="none"/>
+      <line x1="63" y1="86" x2="177" y2="86" stroke="#8E44AD" stroke-width="2"/>
+      <line x1="63" y1="174" x2="177" y2="174" stroke="#8E44AD" stroke-width="2"/>
+      <!-- 洞 -->
+      <ellipse cx="65" cy="125" rx="22" ry="10" fill="#FFFFFF" stroke="#8E44AD" stroke-width="1.5"/>
+      <ellipse cx="175" cy="125" rx="22" ry="10" fill="#FFFFFF" stroke="#8E44AD" stroke-width="1.5"/>
+
+      <text x="120" y="215" text-anchor="middle" font-size="10" fill="#8E44AD">超椭圆曲线</text>
+      <text x="120" y="230" text-anchor="middle" font-size="10" fill="#8E44AD">更复杂的结构</text>
+    </g>
+
+    <!-- 亏格公式 -->
+    <rect x="100" y="260" width="500" height="55" rx="6" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
+    <text x="350" y="282" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">亏格-次数公式：$g = \frac{(d-1)(d-2)}{2}$</text>
+    <text x="350" y="302" text-anchor="middle" font-size="11" fill="#2C3E50">亏格 $g$ 等于 Riemann 曲面的"洞"数——代数曲线最根本的拓扑不变量</text>
+  </svg>
+  <p class="svg-caption">图5: 不同亏格的曲线对应不同的拓扑形状：$g=0$（球面），$g=1$（环面/椭圆曲线），$g=2$（双环面）。</p>
+</div>
+
+<!-- ========== 5. 有理曲线与椭圆曲线 ========== -->
+<h2 id="rational-elliptic">有理曲线与椭圆曲线</h2>
+
+<h3>有理曲线（$g = 0$）</h3>
+
+<div class="math-block definition">
+  <div class="block-title">定义 5.8.4（有理曲线，Rational Curve）</div>
+  <p>亏格为 0 的光滑射影曲线称为<strong>有理曲线</strong>。它双有理等价于（Birational to）$\mathbb{P}^1$，即存在有理参数化 $\mathbb{P}^1 \dashrightarrow C$。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 5.8.4（圆锥曲线的有理参数化）</div>
+  <p>考虑单位圆 $x^2 + y^2 = 1$。固定点 $(-1, 0)$，过该点的斜率为 $t$ 的直线为 $y = t(x+1)$。代入：</p>
+  $$x^2 + t^2(x+1)^2 = 1 \implies (1+t^2)x^2 + 2t^2 x + (t^2 - 1) = 0$$
+  <p>一个根是 $x = -1$，另一个根给出：</p>
+  $$x = \frac{1-t^2}{1+t^2}, \quad y = \frac{2t}{1+t^2}$$
+  <p>这就是圆的<strong>有理参数化</strong>（即著名的万能代换公式 $\sin\theta = 2t/(1+t^2)$，$\cos\theta = (1-t^2)/(1+t^2)$）。</p>
+</div>
+
+<h3>椭圆曲线（$g = 1$）</h3>
+
+<div class="math-block definition">
+  <div class="block-title">定义 5.8.5（椭圆曲线，Elliptic Curve）</div>
+  <p><strong>椭圆曲线</strong>是亏格为 1 的光滑射影曲线，配备一个指定的有理点（基点）。在特征 $\neq 2, 3$ 的域上，每条椭圆曲线可以写成 <strong>Weierstrass 标准形</strong>：</p>
+  $$E: \quad y^2 z = x^3 + axz^2 + bz^3, \quad \Delta = -16(4a^3 + 27b^2) \neq 0$$
+  <p>其中 $\Delta \neq 0$ 保证光滑性。基点是无穷远点 $O = (0:1:0)$。</p>
+</div>
+
+<p>椭圆曲线的最深刻性质：它自然地构成一个<strong>Abel 群</strong>——曲线上的点可以做"加法"！群律由以下几何规则给出："$P + Q + R = O$ 当且仅当 $P, Q, R$ 共线"。</p>
+
+<div class="svg-container">
+  <svg width="700" height="450" viewBox="0 0 700 450" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-e" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+        <path d="M0,0 L7,2.5 L0,5" fill="#E67E22"/>
+      </marker>
+    </defs>
+    <rect x="5" y="5" width="690" height="440" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="350" y="32" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">椭圆曲线 $y^2 = x^3 - x$ 及其群律</text>
+
+    <!-- 坐标系 -->
+    <g transform="translate(60,50)">
+      <!-- 轴 -->
+      <line x1="200" y1="10" x2="200" y2="370" stroke="#95A5A6" stroke-width="1"/>
+      <line x1="20" y1="190" x2="500" y2="190" stroke="#95A5A6" stroke-width="1"/>
+      <text x="502" y="188" font-size="10" fill="#95A5A6">x</text>
+      <text x="205" y="10" font-size="10" fill="#95A5A6">y</text>
+
+      <!-- 椭圆曲线 y^2 = x^3 - x -->
+      <!-- 上半部分 -->
+      <path d="M90,190 C 90,120 130,60 160,45 C 190,30 230,35 260,60 C 300,95 340,130 380,150 C 420,168 460,180 500,185"
+            fill="none" stroke="#4A90D9" stroke-width="3"/>
+      <!-- 下半部分（对称） -->
+      <path d="M90,190 C 90,260 130,320 160,335 C 190,350 230,345 260,320 C 300,285 340,250 380,230 C 420,212 460,200 500,195"
+            fill="none" stroke="#4A90D9" stroke-width="3"/>
+
+      <!-- 小环（左侧分量） -->
+      <ellipse cx="50" cy="190" rx="30" ry="35" fill="none" stroke="#4A90D9" stroke-width="3"/>
+
+      <!-- 标注曲线方程 -->
+      <text x="440" y="140" font-size="12" fill="#4A90D9" font-weight="bold">$E: y^2 = x^3 - x$</text>
+
+      <!-- P 点 -->
+      <circle cx="270" cy="105" r="6" fill="#E74C3C"/>
+      <text x="278" y="98" font-size="12" fill="#E74C3C" font-weight="bold">P</text>
+
+      <!-- Q 点 -->
+      <circle cx="350" cy="160" r="6" fill="#E74C3C"/>
+      <text x="358" y="155" font-size="12" fill="#E74C3C" font-weight="bold">Q</text>
+
+      <!-- 过P和Q的直线 -->
+      <line x1="190" y1="60" x2="470" y2="210" stroke="#E67E22" stroke-width="1.5" stroke-dasharray="5,3"/>
+
+      <!-- R'（直线与曲线第三交点） -->
+      <circle cx="430" cy="195" r="6" fill="#F39C12"/>
+      <text x="438" y="192" font-size="12" fill="#F39C12" font-weight="bold">R'</text>
+
+      <!-- 从R'竖直翻转到R = P+Q -->
+      <line x1="430" y1="195" x2="430" y2="185" stroke="#27AE60" stroke-width="2" stroke-dasharray="3,2"/>
+      <circle cx="430" cy="175" r="6" fill="#27AE60"/>
+      <text x="440" y="172" font-size="12" fill="#27AE60" font-weight="bold">P+Q</text>
+
+      <!-- 注释箭头 -->
+      <path d="M432,195 L432,180" stroke="#27AE60" stroke-width="2" marker-end="url(#arr-e)"/>
+      <text x="445" y="190" font-size="9" fill="#27AE60">关于x轴</text>
+      <text x="445" y="200" font-size="9" fill="#27AE60">翻转</text>
+
+      <!-- 说明框 -->
+      <rect x="10" y="310" width="480" height="55" rx="5" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
+      <text x="20" y="330" font-size="11" fill="#2C3E50" font-weight="bold">椭圆曲线上的加法：</text>
+      <text x="20" y="348" font-size="11" fill="#2C3E50">1. 过 $P$ 和 $Q$ 作直线，交曲线于第三点 $R'$（由 Bezout 定理保证存在！）</text>
+      <text x="20" y="363" font-size="11" fill="#2C3E50">2. $P + Q$ 定义为 $R'$ 关于 $x$ 轴的对称点。</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图4: 椭圆曲线 $y^2 = x^3 - x$ 上的群律。直线与三次曲线交于3点（Bezout！），利用这3点的关系定义加法。</p>
+</div>
+
+<p>Bezout 定理在这里起着关键作用：直线（$d=1$）与椭圆曲线（$e=3$）交于 $1 \times 3 = 3$ 个点（计入重数）。这保证了"第三交点"总是存在的，从而群律是良定义的。</p>
+
+<div class="side-note dl-link">
+  <strong>深度学习联系：椭圆曲线密码学 (ECC)</strong>
+  <p><strong>椭圆曲线密码学</strong>（Elliptic Curve Cryptography, ECC）是现代密码学的基石之一，也是 AI 系统安全通信的基础。它利用椭圆曲线上的<strong>离散对数问题</strong>（ECDLP）的困难性来保证安全性：在有限域 $\mathbb{F}_p$ 上的椭圆曲线中，给定点 $P$ 和 $Q = nP$，从 $Q$ 反推 $n$ 是计算上不可行的。</p>
+  <p>TLS/SSL 协议（保护网络通信）、比特币（数字签名）、Signal 协议（端到端加密）都使用 ECC。与 RSA 相比，ECC 在相同安全级别下所需的密钥长度更短（256 位 ECC $\approx$ 3072 位 RSA），更适合资源受限的 AI 边缘设备。</p>
+</div>
+
+<div class="side-note ag-link">
+  <strong>代数几何联系：椭圆曲线的核心地位</strong>
+  <p>椭圆曲线是代数几何、数论和算术几何的核心对象。<strong>Mordell-Weil 定理</strong>说 $E(\mathbb{Q})$（有理点构成的群）是有限生成 Abel 群。<strong>BSD 猜想</strong>（Birch and Swinnerton-Dyer Conjecture，Clay 千禧年问题之一）将 $E(\mathbb{Q})$ 的秩与 $L$-函数在 $s=1$ 处的行为联系起来。Andrew Wiles 证明费马大定理（$x^n + y^n = z^n$ 对 $n \geq 3$ 无非平凡整数解）的核心工具正是椭圆曲线的<strong>模性定理</strong>（Modularity Theorem）。</p>
+</div>
+
+<!-- ========== 6. 练习 ========== -->
+<h2 id="exercises">练习</h2>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 5.8.1（Bezout 定理的验证）</div>
+  <p>在 $\mathbb{P}^2_{\mathbb{C}}$ 中，求以下曲线对的交点，并验证 Bezout 定理：</p>
+  <ol>
+    <li>$V_+(x_0)$ 与 $V_+(x_0^2 + x_1^2 - x_2^2)$；</li>
+    <li>$V_+(x_0 x_2 - x_1^2)$ 与 $V_+(x_0 x_1 - x_2^2)$。</li>
+  </ol>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 5.8.2（交叉重数）</div>
+  <p>计算 $V(y - x^2)$ 与 $V(y - x^3)$ 在原点的交叉重数 $I_0$。（提示：计算 $k[x,y]_{(x,y)} / (y - x^2, y - x^3)$ 的维数。）</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 5.8.3（亏格公式）</div>
+  <p>利用亏格-次数公式，解释为什么不存在亏格为 2 的光滑射影<strong>平面</strong>曲线。（提示：检查 $g = \frac{(d-1)(d-2)}{2}$ 何时等于 2。）亏格为 2 的曲线该如何嵌入到射影空间？</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 5.8.4（椭圆曲线的群律）</div>
+  <p>设 $E: y^2 = x^3 - x$ 定义在 $\mathbb{Q}$ 上。</p>
+  <ol>
+    <li>验证 $P = (0, 0)$ 是 $E$ 上的点，计算 $P + P$（即 $2P$）。（提示：切线的斜率为 $m = \frac{3x^2 - 1}{2y}$，在 $P = (0,0)$ 处需要特殊处理。）</li>
+    <li>找出 $E(\mathbb{Q})$ 的所有有理点。（提示：这条曲线的 $E(\mathbb{Q})$ 是有限群。）</li>
+  </ol>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 5.8.5（Bezout 失败的例子）</div>
+  <p>举例说明：如果不在代数闭域上工作，或者不在射影空间中工作，Bezout 定理如何失败。</p>
+  <ol>
+    <li>在 $\mathbb{R}$ 上：两条二次曲线可以有 0, 1, 2, 3, 或 4 个实交点。给出每种情况的具体例子。</li>
+    <li>在仿射平面 $\mathbb{A}^2$ 上：找一对次数为 $d$ 和 $e$ 的曲线，其交点少于 $d \cdot e$ 个（交点"跑到无穷远"）。</li>
+  </ol>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="06_projective_varieties.html">&larr; 上一章: 射影簇</a>
+  <a href="../stage6/00_presheaves_sheaves.html">下一章: 预层与层 &rarr;</a>
+</div>
+
+</div>
+</body>
+</html>

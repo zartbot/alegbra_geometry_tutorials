@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>模型压缩的代数视角 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#stage7">阶段7</a><span>›</span>模型压缩的代数视角
+</div>
+
+<h1>7.8 模型压缩的代数视角</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong><a href="06_embedding_geometry.html">7.7 嵌入空间的几何结构</a>，仿射簇（阶段5.1），矩阵与线性映射（阶段1）。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol>
+  <li><a href="#low-rank">低秩分解与行列式簇</a></li>
+  <li><a href="#lora">LoRA 的代数结构</a></li>
+  <li><a href="#quantization">权重量化与格点理论</a></li>
+  <li><a href="#pruning">剪枝与稀疏代数簇</a></li>
+  <li><a href="#distillation">知识蒸馏的几何解释</a></li>
+  <li><a href="#exercises">练习</a></li>
+</ol></div>
+
+<main>
+
+<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
+  <strong>模型压缩不只是工程优化，更是代数几何的自然应用场景。</strong>低秩分解对应行列式簇上的投影，量化对应连续空间到格点的离散化，剪枝对应稀疏矩阵构成的代数簇。当我们用代数几何的眼光审视模型压缩时，许多技术的本质和局限变得更加清晰。
+</p>
+
+<!-- ========== 1. 低秩分解 ========== -->
+<h2 id="low-rank">低秩分解与行列式簇</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 7.8.1（行列式簇）</div>
+  <p>设 $\mathcal{M}_r \subset \mathbb{R}^{m \times n}$ 为所有秩不超过 $r$ 的 $m \times n$ 矩阵的集合。$\mathcal{M}_r$ 是一个<strong>行列式簇</strong>（Determinantal Variety），由所有 $(r+1) \times (r+1)$ 子式（minor）为零的条件定义：</p>
+  $$\mathcal{M}_r = \{W \in \mathbb{R}^{m \times n} \mid \text{所有 } (r+1) \times (r+1) \text{ 子式} = 0\}$$
+  <p>这是 $\mathbb{R}^{m \times n}$ 中的<strong>仿射代数簇</strong>，其维数为 $\dim \mathcal{M}_r = r(m + n - r)$。</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 7.8.1（行列式簇的性质）</div>
+  <p>行列式簇 $\mathcal{M}_r$ 具有以下重要性质：</p>
+  <ol>
+    <li><strong>不可约性</strong>：$\mathcal{M}_r$ 是不可约代数簇</li>
+    <li><strong>奇点</strong>：$\mathcal{M}_r$ 的奇点集恰好是 $\mathcal{M}_{r-1}$（即秩严格小于 $r$ 的矩阵）</li>
+    <li><strong>半连续性</strong>：矩阵的秩是上半连续函数——秩为 $r$ 的矩阵的"邻域"中可能有秩更低的矩阵，但不会有秩更高的</li>
+    <li><strong>闭集</strong>：$\mathcal{M}_r$ 在 Zariski 拓扑下是闭集（由多项式方程定义）</li>
+  </ol>
+</div>
+
+<p>低秩分解 $W \approx AB$（其中 $A \in \mathbb{R}^{m \times r}, B \in \mathbb{R}^{r \times n}$）等价于将 $W$ 投影到行列式簇 $\mathcal{M}_r$ 上。最优投影由 SVD（奇异值分解）给出：</p>
+
+$$W = U \Sigma V^T \implies W_r = U_r \Sigma_r V_r^T = \underbrace{(U_r \Sigma_r^{1/2})}_{A} \underbrace{(\Sigma_r^{1/2} V_r^T)}_{B}$$
+
+<!-- SVG 1: 低秩逼近 → 行列式簇上的投影 -->
+<div class="svg-container">
+  <svg width="680" height="380" viewBox="0 0 680 380" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="cp-arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L8,3 L0,6" fill="none" stroke="#2C3E50" stroke-width="1"/>
+      </marker>
+    </defs>
+    <rect x="5" y="5" width="670" height="370" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="340" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">低秩逼近 = 行列式簇上的最近点投影</text>
+
+    <!-- 大空间 R^{m×n} -->
+    <rect x="30" y="50" width="620" height="300" rx="8" fill="#FAFBFD" stroke="#E8ECF1" stroke-width="1"/>
+    <foreignObject x="450" y="55" width="180" height="20">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#95A5A6;">全空间 $\mathbb{R}^{m \times n}$（$mn$ 维）</div>
+    </foreignObject>
+
+    <!-- 行列式簇 M_r （曲面） -->
+    <path d="M 80,320 Q 150,120 300,150 Q 450,180 550,100 Q 600,80 620,110" fill="#E8FEF0" fill-opacity="0.6" stroke="#27AE60" stroke-width="2.5"/>
+    <foreignObject x="350" y="160" width="250" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#27AE60;font-weight:bold;">行列式簇 $\mathcal{M}_r$（$r(m+n-r)$ 维）</div>
+    </foreignObject>
+
+    <!-- 行列式簇 M_{r-1} （奇点子簇） -->
+    <path d="M 140,290 Q 200,200 300,210 Q 380,220 420,180" fill="none" stroke="#E67E22" stroke-width="2" stroke-dasharray="5,3"/>
+    <foreignObject x="130" y="280" width="200" height="20">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#E67E22;font-style:italic;">奇点 $\mathcal{M}_{r-1}$</div>
+    </foreignObject>
+
+    <!-- 原始矩阵 W （不在簇上） -->
+    <circle cx="350" cy="80" r="8" fill="#E74C3C" stroke="#fff" stroke-width="2"/>
+    <text x="362" y="78" font-size="12" fill="#E74C3C" font-weight="bold">$W$</text>
+    <text x="362" y="92" font-size="9" fill="#E74C3C">（满秩）</text>
+
+    <!-- 最近点投影 W_r -->
+    <circle cx="310" cy="150" r="8" fill="#4A90D9" stroke="#fff" stroke-width="2"/>
+    <foreignObject x="250" y="130" width="55" height="18">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#4A90D9;font-weight:bold;">$W_r$</div>
+    </foreignObject>
+
+    <!-- 投影线 -->
+    <line x1="348" y1="88" x2="314" y2="143" stroke="#8E44AD" stroke-width="2" stroke-dasharray="4,3"/>
+    <foreignObject x="330" y="105" width="80" height="18">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;color:#8E44AD;">SVD 投影</div>
+    </foreignObject>
+
+    <!-- 其他点示例 -->
+    <circle cx="200" cy="170" r="4" fill="#27AE60"/>
+    <text x="175" y="168" font-size="9" fill="#27AE60">秩 $r$</text>
+    <circle cx="250" cy="215" r="4" fill="#E67E22"/>
+    <text x="258" y="212" font-size="9" fill="#E67E22">秩 $&lt; r$</text>
+
+    <!-- 维数标注 -->
+    <rect x="50" y="70" width="180" height="60" rx="4" fill="#fff" fill-opacity="0.9" stroke="#E8ECF1"/>
+    <foreignObject x="55" y="72" width="170" height="55">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#2C3E50;">
+        <strong>维数节省：</strong><br/>
+        全空间：$mn$ 参数<br/>
+        秩 $r$ 逼近：$r(m+n)$ 参数
+      </div>
+    </foreignObject>
+
+    <foreignObject x="140" y="340" width="400" height="20">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#5D6D7E;text-align:center;font-style:italic;">Eckart-Young 定理：SVD 截断给出行列式簇上的最优（Frobenius 范数下）逼近</div>
+    </foreignObject>
+  </svg>
+</div>
+<div class="svg-caption">图 7.8.1 — 低秩逼近的几何：将权重矩阵投影到行列式簇（秩约束的代数簇）上</div>
+
+<div class="side-note ag-link">
+  行列式簇是<strong>仿射代数簇</strong>（阶段 5.1）的经典例子。它由具体的多项式方程（子式 = 0）定义，其奇点结构有明确的代数描述。行列式簇的研究是交换代数和代数几何中的重要课题。
+</div>
+
+<!-- ========== 2. LoRA ========== -->
+<h2 id="lora">LoRA 的代数结构</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 7.8.2（LoRA）</div>
+  <p><strong>LoRA</strong>（Low-Rank Adaptation）将预训练权重 $W_0 \in \mathbb{R}^{m \times n}$ 的微调参数化为低秩增量：</p>
+  $$W = W_0 + \Delta W = W_0 + AB$$
+  <p>其中 $A \in \mathbb{R}^{m \times r}, B \in \mathbb{R}^{r \times n}$，秩 $r \ll \min(m, n)$。训练时冻结 $W_0$，只优化 $A$ 和 $B$。</p>
+</div>
+
+<!-- SVG 4: LoRA 的低秩结构图 -->
+<div class="svg-container">
+  <svg width="680" height="300" viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="670" height="290" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="340" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">LoRA：$W = W_0 + AB$ 的结构</text>
+
+    <!-- W_0 大矩阵 -->
+    <rect x="50" y="70" width="120" height="160" rx="4" fill="#E8ECF1" stroke="#95A5A6" stroke-width="1.5"/>
+    <text x="110" y="155" text-anchor="middle" font-size="14" fill="#95A5A6" font-weight="bold">$W_0$</text>
+    <text x="110" y="175" text-anchor="middle" font-size="9" fill="#95A5A6">冻结</text>
+    <text x="110" y="245" text-anchor="middle" font-size="10" fill="#95A5A6">$m \times n$</text>
+
+    <!-- 加号 -->
+    <text x="195" y="155" text-anchor="middle" font-size="24" fill="#2C3E50">+</text>
+
+    <!-- A 矩阵 (窄高) -->
+    <rect x="230" y="70" width="30" height="160" rx="4" fill="#4A90D9" fill-opacity="0.3" stroke="#4A90D9" stroke-width="2"/>
+    <text x="245" y="155" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">$A$</text>
+    <text x="245" y="245" text-anchor="middle" font-size="10" fill="#4A90D9">$m \times r$</text>
+
+    <!-- 乘号 -->
+    <text x="278" y="155" text-anchor="middle" font-size="16" fill="#2C3E50">$\times$</text>
+
+    <!-- B 矩阵 (宽矮) -->
+    <rect x="295" y="130" width="120" height="30" rx="4" fill="#E67E22" fill-opacity="0.3" stroke="#E67E22" stroke-width="2"/>
+    <text x="355" y="150" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">$B$</text>
+    <text x="355" y="178" text-anchor="middle" font-size="10" fill="#E67E22">$r \times n$</text>
+
+    <!-- 等号 -->
+    <text x="440" y="155" text-anchor="middle" font-size="24" fill="#2C3E50">=</text>
+
+    <!-- W 结果矩阵 -->
+    <rect x="470" y="70" width="120" height="160" rx="4" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
+    <text x="530" y="150" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="bold">$W$</text>
+    <text x="530" y="170" text-anchor="middle" font-size="9" fill="#27AE60">微调后</text>
+    <text x="530" y="245" text-anchor="middle" font-size="10" fill="#27AE60">$m \times n$</text>
+
+    <!-- 参数量对比 -->
+    <rect x="50" y="260" width="600" height="28" rx="4" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
+    <foreignObject x="55" y="262" width="590" height="22">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#2C3E50;text-align:center;">
+        参数量：$mn$（全量微调） → $r(m+n)$（LoRA） | 例：$m = n = 4096, r = 16$：参数减少 $\frac{16 \times 8192}{4096^2} \approx 0.8\%$
+      </div>
+    </foreignObject>
+
+    <!-- 秩 r 标注 -->
+    <line x1="230" y1="60" x2="260" y2="60" stroke="#8E44AD" stroke-width="2"/>
+    <text x="245" y="55" text-anchor="middle" font-size="10" fill="#8E44AD" font-weight="bold">$r$</text>
+  </svg>
+</div>
+<div class="svg-caption">图 7.8.2 — LoRA 的低秩结构：微调增量 $\Delta W = AB$ 被限制在行列式簇 $\mathcal{M}_r$ 上</div>
+
+<div class="math-block theorem">
+  <div class="block-title">观察 7.8.1（LoRA 的代数几何解释）</div>
+  <p>LoRA 的参数空间是：</p>
+  $$\{(A, B) \in \mathbb{R}^{m \times r} \times \mathbb{R}^{r \times n}\} \xrightarrow{\pi} \mathcal{M}_r \subset \mathbb{R}^{m \times n}$$
+  <p>映射 $\pi(A, B) = AB$ 不是单射——$AB = (AO)(O^{-1}B)$ 对任意可逆 $O \in GL(r)$。因此 LoRA 的参数空间具有 $GL(r)$ 对称性，真正的搜索空间是商空间 $(\mathbb{R}^{m \times r} \times \mathbb{R}^{r \times n}) / GL(r) \cong \mathcal{M}_r^{\circ}$（秩恰好为 $r$ 的矩阵集合）。</p>
+</div>
+
+<!-- ========== 3. 量化 ========== -->
+<h2 id="quantization">权重量化与格点理论</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 7.8.3（量化）</div>
+  <p><strong>权重量化</strong>（Weight Quantization）将连续的权重值 $w \in \mathbb{R}$ 映射到有限的离散值集合 $\mathcal{Q} = \{q_1, \ldots, q_L\}$。$b$ 位量化使用 $L = 2^b$ 个离散值。量化函数 $Q: \mathbb{R} \to \mathcal{Q}$ 通常选择使量化误差最小的映射：</p>
+  $$Q(w) = \arg\min_{q \in \mathcal{Q}} |w - q|$$
+</div>
+
+<p>从代数角度看，量化将权重从连续空间 $\mathbb{R}^N$（$N$ 为参数数量）映射到离散<strong>格点</strong>（Lattice）$\mathcal{L} \subset \mathbb{R}^N$。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 7.8.4（格点）</div>
+  <p>$\mathbb{R}^N$ 中的<strong>格点</strong>（Lattice）是一个离散加法子群 $\mathcal{L} = \mathbb{Z} b_1 + \mathbb{Z} b_2 + \cdots + \mathbb{Z} b_N$，其中 $\{b_1, \ldots, b_N\}$ 是 $\mathbb{R}^N$ 的一组基。量化误差的上界由格点的<strong>覆盖半径</strong>（Covering Radius）$\mu(\mathcal{L})$ 决定：</p>
+  $$\|w - Q(w)\| \leq \mu(\mathcal{L}) = \max_{x \in \mathbb{R}^N} \min_{v \in \mathcal{L}} \|x - v\|$$
+</div>
+
+<!-- SVG 2: 量化 → 连续空间到格点的映射 -->
+<div class="svg-container">
+  <svg width="680" height="340" viewBox="0 0 680 340" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="670" height="330" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="340" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">量化 = 连续参数空间 → 离散格点</text>
+
+    <!-- 左：连续空间 -->
+    <rect x="30" y="50" width="280" height="260" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
+    <text x="170" y="72" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">连续参数空间（FP32）</text>
+
+    <!-- 连续参数的分布 -->
+    <path d="M 60,280 Q 80,230 100,250 Q 120,200 140,190 Q 160,160 180,140 Q 200,165 220,180 Q 240,210 260,230 Q 280,260 290,280" fill="none" stroke="#E67E22" stroke-width="2"/>
+    <!-- 参数点 -->
+    <circle cx="100" cy="250" r="3" fill="#E74C3C"/>
+    <circle cx="118" cy="215" r="3" fill="#E74C3C"/>
+    <circle cx="138" cy="192" r="3" fill="#E74C3C"/>
+    <circle cx="155" cy="170" r="3" fill="#E74C3C"/>
+    <circle cx="175" cy="145" r="3" fill="#E74C3C"/>
+    <circle cx="195" cy="158" r="3" fill="#E74C3C"/>
+    <circle cx="215" cy="175" r="3" fill="#E74C3C"/>
+    <circle cx="240" cy="205" r="3" fill="#E74C3C"/>
+    <circle cx="260" cy="235" r="3" fill="#E74C3C"/>
+
+    <foreignObject x="60" y="288" width="220" height="18">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;color:#5D6D7E;text-align:center;">连续权重 $w \in \mathbb{R}$</div>
+    </foreignObject>
+
+    <!-- 箭头 -->
+    <text x="330" y="185" text-anchor="middle" font-size="18" fill="#2C3E50">$\longrightarrow$</text>
+    <text x="330" y="200" text-anchor="middle" font-size="10" fill="#8E44AD" font-weight="bold">$Q$</text>
+
+    <!-- 右：格点 -->
+    <rect x="370" y="50" width="280" height="260" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
+    <text x="510" y="72" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">离散格点（INT4/INT8）</text>
+
+    <!-- 格线 -->
+    <line x1="400" y1="100" x2="400" y2="290" stroke="#27AE60" stroke-width="0.5" stroke-dasharray="2,3"/>
+    <line x1="440" y1="100" x2="440" y2="290" stroke="#27AE60" stroke-width="0.5" stroke-dasharray="2,3"/>
+    <line x1="480" y1="100" x2="480" y2="290" stroke="#27AE60" stroke-width="0.5" stroke-dasharray="2,3"/>
+    <line x1="520" y1="100" x2="520" y2="290" stroke="#27AE60" stroke-width="0.5" stroke-dasharray="2,3"/>
+    <line x1="560" y1="100" x2="560" y2="290" stroke="#27AE60" stroke-width="0.5" stroke-dasharray="2,3"/>
+    <line x1="600" y1="100" x2="600" y2="290" stroke="#27AE60" stroke-width="0.5" stroke-dasharray="2,3"/>
+
+    <!-- 水平格线 -->
+    <line x1="390" y1="120" x2="630" y2="120" stroke="#27AE60" stroke-width="0.5" stroke-dasharray="2,3"/>
+    <line x1="390" y1="160" x2="630" y2="160" stroke="#27AE60" stroke-width="0.5" stroke-dasharray="2,3"/>
+    <line x1="390" y1="200" x2="630" y2="200" stroke="#27AE60" stroke-width="0.5" stroke-dasharray="2,3"/>
+    <line x1="390" y1="240" x2="630" y2="240" stroke="#27AE60" stroke-width="0.5" stroke-dasharray="2,3"/>
+    <line x1="390" y1="280" x2="630" y2="280" stroke="#27AE60" stroke-width="0.5" stroke-dasharray="2,3"/>
+
+    <!-- 格点 -->
+    <circle cx="400" cy="120" r="3" fill="#27AE60"/>
+    <circle cx="440" cy="120" r="3" fill="#27AE60"/>
+    <circle cx="480" cy="120" r="3" fill="#27AE60"/>
+    <circle cx="400" cy="160" r="3" fill="#27AE60"/>
+    <circle cx="440" cy="160" r="3" fill="#27AE60"/>
+    <circle cx="480" cy="160" r="3" fill="#27AE60"/>
+    <circle cx="520" cy="160" r="3" fill="#27AE60"/>
+    <circle cx="400" cy="200" r="3" fill="#27AE60"/>
+    <circle cx="440" cy="200" r="3" fill="#27AE60"/>
+    <circle cx="480" cy="200" r="3" fill="#27AE60"/>
+    <circle cx="520" cy="200" r="3" fill="#27AE60"/>
+    <circle cx="560" cy="200" r="3" fill="#27AE60"/>
+    <circle cx="440" cy="240" r="3" fill="#27AE60"/>
+    <circle cx="480" cy="240" r="3" fill="#27AE60"/>
+    <circle cx="520" cy="240" r="3" fill="#27AE60"/>
+    <circle cx="480" cy="280" r="3" fill="#27AE60"/>
+    <circle cx="520" cy="280" r="3" fill="#27AE60"/>
+
+    <!-- 量化后的点（红色点snap到格点） -->
+    <circle cx="480" cy="160" r="6" fill="#E74C3C" fill-opacity="0.5" stroke="#E74C3C" stroke-width="1.5"/>
+    <circle cx="480" cy="200" r="6" fill="#E74C3C" fill-opacity="0.5" stroke="#E74C3C" stroke-width="1.5"/>
+    <circle cx="520" cy="200" r="6" fill="#E74C3C" fill-opacity="0.5" stroke="#E74C3C" stroke-width="1.5"/>
+
+    <!-- 误差半径 -->
+    <circle cx="480" cy="200" r="18" fill="none" stroke="#E74C3C" stroke-width="1" stroke-dasharray="3,2"/>
+    <foreignObject x="500" y="185" width="90" height="15">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:8px;color:#E74C3C;">覆盖半径 $\mu$</div>
+    </foreignObject>
+
+    <foreignObject x="385" y="290" width="250" height="18">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;color:#5D6D7E;text-align:center;">离散格点 $\mathcal{L} \subset \mathbb{R}^N$</div>
+    </foreignObject>
+
+    <foreignObject x="150" y="318" width="380" height="18">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#5D6D7E;text-align:center;font-style:italic;">量化误差 $\|w - Q(w)\| \leq \mu(\mathcal{L})$（覆盖半径）</div>
+    </foreignObject>
+  </svg>
+</div>
+<div class="svg-caption">图 7.8.3 — 量化的几何：连续权重被映射到最近的格点，误差受覆盖半径约束</div>
+
+<div class="side-note ag-link">
+  <strong>格点</strong>（Lattice）是代数数论的核心对象。在代数几何中，格点与<strong>环面簇</strong>（Toric Variety）紧密相关——环面簇的组合结构由格点中的扇（Fan）决定。量化的格点选择问题与代数数论中的格点优化有深刻联系。
+</div>
+
+<!-- ========== 4. 剪枝 ========== -->
+<h2 id="pruning">剪枝与稀疏代数簇</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 7.8.5（稀疏矩阵簇）</div>
+  <p>设 $S \subset \{1, \ldots, m\} \times \{1, \ldots, n\}$ 是一个稀疏模式（sparsity pattern），即允许非零元素的位置集合。具有稀疏模式 $S$ 的矩阵集合：</p>
+  $$\mathcal{S}_S = \{W \in \mathbb{R}^{m \times n} \mid W_{ij} = 0, \forall (i,j) \notin S\}$$
+  <p>这是 $\mathbb{R}^{m \times n}$ 的一个 $|S|$ 维<strong>线性子空间</strong>，因此也是仿射代数簇。</p>
+</div>
+
+<p><strong>结构化剪枝</strong>（Structured Pruning）移除整行或整列（对应神经元或通道），对应更有规律的稀疏模式。<strong>非结构化剪枝</strong>（Unstructured Pruning）移除任意单个权重，对应任意稀疏模式。</p>
+
+<!-- SVG 3: 稀疏矩阵的代数簇维数 -->
+<div class="svg-container">
+  <svg width="680" height="340" viewBox="0 0 680 340" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="670" height="330" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="340" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">稀疏矩阵作为代数簇的子簇</text>
+
+    <!-- 结构化剪枝 -->
+    <rect x="30" y="50" width="200" height="260" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
+    <text x="130" y="72" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">结构化剪枝</text>
+
+    <!-- 矩阵 -->
+    <rect x="55" y="90" width="150" height="120" rx="2" fill="#fff" stroke="#2C3E50" stroke-width="1"/>
+    <!-- 行 -->
+    <rect x="56" y="91" width="148" height="24" fill="#E8FEF0"/>
+    <rect x="56" y="115" width="148" height="24" fill="#E8ECF1" opacity="0.5"/>
+    <rect x="56" y="139" width="148" height="24" fill="#E8FEF0"/>
+    <rect x="56" y="163" width="148" height="24" fill="#E8ECF1" opacity="0.5"/>
+    <rect x="56" y="187" width="148" height="22" fill="#E8FEF0"/>
+    <!-- 删除线 -->
+    <line x1="55" y1="127" x2="205" y2="127" stroke="#E74C3C" stroke-width="2"/>
+    <text x="210" y="130" font-size="9" fill="#E74C3C">删除行</text>
+    <line x1="55" y1="175" x2="205" y2="175" stroke="#E74C3C" stroke-width="2"/>
+    <text x="210" y="178" font-size="9" fill="#E74C3C">删除行</text>
+
+    <foreignObject x="40" y="225" width="180" height="75">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;color:#5D6D7E;text-align:center;">
+        删除整行/整列<br/>
+        维数 = 保留行数 $\times$ 列数<br/>
+        硬件友好，加速明显
+      </div>
+    </foreignObject>
+
+    <!-- 非结构化剪枝 -->
+    <rect x="250" y="50" width="200" height="260" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1"/>
+    <text x="350" y="72" text-anchor="middle" font-size="12" fill="#8E44AD" font-weight="bold">非结构化剪枝</text>
+
+    <!-- 矩阵 -->
+    <rect x="275" y="90" width="150" height="120" rx="2" fill="#fff" stroke="#2C3E50" stroke-width="1"/>
+    <!-- 稀疏元素 (x标记被剪枝的) -->
+    <text x="290" y="108" font-size="10" fill="#27AE60">3.2</text>
+    <text x="330" y="108" font-size="10" fill="#E8ECF1">0</text>
+    <text x="360" y="108" font-size="10" fill="#27AE60">1.5</text>
+    <text x="395" y="108" font-size="10" fill="#E8ECF1">0</text>
+    <text x="290" y="130" font-size="10" fill="#E8ECF1">0</text>
+    <text x="330" y="130" font-size="10" fill="#27AE60">4.1</text>
+    <text x="360" y="130" font-size="10" fill="#E8ECF1">0</text>
+    <text x="395" y="130" font-size="10" fill="#27AE60">2.7</text>
+    <text x="290" y="152" font-size="10" fill="#27AE60">0.8</text>
+    <text x="330" y="152" font-size="10" fill="#E8ECF1">0</text>
+    <text x="360" y="152" font-size="10" fill="#E8ECF1">0</text>
+    <text x="395" y="152" font-size="10" fill="#27AE60">1.3</text>
+    <text x="290" y="174" font-size="10" fill="#E8ECF1">0</text>
+    <text x="330" y="174" font-size="10" fill="#27AE60">5.6</text>
+    <text x="360" y="174" font-size="10" fill="#27AE60">3.9</text>
+    <text x="395" y="174" font-size="10" fill="#E8ECF1">0</text>
+    <text x="290" y="196" font-size="10" fill="#E8ECF1">0</text>
+    <text x="330" y="196" font-size="10" fill="#E8ECF1">0</text>
+    <text x="360" y="196" font-size="10" fill="#27AE60">2.1</text>
+    <text x="395" y="196" font-size="10" fill="#E8ECF1">0</text>
+
+    <foreignObject x="260" y="225" width="180" height="75">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;color:#5D6D7E;text-align:center;">
+        删除任意元素<br/>
+        维数 = 非零元素个数 $|S|$<br/>
+        压缩率高，但硬件效率低
+      </div>
+    </foreignObject>
+
+    <!-- 右：交叉 —— 低秩 + 稀疏 -->
+    <rect x="470" y="50" width="190" height="260" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
+    <text x="565" y="72" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">低秩 + 稀疏</text>
+
+    <foreignObject x="480" y="90" width="170" height="90">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#2C3E50;text-align:center;">
+        $W = L + S$<br/>
+        $L$：低秩成分<br/>
+        $S$：稀疏成分<br/><br/>
+        <span style="font-size:10px;color:#5D6D7E;">两种代数簇的交集</span>
+      </div>
+    </foreignObject>
+
+    <foreignObject x="480" y="200" width="170" height="80">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#2C3E50;text-align:center;">
+        $\mathcal{M}_r \cap \mathcal{S}_S$<br/><br/>
+        <span style="font-size:9px;color:#5D6D7E;">行列式簇与稀疏线性子空间的交是更精细的代数簇</span>
+      </div>
+    </foreignObject>
+  </svg>
+</div>
+<div class="svg-caption">图 7.8.4 — 剪枝的代数结构：结构化 vs 非结构化剪枝，以及低秩+稀疏的复合结构</div>
+
+<!-- ========== 5. 知识蒸馏 ========== -->
+<h2 id="distillation">知识蒸馏的几何解释</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 7.8.6（知识蒸馏）</div>
+  <p><strong>知识蒸馏</strong>（Knowledge Distillation）使用大模型（教师）的输出概率分布来训练小模型（学生）。设教师模型输出概率为 $p_T(y|x)$，学生模型为 $p_S(y|x)$，蒸馏损失为：</p>
+  $$\mathcal{L}_{\text{KD}} = \sum_x \mathrm{KL}(p_T(\cdot|x) \| p_S(\cdot|x))$$
+  <p>其中 KL 散度度量了概率分布之间的"距离"。</p>
+</div>
+
+<p>几何视角：教师模型和学生模型各自在统计流形（概率分布空间）上确定一个子流形。蒸馏是在统计流形上寻找学生子流形上距离教师最近的点。这与信息几何（Information Geometry）中的 $m$-投影和 $e$-投影紧密相关。</p>
+
+<!-- ========== 6. 练习 ========== -->
+<h2 id="exercises">练习</h2>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 7.8.1 <span class="badge basic">基础</span></div>
+  <p>计算行列式簇 $\mathcal{M}_2 \subset \mathbb{R}^{4 \times 4}$ 的维数。与 $\mathbb{R}^{4 \times 4}$ 的总维数 16 相比，节省了多少维？</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 7.8.2 <span class="badge advanced">进阶</span></div>
+  <p>证明行列式簇 $\mathcal{M}_r$ 的奇点集是 $\mathcal{M}_{r-1}$。提示：考虑 $\mathcal{M}_r$ 在秩为 $r$ 的矩阵处的切空间维数与在秩为 $r-1$ 的矩阵处的切空间维数。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 7.8.3 <span class="badge advanced">进阶</span></div>
+  <p>在 LoRA 中，初始化时通常设 $A$ 为随机高斯，$B = 0$，使得初始增量 $\Delta W = 0$。从代数几何的角度解释：为什么 $B = 0$ 是行列式簇 $\mathcal{M}_r$ 上的奇点？这对训练动力学有什么影响？</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 7.8.4 <span class="badge challenge">挑战</span></div>
+  <p>考虑 2 维格点 $\mathcal{L} = \mathbb{Z}^2$（标准整数格）和六角格 $\mathcal{L}' = \mathbb{Z}(1, 0) + \mathbb{Z}(1/2, \sqrt{3}/2)$。分别计算它们的覆盖半径。哪个格的量化误差更小？（提示：六角格的 Voronoi 胞腔是正六边形。）</p>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="06_embedding_geometry.html">&larr; 7.7 嵌入空间的几何结构</a>
+  <a href="08_slt_scaling_laws.html">7.9 SLT 与 Scaling Laws &rarr;</a>
+</div>
+
+</div>
+</body>
+</html>

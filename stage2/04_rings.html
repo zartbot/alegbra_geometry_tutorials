@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2.5 环的定义 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <div class="breadcrumb">
+    <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段2</a><span>›</span>2.5 环的定义
+  </div>
+
+  <h1>2.5 环的定义</h1>
+
+  <div class="prerequisites">
+    <strong>前置知识：</strong><a href="01_groups.html">2.1 群的定义</a> — <a href="03_group_actions.html">2.4 群作用</a>（群论基础）
+  </div>
+
+  <div class="toc"><h4>本章目录</h4><ol>
+    <li><a href="#ring-def">环的定义</a></li>
+    <li><a href="#commutative-unital">交换环与含幺环</a></li>
+    <li><a href="#zero-divisors">零因子与整环</a></li>
+    <li><a href="#field-def">域的定义</a></li>
+    <li><a href="#hierarchy">代数结构的层级关系</a></li>
+    <li><a href="#examples">重要例子</a></li>
+    <li><a href="#ring-homomorphism">环同态</a></li>
+    <li><a href="#exercises">练习</a></li>
+  </ol></div>
+
+  <main>
+
+  <!-- ========== 1. 环的定义 ========== -->
+  <h2 id="ring-def">环的定义</h2>
+
+  <p>在群论中，我们研究了一个运算下的代数结构。现在我们"升级"：考虑<strong>同时拥有两个运算</strong>的集合——加法和乘法。这就是<strong>环</strong>（Ring）。</p>
+
+  <p><strong>直觉：</strong>回忆整数 $\mathbb{Z}$，我们不仅可以加减（这构成一个加法群），还可以做乘法。环就是把这种"双运算"结构抽象出来的概念。</p>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 2.5.1（环）</div>
+    <p><strong>环</strong>（Ring）是一个集合 $R$ 连同两个二元运算 $+$（加法）和 $\cdot$（乘法），满足以下公理：</p>
+    <p><strong>(R1) 加法构成阿贝尔群 $(R, +)$：</strong></p>
+    <ul>
+      <li>加法结合律：$(a + b) + c = a + (b + c)$</li>
+      <li>加法单位元：存在 $0 \in R$，使得 $a + 0 = 0 + a = a$</li>
+      <li>加法逆元：对每个 $a \in R$，存在 $-a \in R$，使得 $a + (-a) = 0$</li>
+      <li>加法交换律：$a + b = b + a$</li>
+    </ul>
+    <p><strong>(R2) 乘法满足结合律：</strong></p>
+    <ul>
+      <li>$(a \cdot b) \cdot c = a \cdot (b \cdot c)$</li>
+    </ul>
+    <p><strong>(R3) 分配律连接两个运算：</strong></p>
+    <ul>
+      <li>左分配律：$a \cdot (b + c) = a \cdot b + a \cdot c$</li>
+      <li>右分配律：$(a + b) \cdot c = a \cdot c + b \cdot c$</li>
+    </ul>
+  </div>
+
+  <p><strong>关键洞察：</strong>分配律是环的"灵魂"。它将加法和乘法两个运算<strong>联系</strong>在一起。没有分配律，加法和乘法就只是碰巧在同一个集合上的两个不相干的运算。</p>
+
+  <!-- SVG 1: 环公理的结构图 -->
+  <div class="svg-container">
+    <svg viewBox="0 0 600 340" xmlns="http://www.w3.org/2000/svg" style="max-width:600px;">
+      <defs>
+        <marker id="arrR1" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#4A90D9"/>
+        </marker>
+        <marker id="arrR2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#E67E22"/>
+        </marker>
+      </defs>
+      <rect x="0" y="0" width="600" height="340" fill="#FFFFFF" rx="8"/>
+
+      <!-- 加法群 -->
+      <rect x="40" y="40" width="220" height="160" rx="12" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+      <text x="150" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#2C3E50">加法 $(R, +)$</text>
+      <foreignObject x="55" y="80" width="190" height="110">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; color:#2C3E50; line-height:1.6;">
+          <div>阿贝尔群：</div>
+          <div>• 结合律 ✓</div>
+          <div>• 单位元 $0$ ✓</div>
+          <div>• 逆元 $-a$ ✓</div>
+          <div>• 交换律 ✓</div>
+        </div>
+      </foreignObject>
+
+      <!-- 乘法半群 -->
+      <rect x="340" y="40" width="220" height="160" rx="12" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
+      <text x="450" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#2C3E50">乘法 $(R, \cdot)$</text>
+      <foreignObject x="355" y="80" width="190" height="110">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; color:#2C3E50; line-height:1.6;">
+          <div>半群：</div>
+          <div>• 结合律 ✓</div>
+          <div>• 单位元？ <span style="color:#E67E22;">可选</span></div>
+          <div>• 逆元？ <span style="color:#E67E22;">可选</span></div>
+          <div>• 交换律？ <span style="color:#E67E22;">可选</span></div>
+        </div>
+      </foreignObject>
+
+      <!-- 分配律 - 桥梁 -->
+      <rect x="160" y="240" width="280" height="70" rx="12" fill="#E8FEF0" stroke="#27AE60" stroke-width="2.5"/>
+      <text x="300" y="270" text-anchor="middle" font-size="14" font-weight="700" fill="#27AE60">分配律（桥梁）</text>
+      <foreignObject x="175" y="278" width="250" height="30">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:center; color:#2C3E50;">
+          $a(b+c) = ab + ac$，$(a+b)c = ac + bc$
+        </div>
+      </foreignObject>
+
+      <!-- 连接线 -->
+      <line x1="150" y1="200" x2="240" y2="240" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrR1)"/>
+      <line x1="450" y1="200" x2="360" y2="240" stroke="#E67E22" stroke-width="2" marker-end="url(#arrR2)"/>
+    </svg>
+    <p class="svg-caption">图1: 环的三组公理——加法构成阿贝尔群，乘法满足结合律，分配律将二者联系起来</p>
+  </div>
+
+  <div class="math-block example">
+    <div class="block-title">例 2.5.1</div>
+    <p>最基本的环：整数环 $(\mathbb{Z}, +, \cdot)$。</p>
+    <ul>
+      <li>加法：$(\mathbb{Z}, +)$ 是阿贝尔群（单位元 $0$，逆元 $-n$）</li>
+      <li>乘法：结合律成立，有单位元 $1$</li>
+      <li>分配律：$a(b + c) = ab + ac$ 对整数成立</li>
+    </ul>
+    <p>但注意：除了 $\pm 1$ 之外，大多数整数没有乘法逆元。例如 $2$ 没有整数 $b$ 使得 $2b = 1$。</p>
+  </div>
+
+  <p>从环的定义可以推出一些基本性质：</p>
+
+  <div class="math-block theorem">
+    <div class="block-title">定理 2.5.1（环的基本性质）</div>
+    <p>设 $(R, +, \cdot)$ 是一个环。则对所有 $a, b \in R$：</p>
+    <ol>
+      <li>$a \cdot 0 = 0 \cdot a = 0$（零元"吸收"乘法）</li>
+      <li>$a \cdot (-b) = -(a \cdot b) = (-a) \cdot b$</li>
+      <li>$(-a) \cdot (-b) = a \cdot b$（"负负得正"）</li>
+    </ol>
+    <details><summary>展开证明</summary><div>
+      <p><strong>证明 (1)：</strong>利用分配律：</p>
+      $$a \cdot 0 = a \cdot (0 + 0) = a \cdot 0 + a \cdot 0$$
+      <p>两边减去 $a \cdot 0$，得 $0 = a \cdot 0$。类似地 $0 \cdot a = 0$。</p>
+      <p><strong>证明 (2)：</strong>$a \cdot b + a \cdot (-b) = a \cdot (b + (-b)) = a \cdot 0 = 0$，所以 $a \cdot (-b) = -(a \cdot b)$。</p>
+      <p><strong>证明 (3)：</strong>由 (2)，$(-a)(-b) = -((-a) \cdot b) = -(-(a \cdot b)) = a \cdot b$。$\square$</p>
+    </div></details>
+  </div>
+
+  <!-- ========== 2. 交换环与含幺环 ========== -->
+  <h2 id="commutative-unital">交换环与含幺环</h2>
+
+  <p>环的定义中，乘法既不要求交换，也不要求有单位元。加上这些条件，我们得到更"好"的环。</p>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 2.5.2（交换环、含幺环）</div>
+    <p><strong>交换环</strong>（Commutative Ring）：乘法满足交换律的环，即 $ab = ba$ 对所有 $a, b \in R$ 成立。</p>
+    <p><strong>含幺环</strong>（Unital Ring / Ring with Unity）：存在乘法单位元 $1 \in R$（$1 \neq 0$），使得 $1 \cdot a = a \cdot 1 = a$ 对所有 $a$ 成立。</p>
+    <p>本教程中，除非特别说明，<strong>环</strong>通常指含幺交换环。</p>
+  </div>
+
+  <p><strong>约定说明：</strong>在代数几何中，我们几乎总是讨论含幺交换环。本教程后续章节中的"环"默认指含幺交换环。</p>
+
+  <!-- SVG 2: 从群到环的"升级"对比图 -->
+  <div class="svg-container">
+    <svg viewBox="0 0 620 280" xmlns="http://www.w3.org/2000/svg" style="max-width:620px;">
+      <defs>
+        <marker id="arrUpgrade" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+          <polygon points="0 0, 10 3.5, 0 7" fill="#27AE60"/>
+        </marker>
+      </defs>
+      <rect x="0" y="0" width="620" height="280" fill="#FFFFFF" rx="8"/>
+
+      <!-- 群 -->
+      <rect x="30" y="50" width="160" height="180" rx="10" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+      <text x="110" y="80" text-anchor="middle" font-size="16" font-weight="700" fill="#4A90D9">群 $(G, *)$</text>
+      <foreignObject x="40" y="90" width="140" height="130">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; color:#2C3E50; line-height:1.7;">
+          <div><strong>一个运算</strong></div>
+          <div>• 封闭性</div>
+          <div>• 结合律</div>
+          <div>• 单位元</div>
+          <div>• 逆元</div>
+          <div style="color:#95A5A6; margin-top:4px;">交换？→阿贝尔群</div>
+        </div>
+      </foreignObject>
+
+      <!-- 箭头 -->
+      <line x1="200" y1="140" x2="250" y2="140" stroke="#27AE60" stroke-width="3" marker-end="url(#arrUpgrade)"/>
+      <text x="225" y="130" text-anchor="middle" font-size="11" fill="#27AE60" font-weight="600">升级！</text>
+      <text x="225" y="158" text-anchor="middle" font-size="10" fill="#27AE60">加一个运算</text>
+
+      <!-- 环 -->
+      <rect x="260" y="50" width="160" height="180" rx="10" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
+      <text x="340" y="80" text-anchor="middle" font-size="16" font-weight="700" fill="#E67E22">环 $(R, +, \cdot)$</text>
+      <foreignObject x="270" y="90" width="140" height="130">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; color:#2C3E50; line-height:1.7;">
+          <div><strong>两个运算</strong></div>
+          <div>• $(R,+)$ 阿贝尔群</div>
+          <div>• $\cdot$ 结合律</div>
+          <div>• 分配律连接</div>
+          <div style="color:#95A5A6; margin-top:4px;">交换？→交换环</div>
+          <div style="color:#95A5A6;">有 $1$？→含幺环</div>
+        </div>
+      </foreignObject>
+
+      <!-- 箭头 -->
+      <line x1="430" y1="140" x2="480" y2="140" stroke="#27AE60" stroke-width="3" marker-end="url(#arrUpgrade)"/>
+      <text x="455" y="130" text-anchor="middle" font-size="11" fill="#27AE60" font-weight="600">升级！</text>
+      <text x="455" y="158" text-anchor="middle" font-size="10" fill="#27AE60">每个非零元可逆</text>
+
+      <!-- 域 -->
+      <rect x="490" y="50" width="110" height="180" rx="10" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
+      <text x="545" y="80" text-anchor="middle" font-size="16" font-weight="700" fill="#8E44AD">域 $(F, +, \cdot)$</text>
+      <foreignObject x="498" y="90" width="95" height="130">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; color:#2C3E50; line-height:1.7;">
+          <div><strong>两个运算</strong></div>
+          <div>• 交换环</div>
+          <div>• 有 $1$</div>
+          <div>• $a \neq 0$ 时</div>
+          <div>  $a^{-1}$ 存在</div>
+        </div>
+      </foreignObject>
+    </svg>
+    <p class="svg-caption">图2: 从群到环再到域——代数结构的"升级"之路</p>
+  </div>
+
+  <!-- ========== 3. 零因子与整环 ========== -->
+  <h2 id="zero-divisors">零因子与整环</h2>
+
+  <p>在整数中，如果 $ab = 0$，则 $a = 0$ 或 $b = 0$。这个性质看似显然，但在一般的环中<strong>不一定成立</strong>！</p>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 2.5.3（零因子）</div>
+    <p>在环 $R$ 中，一个<strong>非零</strong>元素 $a \in R$ 称为<strong>零因子</strong>（Zero Divisor），若存在<strong>非零</strong>元素 $b \in R$ 使得 $ab = 0$。</p>
+  </div>
+
+  <div class="math-block example">
+    <div class="block-title">例 2.5.2</div>
+    <p>在 $\mathbb{Z}/6\mathbb{Z} = \{0, 1, 2, 3, 4, 5\}$ 中：</p>
+    $$2 \cdot 3 = 6 \equiv 0 \pmod{6}$$
+    <p>所以 $2$ 和 $3$ 都是零因子！类似地，$4 \cdot 3 = 12 \equiv 0$，所以 $4$ 也是零因子。</p>
+    <p>非零且不是零因子的元素只有 $1$ 和 $5$（它们恰好是与 $6$ 互素的元素）。</p>
+  </div>
+
+  <!-- SVG 3: Z/6Z 的乘法表 -->
+  <div class="svg-container">
+    <svg viewBox="0 0 480 400" xmlns="http://www.w3.org/2000/svg" style="max-width:480px;">
+      <rect x="0" y="0" width="480" height="400" fill="#FFFFFF" rx="8"/>
+      <text x="240" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#2C3E50">$\mathbb{Z}/6\mathbb{Z}$ 的乘法表</text>
+
+      <!-- 表格线 -->
+      <g transform="translate(80, 50)">
+        <!-- 表头背景 -->
+        <rect x="0" y="0" width="50" height="40" fill="#E8F0FE"/>
+        <rect x="50" y="0" width="50" height="40" fill="#E8F0FE"/>
+        <rect x="100" y="0" width="50" height="40" fill="#E8F0FE"/>
+        <rect x="150" y="0" width="50" height="40" fill="#E8F0FE"/>
+        <rect x="200" y="0" width="50" height="40" fill="#E8F0FE"/>
+        <rect x="250" y="0" width="50" height="40" fill="#E8F0FE"/>
+        <rect x="300" y="0" width="50" height="40" fill="#E8F0FE"/>
+
+        <!-- 行标题背景 -->
+        <rect x="0" y="40" width="50" height="40" fill="#E8F0FE"/>
+        <rect x="0" y="80" width="50" height="40" fill="#E8F0FE"/>
+        <rect x="0" y="120" width="50" height="40" fill="#E8F0FE"/>
+        <rect x="0" y="160" width="50" height="40" fill="#E8F0FE"/>
+        <rect x="0" y="200" width="50" height="40" fill="#E8F0FE"/>
+        <rect x="0" y="240" width="50" height="40" fill="#E8F0FE"/>
+
+        <!-- 零因子高亮 (ab=0 且 a,b 非零) -->
+        <rect x="100" y="120" width="50" height="40" fill="#FFE0E0" stroke="#E74C3C" stroke-width="2"/><!-- 2*3 -->
+        <rect x="150" y="80" width="50" height="40" fill="#FFE0E0" stroke="#E74C3C" stroke-width="2"/><!-- 3*2 -->
+        <rect x="200" y="120" width="50" height="40" fill="#FFE0E0" stroke="#E74C3C" stroke-width="2"/><!-- 4*3 -->
+        <rect x="150" y="160" width="50" height="40" fill="#FFE0E0" stroke="#E74C3C" stroke-width="2"/><!-- 3*4 -->
+
+        <!-- 网格线 -->
+        <line x1="0" y1="0" x2="350" y2="0" stroke="#95A5A6" stroke-width="1"/>
+        <line x1="0" y1="40" x2="350" y2="40" stroke="#95A5A6" stroke-width="1"/>
+        <line x1="0" y1="80" x2="350" y2="80" stroke="#95A5A6" stroke-width="1"/>
+        <line x1="0" y1="120" x2="350" y2="120" stroke="#95A5A6" stroke-width="1"/>
+        <line x1="0" y1="160" x2="350" y2="160" stroke="#95A5A6" stroke-width="1"/>
+        <line x1="0" y1="200" x2="350" y2="200" stroke="#95A5A6" stroke-width="1"/>
+        <line x1="0" y1="240" x2="350" y2="240" stroke="#95A5A6" stroke-width="1"/>
+        <line x1="0" y1="280" x2="350" y2="280" stroke="#95A5A6" stroke-width="1"/>
+
+        <line x1="0" y1="0" x2="0" y2="280" stroke="#95A5A6" stroke-width="1"/>
+        <line x1="50" y1="0" x2="50" y2="280" stroke="#95A5A6" stroke-width="1"/>
+        <line x1="100" y1="0" x2="100" y2="280" stroke="#95A5A6" stroke-width="1"/>
+        <line x1="150" y1="0" x2="150" y2="280" stroke="#95A5A6" stroke-width="1"/>
+        <line x1="200" y1="0" x2="200" y2="280" stroke="#95A5A6" stroke-width="1"/>
+        <line x1="250" y1="0" x2="250" y2="280" stroke="#95A5A6" stroke-width="1"/>
+        <line x1="300" y1="0" x2="300" y2="280" stroke="#95A5A6" stroke-width="1"/>
+        <line x1="350" y1="0" x2="350" y2="280" stroke="#95A5A6" stroke-width="1"/>
+
+        <!-- 表头 -->
+        <foreignObject x="0" y="5" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-weight:700; font-size:14px;">$\times$</div></foreignObject>
+        <foreignObject x="50" y="5" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-weight:700; font-size:14px;">$0$</div></foreignObject>
+        <foreignObject x="100" y="5" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-weight:700; font-size:14px;">$1$</div></foreignObject>
+        <foreignObject x="150" y="5" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-weight:700; font-size:14px;">$2$</div></foreignObject>
+        <foreignObject x="200" y="5" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-weight:700; font-size:14px;">$3$</div></foreignObject>
+        <foreignObject x="250" y="5" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-weight:700; font-size:14px;">$4$</div></foreignObject>
+        <foreignObject x="300" y="5" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-weight:700; font-size:14px;">$5$</div></foreignObject>
+
+        <!-- 行标题 -->
+        <foreignObject x="0" y="45" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-weight:700; font-size:14px;">$0$</div></foreignObject>
+        <foreignObject x="0" y="85" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-weight:700; font-size:14px;">$1$</div></foreignObject>
+        <foreignObject x="0" y="125" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-weight:700; font-size:14px;">$2$</div></foreignObject>
+        <foreignObject x="0" y="165" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-weight:700; font-size:14px;">$3$</div></foreignObject>
+        <foreignObject x="0" y="205" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-weight:700; font-size:14px;">$4$</div></foreignObject>
+        <foreignObject x="0" y="245" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-weight:700; font-size:14px;">$5$</div></foreignObject>
+
+        <!-- 行 0: 0*x -->
+        <foreignObject x="50" y="45" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$0$</div></foreignObject>
+        <foreignObject x="100" y="45" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$0$</div></foreignObject>
+        <foreignObject x="150" y="45" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$0$</div></foreignObject>
+        <foreignObject x="200" y="45" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$0$</div></foreignObject>
+        <foreignObject x="250" y="45" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$0$</div></foreignObject>
+        <foreignObject x="300" y="45" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$0$</div></foreignObject>
+
+        <!-- 行 1: 1*x -->
+        <foreignObject x="50" y="85" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$0$</div></foreignObject>
+        <foreignObject x="100" y="85" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$1$</div></foreignObject>
+        <foreignObject x="150" y="85" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$2$</div></foreignObject>
+        <foreignObject x="200" y="85" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$3$</div></foreignObject>
+        <foreignObject x="250" y="85" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$4$</div></foreignObject>
+        <foreignObject x="300" y="85" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$5$</div></foreignObject>
+
+        <!-- 行 2: 2*x -->
+        <foreignObject x="50" y="125" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$0$</div></foreignObject>
+        <foreignObject x="100" y="125" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$2$</div></foreignObject>
+        <foreignObject x="150" y="125" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$4$</div></foreignObject>
+        <foreignObject x="200" y="125" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px; color:#E74C3C; font-weight:700;">$0$</div></foreignObject>
+        <foreignObject x="250" y="125" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$2$</div></foreignObject>
+        <foreignObject x="300" y="125" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$4$</div></foreignObject>
+
+        <!-- 行 3: 3*x -->
+        <foreignObject x="50" y="165" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$0$</div></foreignObject>
+        <foreignObject x="100" y="165" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$3$</div></foreignObject>
+        <foreignObject x="150" y="165" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px; color:#E74C3C; font-weight:700;">$0$</div></foreignObject>
+        <foreignObject x="200" y="165" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$3$</div></foreignObject>
+        <foreignObject x="250" y="165" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px; color:#E74C3C; font-weight:700;">$0$</div></foreignObject>
+        <foreignObject x="300" y="165" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$3$</div></foreignObject>
+
+        <!-- 行 4: 4*x -->
+        <foreignObject x="50" y="205" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$0$</div></foreignObject>
+        <foreignObject x="100" y="205" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$4$</div></foreignObject>
+        <foreignObject x="150" y="205" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$2$</div></foreignObject>
+        <foreignObject x="200" y="205" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px; color:#E74C3C; font-weight:700;">$0$</div></foreignObject>
+        <foreignObject x="250" y="205" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$4$</div></foreignObject>
+        <foreignObject x="300" y="205" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$2$</div></foreignObject>
+
+        <!-- 行 5: 5*x -->
+        <foreignObject x="50" y="245" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$0$</div></foreignObject>
+        <foreignObject x="100" y="245" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$5$</div></foreignObject>
+        <foreignObject x="150" y="245" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$4$</div></foreignObject>
+        <foreignObject x="200" y="245" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$3$</div></foreignObject>
+        <foreignObject x="250" y="245" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$2$</div></foreignObject>
+        <foreignObject x="300" y="245" width="50" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px;">$1$</div></foreignObject>
+      </g>
+
+      <!-- 图例 -->
+      <rect x="90" y="360" width="20" height="15" fill="#FFE0E0" stroke="#E74C3C" stroke-width="1.5"/>
+      <text x="118" y="373" font-size="12" fill="#2C3E50">= 零因子产生的零（非零 × 非零 = 0）</text>
+    </svg>
+    <p class="svg-caption">图3: $\mathbb{Z}/6\mathbb{Z}$ 的乘法表——红色高亮处是零因子的"犯罪现场"：$2 \times 3 = 0$, $3 \times 4 = 0$</p>
+  </div>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 2.5.4（整环）</div>
+    <p><strong>整环</strong>（Integral Domain）是一个含幺交换环 $R$（$1 \neq 0$），且没有零因子。即：</p>
+    $$\forall a, b \in R: \quad ab = 0 \implies a = 0 \text{ 或 } b = 0$$
+    <p>等价地，整环满足<strong>消去律</strong>：若 $a \neq 0$ 且 $ab = ac$，则 $b = c$。</p>
+  </div>
+
+  <div class="math-block theorem">
+    <div class="block-title">定理 2.5.2（$\mathbb{Z}/n\mathbb{Z}$ 是整环当且仅当 $n$ 是素数）</div>
+    <p>$\mathbb{Z}/n\mathbb{Z}$ 没有零因子 $\iff$ $n$ 是素数。</p>
+    <details><summary>展开证明</summary><div>
+      <p><strong>($\Rightarrow$):</strong> 若 $n$ 不是素数，设 $n = ab$，$1 < a, b < n$。则在 $\mathbb{Z}/n\mathbb{Z}$ 中，$\bar{a} \neq 0$，$\bar{b} \neq 0$，但 $\bar{a} \cdot \bar{b} = \overline{ab} = \bar{n} = 0$，存在零因子。</p>
+      <p><strong>($\Leftarrow$):</strong> 若 $n = p$ 是素数。设 $\bar{a} \cdot \bar{b} = 0$，即 $p \mid ab$。由素数的性质（Euclid 引理），$p \mid a$ 或 $p \mid b$，即 $\bar{a} = 0$ 或 $\bar{b} = 0$。$\square$</p>
+    </div></details>
+  </div>
+
+  <!-- ========== 4. 域的定义 ========== -->
+  <h2 id="field-def">域的定义</h2>
+
+  <p>如果一个环中每个非零元素都有乘法逆元，我们就得到了最"好"的代数结构之一——<strong>域</strong>。</p>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 2.5.5（域）</div>
+    <p><strong>域</strong>（Field）是一个含幺交换环 $(F, +, \cdot)$（$1 \neq 0$），且每个非零元素都有乘法逆元：</p>
+    $$\forall a \in F, a \neq 0: \quad \exists a^{-1} \in F, \quad a \cdot a^{-1} = 1$$
+    <p>等价地，$(F \setminus \{0\}, \cdot)$ 构成一个阿贝尔群。</p>
+  </div>
+
+  <div class="math-block theorem">
+    <div class="block-title">定理 2.5.3（域是整环）</div>
+    <p>每个域都是整环。</p>
+    <details><summary>展开证明</summary><div>
+      <p>设 $F$ 是域，$ab = 0$ 且 $a \neq 0$。因为 $a$ 有逆元 $a^{-1}$：</p>
+      $$b = 1 \cdot b = (a^{-1}a) \cdot b = a^{-1}(ab) = a^{-1} \cdot 0 = 0$$
+      <p>所以 $F$ 没有零因子。$\square$</p>
+    </div></details>
+  </div>
+
+  <div class="math-block theorem">
+    <div class="block-title">定理 2.5.4（有限整环是域）</div>
+    <p>每个有限整环都是域。特别地，$\mathbb{Z}/p\mathbb{Z}$（$p$ 为素数）是域，记为 $\mathbb{F}_p$。</p>
+    <details><summary>展开证明</summary><div>
+      <p>设 $R$ 是有限整环，$a \in R$, $a \neq 0$。考虑映射 $\varphi: R \to R$，$\varphi(x) = ax$。</p>
+      <p>由消去律，$\varphi$ 是单射。因为 $R$ 有限，单射蕴含满射。所以存在 $b \in R$ 使得 $ab = 1$。$\square$</p>
+    </div></details>
+  </div>
+
+  <!-- ========== 5. 代数结构层级 ========== -->
+  <h2 id="hierarchy">代数结构的层级关系</h2>
+
+  <p>现在让我们把所有代数结构按"强弱"排列：</p>
+
+  <!-- SVG 4: 代数结构层级图 -->
+  <div class="svg-container">
+    <svg viewBox="0 0 580 420" xmlns="http://www.w3.org/2000/svg" style="max-width:580px;">
+      <defs>
+        <marker id="arrHier" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#2C3E50"/>
+        </marker>
+      </defs>
+      <rect x="0" y="0" width="580" height="420" fill="#FFFFFF" rx="8"/>
+
+      <!-- 域 (最顶层) -->
+      <rect x="200" y="20" width="180" height="55" rx="10" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2.5"/>
+      <text x="290" y="44" text-anchor="middle" font-size="15" font-weight="700" fill="#8E44AD">域 (Field)</text>
+      <foreignObject x="205" y="48" width="170" height="24">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:11px; color:#666;">$\mathbb{Q}, \mathbb{R}, \mathbb{C}, \mathbb{F}_p$</div>
+      </foreignObject>
+
+      <line x1="290" y1="75" x2="290" y2="105" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrHier)"/>
+      <text x="310" y="95" font-size="11" fill="#95A5A6">⊂</text>
+
+      <!-- 整环 -->
+      <rect x="200" y="110" width="180" height="55" rx="10" fill="#E8FEF0" stroke="#27AE60" stroke-width="2.5"/>
+      <text x="290" y="134" text-anchor="middle" font-size="15" font-weight="700" fill="#27AE60">整环 (Integral Domain)</text>
+      <foreignObject x="205" y="138" width="170" height="24">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:11px; color:#666;">$\mathbb{Z}, k[x], \mathbb{Z}[i]$</div>
+      </foreignObject>
+
+      <line x1="290" y1="165" x2="290" y2="195" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrHier)"/>
+      <text x="310" y="185" font-size="11" fill="#95A5A6">⊂</text>
+
+      <!-- 交换环 -->
+      <rect x="200" y="200" width="180" height="55" rx="10" fill="#FEF3E8" stroke="#E67E22" stroke-width="2.5"/>
+      <text x="290" y="224" text-anchor="middle" font-size="15" font-weight="700" fill="#E67E22">交换环 (Commutative Ring)</text>
+      <foreignObject x="205" y="228" width="170" height="24">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:11px; color:#666;">$\mathbb{Z}/6\mathbb{Z}, \mathbb{Z}[x]/(x^2)$</div>
+      </foreignObject>
+
+      <line x1="290" y1="255" x2="290" y2="285" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrHier)"/>
+      <text x="310" y="275" font-size="11" fill="#95A5A6">⊂</text>
+
+      <!-- 环 -->
+      <rect x="200" y="290" width="180" height="55" rx="10" fill="#FFF9E8" stroke="#F39C12" stroke-width="2.5"/>
+      <text x="290" y="314" text-anchor="middle" font-size="15" font-weight="700" fill="#F39C12">环 (Ring)</text>
+      <foreignObject x="205" y="318" width="170" height="24">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:11px; color:#666;">$M_n(\mathbb{R}), \mathbb{H}$ (四元数)</div>
+      </foreignObject>
+
+      <line x1="290" y1="345" x2="290" y2="375" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrHier)"/>
+      <text x="310" y="365" font-size="11" fill="#95A5A6">⊂</text>
+
+      <!-- 阿贝尔群 -->
+      <rect x="200" y="378" width="180" height="32" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+      <text x="290" y="400" text-anchor="middle" font-size="13" font-weight="600" fill="#4A90D9">阿贝尔群（只看加法）</text>
+
+      <!-- 右侧注释 -->
+      <foreignObject x="400" y="25" width="170" height="40">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; color:#8E44AD;">非零元都有乘法逆元</div>
+      </foreignObject>
+      <foreignObject x="400" y="115" width="170" height="40">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; color:#27AE60;">无零因子 + 交换 + 含 $1$</div>
+      </foreignObject>
+      <foreignObject x="400" y="205" width="170" height="40">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; color:#E67E22;">乘法可交换</div>
+      </foreignObject>
+      <foreignObject x="400" y="295" width="170" height="40">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; color:#F39C12;">加法群 + 乘法结合 + 分配律</div>
+      </foreignObject>
+
+      <!-- 左侧 AG 注释 -->
+      <foreignObject x="10" y="110" width="180" height="55">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; color:#E74C3C; text-align:right; line-height:1.4;">
+          <strong>代数几何核心！</strong><br/>坐标环通常是整环<br/>（不可约簇 ↔ 整环）
+        </div>
+      </foreignObject>
+    </svg>
+    <p class="svg-caption">图4: 代数结构的层级——从阿贝尔群到域，条件逐层增强</p>
+  </div>
+
+  <!-- ========== 6. 重要例子 ========== -->
+  <h2 id="examples">重要例子</h2>
+
+  <div class="math-block example">
+    <div class="block-title">例 2.5.3（整数环 $\mathbb{Z}$）</div>
+    <p>$\mathbb{Z}$ 是最基本的整环：</p>
+    <ul>
+      <li>含幺交换环（$1$ 是乘法单位元）</li>
+      <li>无零因子（$ab = 0 \implies a = 0$ 或 $b = 0$）</li>
+      <li><strong>不是域</strong>：例如 $2$ 没有乘法逆元（$\frac{1}{2} \notin \mathbb{Z}$）</li>
+    </ul>
+    <p>$\mathbb{Z}$ 的"分数化"得到 $\mathbb{Q}$（有理数域）——这是域的构造的一般方法（<strong>分式域</strong>，将在后续讨论）。</p>
+  </div>
+
+  <div class="math-block example">
+    <div class="block-title">例 2.5.4（$\mathbb{Z}/n\mathbb{Z}$ 的分类）</div>
+    <p>模 $n$ 剩余类环 $\mathbb{Z}/n\mathbb{Z}$：</p>
+    <ul>
+      <li>$n = 1$：只有一个元素 $\{0\}$，退化的环</li>
+      <li>$n$ 为素数 $p$：$\mathbb{Z}/p\mathbb{Z} = \mathbb{F}_p$ 是<strong>域</strong></li>
+      <li>$n$ 为合数：有零因子，<strong>不是整环</strong>。例如 $\mathbb{Z}/6\mathbb{Z}$ 中 $2 \cdot 3 = 0$</li>
+    </ul>
+  </div>
+
+  <div class="math-block example">
+    <div class="block-title">例 2.5.5（多项式环 $\mathbb{R}[x]$）</div>
+    <p>$\mathbb{R}[x]$ 是所有实系数多项式的集合，在通常的加法和乘法下构成环：</p>
+    <ul>
+      <li>含幺交换环（单位元是常数多项式 $1$）</li>
+      <li>整环：若 $f(x) \cdot g(x) = 0$，则 $f = 0$ 或 $g = 0$（因为 $\deg(fg) = \deg f + \deg g$）</li>
+      <li><strong>不是域</strong>：$x$ 没有乘法逆元（$\frac{1}{x}$ 不是多项式）</li>
+    </ul>
+    <p>更一般地，对任何整环 $R$，多项式环 $R[x]$ 也是整环。</p>
+  </div>
+
+  <div class="math-block example">
+    <div class="block-title">例 2.5.6（矩阵环 $M_n(\mathbb{R})$ — 非交换环的例子）</div>
+    <p>$n \times n$ 实矩阵在矩阵加法和乘法下构成环：</p>
+    <ul>
+      <li>含幺环（单位元是单位矩阵 $I_n$）</li>
+      <li><strong>非交换</strong>：一般 $AB \neq BA$</li>
+      <li><strong>有零因子</strong>（$n \geq 2$ 时）：例如
+        $$\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix} \begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix} = \begin{pmatrix} 0 & 0 \\ 0 & 0 \end{pmatrix}$$
+      </li>
+    </ul>
+    <p>矩阵环既不是交换环，也不是整环。它展示了"最一般"的环可以有多么不同。</p>
+  </div>
+
+  <!-- ========== 7. 环同态 ========== -->
+  <h2 id="ring-homomorphism">环同态</h2>
+
+  <div class="math-block definition">
+    <div class="block-title">定义 2.5.6（环同态）</div>
+    <p>设 $(R, +_R, \cdot_R)$ 和 $(S, +_S, \cdot_S)$ 是两个环。映射 $\varphi: R \to S$ 称为<strong>环同态</strong>（Ring Homomorphism），若它保持两个运算：</p>
+    <ol>
+      <li>$\varphi(a +_R b) = \varphi(a) +_S \varphi(b)$（保加法）</li>
+      <li>$\varphi(a \cdot_R b) = \varphi(a) \cdot_S \varphi(b)$（保乘法）</li>
+      <li>$\varphi(1_R) = 1_S$（保单位元，对含幺环）</li>
+    </ol>
+    <p>环同态的<strong>核</strong>定义为 $\ker\varphi = \{a \in R : \varphi(a) = 0_S\}$。</p>
+  </div>
+
+  <div class="math-block example">
+    <div class="block-title">例 2.5.7</div>
+    <p><strong>取模映射</strong>：$\varphi: \mathbb{Z} \to \mathbb{Z}/n\mathbb{Z}$，$\varphi(a) = \bar{a}$（$a$ 模 $n$ 的等价类）是一个满射环同态。</p>
+    <p>其核为 $\ker\varphi = n\mathbb{Z} = \{..., -2n, -n, 0, n, 2n, ...\}$。</p>
+    <p><strong>赋值映射</strong>：$\mathrm{ev}_c: \mathbb{R}[x] \to \mathbb{R}$，$\mathrm{ev}_c(f) = f(c)$ 是一个环同态。其核为 $\ker(\mathrm{ev}_c) = (x - c)$，即所有以 $c$ 为根的多项式。</p>
+  </div>
+
+  <div class="side-note ag-link">
+    <strong>代数几何联系：</strong>代数几何的核心对象——代数簇 $V$ 的<strong>坐标环</strong> $k[V]$ 就是一个环。环的性质直接反映簇的几何性质：
+    <ul>
+      <li>$k[V]$ 是整环 $\iff$ $V$ 是<strong>不可约</strong>的（不能分成两个更小的簇）</li>
+      <li>$k[V]$ 是域 $\iff$ $V$ 是一个<strong>点</strong></li>
+      <li>环同态 $k[W] \to k[V]$ $\iff$ 簇的态射 $V \to W$（方向反过来！）</li>
+    </ul>
+    <p>这个"几何 ↔ 代数"的对应是代数几何的基石，我们将在后续章节详细展开。</p>
+  </div>
+
+  <div class="side-note dl-link">
+    <strong>深度学习联系：</strong>浮点数运算在计算机中<strong>不</strong>满足结合律！例如 $(a + b) + c \neq a + (b + c)$ 在浮点数中经常发生。这意味着浮点数<strong>不</strong>构成一个真正的环。理解环公理帮助我们理解为什么数值稳定性是深度学习中的关键问题——因为我们在一个"近似环"中工作。
+  </div>
+
+  <!-- ========== 8. 练习 ========== -->
+  <h2 id="exercises">练习</h2>
+
+  <div class="math-block exercise">
+    <div class="block-title">练习 2.5.1</div>
+    <p>证明：在任何环 $R$ 中，加法单位元 $0$ 和乘法单位元 $1$（如果存在）都是唯一的。</p>
+  </div>
+
+  <div class="math-block exercise">
+    <div class="block-title">练习 2.5.2</div>
+    <p>写出 $\mathbb{Z}/5\mathbb{Z}$ 的完整乘法表。验证它是一个域（每个非零元都有乘法逆元）。</p>
+  </div>
+
+  <div class="math-block exercise">
+    <div class="block-title">练习 2.5.3</div>
+    <p>设 $R = \{a + b\sqrt{2} : a, b \in \mathbb{Z}\}$。证明 $R$ 在通常的加法和乘法下构成整环。$R$ 是否是域？</p>
+  </div>
+
+  <div class="math-block exercise">
+    <div class="block-title">练习 2.5.4</div>
+    <p>在 $\mathbb{Z}/12\mathbb{Z}$ 中，找出所有零因子。哪些非零元素有乘法逆元？</p>
+  </div>
+
+  <div class="math-block exercise">
+    <div class="block-title">练习 2.5.5</div>
+    <p>设 $\varphi: R \to S$ 是环同态。证明 $\ker\varphi$ 是 $R$ 的一个子环，且满足性质：若 $a \in \ker\varphi$，$r \in R$，则 $ra \in \ker\varphi$。（这个性质使核成为一个"理想"——下一章的主题！）</p>
+  </div>
+
+  </main>
+
+  <div class="chapter-nav">
+    <a href="03_group_actions.html">&larr; 上一章: 群作用</a>
+    <a href="05_ideals.html">下一章: 理想与商环 &rarr;</a>
+  </div>
+
+</div>
+</body>
+</html>

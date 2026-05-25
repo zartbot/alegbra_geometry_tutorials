@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>连续映射与同胚 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段3</a><span>›</span>连续映射与同胚
+</div>
+
+<h1>3.2 连续映射与同胚</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong>3.1 拓扑空间与开集（开集公理、常见拓扑、闭集与闭包）。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol></ol></div>
+
+<main>
+
+<!-- ============================================================ -->
+<h2 id="continuous-map">拓扑意义下的连续映射</h2>
+
+<p>在微积分中，我们用 $\varepsilon$-$\delta$ 语言定义连续性：$f$ 在 $x_0$ 处连续，当且仅当对每个 $\varepsilon > 0$，存在 $\delta > 0$ 使得 $|x - x_0| < \delta$ 蕴含 $|f(x) - f(x_0)| < \varepsilon$。这个定义本质上在说：<strong>输出的开球的原像包含输入的某个开球</strong>。</p>
+
+<p>推到极致，我们得到一个优美的纯拓扑定义：</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.2.1（连续映射）</div>
+  <p>设 $(X, \mathcal{T}_X)$ 和 $(Y, \mathcal{T}_Y)$ 是拓扑空间。映射 $f: X \to Y$ 是<strong>连续的</strong>（Continuous），如果对 $Y$ 中的每个开集 $V \in \mathcal{T}_Y$，其原像 $f^{-1}(V)$ 是 $X$ 中的开集：</p>
+  $$f \text{ 连续} \iff \forall V \in \mathcal{T}_Y,\; f^{-1}(V) \in \mathcal{T}_X$$
+</div>
+
+<p>这个定义的威力在于它<strong>完全不依赖距离</strong>，只依赖两个空间的开集结构。让我们验证它与经典定义的一致性。</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 3.2.1（与 $\varepsilon$-$\delta$ 定义的等价性）</div>
+  <p>设 $(X, d_X)$ 和 $(Y, d_Y)$ 是度量空间，$f: X \to Y$。则以下等价：</p>
+  <ol>
+    <li>$f$ 在拓扑意义下连续（即开集的原像是开集）</li>
+    <li>$f$ 在每一点 $x_0 \in X$ 处满足 $\varepsilon$-$\delta$ 条件</li>
+  </ol>
+  <details><summary>展开证明</summary><div>
+    <p><strong>(1)$\Rightarrow$(2)：</strong>取 $x_0 \in X$，对任意 $\varepsilon > 0$，$B(f(x_0), \varepsilon)$ 是 $Y$ 中的开集，因此 $f^{-1}(B(f(x_0), \varepsilon))$ 是 $X$ 中的开集，且包含 $x_0$。由开集的定义，存在 $\delta > 0$ 使得 $B(x_0, \delta) \subseteq f^{-1}(B(f(x_0), \varepsilon))$。这正是 $\varepsilon$-$\delta$ 条件。</p>
+    <p><strong>(2)$\Rightarrow$(1)：</strong>设 $V \subseteq Y$ 是开集，要证 $f^{-1}(V)$ 是 $X$ 中的开集。对任意 $x_0 \in f^{-1}(V)$，有 $f(x_0) \in V$。因 $V$ 是开集，存在 $\varepsilon > 0$ 使得 $B(f(x_0), \varepsilon) \subseteq V$。由 $\varepsilon$-$\delta$ 条件，存在 $\delta > 0$ 使得 $f(B(x_0, \delta)) \subseteq B(f(x_0), \varepsilon) \subseteq V$，即 $B(x_0, \delta) \subseteq f^{-1}(V)$。故 $f^{-1}(V)$ 是开集。</p>
+  </div></details>
+</div>
+
+<div class="svg-container">
+  <svg width="650" height="300" viewBox="0 0 650 300" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-blue" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+        <path d="M0,0 L10,3.5 L0,7 Z" fill="#4A90D9"/>
+      </marker>
+      <marker id="arr-orange" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+        <path d="M0,0 L10,3.5 L0,7 Z" fill="#E67E22"/>
+      </marker>
+    </defs>
+    <!-- 左边：X 空间 -->
+    <ellipse cx="160" cy="150" rx="130" ry="120" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+    <text x="160" y="40" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">X</text>
+    <!-- f^{-1}(V) -->
+    <ellipse cx="150" cy="155" rx="65" ry="50" fill="#E8FEF0" stroke="#27AE60" stroke-width="2.5"/>
+    <text x="150" y="125" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">f⁻¹(V)</text>
+    <!-- x0 点 -->
+    <circle cx="145" cy="160" r="4" fill="#E74C3C"/>
+    <text x="130" y="175" font-size="11" fill="#E74C3C">x₀</text>
+    <!-- 右边：Y 空间 -->
+    <ellipse cx="490" cy="150" rx="130" ry="120" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
+    <text x="490" y="40" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">Y</text>
+    <!-- V 开集 -->
+    <ellipse cx="480" cy="155" rx="70" ry="55" fill="#FFF9E8" stroke="#E67E22" stroke-width="2.5"/>
+    <text x="480" y="125" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">V (开集)</text>
+    <!-- f(x0) 点 -->
+    <circle cx="475" cy="160" r="4" fill="#E74C3C"/>
+    <text x="458" y="175" font-size="11" fill="#E74C3C">f(x₀)</text>
+    <!-- f 箭头 -->
+    <path d="M 295 120 Q 325 90 370 120" fill="none" stroke="#4A90D9" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+    <text x="330" y="85" text-anchor="middle" font-size="14" fill="#4A90D9" font-weight="bold">f</text>
+    <!-- f^{-1} 箭头 -->
+    <path d="M 370 190 Q 325 220 295 190" fill="none" stroke="#E67E22" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arr-orange)"/>
+    <text x="330" y="235" text-anchor="middle" font-size="12" fill="#E67E22">f⁻¹</text>
+    <!-- 说明 -->
+    <text x="325" y="275" text-anchor="middle" font-size="12" fill="#2C3E50">连续 ⟺ V 是开集 → f⁻¹(V) 也是开集</text>
+  </svg>
+  <p class="svg-caption">图1: 连续映射的定义——开集的原像仍是开集</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.2.1</div>
+  <p>判断以下映射的连续性：</p>
+  <ol>
+    <li><strong>恒等映射 $\mathrm{id}: (X, \mathcal{T}_1) \to (X, \mathcal{T}_2)$。</strong> 连续当且仅当 $\mathcal{T}_2 \subseteq \mathcal{T}_1$（即 $\mathcal{T}_1$ 比 $\mathcal{T}_2$ 更精细）。因此：从离散拓扑到任何拓扑的恒等映射都连续；从任何拓扑到平凡拓扑的恒等映射都连续。</li>
+    <li><strong>常映射 $f: X \to Y$，$f(x) = y_0$。</strong> 对任何拓扑空间都是连续的，因为 $f^{-1}(V) = X$（若 $y_0 \in V$）或 $f^{-1}(V) = \emptyset$（若 $y_0 \notin V$），两者都是开集。</li>
+  </ol>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 3.2.2（连续映射的复合）</div>
+  <p>若 $f: X \to Y$ 和 $g: Y \to Z$ 都是连续映射，则 $g \circ f: X \to Z$ 也是连续映射。</p>
+  <details><summary>展开证明</summary><div>
+    <p>设 $W$ 是 $Z$ 中的开集。因为 $g$ 连续，$g^{-1}(W)$ 是 $Y$ 中的开集。因为 $f$ 连续，$f^{-1}(g^{-1}(W))$ 是 $X$ 中的开集。而 $(g \circ f)^{-1}(W) = f^{-1}(g^{-1}(W))$，因此 $(g \circ f)^{-1}(W)$ 是 $X$ 中的开集。</p>
+  </div></details>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="homeomorphism">同胚</h2>
+
+<p>在线性代数中，我们用<strong>同构</strong>（Isomorphism）来判断两个向量空间"本质上相同"。在群论中，同构保持群运算。在拓扑学中，对应的概念是<strong>同胚</strong>。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.2.2（同胚）</div>
+  <p>设 $(X, \mathcal{T}_X)$ 和 $(Y, \mathcal{T}_Y)$ 是拓扑空间。<strong>同胚</strong>（Homeomorphism）是一个映射 $f: X \to Y$，满足：</p>
+  <ol>
+    <li>$f$ 是双射</li>
+    <li>$f$ 是连续的</li>
+    <li>$f^{-1}$ 也是连续的</li>
+  </ol>
+  <p>若存在同胚 $f: X \to Y$，则称 $X$ 与 $Y$ <strong>同胚</strong>，记作 $X \cong Y$。</p>
+</div>
+
+<p><strong>为什么需要条件 3？</strong>连续双射不一定是同胚！例如，$f: [0, 2\pi) \to S^1$，$f(t) = (\cos t, \sin t)$ 是连续双射，但 $f^{-1}$ 不连续（在 $(1,0)$ 处"断裂"），因此这不是同胚。直觉上，$[0, 2\pi)$ 可以"弯曲"成圆但不能连续地"解开"。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.2.3（拓扑不变量）</div>
+  <p>如果性质 $P$ 在同胚映射下保持不变（即 $X$ 有性质 $P$ 且 $X \cong Y$ 蕴含 $Y$ 也有性质 $P$），则称 $P$ 是<strong>拓扑不变量</strong>（Topological Invariant）。</p>
+  <p>拓扑学的核心任务之一就是寻找和计算拓扑不变量，用于区分不同的拓扑空间。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.2.2（经典同胚）</div>
+  <ul>
+    <li><strong>开区间 $(0,1) \cong \mathbb{R}$</strong>：映射 $f(x) = \tan\left(\pi x - \frac{\pi}{2}\right)$ 是同胚。因此在拓扑学的视角下，有限长度和无限长度的"线段"本质上是一样的！</li>
+    <li><strong>咖啡杯 $\cong$ 甜甜圈</strong>：两者都是亏格（Genus）为 1 的曲面，可以通过连续变形相互转化——这是拓扑学最著名的例子。</li>
+    <li><strong>$S^1 \not\cong [0,1]$</strong>：圆不同胚于线段。从 $[0,1]$ 中去掉一个内点得到两个不相连的部分，但从 $S^1$ 中去掉任何一个点仍然连通。"连通性在去点操作下的变化"是一种拓扑不变量。</li>
+  </ul>
+</div>
+
+<div class="svg-container">
+  <svg width="700" height="250" viewBox="0 0 700 250" xmlns="http://www.w3.org/2000/svg">
+    <!-- 咖啡杯 → 甜甜圈 变形 -->
+    <rect x="5" y="5" width="690" height="240" rx="8" fill="#F0E8FE" stroke="#9B59B6" stroke-width="1"/>
+    <text x="350" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">同胚：咖啡杯 ≅ 甜甜圈（连续变形）</text>
+    <!-- 步骤1: 杯子 -->
+    <g transform="translate(30, 50)">
+      <rect x="20" y="40" width="60" height="80" rx="5" fill="#FFF9E8" stroke="#2C3E50" stroke-width="2"/>
+      <ellipse cx="50" cy="40" rx="30" ry="8" fill="#FFF9E8" stroke="#2C3E50" stroke-width="2"/>
+      <!-- 手柄 -->
+      <path d="M 80 55 Q 110 55 110 80 Q 110 105 80 105" fill="none" stroke="#2C3E50" stroke-width="2.5"/>
+      <text x="55" y="150" text-anchor="middle" font-size="11" fill="#666">杯子</text>
+    </g>
+    <!-- 箭头1 -->
+    <text x="165" y="105" text-anchor="middle" font-size="20" fill="#9B59B6">→</text>
+    <!-- 步骤2: 变形中 -->
+    <g transform="translate(190, 50)">
+      <ellipse cx="50" cy="70" rx="40" ry="55" fill="#FFF9E8" stroke="#2C3E50" stroke-width="2"/>
+      <!-- 把手变成环 -->
+      <ellipse cx="50" cy="35" rx="15" ry="12" fill="#F0E8FE" stroke="#2C3E50" stroke-width="2"/>
+      <text x="50" y="150" text-anchor="middle" font-size="11" fill="#666">杯身缩小</text>
+    </g>
+    <!-- 箭头2 -->
+    <text x="305" y="105" text-anchor="middle" font-size="20" fill="#9B59B6">→</text>
+    <!-- 步骤3: 更扁 -->
+    <g transform="translate(330, 50)">
+      <ellipse cx="50" cy="75" rx="45" ry="35" fill="#FFF9E8" stroke="#2C3E50" stroke-width="2"/>
+      <ellipse cx="50" cy="60" rx="14" ry="11" fill="#F0E8FE" stroke="#2C3E50" stroke-width="2"/>
+      <text x="50" y="150" text-anchor="middle" font-size="11" fill="#666">继续压扁</text>
+    </g>
+    <!-- 箭头3 -->
+    <text x="455" y="105" text-anchor="middle" font-size="20" fill="#9B59B6">→</text>
+    <!-- 步骤4: 甜甜圈 -->
+    <g transform="translate(480, 50)">
+      <ellipse cx="60" cy="75" rx="55" ry="30" fill="#FFF9E8" stroke="#2C3E50" stroke-width="2"/>
+      <ellipse cx="60" cy="75" rx="20" ry="12" fill="#F0E8FE" stroke="#2C3E50" stroke-width="2"/>
+      <text x="60" y="150" text-anchor="middle" font-size="11" fill="#666">甜甜圈 (环面)</text>
+    </g>
+    <!-- 关键标注 -->
+    <text x="350" y="235" text-anchor="middle" font-size="12" fill="#9B59B6" font-weight="bold">关键：不撕裂、不粘合，保持"一个洞"</text>
+  </svg>
+  <p class="svg-caption">图2: 经典同胚——咖啡杯连续变形为甜甜圈，两者同胚（亏格=1）</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="not-homeomorphic">证明不同胚</h2>
+
+<p>要证明两个空间同胚，只需构造一个具体的同胚映射。但要证明两个空间<strong>不同胚</strong>，需要找到某个拓扑不变量在两者之间取不同的值。</p>
+
+<div class="math-block example">
+  <div class="block-title">例 3.2.3（圆与线段不同胚）</div>
+  <p>$S^1 \not\cong [0,1]$。</p>
+  <p><strong>证明思路：</strong>从 $[0,1]$ 中去掉任何内点 $p \in (0,1)$，剩余空间 $[0,1] \setminus \{p\}$ 是不连通的（被分为两段）。但从 $S^1$ 中去掉任何一个点，剩余空间仍然连通（同胚于 $\mathbb{R}$）。</p>
+  <p>如果 $f: S^1 \to [0,1]$ 是同胚，设 $p = f^{-1}(\frac{1}{2})$，则 $f$ 限制在 $S^1 \setminus \{p\}$ 到 $[0,1] \setminus \{\frac{1}{2}\}$ 上也是同胚。但前者连通，后者不连通——矛盾！</p>
+</div>
+
+<div class="svg-container">
+  <svg width="650" height="220" viewBox="0 0 650 220" xmlns="http://www.w3.org/2000/svg">
+    <!-- 圆去一点 -->
+    <g transform="translate(0,0)">
+      <rect x="5" y="5" width="300" height="200" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
+      <text x="155" y="28" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">S¹ 去一点 → 仍连通</text>
+      <circle cx="155" cy="115" r="55" fill="none" stroke="#4A90D9" stroke-width="3"/>
+      <!-- 去掉的点 -->
+      <circle cx="210" cy="115" r="5" fill="white" stroke="#E74C3C" stroke-width="2"/>
+      <text x="225" y="110" font-size="11" fill="#E74C3C">p</text>
+      <!-- 弧线标记连通 -->
+      <path d="M 200 70 A 55 55 0 1 0 200 160" fill="none" stroke="#27AE60" stroke-width="3" stroke-dasharray="6,3"/>
+      <text x="90" y="118" font-size="11" fill="#27AE60" font-weight="bold">连通 ✓</text>
+    </g>
+    <!-- vs -->
+    <text x="330" y="115" text-anchor="middle" font-size="18" fill="#95A5A6" font-weight="bold">vs</text>
+    <!-- 线段去一点 -->
+    <g transform="translate(350,0)">
+      <rect x="5" y="5" width="290" height="200" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
+      <text x="150" y="28" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">[0,1] 去一点 → 不连通</text>
+      <!-- 左段 -->
+      <line x1="40" y1="115" x2="130" y2="115" stroke="#4A90D9" stroke-width="3"/>
+      <circle cx="40" cy="115" r="4" fill="#4A90D9"/>
+      <!-- 断点 -->
+      <circle cx="145" cy="115" r="5" fill="white" stroke="#E74C3C" stroke-width="2"/>
+      <text x="145" y="100" text-anchor="middle" font-size="11" fill="#E74C3C">p</text>
+      <!-- 右段 -->
+      <line x1="160" y1="115" x2="250" y2="115" stroke="#E67E22" stroke-width="3"/>
+      <circle cx="250" cy="115" r="4" fill="#E67E22"/>
+      <!-- 标记 -->
+      <text x="85" y="145" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">段1</text>
+      <text x="205" y="145" text-anchor="middle" font-size="11" fill="#E67E22" font-weight="bold">段2</text>
+      <text x="150" y="175" text-anchor="middle" font-size="11" fill="#E74C3C" font-weight="bold">不连通 ✗</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图3: S¹ 与 [0,1] 不同胚——去一点后连通性不同</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="open-closed-maps">开映射与闭映射</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.2.4（开映射与闭映射）</div>
+  <p>设 $f: X \to Y$ 是拓扑空间之间的映射：</p>
+  <ul>
+    <li>$f$ 是<strong>开映射</strong>（Open Map），如果 $X$ 中每个开集的像在 $Y$ 中仍是开集：$U \in \mathcal{T}_X \Rightarrow f(U) \in \mathcal{T}_Y$</li>
+    <li>$f$ 是<strong>闭映射</strong>（Closed Map），如果 $X$ 中每个闭集的像在 $Y$ 中仍是闭集</li>
+  </ul>
+</div>
+
+<p>注意连续映射讨论的是<strong>原像</strong>的性质，而开/闭映射讨论的是<strong>像</strong>的性质。一个映射可以是连续的但不是开映射，反之亦然。</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 3.2.3（同胚的等价刻画）</div>
+  <p>双射 $f: X \to Y$ 是同胚，当且仅当 $f$ 既是连续映射又是开映射。</p>
+  <details><summary>展开证明</summary><div>
+    <p>$f$ 是同胚意味着 $f$ 和 $f^{-1}$ 都连续。$f^{-1}$ 连续意味着对 $X$ 中的每个开集 $U$，$(f^{-1})^{-1}(U) = f(U)$ 是 $Y$ 中的开集，即 $f$ 是开映射。反之，若 $f$ 是连续的开双射，则 $f$ 将 $X$ 的开集映成 $Y$ 的开集，即 $(f^{-1})^{-1}$ 保持开集，故 $f^{-1}$ 连续。</p>
+  </div></details>
+</div>
+
+<div class="svg-container">
+  <svg width="700" height="260" viewBox="0 0 700 260" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-grn" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+        <path d="M0,0 L10,3.5 L0,7 Z" fill="#27AE60"/>
+      </marker>
+      <marker id="arr-red" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+        <path d="M0,0 L10,3.5 L0,7 Z" fill="#E74C3C"/>
+      </marker>
+    </defs>
+    <!-- 连续映射 -->
+    <g transform="translate(0,0)">
+      <rect x="5" y="5" width="220" height="240" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+      <text x="115" y="28" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">连续映射</text>
+      <text x="115" y="48" text-anchor="middle" font-size="11" fill="#666">开集的原像是开集</text>
+      <ellipse cx="65" cy="140" rx="40" ry="60" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+      <text x="65" y="100" text-anchor="middle" font-size="11" fill="#2C3E50">X</text>
+      <ellipse cx="170" cy="140" rx="40" ry="60" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="170" y="100" text-anchor="middle" font-size="11" fill="#2C3E50">Y</text>
+      <!-- 原像箭头 -->
+      <ellipse cx="170" cy="145" rx="20" ry="15" fill="#FFF9E8" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="170" y="149" text-anchor="middle" font-size="9" fill="#E67E22">V</text>
+      <ellipse cx="65" cy="145" rx="22" ry="17" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+      <text x="65" y="149" text-anchor="middle" font-size="9" fill="#27AE60">f⁻¹(V)</text>
+      <line x1="148" y1="135" x2="92" y2="140" stroke="#27AE60" stroke-width="1.5" marker-end="url(#arr-grn)" stroke-dasharray="4,3"/>
+    </g>
+    <!-- 开映射 -->
+    <g transform="translate(240,0)">
+      <rect x="5" y="5" width="220" height="240" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="115" y="28" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">开映射</text>
+      <text x="115" y="48" text-anchor="middle" font-size="11" fill="#666">开集的像是开集</text>
+      <ellipse cx="65" cy="140" rx="40" ry="60" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+      <text x="65" y="100" text-anchor="middle" font-size="11" fill="#2C3E50">X</text>
+      <ellipse cx="170" cy="140" rx="40" ry="60" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="170" y="100" text-anchor="middle" font-size="11" fill="#2C3E50">Y</text>
+      <!-- 像箭头 -->
+      <ellipse cx="65" cy="145" rx="20" ry="15" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+      <text x="65" y="149" text-anchor="middle" font-size="9" fill="#27AE60">U</text>
+      <ellipse cx="170" cy="145" rx="22" ry="17" fill="#FFF9E8" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="170" y="149" text-anchor="middle" font-size="9" fill="#E67E22">f(U)</text>
+      <line x1="90" y1="140" x2="146" y2="143" stroke="#E67E22" stroke-width="1.5" marker-end="url(#arr-red)"/>
+    </g>
+    <!-- 同胚 = 两者都满足 -->
+    <g transform="translate(480,0)">
+      <rect x="5" y="5" width="210" height="240" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
+      <text x="110" y="28" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">同胚</text>
+      <text x="110" y="48" text-anchor="middle" font-size="11" fill="#666">= 连续 + 开 + 双射</text>
+      <ellipse cx="60" cy="140" rx="35" ry="55" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+      <text x="60" y="100" text-anchor="middle" font-size="11" fill="#2C3E50">X</text>
+      <ellipse cx="160" cy="140" rx="35" ry="55" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="160" y="100" text-anchor="middle" font-size="11" fill="#2C3E50">Y</text>
+      <!-- 双向箭头 -->
+      <line x1="97" y1="130" x2="123" y2="130" stroke="#27AE60" stroke-width="2" marker-end="url(#arr-grn)"/>
+      <line x1="123" y1="150" x2="97" y2="150" stroke="#27AE60" stroke-width="2" marker-end="url(#arr-grn)"/>
+      <text x="110" y="175" text-anchor="middle" font-size="10" fill="#27AE60" font-weight="bold">X ≅ Y</text>
+      <text x="110" y="210" text-anchor="middle" font-size="10" fill="#666">拓扑上完全相同</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图4: 连续映射（关注原像）vs 开映射（关注像）vs 同胚（两者皆满足的双射）</p>
+</div>
+
+<div class="side-note ag-link">
+  <strong>代数几何联系：态射与正则映射</strong>
+  <p>代数几何中，仿射簇 $V \subseteq \mathbb{A}^n$ 和 $W \subseteq \mathbb{A}^m$ 之间的<strong>正则映射</strong>（Regular Map / Morphism of Varieties）是由多项式给出的映射。正则映射一定在 Zariski 拓扑下连续（因为代数集的原像仍然是代数集），但反过来不成立——存在 Zariski 连续的映射不是正则的。这就是为什么代数几何需要更强的"态射"概念，而不仅仅是连续映射。</p>
+  <p>类似地，代数几何中两个簇"本质相同"的概念是<strong>同构</strong>（Isomorphism of Varieties），比拓扑同胚更强——它要求双射及其逆都由多项式给出。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.2.1</div>
+  <p>证明：$(0,1)$、$(0, \infty)$ 和 $\mathbb{R}$ 两两同胚。（提示：构造具体的同胚映射。）</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.2.2</div>
+  <p>设 $f: \mathbb{R} \to \mathbb{R}$ 定义为 $f(x) = x^2$。$f$ 作为从 $(\mathbb{R}, \mathcal{T}_{\mathrm{std}})$ 到 $(\mathbb{R}, \mathcal{T}_{\mathrm{std}})$ 的映射是否连续？是否是开映射？是否是闭映射？</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.2.3</div>
+  <p>证明：字母 "E" 和字母 "F" 是同胚的（作为 $\mathbb{R}^2$ 的子空间），但它们都不同胚于字母 "T"。（提示：考虑去掉某些"分支点"后连通分量的数量。）</p>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="00_topological_spaces.html">← 上一章: 拓扑空间与开集</a>
+  <a href="02_compactness_connectedness.html">下一章: 紧致性与连通性 →</a>
+</div>
+
+</div>
+</body>
+</html>

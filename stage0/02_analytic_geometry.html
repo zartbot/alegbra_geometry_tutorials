@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0.3 解析几何 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <!-- 面包屑导航 -->
+  <div class="breadcrumb">
+    <a href="../index.html">首页</a> <span>/</span>
+    <a href="../index.html#chapters">阶段 0</a> <span>/</span>
+    0.3 解析几何
+  </div>
+
+  <h1>0.3 解析几何</h1>
+
+  <!-- 目录 -->
+  <div class="toc">
+    <h4>本章目录</h4>
+    <ol></ol>
+  </div>
+
+  <!-- 前置知识 -->
+  <div class="prerequisites">
+    <strong>前置知识：</strong>
+    <a href="00_functions.html">0.1 函数与映射</a>，
+    <a href="01_polynomials.html">0.2 多项式与方程</a> — 多项式的概念、零点的几何意义。
+  </div>
+
+  <main>
+
+    <!-- ==================== 1. 核心思想 ==================== -->
+    <h2 id="core-idea">方程与图形的对偶</h2>
+
+    <p>
+      解析几何（Analytic Geometry），又称坐标几何（Coordinate Geometry），
+      是由笛卡尔（Descartes）和费马（Fermat）在 17 世纪创立的。它的核心思想极其简洁：
+    </p>
+
+    <blockquote>
+      <strong>用代数方程研究几何图形，用几何图形直观理解代数方程。</strong>
+    </blockquote>
+
+    <p>
+      这个"方程 $\leftrightarrow$ 图形"的双向翻译，正是整个代数几何的思想起源。
+      通过建立坐标系，几何问题可以转化为代数计算，代数结论又可以翻译回几何直觉。
+    </p>
+
+    <div class="side-note ag-link">
+      解析几何正是代数几何的历史起源。代数几何的核心纲领可以一句话概括：
+      <strong>"用多项式方程研究几何对象"</strong>。这个纲领从最简单的圆锥曲线出发，
+      最终发展出概形（Scheme）、层（Sheaf）等深刻的抽象理论。你现在学习的解析几何，
+      就是这条宏大道路的第一步。
+    </div>
+
+    <!-- SVG 1: 方程↔图形双向箭头示意 -->
+    <div class="svg-container">
+      <svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg" style="max-width:580px;">
+        <defs>
+          <marker id="arrowAG1" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L8,3 L0,6" fill="#4A90D9"/>
+          </marker>
+          <marker id="arrowAG2" markerWidth="8" markerHeight="6" refX="0" refY="3" orient="auto">
+            <path d="M8,0 L0,3 L8,6" fill="#E67E22"/>
+          </marker>
+        </defs>
+
+        <!-- 代数世界 -->
+        <rect x="20" y="30" width="220" height="160" rx="12" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+        <text x="130" y="60" text-anchor="middle" font-size="16" font-weight="700" fill="#4A90D9">代数世界</text>
+        <foreignObject x="40" y="70" width="180" height="30">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$x^2 + y^2 = 1$</div>
+        </foreignObject>
+        <foreignObject x="40" y="100" width="180" height="30">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$y = x^2$</div>
+        </foreignObject>
+        <foreignObject x="40" y="130" width="180" height="30">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$2x + 3y - 6 = 0$</div>
+        </foreignObject>
+        <text x="130" y="175" text-anchor="middle" font-size="12" fill="#95A5A6">方程、多项式、计算</text>
+
+        <!-- 几何世界 -->
+        <rect x="360" y="30" width="220" height="160" rx="12" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
+        <text x="470" y="60" text-anchor="middle" font-size="16" font-weight="700" fill="#E67E22">几何世界</text>
+        <!-- 小圆 -->
+        <circle cx="410" cy="105" r="18" fill="none" stroke="#E67E22" stroke-width="1.5"/>
+        <!-- 小抛物线 -->
+        <path d="M450,125 Q465,80 480,125" fill="none" stroke="#E67E22" stroke-width="1.5"/>
+        <!-- 小直线 -->
+        <line x1="510" y1="130" x2="545" y2="85" stroke="#E67E22" stroke-width="1.5"/>
+        <text x="470" y="175" text-anchor="middle" font-size="12" fill="#95A5A6">曲线、曲面、图形</text>
+
+        <!-- 双向箭头 -->
+        <line x1="245" y1="95" x2="355" y2="95" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrowAG1)"/>
+        <line x1="355" y1="125" x2="245" y2="125" stroke="#E67E22" stroke-width="2" marker-end="url(#arrowAG2)"/>
+
+        <text x="300" y="85" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="600">方程 → 图形</text>
+        <text x="300" y="148" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="600">图形 → 方程</text>
+
+        <!-- 底部标签 -->
+        <rect x="170" y="200" width="260" height="20" rx="4" fill="#F0E8FE"/>
+        <text x="300" y="215" text-anchor="middle" font-size="13" fill="#8E44AD" font-weight="600">解析几何 = 代数几何的起源</text>
+      </svg>
+    </div>
+    <p class="svg-caption">图 0.3.1：解析几何的核心思想——代数与几何的双向翻译</p>
+
+    <!-- ==================== 2. 平面直角坐标系 ==================== -->
+    <h2 id="cartesian-coordinates">平面直角坐标系</h2>
+
+    <div class="math-block definition">
+      <div class="block-title">定义 0.3.1（平面直角坐标系）</div>
+      <p>
+        选取平面上两条互相垂直的数轴，以其交点 $O$ 为原点（Origin），
+        建立<strong>平面直角坐标系</strong>（Cartesian Coordinate System）。
+        平面上的每个点 $P$ 由一对有序实数 $(x, y)$ 唯一确定，称为 $P$ 的坐标（Coordinates）。
+      </p>
+      <p>
+        这建立了一个<strong>双射</strong>：
+      </p>
+      $$\text{平面上的点} \;\longleftrightarrow\; \mathbb{R}^2 = \{(x, y) \mid x, y \in \mathbb{R}\}$$
+    </div>
+
+    <p>
+      有了坐标系，几何对象就可以用方程来描述。一条<strong>曲线</strong>就是满足某个方程
+      $F(x, y) = 0$ 的所有点 $(x, y)$ 的集合。我们用集合记号表示：
+    </p>
+    $$C = \{(x, y) \in \mathbb{R}^2 \mid F(x, y) = 0\}$$
+
+    <!-- ==================== 3. 直线方程 ==================== -->
+    <h2 id="lines">直线方程</h2>
+
+    <div class="math-block definition">
+      <div class="block-title">定义 0.3.2（直线的一般方程）</div>
+      <p>
+        平面上的直线（Line）可以用<strong>一般式</strong>表示：
+      </p>
+      $$ax + by + c = 0, \quad (a, b) \ne (0, 0)$$
+      <p>常用的特殊形式：</p>
+      <ul>
+        <li><strong>斜截式：</strong>$y = kx + m$（斜率为 $k$，$y$ 轴截距为 $m$）</li>
+        <li><strong>截距式：</strong>$\frac{x}{a} + \frac{y}{b} = 1$（$x$ 轴截距为 $a$，$y$ 轴截距为 $b$）</li>
+        <li><strong>点斜式：</strong>$y - y_0 = k(x - x_0)$（过点 $(x_0, y_0)$，斜率为 $k$）</li>
+      </ul>
+    </div>
+
+    <div class="math-block theorem">
+      <div class="block-title">定理 0.3.1（两直线的位置关系）</div>
+      <p>设 $l_1: a_1 x + b_1 y + c_1 = 0$ 和 $l_2: a_2 x + b_2 y + c_2 = 0$，则：</p>
+      <ul>
+        <li><strong>平行：</strong>$a_1 b_2 = a_2 b_1$ 且 $a_1 c_2 \ne a_2 c_1$</li>
+        <li><strong>重合：</strong>$(a_1, b_1, c_1) = \lambda (a_2, b_2, c_2)$ 对某个 $\lambda \ne 0$</li>
+        <li><strong>相交：</strong>$a_1 b_2 \ne a_2 b_1$（此时恰有一个交点）</li>
+      </ul>
+    </div>
+
+    <div class="math-block definition">
+      <div class="block-title">定义 0.3.3（点到直线的距离）</div>
+      <p>点 $P(x_0, y_0)$ 到直线 $l: ax + by + c = 0$ 的距离为：</p>
+      $$d(P, l) = \frac{|ax_0 + by_0 + c|}{\sqrt{a^2 + b^2}}$$
+    </div>
+
+    <!-- ==================== 4. 圆 ==================== -->
+    <h2 id="circles">圆的方程</h2>
+
+    <div class="math-block definition">
+      <div class="block-title">定义 0.3.4（圆）</div>
+      <p>
+        以 $(a, b)$ 为圆心，$r > 0$ 为半径的<strong>圆</strong>（Circle）的方程为：
+      </p>
+      $$(x - a)^2 + (y - b)^2 = r^2$$
+      <p>展开得到一般形式：$x^2 + y^2 + Dx + Ey + F = 0$，其中 $D = -2a$，$E = -2b$，$F = a^2 + b^2 - r^2$。</p>
+    </div>
+
+    <div class="math-block example">
+      <div class="block-title">例 0.3.1</div>
+      <p>判断直线 $y = x + 2$ 与圆 $x^2 + y^2 = 2$ 的位置关系。</p>
+      <p><strong>解：</strong>圆心 $(0,0)$ 到直线 $x - y + 2 = 0$ 的距离为
+        $d = \frac{|0 - 0 + 2|}{\sqrt{1^2 + (-1)^2}} = \frac{2}{\sqrt{2}} = \sqrt{2} = r$。</p>
+      <p>$d = r$，所以直线与圆相切，恰好有一个切点。</p>
+      <p>代入求切点：$x^2 + (x+2)^2 = 2 \Rightarrow 2x^2 + 4x + 2 = 0 \Rightarrow x = -1$。切点为 $(-1, 1)$。</p>
+    </div>
+
+    <!-- SVG 2: 直线与圆的位置关系 -->
+    <div class="svg-container">
+      <svg viewBox="0 0 600 360" xmlns="http://www.w3.org/2000/svg" style="max-width:580px;">
+        <defs>
+          <marker id="arrowAG3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L8,3 L0,6" fill="#2C3E50"/>
+          </marker>
+        </defs>
+
+        <!-- === 相离 === -->
+        <text x="100" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="#4A90D9">相离: $d > r$</text>
+        <circle cx="100" cy="140" r="60" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2" fill-opacity="0.5"/>
+        <circle cx="100" cy="140" r="3" fill="#4A90D9"/>
+        <line x1="30" y1="50" x2="170" y2="50" stroke="#E74C3C" stroke-width="2"/>
+        <!-- d 标注 -->
+        <line x1="100" y1="80" x2="100" y2="54" stroke="#95A5A6" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="112" y="70" font-size="11" fill="#95A5A6">d</text>
+        <text x="100" y="230" text-anchor="middle" font-size="12" fill="#95A5A6">0 个交点</text>
+
+        <!-- === 相切 === -->
+        <text x="300" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="#E67E22">相切: $d = r$</text>
+        <circle cx="300" cy="140" r="60" fill="#FEF3E8" stroke="#E67E22" stroke-width="2" fill-opacity="0.5"/>
+        <circle cx="300" cy="140" r="3" fill="#E67E22"/>
+        <line x1="230" y1="80" x2="370" y2="80" stroke="#E74C3C" stroke-width="2"/>
+        <!-- 切点 -->
+        <circle cx="300" cy="80" r="5" fill="#E74C3C"/>
+        <!-- d 标注 -->
+        <line x1="300" y1="137" x2="300" y2="84" stroke="#95A5A6" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="312" y="112" font-size="11" fill="#95A5A6">d=r</text>
+        <text x="300" y="230" text-anchor="middle" font-size="12" fill="#95A5A6">1 个交点（切点）</text>
+
+        <!-- === 相交 === -->
+        <text x="500" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="#27AE60">相交: $d < r$</text>
+        <circle cx="500" cy="140" r="60" fill="#E8FEF0" stroke="#27AE60" stroke-width="2" fill-opacity="0.5"/>
+        <circle cx="500" cy="140" r="3" fill="#27AE60"/>
+        <line x1="430" y1="120" x2="570" y2="120" stroke="#E74C3C" stroke-width="2"/>
+        <!-- 交点 -->
+        <circle cx="453" cy="120" r="5" fill="#E74C3C"/>
+        <circle cx="547" cy="120" r="5" fill="#E74C3C"/>
+        <!-- d 标注 -->
+        <line x1="500" y1="137" x2="500" y2="124" stroke="#95A5A6" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="512" y="134" font-size="11" fill="#95A5A6">d</text>
+        <text x="500" y="230" text-anchor="middle" font-size="12" fill="#95A5A6">2 个交点</text>
+
+        <!-- 底部公式 -->
+        <rect x="100" y="260" width="400" height="70" rx="8" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
+        <foreignObject x="100" y="262" width="400" height="70">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;line-height:1.8;padding:8px;">
+            判断方法：计算圆心到直线的距离 $d$<br/>
+            $d > r$：相离 | $d = r$：相切 | $d < r$：相交
+          </div>
+        </foreignObject>
+      </svg>
+    </div>
+    <p class="svg-caption">图 0.3.2：直线与圆的三种位置关系</p>
+
+    <!-- ==================== 5. 圆锥曲线 ==================== -->
+    <h2 id="conics">圆锥曲线</h2>
+
+    <p>
+      圆锥曲线（Conic Sections）是最重要的二次曲线。它们的名称来源于——
+      用平面截一个圆锥面，截面就是这些曲线。根据截面角度的不同，
+      可以得到<strong>椭圆</strong>（Ellipse）、<strong>双曲线</strong>（Hyperbola）和<strong>抛物线</strong>（Parabola）。
+    </p>
+
+    <div class="math-block definition">
+      <div class="block-title">定义 0.3.5（椭圆）</div>
+      <p>
+        <strong>椭圆</strong>（Ellipse）的标准方程为：
+      </p>
+      $$\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1, \quad a > b > 0$$
+      <p>
+        其中 $a$ 为半长轴（Semi-major Axis），$b$ 为半短轴（Semi-minor Axis），
+        焦距 $c = \sqrt{a^2 - b^2}$。椭圆上任意一点到两个焦点 $(\pm c, 0)$ 的距离之和等于 $2a$。
+      </p>
+      <p>当 $a = b$ 时，椭圆退化为圆。</p>
+    </div>
+
+    <div class="math-block definition">
+      <div class="block-title">定义 0.3.6（双曲线）</div>
+      <p><strong>双曲线</strong>（Hyperbola）的标准方程为：</p>
+      $$\frac{x^2}{a^2} - \frac{y^2}{b^2} = 1, \quad a, b > 0$$
+      <p>
+        焦点为 $(\pm c, 0)$，$c = \sqrt{a^2 + b^2}$。
+        双曲线有两条渐近线（Asymptotes）：$y = \pm \frac{b}{a} x$。
+      </p>
+    </div>
+
+    <div class="math-block definition">
+      <div class="block-title">定义 0.3.7（抛物线）</div>
+      <p><strong>抛物线</strong>（Parabola）的标准方程为：</p>
+      $$y^2 = 2px, \quad p > 0$$
+      <p>焦点为 $(\frac{p}{2}, 0)$，准线（Directrix）为 $x = -\frac{p}{2}$。
+        抛物线上任意一点到焦点的距离等于到准线的距离。</p>
+    </div>
+
+    <!-- SVG 3: 圆锥曲线族 -->
+    <div class="svg-container">
+      <svg viewBox="0 0 700 400" xmlns="http://www.w3.org/2000/svg" style="max-width:680px;">
+        <defs>
+          <marker id="arrowAG4" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+            <path d="M0,0 L7,2.5 L0,5" fill="#2C3E50"/>
+          </marker>
+        </defs>
+
+        <!-- === 椭圆 === -->
+        <text x="120" y="25" text-anchor="middle" font-size="14" font-weight="700" fill="#4A90D9">椭圆</text>
+
+        <!-- 坐标轴 -->
+        <line x1="20" y1="160" x2="220" y2="160" stroke="#95A5A6" stroke-width="0.8"/>
+        <line x1="120" y1="70" x2="120" y2="250" stroke="#95A5A6" stroke-width="0.8"/>
+
+        <!-- 椭圆 a=90, b=55 -->
+        <ellipse cx="120" cy="160" rx="90" ry="55" fill="#E8F0FE" fill-opacity="0.4" stroke="#4A90D9" stroke-width="2.5"/>
+
+        <!-- 焦点 -->
+        <circle cx="49" cy="160" r="4" fill="#E74C3C"/>
+        <circle cx="191" cy="160" r="4" fill="#E74C3C"/>
+        <foreignObject x="36" y="165" width="30" height="20">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#E74C3C;">$F_1$</div>
+        </foreignObject>
+        <foreignObject x="180" y="165" width="30" height="20">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#E74C3C;">$F_2$</div>
+        </foreignObject>
+
+        <!-- 标注 -->
+        <foreignObject x="30" y="260" width="180" height="35">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1$</div>
+        </foreignObject>
+        <text x="120" y="310" text-anchor="middle" font-size="11" fill="#95A5A6">到两焦点距离之和 = 2a</text>
+
+        <!-- === 双曲线 === -->
+        <text x="370" y="25" text-anchor="middle" font-size="14" font-weight="700" fill="#E67E22">双曲线</text>
+
+        <!-- 坐标轴 -->
+        <line x1="260" y1="160" x2="480" y2="160" stroke="#95A5A6" stroke-width="0.8"/>
+        <line x1="370" y1="60" x2="370" y2="260" stroke="#95A5A6" stroke-width="0.8"/>
+
+        <!-- 渐近线 -->
+        <line x1="270" y1="93" x2="470" y2="227" stroke="#95A5A6" stroke-width="1" stroke-dasharray="5,3"/>
+        <line x1="270" y1="227" x2="470" y2="93" stroke="#95A5A6" stroke-width="1" stroke-dasharray="5,3"/>
+
+        <!-- 双曲线左支 -->
+        <path d="M300,70 Q265,100 275,130 Q280,145 295,160 Q280,175 275,190 Q265,220 300,250"
+              fill="none" stroke="#E67E22" stroke-width="2.5"/>
+        <!-- 双曲线右支 -->
+        <path d="M440,70 Q475,100 465,130 Q460,145 445,160 Q460,175 465,190 Q475,220 440,250"
+              fill="none" stroke="#E67E22" stroke-width="2.5"/>
+
+        <!-- 焦点 -->
+        <circle cx="290" cy="160" r="4" fill="#E74C3C"/>
+        <circle cx="450" cy="160" r="4" fill="#E74C3C"/>
+
+        <foreignObject x="280" y="260" width="180" height="35">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$\frac{x^2}{a^2} - \frac{y^2}{b^2} = 1$</div>
+        </foreignObject>
+        <text x="370" y="310" text-anchor="middle" font-size="11" fill="#95A5A6">到两焦点距离之差 = ±2a</text>
+
+        <!-- === 抛物线 === -->
+        <text x="600" y="25" text-anchor="middle" font-size="14" font-weight="700" fill="#27AE60">抛物线</text>
+
+        <!-- 坐标轴 -->
+        <line x1="510" y1="160" x2="690" y2="160" stroke="#95A5A6" stroke-width="0.8"/>
+        <line x1="560" y1="50" x2="560" y2="280" stroke="#95A5A6" stroke-width="0.8"/>
+
+        <!-- 抛物线 -->
+        <path d="M560,50 Q640,90 610,130 Q575,155 570,160 Q575,165 610,190 Q640,230 560,270"
+              fill="none" stroke="#27AE60" stroke-width="2.5"/>
+
+        <!-- 焦点 -->
+        <circle cx="590" cy="160" r="4" fill="#E74C3C"/>
+        <foreignObject x="592" y="145" width="20" height="20">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#E74C3C;">$F$</div>
+        </foreignObject>
+
+        <!-- 准线 -->
+        <line x1="530" y1="60" x2="530" y2="270" stroke="#8E44AD" stroke-width="1.5" stroke-dasharray="5,3"/>
+        <text x="520" y="55" text-anchor="end" font-size="11" fill="#8E44AD">准线</text>
+
+        <foreignObject x="520" y="280" width="160" height="30">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$y^2 = 2px$</div>
+        </foreignObject>
+        <text x="600" y="320" text-anchor="middle" font-size="11" fill="#95A5A6">到焦点距离 = 到准线距离</text>
+
+        <!-- 统一分类 -->
+        <rect x="80" y="350" width="540" height="40" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1"/>
+        <foreignObject x="80" y="352" width="540" height="40">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;line-height:38px;">
+            统一形式: $Ax^2 + Bxy + Cy^2 + Dx + Ey + F = 0$（判别式 $\Delta = B^2 - 4AC$）
+          </div>
+        </foreignObject>
+      </svg>
+    </div>
+    <p class="svg-caption">图 0.3.3：三种圆锥曲线——椭圆、双曲线与抛物线</p>
+
+    <!-- ==================== 6. 二次曲线的统一 ==================== -->
+    <h2 id="general-conic">二次曲线的统一理论</h2>
+
+    <p>所有圆锥曲线都可以写成一般二次方程：</p>
+    $$Ax^2 + Bxy + Cy^2 + Dx + Ey + F = 0$$
+
+    <p>通过计算<strong>判别式</strong> $\Delta = B^2 - 4AC$，可以分类：</p>
+
+    <table>
+      <tr><th>判别式</th><th>曲线类型</th><th>例子</th></tr>
+      <tr><td>$\Delta < 0$</td><td>椭圆型（含圆）</td><td>$x^2 + y^2 = 1$</td></tr>
+      <tr><td>$\Delta = 0$</td><td>抛物线型</td><td>$y = x^2$</td></tr>
+      <tr><td>$\Delta > 0$</td><td>双曲线型</td><td>$xy = 1$</td></tr>
+    </table>
+
+    <div class="math-block example">
+      <div class="block-title">例 0.3.2</div>
+      <p>判断曲线 $2x^2 + 3xy - y^2 + x - 5 = 0$ 的类型。</p>
+      <p><strong>解：</strong>这里 $A = 2$，$B = 3$，$C = -1$。</p>
+      <p>$\Delta = B^2 - 4AC = 9 - 4(2)(-1) = 9 + 8 = 17 > 0$。</p>
+      <p>因此这是一条<strong>双曲线</strong>。</p>
+    </div>
+
+    <div class="math-block example">
+      <div class="block-title">例 0.3.3</div>
+      <p>求直线 $y = x + 1$ 与椭圆 $\frac{x^2}{4} + y^2 = 1$ 的交点。</p>
+      <p><strong>解：</strong>将 $y = x + 1$ 代入椭圆方程：</p>
+      $$\frac{x^2}{4} + (x+1)^2 = 1 \implies \frac{x^2}{4} + x^2 + 2x + 1 = 1$$
+      $$\frac{5x^2}{4} + 2x = 0 \implies x(5x + 8) = 0$$
+      <p>$x = 0$，$y = 1$；或 $x = -\frac{8}{5}$，$y = -\frac{3}{5}$。</p>
+      <p>交点为 $(0, 1)$ 和 $(-\frac{8}{5}, -\frac{3}{5})$。</p>
+    </div>
+
+    <!-- ==================== 7. 参数方程 ==================== -->
+    <h2 id="parametric">参数方程</h2>
+
+    <div class="math-block definition">
+      <div class="block-title">定义 0.3.8（参数方程）</div>
+      <p>
+        <strong>参数方程</strong>（Parametric Equation）用一个参数 $t$ 来同时表示 $x$ 和 $y$：
+      </p>
+      $$\begin{cases} x = x(t) \\ y = y(t) \end{cases}, \quad t \in I$$
+      <p>当 $t$ 在某个区间 $I$ 上变化时，点 $(x(t), y(t))$ 描出一条曲线。</p>
+    </div>
+
+    <div class="math-block example">
+      <div class="block-title">例 0.3.4</div>
+      <p>圆锥曲线的参数方程：</p>
+      <ul>
+        <li><strong>圆：</strong>$x = r\cos t,\; y = r\sin t,\; t \in [0, 2\pi)$</li>
+        <li><strong>椭圆：</strong>$x = a\cos t,\; y = b\sin t,\; t \in [0, 2\pi)$</li>
+        <li><strong>抛物线 $y^2 = 2px$：</strong>$x = \frac{t^2}{2p},\; y = t,\; t \in \mathbb{R}$</li>
+      </ul>
+      <p>参数方程的优点是可以方便地"画出"曲线——让 $t$ 从小到大变化，
+        依次算出 $(x, y)$ 并描点连线。</p>
+    </div>
+
+    <div class="side-note dl-link">
+      在深度学习中，分类器的<strong>决策边界</strong>（Decision Boundary）就是高维空间中的曲面方程
+      $f(\mathbf{x}) = 0$。例如，线性分类器的决策边界是超平面 $\mathbf{w}^T \mathbf{x} + b = 0$。
+      深度神经网络则可以学到复杂的非线性决策边界——本质上就是高维的"代数曲面"。
+    </div>
+
+    <!-- ==================== 8. 练习 ==================== -->
+    <h2 id="exercises">练习</h2>
+
+    <div class="math-block exercise">
+      <div class="block-title">练习 0.3.1</div>
+      <p>求过点 $(3, -1)$ 且与直线 $2x - y + 1 = 0$ 平行的直线方程。</p>
+      <details>
+        <summary>展开提示</summary>
+        <div>
+          <p>平行直线有相同的法向量 $(2, -1)$，设方程为 $2x - y + c = 0$。</p>
+          <p>代入 $(3, -1)$：$6 + 1 + c = 0$，$c = -7$。答案：$2x - y - 7 = 0$。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="math-block exercise">
+      <div class="block-title">练习 0.3.2</div>
+      <p>求圆 $x^2 + y^2 - 4x + 6y - 12 = 0$ 的圆心和半径。</p>
+      <details>
+        <summary>展开提示</summary>
+        <div>
+          <p>配方：$(x^2 - 4x + 4) + (y^2 + 6y + 9) = 12 + 4 + 9 = 25$</p>
+          <p>$(x-2)^2 + (y+3)^2 = 25$。圆心 $(2, -3)$，半径 $r = 5$。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="math-block exercise">
+      <div class="block-title">练习 0.3.3</div>
+      <p>
+        设椭圆 $\frac{x^2}{9} + \frac{y^2}{4} = 1$。
+      </p>
+      <ol>
+        <li>求焦点坐标。</li>
+        <li>求离心率 $e = \frac{c}{a}$。</li>
+        <li>椭圆上哪些点到焦点 $F_1$ 的距离最远？最近？</li>
+      </ol>
+      <details>
+        <summary>展开提示</summary>
+        <div>
+          <p>$a^2 = 9$，$b^2 = 4$，$c^2 = a^2 - b^2 = 5$，$c = \sqrt{5}$。</p>
+          <p>1. 焦点 $(\pm\sqrt{5}, 0)$。</p>
+          <p>2. $e = \frac{\sqrt{5}}{3} \approx 0.745$。</p>
+          <p>3. 到 $F_1(-\sqrt{5}, 0)$ 最远的点是右顶点 $(3, 0)$（距离 $a + c = 3 + \sqrt{5}$），
+            最近的点是左顶点 $(-3, 0)$（距离 $a - c = 3 - \sqrt{5}$）。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="math-block exercise">
+      <div class="block-title">练习 0.3.4</div>
+      <p>证明：椭圆 $\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1$ 上任意一点 $(x_0, y_0)$ 处的切线方程为
+        $\frac{x_0 x}{a^2} + \frac{y_0 y}{b^2} = 1$。</p>
+      <details>
+        <summary>展开提示</summary>
+        <div>
+          <p>对椭圆方程两边关于 $x$ 隐函数求导：$\frac{2x}{a^2} + \frac{2y}{b^2} \cdot y' = 0$，
+            得 $y' = -\frac{b^2 x}{a^2 y}$。</p>
+          <p>在 $(x_0, y_0)$ 处，斜率 $k = -\frac{b^2 x_0}{a^2 y_0}$。</p>
+          <p>切线方程 $y - y_0 = k(x - x_0)$，整理得 $\frac{x_0 x}{a^2} + \frac{y_0 y}{b^2} = \frac{x_0^2}{a^2} + \frac{y_0^2}{b^2} = 1$。$\square$</p>
+        </div>
+      </details>
+    </div>
+
+    <!-- ==================== 总结 ==================== -->
+    <h2 id="summary">本章小结</h2>
+
+    <table>
+      <tr>
+        <th>概念</th>
+        <th>方程</th>
+        <th>几何意义</th>
+      </tr>
+      <tr>
+        <td>直线</td>
+        <td>$ax + by + c = 0$（一次方程）</td>
+        <td>最简单的几何对象</td>
+      </tr>
+      <tr>
+        <td>圆</td>
+        <td>$(x-a)^2 + (y-b)^2 = r^2$</td>
+        <td>到定点距离相等的点集</td>
+      </tr>
+      <tr>
+        <td>椭圆</td>
+        <td>$\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1$</td>
+        <td>到两焦点距离之和为常数</td>
+      </tr>
+      <tr>
+        <td>双曲线</td>
+        <td>$\frac{x^2}{a^2} - \frac{y^2}{b^2} = 1$</td>
+        <td>到两焦点距离之差为常数</td>
+      </tr>
+      <tr>
+        <td>抛物线</td>
+        <td>$y^2 = 2px$</td>
+        <td>到焦点与准线等距</td>
+      </tr>
+    </table>
+
+    <p>
+      <strong>核心思想回顾：</strong>解析几何的威力在于"翻译"——
+      把几何问题翻译成方程来计算，把方程的性质翻译成图形来理解。
+      这种代数与几何的双向通道，是整个数学的核心方法论之一，
+      也是我们即将学习的代数几何的灵魂。
+    </p>
+
+  </main>
+
+  <!-- 章节导航 -->
+  <div class="chapter-nav">
+    <a href="01_polynomials.html">← 上一章</a>
+    <a href="03_induction_logic.html">下一章 →</a>
+  </div>
+
+</div>
+</body>
+</html>

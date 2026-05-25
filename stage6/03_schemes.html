@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>一般概形 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段6</a><span>›</span>一般概形
+</div>
+
+<h1>6.4 一般概形</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong><a href="02_affine_schemes.html">6.3 仿射概形</a>（$\mathrm{Spec}(R)$、结构层、局部赋环空间）。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol>
+  <li><a href="#definition">概形的定义</a></li>
+  <li><a href="#gluing">粘合构造</a></li>
+  <li><a href="#morphisms">概形的态射</a></li>
+  <li><a href="#properties">概形的性质</a></li>
+  <li><a href="#fiber-product">纤维积与基变换</a></li>
+  <li><a href="#exercises">练习</a></li>
+</ol></div>
+
+<main>
+
+<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
+  <strong>从局部到整体。</strong>正如流形是"局部像欧氏空间"的空间，概形是"局部像仿射概形"的空间。通过粘合仿射概形，我们获得了射影空间、一般曲线和曲面等非仿射几何对象。概形是现代代数几何的中心对象。
+</p>
+
+<!-- ========== 1. 定义 ========== -->
+<h2 id="definition">概形的定义</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 6.4.1（概形 / Scheme）</div>
+  <p><strong>概形</strong>是一个局部赋环空间 $(X, \mathcal{O}_X)$，使得 $X$ 可以被开集 $\{U_i\}$ 覆盖，且每个 $(U_i, \mathcal{O}_X|_{U_i})$ 同构于某个仿射概形 $\mathrm{Spec}(R_i)$。</p>
+  <p>换言之，概形是<strong>局部同构于仿射概形</strong>的局部赋环空间。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 6.4.1（仿射概形是概形）</div>
+  <p>显然，每个仿射概形 $\mathrm{Spec}(R)$ 本身就是概形（用单个开集 $X = \mathrm{Spec}(R)$ 覆盖）。</p>
+</div>
+
+<div class="side-note ag-link">
+  <strong>代数几何联系：</strong>概形与流形的类比：<br/>
+  流形 = 局部像 $\mathbb{R}^n$ 的 Hausdorff 空间<br/>
+  概形 = 局部像 $\mathrm{Spec}(R)$ 的局部赋环空间<br/>
+  注意概形<strong>不</strong>要求 Hausdorff（甚至不要求 $T_1$！）——这是与流形的重要区别。
+</div>
+
+<!-- ========== 2. 粘合 ========== -->
+<h2 id="gluing">粘合构造</h2>
+
+<p>概形最重要的构造方式是将仿射概形<strong>粘合</strong>起来。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 6.4.2（粘合数据 / Gluing Data）</div>
+  <p>概形的粘合数据由以下组成：</p>
+  <ol>
+    <li>一族概形 $\{X_i\}_{i \in I}$；</li>
+    <li>对每对 $(i,j)$，开子概形 $U_{ij} \subseteq X_i$；</li>
+    <li>同构 $\varphi_{ij}: U_{ij} \xrightarrow{\sim} U_{ji}$；</li>
+  </ol>
+  <p>满足<strong>余圈条件</strong>（Cocycle Condition）：$\varphi_{ik} = \varphi_{jk} \circ \varphi_{ij}$（在适当的交集上）。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 6.4.2（射影直线 $\mathbb{P}^1_k$ 的粘合）</div>
+  <p>$\mathbb{P}^1_k$ 由两份仿射直线粘合而成：</p>
+  <ul>
+    <li>$U_0 = \mathrm{Spec}(k[t]) \cong \mathbb{A}^1_k$，坐标为 $t$；</li>
+    <li>$U_1 = \mathrm{Spec}(k[u]) \cong \mathbb{A}^1_k$，坐标为 $u$；</li>
+    <li>粘合区域：$U_0 \setminus \{0\} = D(t) = \mathrm{Spec}(k[t, t^{-1}])$ 与 $U_1 \setminus \{0\} = D(u) = \mathrm{Spec}(k[u, u^{-1}])$；</li>
+    <li>粘合映射：$t \leftrightarrow u^{-1}$，即环同构 $k[t, t^{-1}] \xrightarrow{\sim} k[u, u^{-1}]$，$t \mapsto u^{-1}$。</li>
+  </ul>
+  <p>直觉：$t$ 是仿射坐标，$u = 1/t$ 是"在无穷远处的坐标"。$\mathbb{P}^1_k$ 比 $\mathbb{A}^1_k$ 多了一个"无穷远点"。</p>
+</div>
+
+<!-- SVG 1: P^1 的粘合构造 -->
+<div class="svg-container">
+<svg viewBox="0 0 720 400" style="width:100%; max-width:720px; display:block; margin:1.5em auto;" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr-gl" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="none" stroke="#333" stroke-width="1.2"/>
+    </marker>
+    <marker id="arr-gl2" markerWidth="8" markerHeight="6" refX="0" refY="3" orient="auto">
+      <path d="M8,0 L0,3 L8,6" fill="none" stroke="#333" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <text x="360" y="25" text-anchor="middle" font-size="16" fill="#333" font-weight="bold">射影直线 P^1 的粘合构造</text>
+
+  <!-- U_0 -->
+  <rect x="30" y="60" width="280" height="80" rx="10" fill="#D5E8D4" stroke="#27AE60" stroke-width="2"/>
+  <foreignObject x="40" y="70" width="80" height="25">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px; color:#27AE60; font-weight:bold;">$$U_0$$</div>
+  </foreignObject>
+  <line x1="60" y1="110" x2="290" y2="110" stroke="#27AE60" stroke-width="2"/>
+  <circle cx="60" cy="110" r="5" fill="#27AE60"/>
+  <text x="55" y="130" font-size="11" fill="#27AE60">t=0</text>
+  <!-- 去掉原点的部分高亮 -->
+  <line x1="80" y1="110" x2="290" y2="110" stroke="#E67E22" stroke-width="3" opacity="0.5"/>
+  <text x="200" y="130" text-anchor="middle" font-size="11" fill="#E67E22">D(t) = Spec(k[t,t⁻¹])</text>
+  <foreignObject x="100" y="60" width="200" height="28">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center;">$$\mathrm{Spec}(k[t]) = \mathbb{A}^1$$</div>
+  </foreignObject>
+
+  <!-- U_1 -->
+  <rect x="410" y="60" width="280" height="80" rx="10" fill="#EAF2F8" stroke="#2980B9" stroke-width="2"/>
+  <foreignObject x="420" y="70" width="80" height="25">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px; color:#2980B9; font-weight:bold;">$$U_1$$</div>
+  </foreignObject>
+  <line x1="430" y1="110" x2="660" y2="110" stroke="#2980B9" stroke-width="2"/>
+  <circle cx="660" cy="110" r="5" fill="#2980B9"/>
+  <text x="650" y="130" font-size="11" fill="#2980B9">u=0</text>
+  <!-- 去掉原点的部分高亮 -->
+  <line x1="430" y1="110" x2="640" y2="110" stroke="#E67E22" stroke-width="3" opacity="0.5"/>
+  <text x="530" y="130" text-anchor="middle" font-size="11" fill="#E67E22">D(u) = Spec(k[u,u⁻¹])</text>
+  <foreignObject x="480" y="60" width="200" height="28">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center;">$$\mathrm{Spec}(k[u]) = \mathbb{A}^1$$</div>
+  </foreignObject>
+
+  <!-- 粘合箭头 -->
+  <path d="M280,100 C340,70 380,70 430,100" fill="none" stroke="#E67E22" stroke-width="2" marker-end="url(#arr-gl)" marker-start="url(#arr-gl2)"/>
+  <foreignObject x="310" y="48" width="100" height="25">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center; color:#E67E22;">$$t = u^{-1}$$</div>
+  </foreignObject>
+
+  <!-- 结果: P^1 -->
+  <text x="360" y="200" text-anchor="middle" font-size="16" fill="#333" font-weight="bold">粘合结果</text>
+  <!-- 圆表示 P^1 -->
+  <ellipse cx="360" cy="300" rx="200" ry="70" fill="none" stroke="#8E44AD" stroke-width="2.5"/>
+  <foreignObject x="310" y="240" width="100" height="30">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px; text-align:center; color:#8E44AD; font-weight:bold;">$$\mathbb{P}^1_k$$</div>
+  </foreignObject>
+
+  <!-- U_0 覆盖 -->
+  <path d="M160,300 A200,70 0 1,1 560,300" fill="none" stroke="#27AE60" stroke-width="3" stroke-dasharray="6,3"/>
+  <text x="360" y="240" text-anchor="middle" font-size="12" fill="#27AE60">U₀ (去掉 ∞)</text>
+
+  <!-- U_1 覆盖 -->
+  <path d="M560,300 A200,70 0 1,1 160,300" fill="none" stroke="#2980B9" stroke-width="3" stroke-dasharray="6,3"/>
+  <text x="360" y="385" text-anchor="middle" font-size="12" fill="#2980B9">U₁ (去掉 0)</text>
+
+  <!-- 特殊点 -->
+  <circle cx="160" cy="300" r="5" fill="#27AE60"/>
+  <text x="130" y="295" font-size="12" fill="#27AE60">0</text>
+  <circle cx="560" cy="300" r="5" fill="#2980B9"/>
+  <text x="575" y="295" font-size="12" fill="#2980B9">∞</text>
+</svg>
+</div><p class="svg-caption">图 6.4.1 — 射影直线的粘合构造：两份仿射直线通过 t = u⁻¹ 粘合，形成闭合曲线</p>
+
+<div class="math-block example">
+  <div class="block-title">例 6.4.3（双原点直线——非分离概形）</div>
+  <p>取两份 $\mathbb{A}^1_k = \mathrm{Spec}(k[t])$，将它们在 $\mathbb{A}^1_k \setminus \{0\} = \mathrm{Spec}(k[t, t^{-1}])$ 上用<strong>恒等映射</strong>粘合（而非 $t \mapsto t^{-1}$）。</p>
+  <p>结果是一条直线，但原点处有<strong>两个不同的点</strong>！这就是<strong>双原点直线</strong>（Line with Doubled Origin）。</p>
+  <p>这个空间不满足<strong>分离性公理</strong>（Separatedness）——它是概形理论中"非 Hausdorff"的典型例子。</p>
+</div>
+
+<!-- SVG 2: 双原点直线 -->
+<div class="svg-container">
+<svg viewBox="0 0 600 220" style="width:100%; max-width:600px; display:block; margin:1.5em auto;" xmlns="http://www.w3.org/2000/svg">
+  <text x="300" y="25" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">双原点直线（非分离概形）</text>
+
+  <!-- 主线 -->
+  <line x1="100" y1="120" x2="500" y2="120" stroke="#333" stroke-width="2.5"/>
+
+  <!-- 分叉处 -->
+  <path d="M250,120 Q280,80 300,75" fill="none" stroke="#C0392B" stroke-width="2"/>
+  <path d="M250,120 Q280,160 300,165" fill="none" stroke="#2980B9" stroke-width="2"/>
+
+  <!-- 两个原点 -->
+  <circle cx="300" cy="75" r="6" fill="#C0392B"/>
+  <text x="315" y="75" font-size="13" fill="#C0392B" font-weight="bold">0'</text>
+  <circle cx="300" cy="165" r="6" fill="#2980B9"/>
+  <text x="315" y="170" font-size="13" fill="#2980B9" font-weight="bold">0''</text>
+
+  <!-- 合拢 -->
+  <path d="M300,75 Q320,80 350,120" fill="none" stroke="#C0392B" stroke-width="2"/>
+  <path d="M300,165 Q320,160 350,120" fill="none" stroke="#2980B9" stroke-width="2"/>
+
+  <!-- 注释 -->
+  <foreignObject x="80" y="185" width="440" height="30">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center; color:#555;">
+      两个原点 $$0', 0''$$ 无法用不相交开集分开 → <strong>非分离</strong>
+    </div>
+  </foreignObject>
+</svg>
+</div><p class="svg-caption">图 6.4.2 — 双原点直线：用恒等映射粘合两份仿射直线，原点处出现两个不可分离的点</p>
+
+<!-- ========== 3. 态射 ========== -->
+<h2 id="morphisms">概形的态射</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 6.4.3（概形的态射 / Morphism of Schemes）</div>
+  <p>概形 $(X, \mathcal{O}_X)$ 到 $(Y, \mathcal{O}_Y)$ 的<strong>态射</strong>是局部赋环空间的态射 $(f, f^\#)$：</p>
+  <ul>
+    <li>$f: X \to Y$ 是连续映射；</li>
+    <li>$f^\#: \mathcal{O}_Y \to f_*\mathcal{O}_X$ 是环层态射；</li>
+    <li>对每个 $x \in X$，诱导的茎映射 $f^\#_x: \mathcal{O}_{Y,f(x)} \to \mathcal{O}_{X,x}$ 是<strong>局部环同态</strong>（即 $f^\#_x(\mathfrak{m}_{f(x)}) \subseteq \mathfrak{m}_x$）。</li>
+  </ul>
+</div>
+
+<p>"局部环同态"这个条件是关键——它保证了"函数在一个点为零"意味着"拉回后在原像点也为零"，这是几何直觉所要求的。</p>
+
+<!-- ========== 4. 性质 ========== -->
+<h2 id="properties">概形的性质</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 6.4.4（概形的基本性质）</div>
+  <ul>
+    <li><strong>Noether 概形</strong>（Noetherian Scheme）：可被有限多个 $\mathrm{Spec}(R_i)$ 覆盖，每个 $R_i$ 为 Noether 环。</li>
+    <li><strong>整概形</strong>（Integral Scheme）：既<strong>既约</strong>（Reduced，无幂零元）又<strong>不可约</strong>（Irreducible，底空间不可约）。等价地，对每个仿射开集，$\mathcal{O}_X(U)$ 是整环。</li>
+    <li><strong>分离态射</strong>（Separated Morphism）：对角态射 $\Delta: X \to X \times_S X$ 是<strong>闭浸入</strong>。</li>
+    <li><strong>Proper 态射</strong>（Proper Morphism）：分离 + 有限型 + 万有闭（Universally Closed）。类比：紧致流形到点的映射。</li>
+  </ul>
+</div>
+
+<!-- SVG 3: 纤维积的交换图 -->
+<h2 id="fiber-product">纤维积与基变换</h2>
+
+<p>纤维积是概形范畴中最重要的构造之一。它推广了集合论中的纤维积（拉回），也推广了交集、纤维等概念。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 6.4.5（纤维积 / Fiber Product）</div>
+  <p>设 $f: X \to S$ 和 $g: T \to S$ 是概形态射。<strong>纤维积</strong> $X \times_S T$ 是满足以下泛性质的概形：</p>
+  <p>对任意概形 $Z$ 及态射 $Z \to X$、$Z \to T$（使得到 $S$ 的复合一致），存在唯一的 $Z \to X \times_S T$。</p>
+</div>
+
+<div class="svg-container">
+<svg viewBox="0 0 520 350" style="width:100%; max-width:520px; display:block; margin:1.5em auto;" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr-fp" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="none" stroke="#333" stroke-width="1.2"/>
+    </marker>
+    <marker id="arr-fp-dash" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="none" stroke="#8E44AD" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <text x="260" y="25" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">纤维积的泛性质（Cartesian 方块）</text>
+
+  <!-- Z -->
+  <foreignObject x="55" y="55" width="80" height="30">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px; text-align:center; color:#999;">$$Z$$</div>
+  </foreignObject>
+
+  <!-- X ×_S T -->
+  <rect x="170" y="110" width="120" height="45" rx="8" fill="#F5EEF8" stroke="#8E44AD" stroke-width="2"/>
+  <foreignObject x="175" y="117" width="110" height="32">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px; text-align:center; color:#8E44AD;">$$X \times_S T$$</div>
+  </foreignObject>
+
+  <!-- X -->
+  <foreignObject x="370" y="110" width="80" height="35">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px; text-align:center;">$$X$$</div>
+  </foreignObject>
+
+  <!-- T -->
+  <foreignObject x="190" y="240" width="80" height="35">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px; text-align:center;">$$T$$</div>
+  </foreignObject>
+
+  <!-- S -->
+  <foreignObject x="370" y="240" width="80" height="35">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px; text-align:center;">$$S$$</div>
+  </foreignObject>
+
+  <!-- 实线箭头 -->
+  <line x1="290" y1="132" x2="370" y2="132" stroke="#333" stroke-width="1.5" marker-end="url(#arr-fp)"/>
+  <foreignObject x="310" y="108" width="50" height="22">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:center;">$$\mathrm{pr}_1$$</div>
+  </foreignObject>
+
+  <line x1="230" y1="155" x2="230" y2="240" stroke="#333" stroke-width="1.5" marker-end="url(#arr-fp)"/>
+  <foreignObject x="195" y="185" width="50" height="22">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:center;">$$\mathrm{pr}_2$$</div>
+  </foreignObject>
+
+  <line x1="410" y1="148" x2="410" y2="240" stroke="#333" stroke-width="1.5" marker-end="url(#arr-fp)"/>
+  <foreignObject x="420" y="185" width="30" height="22">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:center;">$$f$$</div>
+  </foreignObject>
+
+  <line x1="270" y1="258" x2="370" y2="258" stroke="#333" stroke-width="1.5" marker-end="url(#arr-fp)"/>
+  <foreignObject x="300" y="264" width="30" height="22">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:center;">$$g$$</div>
+  </foreignObject>
+
+  <!-- 从 Z 出发的虚线箭头 -->
+  <line x1="110" y1="85" x2="175" y2="118" stroke="#8E44AD" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-fp-dash)"/>
+  <foreignObject x="110" y="83" width="50" height="20">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; text-align:center; color:#8E44AD;">$$\exists!$$</div>
+  </foreignObject>
+
+  <path d="M115,70 C200,45 330,60 390,115" fill="none" stroke="#999" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arr-fp)"/>
+  <path d="M85,85 C80,150 140,230 200,250" fill="none" stroke="#999" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arr-fp)"/>
+
+  <!-- Cartesian 标记 -->
+  <rect x="240" y="160" width="16" height="16" fill="none" stroke="#8E44AD" stroke-width="1.5"/>
+
+  <!-- 底部注释 -->
+  <foreignObject x="60" y="300" width="400" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; color:#555;">
+      仿射情形：$$\mathrm{Spec}(A) \times_{\mathrm{Spec}(C)} \mathrm{Spec}(B) = \mathrm{Spec}(A \otimes_C B)$$
+    </div>
+  </foreignObject>
+</svg>
+</div><p class="svg-caption">图 6.4.3 — 纤维积的泛性质：Cartesian 方块表达概形范畴中的拉回构造</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 6.4.1（纤维积的存在性）</div>
+  <p>在概形范畴中，纤维积总是存在的。</p>
+  <ol>
+    <li><strong>仿射情形：</strong>$\mathrm{Spec}(A) \times_{\mathrm{Spec}(C)} \mathrm{Spec}(B) \cong \mathrm{Spec}(A \otimes_C B)$。</li>
+    <li><strong>一般情形：</strong>通过仿射覆盖和粘合构造。</li>
+  </ol>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 6.4.4（几何纤维）</div>
+  <p>设 $f: X \to S$ 是态射，$s \in S$ 是一个点，$\kappa(s)$ 是其剩余域。$f$ 在 $s$ 处的<strong>纤维</strong>（Fiber）定义为：</p>
+  $$X_s = X \times_S \mathrm{Spec}(\kappa(s))$$
+  <p>这推广了"方程在特定参数值下的解集"的概念。</p>
+</div>
+
+<!-- SVG 4: 概形性质的层级关系 -->
+<div class="svg-container">
+<svg viewBox="0 0 650 320" style="width:100%; max-width:650px; display:block; margin:1.5em auto;" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr-hi" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="none" stroke="#333" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <text x="325" y="25" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">概形性质的层级（蕴含关系）</text>
+
+  <!-- Proper -->
+  <rect x="230" y="50" width="180" height="42" rx="8" fill="#FDEDEC" stroke="#C0392B" stroke-width="2"/>
+  <foreignObject x="235" y="55" width="170" height="32">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px; text-align:center; color:#C0392B; font-weight:bold;">Proper（完备）</div>
+  </foreignObject>
+
+  <!-- 分离 + 有限型 + 万有闭 -->
+  <line x1="280" y1="92" x2="180" y2="130" stroke="#333" stroke-width="1.2" marker-end="url(#arr-hi)"/>
+  <line x1="320" y1="92" x2="320" y2="130" stroke="#333" stroke-width="1.2" marker-end="url(#arr-hi)"/>
+  <line x1="360" y1="92" x2="460" y2="130" stroke="#333" stroke-width="1.2" marker-end="url(#arr-hi)"/>
+
+  <rect x="90" y="130" width="160" height="38" rx="6" fill="#EAF2F8" stroke="#2980B9" stroke-width="1.5"/>
+  <text x="170" y="155" text-anchor="middle" font-size="13" fill="#2980B9" font-weight="bold">分离（Separated）</text>
+
+  <rect x="260" y="130" width="120" height="38" rx="6" fill="#D5E8D4" stroke="#27AE60" stroke-width="1.5"/>
+  <text x="320" y="155" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">有限型</text>
+
+  <rect x="400" y="130" width="160" height="38" rx="6" fill="#FDE8D0" stroke="#E67E22" stroke-width="1.5"/>
+  <text x="480" y="155" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">万有闭</text>
+
+  <!-- 分离的含义 -->
+  <line x1="170" y1="168" x2="170" y2="210" stroke="#333" stroke-width="1" stroke-dasharray="3,3"/>
+  <foreignObject x="60" y="210" width="220" height="50">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:center; color:#555;">
+      对角 $$\Delta: X \to X \times_S X$$ 是闭浸入<br/>
+      <span style="color:#888;">类比拓扑中的 Hausdorff 条件</span>
+    </div>
+  </foreignObject>
+
+  <!-- 底部类比 -->
+  <rect x="100" y="275" width="450" height="35" rx="6" fill="#F9F9F9" stroke="#95A5A6" stroke-width="1"/>
+  <foreignObject x="105" y="278" width="440" height="28">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:center; color:#555;">
+      类比：Proper 概形之于概形 ≈ 紧致空间之于拓扑空间
+    </div>
+  </foreignObject>
+</svg>
+</div><p class="svg-caption">图 6.4.4 — 概形性质的层级关系：Proper 蕴含分离、有限型与万有闭三个条件</p>
+
+<div class="side-note dl-link">
+  <strong>深层联系：</strong>分离性条件排除了"双原点直线"这样的病态情况。大多数"自然出现"的概形（射影簇、仿射簇、数域的整数环的谱）都是分离的。但模空间（Moduli Space）的构造中，非分离概形（如代数栈）确实会自然出现。
+</div>
+
+<!-- ========== 6. 练习 ========== -->
+<h2 id="exercises">练习</h2>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.4.1</div>
+  <p>仿照 $\mathbb{P}^1_k$ 的构造，用 $n+1$ 份 $\mathbb{A}^n_k$ 粘合出 $\mathbb{P}^n_k$。写出粘合映射。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.4.2</div>
+  <p>证明 $\mathbb{P}^1_k$ 不是仿射概形。（提示：计算 $\Gamma(\mathbb{P}^1_k, \mathcal{O}) = k$，但 $\mathrm{Spec}(k)$ 只有一个点。）</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.4.3</div>
+  <p>验证双原点直线的对角态射 $\Delta$ 不是闭浸入，从而证明它不是分离的。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.4.4</div>
+  <p>设 $k$ 是代数闭域。计算 $\mathbb{A}^1_k \times_{\mathrm{Spec}(k)} \mathbb{A}^1_k$，并验证它同构于 $\mathbb{A}^2_k$。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.4.5</div>
+  <p>设 $f: \mathrm{Spec}(\mathbb{Z}[x]/(x^2+1)) \to \mathrm{Spec}(\mathbb{Z})$ 是自然态射。计算纤维 $f^{-1}((p))$（即 $X_p = X \times_{\mathrm{Spec}(\mathbb{Z})} \mathrm{Spec}(\mathbb{F}_p)$），分 $p = 2, 5, 3$ 讨论。</p>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="02_affine_schemes.html">&larr; 上一章: 仿射概形</a>
+  <a href="04_coherent_sheaves.html">下一章: 凝聚层与拟凝聚层 &rarr;</a>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>预层与层 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段6</a><span>›</span>预层与层
+</div>
+
+<h1>6.1 预层与层</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong><a href="../stage3.5/00_categories.html">3.5.1 范畴与函子</a>（范畴、函子、反变函子），<a href="../stage3/00_topological_spaces.html">3.1 拓扑空间</a>（开集、开覆盖）。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol>
+  <li><a href="#motivation">动机：从局部到整体</a></li>
+  <li><a href="#presheaf">预层的定义</a></li>
+  <li><a href="#sheaf-axioms">层的公理</a></li>
+  <li><a href="#sheafification">层化</a></li>
+  <li><a href="#examples">经典例子</a></li>
+  <li><a href="#exercises">练习</a></li>
+</ol></div>
+
+<main>
+
+<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
+  <strong>代数几何的语言基础。</strong>层论是现代代数几何的核心语言。Grothendieck 的革命性洞察在于：几何对象不仅由点集构成，更由"在每个开集上的函数（或更一般的数据）"来刻画。层的概念精确地捕捉了"局部数据如何粘合为整体数据"的问题。
+</p>
+
+<!-- ========== 1. 动机 ========== -->
+<h2 id="motivation">动机：从局部到整体</h2>
+
+<p>考虑一个拓扑空间 $X$（比如实数直线 $\mathbb{R}$）。对于每个开集 $U \subseteq X$，我们都有在 $U$ 上的连续函数的集合 $C^0(U)$。如果 $V \subseteq U$ 是更小的开集，那么 $U$ 上的连续函数限制到 $V$ 仍然连续，这给出了<strong>限制映射</strong>（Restriction Map）$\mathrm{res}_{U,V}: C^0(U) \to C^0(V)$。</p>
+
+<p>这些数据满足一个关键性质：如果我们有一族开集 $\{U_i\}$ 覆盖了 $U$，并且在每个 $U_i$ 上给定了连续函数 $f_i$，只要它们在交集上一致（即 $f_i|_{U_i \cap U_j} = f_j|_{U_i \cap U_j}$），就可以唯一地将它们<strong>粘合</strong>成 $U$ 上的连续函数 $f$。</p>
+
+<div class="side-note ag-link">
+  <strong>代数几何联系：</strong>在代数几何中，我们用层来定义概形上的"正则函数"。结构层 $\mathcal{O}_X$ 是概形最核心的数据之一——它记录了每个开集上的"代数函数"。
+</div>
+
+<!-- ========== 2. 预层 ========== -->
+<h2 id="presheaf">预层的定义</h2>
+
+<p>我们先给出更一般的框架。设 $X$ 是拓扑空间，$\mathrm{Open}(X)$ 是 $X$ 的全体开集构成的范畴（态射为包含映射 $V \hookrightarrow U$）。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 6.1.1（预层 / Presheaf）</div>
+  <p>$X$ 上的一个<strong>预层</strong>（Presheaf）$\mathcal{F}$ 是一个反变函子：</p>
+  $$\mathcal{F}: \mathrm{Open}(X)^{\mathrm{op}} \to \mathbf{Set}$$
+  <p>具体地说，$\mathcal{F}$ 包含以下数据：</p>
+  <ol>
+    <li>对 $X$ 的每个开集 $U$，一个集合 $\mathcal{F}(U)$（称为 $U$ 上的<strong>截面</strong>集）；</li>
+    <li>对每对开集 $V \subseteq U$，一个<strong>限制映射</strong>（Restriction Map）$\mathrm{res}_{U,V}: \mathcal{F}(U) \to \mathcal{F}(V)$。</li>
+  </ol>
+  <p>满足函子公理：</p>
+  <ul>
+    <li><strong>恒等性：</strong>$\mathrm{res}_{U,U} = \mathrm{id}_{\mathcal{F}(U)}$；</li>
+    <li><strong>传递性：</strong>若 $W \subseteq V \subseteq U$，则 $\mathrm{res}_{U,W} = \mathrm{res}_{V,W} \circ \mathrm{res}_{U,V}$。</li>
+  </ul>
+  <p>当目标范畴为 $\mathbf{Ab}$（交换群范畴）或 $\mathbf{Ring}$（环范畴）时，分别称为<strong>交换群预层</strong>或<strong>环预层</strong>。</p>
+</div>
+
+<p>对于 $s \in \mathcal{F}(U)$，我们常将 $\mathrm{res}_{U,V}(s)$ 简记为 $s|_V$，正如函数的限制记号。</p>
+
+<!-- SVG 1: 预层的图示 -->
+<div class="svg-container">
+<svg viewBox="0 0 700 380" style="width:100%; max-width:700px; display:block; margin:1.5em auto;" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr-pre" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="none" stroke="#333" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <!-- 底空间 X -->
+  <rect x="30" y="220" width="300" height="140" rx="12" fill="#EAF2F8" stroke="#2980B9" stroke-width="2"/>
+  <text x="180" y="370" text-anchor="middle" font-size="15" fill="#2980B9" font-weight="bold">拓扑空间 X</text>
+  <!-- 开集 U -->
+  <ellipse cx="180" cy="290" rx="120" ry="55" fill="#D5E8D4" stroke="#27AE60" stroke-width="1.8" opacity="0.7"/>
+  <text x="180" y="260" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="bold">U</text>
+  <!-- 开集 V -->
+  <ellipse cx="150" cy="310" rx="60" ry="30" fill="#FDE8D0" stroke="#E67E22" stroke-width="1.8" opacity="0.8"/>
+  <text x="150" y="315" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">V</text>
+  <!-- 对应的集合 -->
+  <rect x="420" y="200" width="120" height="60" rx="8" fill="#D5E8D4" stroke="#27AE60" stroke-width="1.8"/>
+  <foreignObject x="425" y="210" width="110" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px; text-align:center; color:#27AE60;">$$\mathcal{F}(U)$$</div>
+  </foreignObject>
+  <rect x="420" y="310" width="120" height="60" rx="8" fill="#FDE8D0" stroke="#E67E22" stroke-width="1.8"/>
+  <foreignObject x="425" y="320" width="110" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px; text-align:center; color:#E67E22;">$$\mathcal{F}(V)$$</div>
+  </foreignObject>
+  <!-- 箭头: 空间到集合 -->
+  <path d="M300,280 C360,260 390,230 420,230" fill="none" stroke="#27AE60" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-pre)"/>
+  <path d="M210,325 C320,340 390,340 420,340" fill="none" stroke="#E67E22" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-pre)"/>
+  <!-- 限制映射箭头 -->
+  <line x1="480" y1="260" x2="480" y2="310" stroke="#C0392B" stroke-width="2" marker-end="url(#arr-pre)"/>
+  <foreignObject x="490" y="268" width="140" height="35">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; color:#C0392B;">$$\mathrm{res}_{U,V}$$</div>
+  </foreignObject>
+  <!-- 标题 -->
+  <text x="350" y="180" text-anchor="middle" font-size="16" fill="#333" font-weight="bold">预层：每个开集 → 一个集合</text>
+  <!-- 函子方向标注 -->
+  <foreignObject x="30" y="10" width="640" height="55">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; color:#555; text-align:center;">
+      反变函子：包含关系 $$V \subseteq U$$ 对应<em>反向</em>的限制映射 $$\mathcal{F}(U) \to \mathcal{F}(V)$$
+    </div>
+  </foreignObject>
+  <!-- 传递性示意 -->
+  <foreignObject x="30" y="60" width="640" height="120">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; color:#7F8C8D; text-align:center; padding-top: 10px;">
+      函子公理要求：若 $$W \subseteq V \subseteq U$$，则 $$s|_W = (s|_V)|_W$$
+    </div>
+  </foreignObject>
+</svg>
+</div><p class="svg-caption">图 6.1.1 — 预层的限制映射：开集缩小时，截面通过限制映射传递</p>
+
+<div class="math-block example">
+  <div class="block-title">例 6.1.1（连续函数预层）</div>
+  <p>设 $X$ 是拓扑空间。定义 $\mathcal{C}^0(U) = \{f: U \to \mathbb{R} \mid f \text{ 连续}\}$，限制映射为函数的限制 $f \mapsto f|_V$。这构成一个预层，实际上还是一个层（稍后证明）。</p>
+</div>
+
+<!-- ========== 3. 层的公理 ========== -->
+<h2 id="sheaf-axioms">层的公理</h2>
+
+<p>预层给每个开集分配了数据，但它没有要求这些数据之间有任何"全局一致性"。层的两个额外公理正是要求这种一致性。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 6.1.2（层 / Sheaf）</div>
+  <p>预层 $\mathcal{F}$ 称为<strong>层</strong>（Sheaf），若对 $X$ 的每个开集 $U$ 和 $U$ 的每个开覆盖 $\{U_i\}_{i \in I}$（即 $U = \bigcup_{i \in I} U_i$），以下两个条件成立：</p>
+  <ol>
+    <li><strong>局部性公理（Locality / Separation）：</strong>若 $s, t \in \mathcal{F}(U)$ 满足对所有 $i \in I$ 都有 $s|_{U_i} = t|_{U_i}$，则 $s = t$。</li>
+    <li><strong>粘合公理（Gluing）：</strong>若给定截面族 $\{s_i \in \mathcal{F}(U_i)\}_{i \in I}$ 满足<strong>相容条件</strong>
+    $$s_i|_{U_i \cap U_j} = s_j|_{U_i \cap U_j} \quad \text{对所有 } i, j \in I$$
+    则存在 $s \in \mathcal{F}(U)$ 使得 $s|_{U_i} = s_i$ 对所有 $i$ 成立。</li>
+  </ol>
+  <p>局部性保证这样的 $s$ 是<strong>唯一</strong>的。因此层条件等价于：相容的局部截面可以<strong>唯一地粘合</strong>成整体截面。</p>
+</div>
+
+<!-- SVG 2: 层条件——粘合过程 -->
+<div class="svg-container">
+<svg viewBox="0 0 720 420" style="width:100%; max-width:720px; display:block; margin:1.5em auto;" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr-sh" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="none" stroke="#333" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <text x="360" y="25" text-anchor="middle" font-size="16" fill="#333" font-weight="bold">层条件：开覆盖上相容截面的唯一粘合</text>
+
+  <!-- 步骤1: 开覆盖 -->
+  <text x="100" y="60" text-anchor="middle" font-size="14" fill="#2980B9" font-weight="bold">① 给定开覆盖</text>
+  <rect x="20" y="70" width="180" height="100" rx="10" fill="#EAF2F8" stroke="#2980B9" stroke-width="1.5"/>
+  <ellipse cx="80" cy="120" rx="55" ry="35" fill="#D5E8D4" stroke="#27AE60" stroke-width="1.5" opacity="0.6"/>
+  <text x="65" y="115" font-size="13" fill="#27AE60" font-weight="bold">U₁</text>
+  <ellipse cx="140" cy="120" rx="55" ry="35" fill="#FDE8D0" stroke="#E67E22" stroke-width="1.5" opacity="0.6"/>
+  <text x="155" y="115" font-size="13" fill="#E67E22" font-weight="bold">U₂</text>
+  <text x="110" y="140" font-size="11" fill="#C0392B">U₁∩U₂</text>
+
+  <!-- 步骤2: 每个开集上的截面 -->
+  <text x="360" y="60" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="bold">② 局部截面 + 相容条件</text>
+  <rect x="260" y="70" width="200" height="100" rx="10" fill="#F9F9F9" stroke="#95A5A6" stroke-width="1.2"/>
+  <foreignObject x="265" y="78" width="190" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px; text-align:center;">$$s_1 \in \mathcal{F}(U_1)$$</div>
+  </foreignObject>
+  <foreignObject x="265" y="108" width="190" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px; text-align:center;">$$s_2 \in \mathcal{F}(U_2)$$</div>
+  </foreignObject>
+  <foreignObject x="265" y="138" width="190" height="30">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center; color:#C0392B;">$$s_1|_{U_1 \cap U_2} = s_2|_{U_1 \cap U_2}$$</div>
+  </foreignObject>
+
+  <!-- 步骤3: 唯一粘合 -->
+  <text x="610" y="60" text-anchor="middle" font-size="14" fill="#8E44AD" font-weight="bold">③ 唯一粘合</text>
+  <rect x="530" y="70" width="170" height="100" rx="10" fill="#F5EEF8" stroke="#8E44AD" stroke-width="1.5"/>
+  <foreignObject x="535" y="95" width="160" height="60">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px; text-align:center; color:#8E44AD;">$$\exists!\, s \in \mathcal{F}(U)$$<br/>$$s|_{U_i} = s_i$$</div>
+  </foreignObject>
+
+  <!-- 箭头 -->
+  <path d="M200,120 L260,120" stroke="#333" stroke-width="1.5" marker-end="url(#arr-sh)"/>
+  <path d="M460,120 L530,120" stroke="#333" stroke-width="1.5" marker-end="url(#arr-sh)"/>
+
+  <!-- 下半部分: 等价描述——正合列 -->
+  <text x="360" y="220" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">等价表述：等化子（Equalizer）条件</text>
+  <foreignObject x="40" y="240" width="640" height="70">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px; text-align:center; line-height:2;">
+      $$0 \to \mathcal{F}(U) \xrightarrow{\;\prod \mathrm{res}\;} \prod_{i} \mathcal{F}(U_i) \;\rightrightarrows\; \prod_{i,j} \mathcal{F}(U_i \cap U_j)$$
+    </div>
+  </foreignObject>
+  <foreignObject x="40" y="310" width="640" height="100">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center; color:#555; line-height:1.8;">
+      第一个箭头：$$s \mapsto (s|_{U_i})_i$$<br/>
+      两个平行箭头：$$(s_i) \mapsto (s_i|_{U_i \cap U_j})$$ 和 $$(s_i) \mapsto (s_j|_{U_i \cap U_j})$$<br/>
+      层条件 ⟺ 第一行是<strong>等化子</strong>
+    </div>
+  </foreignObject>
+</svg>
+</div><p class="svg-caption">图 6.1.2 — 层条件的三步过程：从开覆盖出发，经局部截面的相容条件，唯一粘合为整体截面</p>
+
+<div class="side-note dl-link">
+  <strong>深层联系：</strong>等化子的表述将层条件转化为范畴论的语言——层恰好是满足某种<strong>下降条件</strong>（Descent Condition）的预层。这在 Grothendieck 拓扑的推广中起关键作用。
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">命题 6.1.1（连续函数构成层）</div>
+  <p>设 $X$ 是拓扑空间。连续函数预层 $\mathcal{C}^0$ 是一个层。</p>
+  <details><summary>展开证明</summary><div>
+    <p><strong>局部性：</strong>设 $f, g: U \to \mathbb{R}$ 连续，$\{U_i\}$ 覆盖 $U$，且 $f|_{U_i} = g|_{U_i}$ 对所有 $i$ 成立。对任意 $x \in U$，存在 $U_i$ 使得 $x \in U_i$，从而 $f(x) = f|_{U_i}(x) = g|_{U_i}(x) = g(x)$。所以 $f = g$。</p>
+    <p><strong>粘合：</strong>设 $f_i: U_i \to \mathbb{R}$ 连续，在交集上相容。定义 $f: U \to \mathbb{R}$：对 $x \in U$，取 $x \in U_i$，令 $f(x) = f_i(x)$。由相容条件这是良定义的。$f$ 连续，因为连续性是局部性质（每个 $x$ 有邻域 $U_i$ 使得 $f|_{U_i} = f_i$ 连续）。</p>
+  </div></details>
+</div>
+
+<!-- ========== 4. 层化 ========== -->
+<h2 id="sheafification">层化</h2>
+
+<p>并非每个预层都是层。但每个预层都有一个"最佳的层逼近"——这就是<strong>层化</strong>（Sheafification）。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 6.1.3（层化 / Sheafification）</div>
+  <p>设 $\mathcal{F}$ 是 $X$ 上的预层。$\mathcal{F}$ 的<strong>层化</strong>是一个层 $\mathcal{F}^+$ 连同预层态射 $\theta: \mathcal{F} \to \mathcal{F}^+$，满足以下<strong>泛性质</strong>：</p>
+  <p>对任何层 $\mathcal{G}$ 和预层态射 $\varphi: \mathcal{F} \to \mathcal{G}$，存在唯一的层态射 $\psi: \mathcal{F}^+ \to \mathcal{G}$ 使得 $\varphi = \psi \circ \theta$。</p>
+</div>
+
+<!-- SVG 3: 层化的泛性质 -->
+<div class="svg-container">
+<svg viewBox="0 0 500 280" style="width:100%; max-width:500px; display:block; margin:1.5em auto;" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arr-shf" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="none" stroke="#333" stroke-width="1.2"/>
+    </marker>
+    <marker id="arr-shf-dash" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="none" stroke="#8E44AD" stroke-width="1.2"/>
+    </marker>
+  </defs>
+  <text x="250" y="25" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">层化的泛性质</text>
+  <!-- 节点 -->
+  <rect x="30" y="100" width="100" height="45" rx="8" fill="#EAF2F8" stroke="#2980B9" stroke-width="1.8"/>
+  <foreignObject x="35" y="107" width="90" height="35">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px; text-align:center;">$$\mathcal{F}$$</div>
+  </foreignObject>
+  <text x="80" y="165" text-anchor="middle" font-size="12" fill="#888">（预层）</text>
+
+  <rect x="200" y="100" width="100" height="45" rx="8" fill="#F5EEF8" stroke="#8E44AD" stroke-width="1.8"/>
+  <foreignObject x="205" y="107" width="90" height="35">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px; text-align:center;">$$\mathcal{F}^+$$</div>
+  </foreignObject>
+  <text x="250" y="165" text-anchor="middle" font-size="12" fill="#888">（层化）</text>
+
+  <rect x="370" y="100" width="100" height="45" rx="8" fill="#D5E8D4" stroke="#27AE60" stroke-width="1.8"/>
+  <foreignObject x="375" y="107" width="90" height="35">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px; text-align:center;">$$\mathcal{G}$$</div>
+  </foreignObject>
+  <text x="420" y="165" text-anchor="middle" font-size="12" fill="#888">（任意层）</text>
+
+  <!-- 箭头 -->
+  <line x1="130" y1="122" x2="200" y2="122" stroke="#333" stroke-width="1.8" marker-end="url(#arr-shf)"/>
+  <foreignObject x="140" y="95" width="50" height="25">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center;">$$\theta$$</div>
+  </foreignObject>
+
+  <line x1="300" y1="122" x2="370" y2="122" stroke="#8E44AD" stroke-width="1.8" stroke-dasharray="6,3" marker-end="url(#arr-shf-dash)"/>
+  <foreignObject x="310" y="95" width="50" height="25">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center; color:#8E44AD;">$$\exists!\psi$$</div>
+  </foreignObject>
+
+  <path d="M130,145 Q250,230 370,145" fill="none" stroke="#27AE60" stroke-width="1.8" marker-end="url(#arr-shf)"/>
+  <foreignObject x="220" y="200" width="60" height="25">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center; color:#27AE60;">$$\varphi$$</div>
+  </foreignObject>
+
+  <!-- 交换注释 -->
+  <foreignObject x="100" y="240" width="300" height="30">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center; color:#555;">$$\varphi = \psi \circ \theta$$</div>
+  </foreignObject>
+</svg>
+</div><p class="svg-caption">图 6.1.3 — 层化的泛性质：预层到任意层的态射唯一地通过层化分解</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 6.1.1（层化的存在与唯一性）</div>
+  <p>对任何预层 $\mathcal{F}$，层化 $(\mathcal{F}^+, \theta)$ 存在且在同构意义下唯一。此外：</p>
+  <ol>
+    <li>$\theta$ 在每个茎上诱导同构：$\mathcal{F}_x \xrightarrow{\sim} \mathcal{F}^+_x$。</li>
+    <li>若 $\mathcal{F}$ 已经是层，则 $\theta$ 是同构。</li>
+  </ol>
+</div>
+
+<p>层化的构造分两步：先取"分离预层化"（Separated Presheaf），再进行一次粘合补全。直觉上，层化"补上了所有应该存在的粘合截面"。</p>
+
+<!-- ========== 5. 经典例子 ========== -->
+<h2 id="examples">经典例子</h2>
+
+<div class="math-block example">
+  <div class="block-title">例 6.1.2（经典的层）</div>
+  <ul>
+    <li><strong>连续函数层 $\mathcal{C}^0$：</strong>$\mathcal{C}^0(U) = \{f: U \to \mathbb{R} \mid f \text{ 连续}\}$。</li>
+    <li><strong>光滑函数层 $\mathcal{C}^\infty$：</strong>（$X$ 为光滑流形时）$\mathcal{C}^\infty(U) = \{f: U \to \mathbb{R} \mid f \text{ 光滑}\}$。</li>
+    <li><strong>全纯函数层 $\mathcal{O}$：</strong>（$X$ 为复流形时）$\mathcal{O}(U) = \{f: U \to \mathbb{C} \mid f \text{ 全纯}\}$。</li>
+    <li><strong>正则函数层：</strong>（$X$ 为代数簇时）$\mathcal{O}_X(U) = \{f: U \to k \mid f \text{ 正则}\}$。</li>
+  </ul>
+  <p>这些都是层，因为"连续性""光滑性""全纯性""正则性"都是<strong>局部性质</strong>。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 6.1.3（常值预层与常值层）</div>
+  <p>设 $A$ 是一个集合。</p>
+  <ul>
+    <li><strong>常值预层</strong> $\underline{A}^{\mathrm{pre}}$：$\underline{A}^{\mathrm{pre}}(U) = A$ 对所有非空开集 $U$，限制映射为恒等。</li>
+    <li>这一般<strong>不是</strong>层！若 $U = U_1 \sqcup U_2$（不相交并），粘合公理要求 $A \cong A \times A$，这通常不成立。</li>
+    <li><strong>常值层</strong> $\underline{A}$：$\underline{A}(U) = \{f: U \to A \mid f \text{ 局部常值}\}$（$A$ 赋予离散拓扑时的连续函数）。对连通的 $U$，$\underline{A}(U) = A$。</li>
+  </ul>
+</div>
+
+<!-- SVG 4: 常值预层 vs 常值层 -->
+<div class="svg-container">
+<svg viewBox="0 0 700 300" style="width:100%; max-width:700px; display:block; margin:1.5em auto;" xmlns="http://www.w3.org/2000/svg">
+  <text x="350" y="25" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">常值预层 vs 常值层</text>
+
+  <!-- 左半: 常值预层 -->
+  <rect x="20" y="40" width="310" height="240" rx="10" fill="#FEF9E7" stroke="#F1C40F" stroke-width="1.5"/>
+  <text x="175" y="65" text-anchor="middle" font-size="14" fill="#F39C12" font-weight="bold">常值预层（非层！）</text>
+  <!-- U = U1 ⊔ U2 -->
+  <rect x="50" y="80" width="90" height="40" rx="6" fill="#D5E8D4" stroke="#27AE60" stroke-width="1.2"/>
+  <text x="95" y="105" text-anchor="middle" font-size="13" fill="#27AE60">U₁</text>
+  <rect x="180" y="80" width="90" height="40" rx="6" fill="#FDE8D0" stroke="#E67E22" stroke-width="1.2"/>
+  <text x="225" y="105" text-anchor="middle" font-size="13" fill="#E67E22">U₂</text>
+  <text x="155" y="100" text-anchor="middle" font-size="12" fill="#999">⊔</text>
+  <!-- 分配 -->
+  <foreignObject x="40" y="135" width="120" height="30">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center;">$$\underline{A}^{\mathrm{pre}}(U_1) = A$$</div>
+  </foreignObject>
+  <foreignObject x="170" y="135" width="120" height="30">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center;">$$\underline{A}^{\mathrm{pre}}(U_2) = A$$</div>
+  </foreignObject>
+  <foreignObject x="50" y="180" width="230" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center;">$$\underline{A}^{\mathrm{pre}}(U_1 \sqcup U_2) = A$$</div>
+  </foreignObject>
+  <foreignObject x="40" y="225" width="250" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center; color:#C0392B;">粘合要求 $$A \cong A \times A$$ ✗</div>
+  </foreignObject>
+
+  <!-- 右半: 常值层 -->
+  <rect x="370" y="40" width="310" height="240" rx="10" fill="#EAF2F8" stroke="#2980B9" stroke-width="1.5"/>
+  <text x="525" y="65" text-anchor="middle" font-size="14" fill="#2980B9" font-weight="bold">常值层（层化后）</text>
+  <rect x="400" y="80" width="90" height="40" rx="6" fill="#D5E8D4" stroke="#27AE60" stroke-width="1.2"/>
+  <text x="445" y="105" text-anchor="middle" font-size="13" fill="#27AE60">U₁</text>
+  <rect x="530" y="80" width="90" height="40" rx="6" fill="#FDE8D0" stroke="#E67E22" stroke-width="1.2"/>
+  <text x="575" y="105" text-anchor="middle" font-size="13" fill="#E67E22">U₂</text>
+  <text x="505" y="100" text-anchor="middle" font-size="12" fill="#999">⊔</text>
+  <foreignObject x="390" y="135" width="120" height="30">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center;">$$\underline{A}(U_1) = A$$</div>
+  </foreignObject>
+  <foreignObject x="520" y="135" width="120" height="30">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center;">$$\underline{A}(U_2) = A$$</div>
+  </foreignObject>
+  <foreignObject x="400" y="180" width="230" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center;">$$\underline{A}(U_1 \sqcup U_2) = A \times A$$</div>
+  </foreignObject>
+  <foreignObject x="390" y="225" width="260" height="40">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center; color:#27AE60;">粘合自然成立 ✓</div>
+  </foreignObject>
+</svg>
+</div><p class="svg-caption">图 6.1.4 — 常值预层与常值层的对比：不相交并上的粘合公理揭示两者的本质差异</p>
+
+<div class="math-block example">
+  <div class="block-title">例 6.1.4（摩天楼层 / Skyscraper Sheaf）</div>
+  <p>设 $x \in X$，$A$ 是一个集合。<strong>摩天楼层</strong> $i_{x,*}A$ 定义为：</p>
+  $$i_{x,*}A(U) = \begin{cases} A & \text{若 } x \in U \\ \{*\} & \text{若 } x \notin U \end{cases}$$
+  <p>限制映射：若 $x \in V \subseteq U$，取恒等；若 $x \notin V$，取唯一映射 $A \to \{*\}$。</p>
+  <p>直觉上，所有数据都"集中"在 $x$ 这一点上，像一座摩天楼高耸于该点。</p>
+</div>
+
+<!-- ========== 6. 练习 ========== -->
+<h2 id="exercises">练习</h2>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.1.1</div>
+  <p>设 $X = \mathbb{R}$，定义预层 $\mathcal{F}$：$\mathcal{F}(U) = \{f: U \to \mathbb{R} \mid f \text{ 有界}\}$。证明 $\mathcal{F}$ 满足局部性公理但不满足粘合公理（因此是"分离预层"但不是层）。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.1.2</div>
+  <p>验证摩天楼层确实满足层的两个公理。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.1.3</div>
+  <p>设 $X$ 是拓扑空间，$A$ 是交换群。证明常值预层 $\underline{A}^{\mathrm{pre}}$ 的层化同构于常值层 $\underline{A}$（即局部常值函数层）。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.1.4</div>
+  <p>（层条件的等化子表述）写出层条件"$0 \to \mathcal{F}(U) \to \prod_i \mathcal{F}(U_i) \rightrightarrows \prod_{i,j} \mathcal{F}(U_i \cap U_j)$ 正合"的精确含义，并验证它与局部性+粘合公理等价。</p>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="../stage5/07_curves_bezout.html">&larr; 上一章: 曲线与 Bezout 定理</a>
+  <a href="01_stalks_sections.html">下一章: 茎与截面 &rarr;</a>
+</div>
+
+</div>
+</body>
+</html>

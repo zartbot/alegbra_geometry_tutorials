@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>热带几何与 ReLU 网络 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段7</a><span>›</span>热带几何与 ReLU 网络
+</div>
+
+<h1>7.3 热带几何与 ReLU 网络</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong><a href="00_loss_landscape.html">7.1 损失函数的几何景观</a>，<a href="../stage2/06_polynomial_rings.html">2.7 多项式环</a>。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol>
+  <li><a href="#tropical-semiring">热带半环</a></li>
+  <li><a href="#tropical-polynomials">热带多项式</a></li>
+  <li><a href="#tropical-hypersurface">热带超曲面</a></li>
+  <li><a href="#relu-correspondence">ReLU 与热带多项式的对应</a></li>
+  <li><a href="#decision-boundary">决策边界是热带超曲面</a></li>
+  <li><a href="#newton-polytope">Newton 多面体与表达能力</a></li>
+  <li><a href="#exercises">练习</a></li>
+</ol></div>
+
+<main>
+
+<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
+  <strong>当代数几何走进"热带"。</strong>热带几何（Tropical Geometry）是代数几何的一个"组合骨架"版本——它将多项式中的加法替换为取最小值，将乘法替换为加法，从而将代数曲线变为分段线性对象。令人惊喜的是，深度学习中最常用的 ReLU 激活函数产生的分段线性函数，恰好就是热带多项式！这一对应为理解 ReLU 网络的表达能力提供了全新的代数几何视角。
+</p>
+
+<!-- ========== 1. 热带半环 ========== -->
+<h2 id="tropical-semiring">热带半环</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 7.3.1（热带半环）</div>
+  <p><strong>热带半环</strong>（Tropical Semiring）$(\mathbb{T}, \oplus, \odot)$ 定义在 $\mathbb{T} = \mathbb{R} \cup \{+\infty\}$ 上：</p>
+  <ul>
+    <li><strong>热带加法</strong>：$a \oplus b = \min(a, b)$</li>
+    <li><strong>热带乘法</strong>：$a \odot b = a + b$（普通加法！）</li>
+  </ul>
+  <p>其中 $+\infty$ 是热带加法的单位元（$a \oplus (+\infty) = a$），$0$ 是热带乘法的单位元（$a \odot 0 = a$）。</p>
+  <p>等价地，可以使用 $\max$ 版本：$a \oplus b = \max(a, b)$，$a \odot b = a + b$，此时单位元是 $-\infty$。两种约定产生对偶理论。</p>
+</div>
+
+<p>为什么叫"热带"？这个名字源于巴西数学家 Imre Simon 的工作——"热带"致敬了他的祖国。数学上，热带运算可以看作经典运算在 Maslov 对偶化 $t \to 0^+$ 下的极限：$\lim_{t \to 0^+} -t \ln(e^{-a/t} + e^{-b/t}) = \min(a, b)$。</p>
+
+<div class="svg-container">
+  <svg width="680" height="260" viewBox="0 0 680 260" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="670" height="250" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="340" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">热带运算 vs 经典运算</text>
+    <!-- 经典 -->
+    <g transform="translate(30, 50)">
+      <rect x="0" y="0" width="280" height="180" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+      <text x="140" y="22" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">经典代数 $$(\mathbb{R}, +, \times)$$</text>
+      <text x="20" y="55" font-size="12" fill="#2C3E50">加法：$$3 + 5 = 8$$</text>
+      <text x="20" y="80" font-size="12" fill="#2C3E50">乘法：$$3 \times 5 = 15$$</text>
+      <text x="20" y="105" font-size="12" fill="#2C3E50">加法单位元：$$0$$</text>
+      <text x="20" y="130" font-size="12" fill="#2C3E50">乘法单位元：$$1$$</text>
+      <text x="20" y="155" font-size="12" fill="#2C3E50">分配律：$$a(b+c) = ab + ac$$</text>
+      <text x="20" y="175" font-size="10" fill="#27AE60">多项式：$$3x^2 + 5x + 1$$</text>
+    </g>
+    <!-- 箭头 -->
+    <text x="340" y="140" text-anchor="middle" font-size="24" fill="#8E44AD">$$\longrightarrow$$</text>
+    <text x="340" y="165" text-anchor="middle" font-size="10" fill="#8E44AD">热带化</text>
+    <!-- 热带 -->
+    <g transform="translate(370, 50)">
+      <rect x="0" y="0" width="280" height="180" rx="6" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="140" y="22" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">热带代数 $$(\mathbb{T}, \oplus, \odot)$$</text>
+      <text x="20" y="55" font-size="12" fill="#2C3E50">加法：$$3 \oplus 5 = \min(3,5) = 3$$</text>
+      <text x="20" y="80" font-size="12" fill="#2C3E50">乘法：$$3 \odot 5 = 3 + 5 = 8$$</text>
+      <text x="20" y="105" font-size="12" fill="#2C3E50">加法单位元：$$+\infty$$</text>
+      <text x="20" y="130" font-size="12" fill="#2C3E50">乘法单位元：$$0$$</text>
+      <text x="20" y="155" font-size="12" fill="#2C3E50">分配律：$$a \odot (b \oplus c) = (a \odot b) \oplus (a \odot c)$$</text>
+      <text x="20" y="175" font-size="10" fill="#E67E22">多项式：$$\min(2x+3, x+5, 1)$$</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图1: 热带代数将加法换为 min，乘法换为普通加法——多项式变为分段线性函数</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 7.3.1（热带运算验证）</div>
+  <p>验证热带分配律：$a \odot (b \oplus c) = (a \odot b) \oplus (a \odot c)$。</p>
+  <p>左边 $= a + \min(b, c) = \min(a + b, a + c)$。</p>
+  <p>右边 $= \min(a + b, a + c)$。两边相等。</p>
+  <p>注意：热带加法<strong>没有逆元</strong>（$\min(a, b) = c$ 不能解出唯一的 $a$），所以 $\mathbb{T}$ 是半环而非环。</p>
+</div>
+
+<!-- ========== 2. 热带多项式 ========== -->
+<h2 id="tropical-polynomials">热带多项式</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 7.3.2（热带多项式）</div>
+  <p>$x = (x_1, \ldots, x_n)$ 上的<strong>热带多项式</strong>（Tropical Polynomial）是：</p>
+  $$p(x) = \bigoplus_{\alpha \in A} c_\alpha \odot x_1^{\odot \alpha_1} \odot \cdots \odot x_n^{\odot \alpha_n} = \min_{\alpha \in A} \left(c_\alpha + \alpha_1 x_1 + \cdots + \alpha_n x_n\right)$$
+  <p>其中 $A \subset \mathbb{Z}_{\geq 0}^n$ 是有限指标集，$c_\alpha \in \mathbb{R}$。</p>
+  <p>关键观察：热带多项式就是<strong>有限个仿射函数的逐点最小值</strong>——即<strong>分段线性凹函数</strong>！</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 7.3.2（一元热带多项式）</div>
+  <p>考虑热带多项式 $p(x) = 3 \oplus (1 \odot x) \oplus (0 \odot x^{\odot 2}) = \min(3, 1 + x, 2x)$。</p>
+  <ul>
+    <li>当 $x \leq 1$ 时：$\min(3, 1+x, 2x) = 2x$（因为 $2x \leq 1+x \leq 3$）</li>
+    <li>当 $1 \leq x \leq 2$ 时：$\min(3, 1+x, 2x) = 1 + x$</li>
+    <li>当 $x \geq 2$ 时：$\min(3, 1+x, 2x) = 3$</li>
+  </ul>
+  <p>图形是三段直线的拼接，"折点"在 $x = 1$ 和 $x = 2$。</p>
+</div>
+
+<!-- ========== 3. 热带超曲面 ========== -->
+<h2 id="tropical-hypersurface">热带超曲面</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 7.3.3（热带超曲面）</div>
+  <p>热带多项式 $p(x) = \min_{\alpha \in A}(c_\alpha + \langle \alpha, x \rangle)$ 的<strong>热带超曲面</strong>（Tropical Hypersurface）$\mathcal{T}(p)$ 是 $p$ <strong>不光滑</strong>的点集——即最小值在至少两个不同项同时取到的点：</p>
+  $$\mathcal{T}(p) = \{x \in \mathbb{R}^n : \exists \alpha \neq \beta, \; c_\alpha + \langle \alpha, x \rangle = c_\beta + \langle \beta, x \rangle = p(x)\}$$
+  <p>直觉：热带超曲面是分段线性函数的<strong>"折痕"</strong>所在。</p>
+</div>
+
+<p>热带超曲面是经典代数超曲面的"骨架"。在代数几何中，有一个深刻的定理（Kapranov 定理）说：经典代数曲线在适当的赋值映射下，其"热带化"恰好给出热带曲线。</p>
+
+<div class="svg-container">
+  <svg width="680" height="300" viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="670" height="290" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+    <text x="340" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">热带曲线：$$\mathbb{R}^2$$ 中的分段线性"曲线"</text>
+    <!-- 热带直线 -->
+    <g transform="translate(30, 55)">
+      <rect x="0" y="0" width="280" height="220" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+      <text x="140" y="20" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">热带直线 $$\min(0, x, y)$$</text>
+      <!-- 坐标轴 -->
+      <line x1="30" y1="180" x2="260" y2="180" stroke="#95A5A6" stroke-width="0.5"/>
+      <line x1="140" y1="40" x2="140" y2="200" stroke="#95A5A6" stroke-width="0.5"/>
+      <!-- 三条射线 -->
+      <line x1="140" y1="110" x2="140" y2="40" stroke="#E74C3C" stroke-width="3"/>
+      <line x1="140" y1="110" x2="260" y2="110" stroke="#E74C3C" stroke-width="3"/>
+      <line x1="140" y1="110" x2="70" y2="180" stroke="#E74C3C" stroke-width="3"/>
+      <circle cx="140" cy="110" r="5" fill="#E74C3C" stroke="#2C3E50" stroke-width="1"/>
+      <!-- 标注区域 -->
+      <text x="100" y="60" font-size="9" fill="#4A90D9">$$0$$ 最小</text>
+      <text x="200" y="145" font-size="9" fill="#4A90D9">$$y$$ 最小</text>
+      <text x="60" y="160" font-size="9" fill="#4A90D9">$$x$$ 最小</text>
+      <text x="140" y="215" text-anchor="middle" font-size="9" fill="#7F8C8D">三条射线从顶点出发</text>
+    </g>
+    <!-- 热带二次曲线 -->
+    <g transform="translate(360, 55)">
+      <rect x="0" y="0" width="280" height="220" rx="6" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+      <text x="140" y="20" text-anchor="middle" font-size="11" fill="#8E44AD" font-weight="bold">热带二次曲线</text>
+      <!-- 坐标轴 -->
+      <line x1="30" y1="180" x2="260" y2="180" stroke="#95A5A6" stroke-width="0.5"/>
+      <line x1="140" y1="40" x2="140" y2="200" stroke="#95A5A6" stroke-width="0.5"/>
+      <!-- 分段线性曲线 - 六条边的图 -->
+      <line x1="80" y1="100" x2="120" y2="100" stroke="#8E44AD" stroke-width="3"/>
+      <line x1="120" y1="100" x2="160" y2="140" stroke="#8E44AD" stroke-width="3"/>
+      <line x1="160" y1="140" x2="200" y2="140" stroke="#8E44AD" stroke-width="3"/>
+      <!-- 射线 -->
+      <line x1="80" y1="100" x2="30" y2="100" stroke="#8E44AD" stroke-width="3"/>
+      <line x1="80" y1="100" x2="80" y2="45" stroke="#8E44AD" stroke-width="3"/>
+      <line x1="120" y1="100" x2="120" y2="45" stroke="#8E44AD" stroke-width="3"/>
+      <line x1="160" y1="140" x2="160" y2="200" stroke="#8E44AD" stroke-width="3"/>
+      <line x1="200" y1="140" x2="260" y2="140" stroke="#8E44AD" stroke-width="3"/>
+      <line x1="200" y1="140" x2="200" y2="200" stroke="#8E44AD" stroke-width="3"/>
+      <!-- 顶点 -->
+      <circle cx="80" cy="100" r="4" fill="#8E44AD"/>
+      <circle cx="120" cy="100" r="4" fill="#8E44AD"/>
+      <circle cx="160" cy="140" r="4" fill="#8E44AD"/>
+      <circle cx="200" cy="140" r="4" fill="#8E44AD"/>
+      <text x="140" y="215" text-anchor="middle" font-size="9" fill="#7F8C8D">分段线性图（对偶于 Newton 多面体的剖分）</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图2: 热带曲线是 $\mathbb{R}^2$ 中的分段线性图——经典代数曲线的"骨架"</p>
+</div>
+
+<div class="side-note ag-link">
+  <strong>代数几何回链：代数簇的"骨架"</strong>
+  <p>热带几何可以看作代数几何的"组合影子"。经典代数簇（如椭圆曲线）在热带化后变为分段线性的图。这个过程保留了许多代数信息（如交叉数、亏格），但将连续的代数问题化简为组合问题。这正是热带几何的威力所在——它提供了一座从代数几何到组合学（以及现在的深度学习）的桥梁。</p>
+</div>
+
+<!-- ========== 4. ReLU 对应 ========== -->
+<h2 id="relu-correspondence">ReLU 与热带多项式的对应</h2>
+
+<p>这一节建立 ReLU 网络与热带几何之间的核心对应。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 7.3.4（ReLU 与热带运算）</div>
+  <p><strong>ReLU 激活函数</strong>：$\mathrm{ReLU}(x) = \max(0, x)$。</p>
+  <p>关键等式：</p>
+  $$\max(a, b) = a + \mathrm{ReLU}(b - a) = b + \mathrm{ReLU}(a - b)$$
+  <p>反过来：</p>
+  $$\mathrm{ReLU}(x) = \max(0, x) = -\min(0, -x)$$
+  <p>因此 ReLU 运算和热带加法（$\min$ 或 $\max$）本质上是同一件事。</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 7.3.1（ReLU 网络 = 热带有理函数，Zhang et al. 2018）</div>
+  <p>设 $f: \mathbb{R}^n \to \mathbb{R}$ 是一个使用 ReLU 激活的前馈神经网络计算的函数。则：</p>
+  <ol>
+    <li>$f$ 是<strong>连续分段线性</strong>（Continuous Piecewise Linear, CPWL）函数。</li>
+    <li>$f$ 可以表示为两个热带多项式之差：$f = p \ominus q$（<strong>热带有理函数</strong>）。</li>
+    <li>反过来，每个 CPWL 函数都可以由某个 ReLU 网络表示。</li>
+  </ol>
+  <p>更精确地，$f$ 可以写成：</p>
+  $$f(x) = \max_{i \in I} \min_{j \in J_i} (\langle w_{ij}, x \rangle + b_{ij})$$
+  <p>即有限个仿射函数的 $\max$-$\min$ 组合。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="680" height="320" viewBox="0 0 680 320" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="670" height="310" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="340" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">ReLU $$\to$$ 分段线性 $$\to$$ 热带多项式的三步对应</text>
+    <!-- 步骤1: ReLU -->
+    <g transform="translate(25, 55)">
+      <rect x="0" y="0" width="180" height="230" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+      <text x="90" y="20" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">Step 1: ReLU 网络</text>
+      <!-- 简单网络 -->
+      <circle cx="30" cy="80" r="12" fill="#FFF9E8" stroke="#2C3E50" stroke-width="1"/>
+      <text x="30" y="84" text-anchor="middle" font-size="9" fill="#2C3E50">x</text>
+      <circle cx="90" cy="55" r="12" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
+      <text x="90" y="47" text-anchor="middle" font-size="7" fill="#27AE60">ReLU</text>
+      <circle cx="90" cy="105" r="12" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
+      <text x="90" y="97" text-anchor="middle" font-size="7" fill="#27AE60">ReLU</text>
+      <circle cx="150" cy="80" r="12" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
+      <text x="150" y="84" text-anchor="middle" font-size="9" fill="#E67E22">y</text>
+      <line x1="42" y1="73" x2="78" y2="60" stroke="#2C3E50" stroke-width="1"/>
+      <line x1="42" y1="87" x2="78" y2="100" stroke="#2C3E50" stroke-width="1"/>
+      <line x1="102" y1="60" x2="138" y2="75" stroke="#2C3E50" stroke-width="1"/>
+      <line x1="102" y1="100" x2="138" y2="85" stroke="#2C3E50" stroke-width="1"/>
+      <!-- 公式 -->
+      <text x="90" y="140" text-anchor="middle" font-size="9" fill="#2C3E50">$$f(x) = w_1 \cdot \max(0, a_1 x + b_1)$$</text>
+      <text x="90" y="155" text-anchor="middle" font-size="9" fill="#2C3E50">$$\quad + w_2 \cdot \max(0, a_2 x + b_2)$$</text>
+      <text x="90" y="185" text-anchor="middle" font-size="10" fill="#4A90D9" font-weight="bold">ReLU = max(0, $$\cdot$$)</text>
+      <text x="90" y="205" text-anchor="middle" font-size="10" fill="#4A90D9">= 热带加法！</text>
+    </g>
+    <!-- 箭头 -->
+    <line x1="215" y1="160" x2="245" y2="160" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrTrop)"/>
+    <defs>
+      <marker id="arrTrop" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#2C3E50"/>
+      </marker>
+    </defs>
+    <!-- 步骤2: 分段线性 -->
+    <g transform="translate(250, 55)">
+      <rect x="0" y="0" width="180" height="230" rx="6" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
+      <text x="90" y="20" text-anchor="middle" font-size="11" fill="#F39C12" font-weight="bold">Step 2: 分段线性函数</text>
+      <!-- 分段线性图 -->
+      <line x1="20" y1="180" x2="160" y2="180" stroke="#2C3E50" stroke-width="1"/>
+      <line x1="20" y1="180" x2="20" y2="50" stroke="#2C3E50" stroke-width="1"/>
+      <path d="M 30,140 L 60,160 L 90,100 L 120,120 L 150,60"
+            fill="none" stroke="#E67E22" stroke-width="2.5"/>
+      <!-- 折点标注 -->
+      <circle cx="60" cy="160" r="3" fill="#E74C3C"/>
+      <circle cx="90" cy="100" r="3" fill="#E74C3C"/>
+      <circle cx="120" cy="120" r="3" fill="#E74C3C"/>
+      <text x="90" y="195" text-anchor="middle" font-size="9" fill="#7F8C8D">"折点"= 不可微点</text>
+      <text x="90" y="215" text-anchor="middle" font-size="10" fill="#F39C12" font-weight="bold">折线数 $$\leq$$ 线性区域数</text>
+    </g>
+    <!-- 箭头 -->
+    <line x1="440" y1="160" x2="470" y2="160" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrTrop)"/>
+    <!-- 步骤3: 热带多项式 -->
+    <g transform="translate(475, 55)">
+      <rect x="0" y="0" width="180" height="230" rx="6" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+      <text x="90" y="20" text-anchor="middle" font-size="11" fill="#8E44AD" font-weight="bold">Step 3: 热带多项式</text>
+      <text x="90" y="55" text-anchor="middle" font-size="10" fill="#2C3E50">$$p(x) = \min_i (a_i x + b_i)$$</text>
+      <text x="90" y="80" text-anchor="middle" font-size="10" fill="#2C3E50">= 热带多项式!</text>
+      <!-- 热带超曲面 -->
+      <text x="90" y="110" text-anchor="middle" font-size="10" fill="#8E44AD" font-weight="bold">热带超曲面</text>
+      <text x="90" y="130" text-anchor="middle" font-size="10" fill="#2C3E50">= 折点集合</text>
+      <text x="90" y="150" text-anchor="middle" font-size="10" fill="#2C3E50">= 决策边界</text>
+      <!-- 热带曲线示意 -->
+      <line x1="40" y1="175" x2="90" y2="175" stroke="#8E44AD" stroke-width="2.5"/>
+      <line x1="90" y1="175" x2="90" y2="200" stroke="#8E44AD" stroke-width="2.5"/>
+      <line x1="90" y1="175" x2="140" y2="160" stroke="#8E44AD" stroke-width="2.5"/>
+      <circle cx="90" cy="175" r="4" fill="#8E44AD"/>
+      <text x="90" y="225" text-anchor="middle" font-size="10" fill="#8E44AD" font-weight="bold">代数几何工具可用！</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图3: ReLU 网络输出分段线性函数，分段线性函数是热带多项式，折痕即热带超曲面</p>
+</div>
+
+<!-- ========== 5. 决策边界 ========== -->
+<h2 id="decision-boundary">决策边界是热带超曲面</h2>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 7.3.2（ReLU 网络的决策边界）</div>
+  <p>对于二分类 ReLU 网络 $f: \mathbb{R}^n \to \mathbb{R}$，<strong>决策边界</strong> $\{x : f(x) = 0\}$ 是一个<strong>热带超曲面</strong>。具体地：</p>
+  <ol>
+    <li>$f$ 将 $\mathbb{R}^n$ 划分为若干<strong>线性区域</strong>（Linear Region），$f$ 在每个区域上是仿射函数。</li>
+    <li>决策边界是线性区域之间的界面（部分），即 $f$ 从正变负的位置。</li>
+    <li>决策边界是分段线性的——它由超平面片段拼接而成。</li>
+  </ol>
+</div>
+
+<div class="svg-container">
+  <svg width="680" height="300" viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="670" height="290" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="340" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">2层 ReLU 网络的决策边界 = 热带曲线</text>
+    <!-- 左图：线性区域 -->
+    <g transform="translate(30, 55)">
+      <rect x="0" y="0" width="280" height="220" rx="6" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
+      <text x="140" y="20" text-anchor="middle" font-size="11" fill="#2C3E50" font-weight="bold">输入空间的线性区域划分</text>
+      <!-- 方格背景 -->
+      <rect x="15" y="30" width="250" height="180" fill="#FFF9E8"/>
+      <!-- 线性区域分割线 -->
+      <line x1="80" y1="30" x2="120" y2="210" stroke="#95A5A6" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="15" y1="90" x2="265" y2="130" stroke="#95A5A6" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="15" y1="160" x2="265" y2="80" stroke="#95A5A6" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="170" y1="30" x2="200" y2="210" stroke="#95A5A6" stroke-width="1" stroke-dasharray="3,3"/>
+      <!-- 正负区域着色 -->
+      <circle cx="50" cy="60" r="3" fill="#4A90D9"/>
+      <text x="60" y="63" font-size="8" fill="#4A90D9">+</text>
+      <circle cx="200" cy="60" r="3" fill="#E74C3C"/>
+      <text x="210" y="63" font-size="8" fill="#E74C3C">$$-$$</text>
+      <circle cx="130" cy="170" r="3" fill="#4A90D9"/>
+      <text x="140" y="173" font-size="8" fill="#4A90D9">+</text>
+      <circle cx="240" cy="180" r="3" fill="#E74C3C"/>
+      <text x="250" y="183" font-size="8" fill="#E74C3C">$$-$$</text>
+      <!-- 决策边界 (加粗) -->
+      <path d="M 100,30 L 140,90 L 180,100 L 200,210"
+            fill="none" stroke="#E74C3C" stroke-width="3"/>
+      <text x="140" y="215" text-anchor="middle" font-size="9" fill="#E74C3C" font-weight="bold">决策边界 = $$\{f(x)=0\}$$</text>
+    </g>
+    <!-- 右图：对应的热带曲线 -->
+    <g transform="translate(360, 55)">
+      <rect x="0" y="0" width="280" height="220" rx="6" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1"/>
+      <text x="140" y="20" text-anchor="middle" font-size="11" fill="#2C3E50" font-weight="bold">对应的热带曲线</text>
+      <rect x="15" y="30" width="250" height="180" fill="#F0E8FE"/>
+      <!-- 热带曲线 -->
+      <line x1="100" y1="30" x2="140" y2="90" stroke="#8E44AD" stroke-width="3"/>
+      <line x1="140" y1="90" x2="180" y2="100" stroke="#8E44AD" stroke-width="3"/>
+      <line x1="180" y1="100" x2="200" y2="210" stroke="#8E44AD" stroke-width="3"/>
+      <!-- 顶点 -->
+      <circle cx="140" cy="90" r="5" fill="#8E44AD" stroke="#2C3E50" stroke-width="1"/>
+      <circle cx="180" cy="100" r="5" fill="#8E44AD" stroke="#2C3E50" stroke-width="1"/>
+      <!-- 标注 -->
+      <text x="155" y="82" font-size="9" fill="#8E44AD">顶点（折点）</text>
+      <!-- 对偶剖分 -->
+      <text x="70" y="70" font-size="9" fill="#4A90D9">区域 $$R_1$$</text>
+      <text x="200" y="70" font-size="9" fill="#E67E22">区域 $$R_2$$</text>
+      <text x="70" y="170" font-size="9" fill="#27AE60">区域 $$R_3$$</text>
+      <text x="230" y="170" font-size="9" fill="#E74C3C">区域 $$R_4$$</text>
+      <text x="140" y="215" text-anchor="middle" font-size="9" fill="#8E44AD" font-weight="bold">分段线性 $$\cong$$ 热带超曲面</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图4: ReLU 网络将输入空间划分为线性区域，决策边界是分段线性的热带曲线</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 7.3.3（线性区域数与网络复杂度）</div>
+  <p>一个具有 $n$ 维输入、$L$ 层、每层宽度 $w$ 的 ReLU 网络，其线性区域数的上界为：</p>
+  $$\text{线性区域数} \leq \binom{w}{n}^L \cdot 2^w$$
+  <p>这个数量随深度 $L$ 指数增长！这说明<strong>深层网络</strong>比宽但浅的网络有指数级更强的表达能力——因为它们能产生指数级更多的线性区域（即更复杂的热带超曲面）。</p>
+</div>
+
+<!-- ========== 6. Newton 多面体 ========== -->
+<h2 id="newton-polytope">Newton 多面体与表达能力</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 7.3.5（Newton 多面体）</div>
+  <p>经典多项式 $p(x) = \sum_{\alpha \in A} c_\alpha x^\alpha$ 的 <strong>Newton 多面体</strong>（Newton Polytope）$\text{Newt}(p)$ 是指数集 $A$ 的凸包：$\text{Newt}(p) = \text{Conv}(A) \subset \mathbb{R}^n$。</p>
+  <p>对于热带多项式 $p(x) = \min_{\alpha \in A}(c_\alpha + \langle \alpha, x \rangle)$，热带超曲面的组合结构由 Newton 多面体的<strong>正则剖分</strong>（Regular Subdivision）决定。</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 7.3.3（Newton 多面体与 ReLU 表达能力）</div>
+  <p>ReLU 网络 $f$ 对应的热带多项式的 Newton 多面体与网络的表达能力直接相关：</p>
+  <ul>
+    <li>Newton 多面体的<strong>格点数</strong>（整数点数）限制了线性区域的数量。</li>
+    <li>Newton 多面体的<strong>体积</strong>给出了决策边界的"复杂度"上界。</li>
+    <li>网络的深度对应于 Newton 多面体的<strong>Minkowski 和</strong>分解——深层网络的 Newton 多面体是各层 Newton 多面体的 Minkowski 和，因此体积可以指数级增长。</li>
+  </ul>
+</div>
+
+<div class="side-note ag-link">
+  <strong>代数几何回链：多项式环与 Newton 多面体</strong>
+  <p>Newton 多面体是研究多项式的经典工具，我们在<a href="../stage2/06_polynomial_rings.html">阶段2.7 多项式环</a>中已经接触了多项式的结构。Newton 多面体将多项式的代数信息编码为几何对象——凸多面体。在环面几何（Toric Geometry）中，Newton 多面体决定了环面簇的构造。现在我们看到，这个工具同样适用于理解 ReLU 网络的表达能力。</p>
+</div>
+
+<!-- ========== 7. 练习 ========== -->
+<h2 id="exercises">练习</h2>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 7.3.1</div>
+  <p>计算热带多项式 $p(x) = \min(3, 1+x, 2x)$ 的热带超曲面（即找出所有折点），并画出 $p(x)$ 的图形。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 7.3.2</div>
+  <p>证明 $\mathrm{ReLU}(x) = \max(0, x)$ 可以写成两个热带多项式之差。（提示：$\max(a,b) = -((-a) \oplus (-b))$，其中 $\oplus = \min$。）</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 7.3.3</div>
+  <p>考虑一维 ReLU 网络 $f(x) = \mathrm{ReLU}(x - 1) - 2\mathrm{ReLU}(x - 2) + \mathrm{ReLU}(x - 3)$。</p>
+  <ol>
+    <li>画出 $f(x)$ 的图形。</li>
+    <li>确定所有线性区域和折点。</li>
+    <li>将 $f$ 写成 $\max$-$\min$ 形式。</li>
+  </ol>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 7.3.4</div>
+  <p>画出二维热带直线 $p(x_1, x_2) = \min(0, x_1, x_2)$ 的热带超曲面。验证它由从原点出发的三条射线组成。与经典射影直线有什么对应关系？</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 7.3.5（开放问题）</div>
+  <p>给定一个固定架构的 ReLU 网络（$L$ 层，每层宽度 $w$，输入维度 $n$），其可表示的分段线性函数集合在所有分段线性函数中有多大？用 Newton 多面体的语言描述这个问题。</p>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="01_algebraic_learning_theory.html">&larr; 上一章: 代数学习理论</a>
+  <a href="03_tensors_equivariance.html">下一章: 张量分解与等变网络 &rarr;</a>
+</div>
+
+</div>
+</body>
+</html>

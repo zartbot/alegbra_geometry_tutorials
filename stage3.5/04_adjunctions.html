@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>伴随函子 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段3.5</a><span>›</span>伴随函子
+</div>
+
+<h1>3.5.5 伴随函子</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong>3.5.4（极限与余极限、泛性质）；范畴、函子、自然变换、Yoneda 引理。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol></ol></div>
+
+<main>
+
+<!-- ============================================================ -->
+<h2 id="motivation">从泛构造到伴随</h2>
+
+<p>在前一章中，我们看到极限和余极限都通过泛性质来定义。现在我们要揭示一个更深层的结构：许多数学中的"自由构造"和"遗忘构造"之间存在一种精确的对偶关系——<strong>伴随</strong>（Adjunction）。伴随被 Saunders Mac Lane 称为"数学中最重要的概念之一"。</p>
+
+<p>直觉上，两个函子 $F$ 和 $G$ 是伴随的，意味着"用 $F$ 的输出做映射"与"对 $G$ 的输出做映射"之间有一个完美的、自然的对应。</p>
+
+<!-- ============================================================ -->
+<h2 id="definition">伴随对的定义</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.5.1（伴随对/Adjunction）</div>
+  <p>设 $F: \mathcal{C} \to \mathcal{D}$ 和 $G: \mathcal{D} \to \mathcal{C}$ 是两个函子。称 $F$ 是 $G$ 的<strong>左伴随</strong>（Left Adjoint），$G$ 是 $F$ 的<strong>右伴随</strong>（Right Adjoint），记作 $F \dashv G$，如果存在<strong>自然同构</strong>：</p>
+  $$\mathrm{Hom}_{\mathcal{D}}(F(A), B) \cong \mathrm{Hom}_{\mathcal{C}}(A, G(B))$$
+  <p>对所有 $A \in \mathrm{Ob}(\mathcal{C})$ 和 $B \in \mathrm{Ob}(\mathcal{D})$ 成立，且关于 $A$ 和 $B$ 都是<strong>自然的</strong>。</p>
+  <p>换言之，"从 $F(A)$ 到 $B$ 的态射"和"从 $A$ 到 $G(B)$ 的态射"之间有一个一一对应，且这个对应在 $A$ 和 $B$ 变化时是相容的（自然性）。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="580" height="300" viewBox="0 0 580 300" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="adj-arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+      <marker id="adj-arr-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#4A90D9"/></marker>
+      <marker id="adj-arr-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#E74C3C"/></marker>
+    </defs>
+    <rect x="5" y="5" width="570" height="290" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="290" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">伴随对 F ⊣ G：Hom 集的自然同构</text>
+
+    <!-- Category C -->
+    <ellipse cx="145" cy="170" rx="110" ry="100" fill="#FEF3E8" stroke="#E8A84C" stroke-width="1.5"/>
+    <text x="145" y="80" text-anchor="middle" font-size="16" fill="#E8A84C" font-weight="bold">𝒞</text>
+    <!-- Category D -->
+    <ellipse cx="435" cy="170" rx="110" ry="100" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="435" y="80" text-anchor="middle" font-size="16" fill="#27AE60" font-weight="bold">𝒟</text>
+
+    <!-- Objects in C -->
+    <circle cx="130" cy="145" r="16" fill="#FFF9E8" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="118" y="134" width="24" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50;font-weight:bold">A</div></foreignObject>
+    <circle cx="140" cy="215" r="16" fill="#FFF9E8" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="121" y="204" width="38" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#2C3E50">G(B)</div></foreignObject>
+
+    <!-- Objects in D -->
+    <circle cx="420" cy="145" r="16" fill="#E8FEF0" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="400" y="134" width="40" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#2C3E50">F(A)</div></foreignObject>
+    <circle cx="440" cy="215" r="16" fill="#E8FEF0" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="428" y="204" width="24" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50;font-weight:bold">B</div></foreignObject>
+
+    <!-- Morphism in C: A -> G(B) -->
+    <line x1="133" y1="161" x2="138" y2="197" stroke="#E74C3C" stroke-width="2" marker-end="url(#adj-arr-red)"/>
+    <!-- Morphism in D: F(A) -> B -->
+    <line x1="427" y1="161" x2="437" y2="197" stroke="#4A90D9" stroke-width="2" marker-end="url(#adj-arr-blue)"/>
+
+    <!-- F arrow (top) -->
+    <path d="M 220 120 Q 290 80 370 120" fill="none" stroke="#4A90D9" stroke-width="2" marker-end="url(#adj-arr-blue)"/>
+    <text x="290" y="100" text-anchor="middle" font-size="15" fill="#4A90D9" font-weight="bold">F</text>
+    <!-- G arrow (bottom) -->
+    <path d="M 370 220 Q 290 260 220 220" fill="none" stroke="#E74C3C" stroke-width="2" marker-end="url(#adj-arr-red)"/>
+    <text x="290" y="255" text-anchor="middle" font-size="15" fill="#E74C3C" font-weight="bold">G</text>
+
+    <!-- Bijection symbol -->
+    <text x="290" y="178" text-anchor="middle" font-size="18" fill="#2C3E50" font-weight="bold">≅</text>
+    <text x="230" y="178" font-size="11" fill="#E74C3C">Hom(A,G(B))</text>
+    <text x="310" y="178" font-size="11" fill="#4A90D9">Hom(F(A),B)</text>
+  </svg>
+  <p class="svg-caption">图 3.5.5.1：伴随对 $F \dashv G$——$\mathcal{C}$ 中从 $A$ 到 $G(B)$ 的态射与 $\mathcal{D}$ 中从 $F(A)$ 到 $B$ 的态射之间有自然的一一对应。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="examples">伴随函子的丰富例子</h2>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.5.1（自由-遗忘伴随/Free-Forgetful Adjunction）</div>
+  <p>这是最经典的伴随对。设 $U: \mathbf{Grp} \to \mathbf{Set}$ 是<strong>遗忘函子</strong>（Forgetful Functor），它把群映射到其底层集合（"忘记"群结构）。$F: \mathbf{Set} \to \mathbf{Grp}$ 是<strong>自由群函子</strong>，把集合 $S$ 映射到以 $S$ 为生成元的自由群 $F(S)$。</p>
+  <p>则 $F \dashv U$，即：</p>
+  $$\mathrm{Hom}_{\mathbf{Grp}}(F(S), G) \cong \mathrm{Hom}_{\mathbf{Set}}(S, U(G))$$
+  <p><strong>直觉</strong>：从自由群 $F(S)$ 到群 $G$ 的群同态，完全由生成元 $S$ 的像决定——而生成元的像可以是 $G$ 的底层集合中的任意元素。这就是自由群的<strong>泛性质</strong>！</p>
+</div>
+
+<div class="svg-container">
+  <svg width="560" height="300" viewBox="0 0 560 300" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="adj2-arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+      <marker id="adj2-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#4A90D9"/></marker>
+      <marker id="adj2-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#E74C3C"/></marker>
+    </defs>
+    <rect x="5" y="5" width="550" height="290" rx="8" fill="#FEF3E8" stroke="#E8A84C" stroke-width="1.5"/>
+    <text x="280" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">自由-遗忘伴随：F ⊣ U</text>
+    <!-- Set side -->
+    <rect x="30" y="55" width="200" height="200" rx="12" fill="#FFF9E8" stroke="#E8A84C" stroke-width="1.5"/>
+    <text x="130" y="75" text-anchor="middle" font-size="15" fill="#E8A84C" font-weight="bold">Set</text>
+    <!-- S -->
+    <text x="80" y="120" font-size="14" fill="#2C3E50" font-weight="bold">S = {a, b, c}</text>
+    <circle cx="80" cy="140" r="4" fill="#E74C3C"/>
+    <circle cx="110" cy="140" r="4" fill="#E74C3C"/>
+    <circle cx="140" cy="140" r="4" fill="#E74C3C"/>
+    <!-- U(G) -->
+    <text x="70" y="195" font-size="13" fill="#2C3E50">U(G) = 底层集合</text>
+    <circle cx="70" cy="215" r="4" fill="#4A90D9"/>
+    <circle cx="95" cy="215" r="4" fill="#4A90D9"/>
+    <circle cx="120" cy="215" r="4" fill="#4A90D9"/>
+    <circle cx="145" cy="215" r="4" fill="#4A90D9"/>
+    <circle cx="170" cy="215" r="4" fill="#4A90D9"/>
+    <!-- set map -->
+    <line x1="85" y1="145" x2="78" y2="208" stroke="#E74C3C" stroke-width="1.3" stroke-dasharray="4,3"/>
+    <line x1="115" y1="145" x2="120" y2="208" stroke="#E74C3C" stroke-width="1.3" stroke-dasharray="4,3"/>
+    <line x1="142" y1="145" x2="170" y2="208" stroke="#E74C3C" stroke-width="1.3" stroke-dasharray="4,3"/>
+    <text x="155" y="178" font-size="12" fill="#E74C3C">任意映射</text>
+
+    <!-- Grp side -->
+    <rect x="310" y="55" width="220" height="200" rx="12" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="420" y="75" text-anchor="middle" font-size="15" fill="#27AE60" font-weight="bold">Grp</text>
+    <!-- F(S) -->
+    <text x="340" y="120" font-size="13" fill="#2C3E50" font-weight="bold">F(S) = 自由群</text>
+    <text x="340" y="140" font-size="12" fill="#666">a, b, c, ab, a⁻¹b, ...</text>
+    <!-- G -->
+    <text x="340" y="195" font-size="13" fill="#2C3E50" font-weight="bold">G = 任意群</text>
+    <text x="340" y="215" font-size="12" fill="#666">有群运算结构</text>
+    <!-- group hom -->
+    <line x1="400" y1="148" x2="400" y2="188" stroke="#4A90D9" stroke-width="2" marker-end="url(#adj2-blue)"/>
+    <text x="410" y="175" font-size="13" fill="#4A90D9" font-weight="bold">群同态</text>
+
+    <!-- F arrow -->
+    <path d="M 200 110 Q 270 70 340 110" fill="none" stroke="#4A90D9" stroke-width="2" marker-end="url(#adj2-blue)"/>
+    <text x="270" y="85" font-size="14" fill="#4A90D9" font-weight="bold">F</text>
+    <!-- U arrow -->
+    <path d="M 340 230 Q 270 270 200 230" fill="none" stroke="#E74C3C" stroke-width="2" marker-end="url(#adj2-red)"/>
+    <text x="270" y="262" font-size="14" fill="#E74C3C" font-weight="bold">U</text>
+  </svg>
+  <p class="svg-caption">图 3.5.5.2：自由-遗忘伴随——集合到自由群的"任意映射"与自由群到群的"群同态"一一对应。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.5.2（张量-Hom 伴随/Tensor-Hom Adjunction）</div>
+  <p>设 $R$ 是一个环，$M$ 是一个 $R$-模。则函子 $- \otimes_R M$ 和 $\mathrm{Hom}_R(M, -)$ 构成伴随对：</p>
+  $$- \otimes_R M \dashv \mathrm{Hom}_R(M, -)$$
+  <p>即对任意 $R$-模 $A, B$：</p>
+  $$\mathrm{Hom}_R(A \otimes_R M, B) \cong \mathrm{Hom}_R(A, \mathrm{Hom}_R(M, B))$$
+  <p>这个等式有一个非常直觉的含义：<strong>双线性映射</strong> $A \times M \to B$ 与<strong>线性映射</strong> $A \to \mathrm{Hom}(M, B)$ 之间有自然对应——这正是张量积的泛性质！</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.5.3（更多伴随对）</div>
+  <ul>
+    <li><strong>自由模-遗忘</strong>：$F: \mathbf{Set} \to R\text{-}\mathbf{Mod}$（$S \mapsto R^{(S)}$，自由 $R$-模）与遗忘函子 $U$，$F \dashv U$</li>
+    <li><strong>自由交换环-遗忘</strong>：$\mathbf{Set} \to \mathbf{CRing}$（$S \mapsto \mathbb{Z}[x_s]_{s \in S}$，多项式环）与遗忘函子</li>
+    <li><strong>阿贝尔化</strong>：$\mathrm{Ab}: \mathbf{Grp} \to \mathbf{Ab}$（$G \mapsto G/[G,G]$）与包含函子 $\mathbf{Ab} \hookrightarrow \mathbf{Grp}$，$\mathrm{Ab} \dashv \iota$</li>
+    <li><strong>离散-遗忘-余离散</strong>：$\mathrm{Disc} \dashv U \dashv \mathrm{Codisc}$，其中 $U: \mathbf{Top} \to \mathbf{Set}$ 是遗忘函子</li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="unit-counit">单位、余单位与三角恒等式</h2>
+
+<p>伴随对有一个等价的、更加"内在"的刻画，通过<strong>单位</strong>和<strong>余单位</strong>自然变换。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.5.2（单位与余单位）</div>
+  <p>给定伴随对 $F \dashv G$，定义：</p>
+  <ul>
+    <li><strong>单位</strong>（Unit）：$\eta: \mathrm{Id}_{\mathcal{C}} \Rightarrow GF$。在 $A$ 处的分量 $\eta_A: A \to GF(A)$ 是 Hom 集同构中 $\mathrm{id}_{F(A)}$ 的像：取 $B = F(A)$，则 $\mathrm{id}_{F(A)} \in \mathrm{Hom}_\mathcal{D}(F(A), F(A))$ 对应 $\eta_A \in \mathrm{Hom}_\mathcal{C}(A, GF(A))$。</li>
+    <li><strong>余单位</strong>（Counit）：$\varepsilon: FG \Rightarrow \mathrm{Id}_{\mathcal{D}}$。在 $B$ 处的分量 $\varepsilon_B: FG(B) \to B$ 是同构中 $\mathrm{id}_{G(B)}$ 的像。</li>
+  </ul>
+</div>
+
+<div class="svg-container">
+  <svg width="520" height="250" viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="adj3-arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+    </defs>
+    <rect x="5" y="5" width="510" height="240" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <text x="260" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">单位 η 和余单位 ε 的交换图</text>
+
+    <!-- Unit side -->
+    <text x="130" y="55" text-anchor="middle" font-size="13" fill="#8E44AD" font-weight="bold">单位 η: Id → GF</text>
+    <!-- A -->
+    <rect x="40" y="80" width="50" height="35" rx="5" fill="#FEF3E8" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="40" y="84" width="50" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">A</div></foreignObject>
+    <!-- GF(A) -->
+    <rect x="160" y="80" width="80" height="35" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <foreignObject x="160" y="84" width="80" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#4A90D9">GF(A)</div></foreignObject>
+    <!-- eta_A -->
+    <line x1="90" y1="97" x2="158" y2="97" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#adj3-arr)"/>
+    <text x="120" y="90" font-size="13" fill="#2C3E50">η_A</text>
+    <!-- A' -->
+    <rect x="40" y="160" width="50" height="35" rx="5" fill="#FEF3E8" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="40" y="164" width="50" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">A'</div></foreignObject>
+    <!-- GF(A') -->
+    <rect x="160" y="160" width="80" height="35" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <foreignObject x="160" y="164" width="80" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#4A90D9">GF(A')</div></foreignObject>
+    <!-- eta_A' -->
+    <line x1="90" y1="177" x2="158" y2="177" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#adj3-arr)"/>
+    <text x="120" y="170" font-size="13" fill="#2C3E50">η_A'</text>
+    <!-- vertical arrows -->
+    <line x1="65" y1="115" x2="65" y2="158" stroke="#8E44AD" stroke-width="1.3" marker-end="url(#adj3-arr)"/>
+    <text x="48" y="142" font-size="12" fill="#8E44AD">h</text>
+    <line x1="200" y1="115" x2="200" y2="158" stroke="#8E44AD" stroke-width="1.3" marker-end="url(#adj3-arr)"/>
+    <text x="205" y="142" font-size="12" fill="#8E44AD">GF(h)</text>
+
+    <!-- Divider -->
+    <line x1="270" y1="50" x2="270" y2="230" stroke="#ccc" stroke-width="1" stroke-dasharray="4,4"/>
+
+    <!-- Counit side -->
+    <text x="390" y="55" text-anchor="middle" font-size="13" fill="#8E44AD" font-weight="bold">余单位 ε: FG → Id</text>
+    <!-- FG(B) -->
+    <rect x="295" y="80" width="80" height="35" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <foreignObject x="295" y="84" width="80" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#4A90D9">FG(B)</div></foreignObject>
+    <!-- B -->
+    <rect x="430" y="80" width="50" height="35" rx="5" fill="#E8FEF0" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="430" y="84" width="50" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">B</div></foreignObject>
+    <!-- eps_B -->
+    <line x1="375" y1="97" x2="428" y2="97" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#adj3-arr)"/>
+    <text x="395" y="90" font-size="13" fill="#2C3E50">ε_B</text>
+    <!-- FG(B') -->
+    <rect x="295" y="160" width="80" height="35" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <foreignObject x="295" y="164" width="80" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#4A90D9">FG(B')</div></foreignObject>
+    <!-- B' -->
+    <rect x="430" y="160" width="50" height="35" rx="5" fill="#E8FEF0" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="430" y="164" width="50" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">B'</div></foreignObject>
+    <!-- eps_B' -->
+    <line x1="375" y1="177" x2="428" y2="177" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#adj3-arr)"/>
+    <text x="395" y="170" font-size="13" fill="#2C3E50">ε_B'</text>
+    <!-- vertical arrows -->
+    <line x1="335" y1="115" x2="335" y2="158" stroke="#8E44AD" stroke-width="1.3" marker-end="url(#adj3-arr)"/>
+    <text x="310" y="142" font-size="12" fill="#8E44AD">FG(k)</text>
+    <line x1="455" y1="115" x2="455" y2="158" stroke="#8E44AD" stroke-width="1.3" marker-end="url(#adj3-arr)"/>
+    <text x="462" y="142" font-size="12" fill="#8E44AD">k</text>
+  </svg>
+  <p class="svg-caption">图 3.5.5.3：单位 $\eta$ 和余单位 $\varepsilon$ 的自然性交换图。</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 3.5.5.1（三角恒等式/Zig-zag Identities）</div>
+  <p>单位 $\eta$ 和余单位 $\varepsilon$ 满足以下两个<strong>三角恒等式</strong>（也称 zig-zag 等式）：</p>
+  <ol>
+    <li>$\varepsilon_{F(A)} \circ F(\eta_A) = \mathrm{id}_{F(A)}$，即 $\varepsilon F \circ F\eta = \mathrm{id}_F$</li>
+    <li>$G(\varepsilon_B) \circ \eta_{G(B)} = \mathrm{id}_{G(B)}$，即 $G\varepsilon \circ \eta G = \mathrm{id}_G$</li>
+  </ol>
+  <p>反之，给定函子 $F, G$ 和自然变换 $\eta: \mathrm{Id} \Rightarrow GF$, $\varepsilon: FG \Rightarrow \mathrm{Id}$ 满足三角恒等式，则 $F \dashv G$。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="560" height="250" viewBox="0 0 560 250" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="zig-arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+    </defs>
+    <rect x="5" y="5" width="550" height="240" rx="8" fill="#FFF9E8" stroke="#E8A84C" stroke-width="1.5"/>
+    <text x="280" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">三角恒等式（Zig-zag Identities）</text>
+
+    <!-- Left triangle: εF ∘ Fη = id_F -->
+    <text x="140" y="55" text-anchor="middle" font-size="13" fill="#8E44AD" font-weight="bold">εF ∘ Fη = id_F</text>
+    <!-- F(A) top -->
+    <rect x="25" y="80" width="70" height="35" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <foreignObject x="25" y="84" width="70" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">F(A)</div></foreignObject>
+    <!-- FGF(A) right -->
+    <rect x="170" y="80" width="90" height="35" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <foreignObject x="170" y="84" width="90" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">FGF(A)</div></foreignObject>
+    <!-- F(A) bottom -->
+    <rect x="95" y="185" width="70" height="35" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <foreignObject x="95" y="189" width="70" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">F(A)</div></foreignObject>
+    <!-- Fη -->
+    <line x1="95" y1="97" x2="168" y2="97" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#zig-arr)"/>
+    <text x="125" y="90" font-size="12" fill="#2C3E50">Fη_A</text>
+    <!-- εF -->
+    <line x1="215" y1="115" x2="155" y2="185" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#zig-arr)"/>
+    <text x="195" y="158" font-size="12" fill="#2C3E50">ε_F(A)</text>
+    <!-- id -->
+    <line x1="55" y1="115" x2="115" y2="185" stroke="#E74C3C" stroke-width="2" marker-end="url(#zig-arr)"/>
+    <text x="55" y="158" font-size="13" fill="#E74C3C" font-weight="bold">id</text>
+
+    <!-- Divider -->
+    <line x1="290" y1="50" x2="290" y2="230" stroke="#ccc" stroke-width="1" stroke-dasharray="4,4"/>
+
+    <!-- Right triangle: Gε ∘ ηG = id_G -->
+    <text x="420" y="55" text-anchor="middle" font-size="13" fill="#8E44AD" font-weight="bold">Gε ∘ ηG = id_G</text>
+    <!-- G(B) top -->
+    <rect x="310" y="80" width="70" height="35" rx="5" fill="#FEF3E8" stroke="#E8A84C" stroke-width="1.5"/>
+    <foreignObject x="310" y="84" width="70" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">G(B)</div></foreignObject>
+    <!-- GFG(B) -->
+    <rect x="440" y="80" width="95" height="35" rx="5" fill="#FEF3E8" stroke="#E8A84C" stroke-width="1.5"/>
+    <foreignObject x="440" y="84" width="95" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">GFG(B)</div></foreignObject>
+    <!-- G(B) bottom -->
+    <rect x="380" y="185" width="70" height="35" rx="5" fill="#FEF3E8" stroke="#E8A84C" stroke-width="1.5"/>
+    <foreignObject x="380" y="189" width="70" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">G(B)</div></foreignObject>
+    <!-- ηG -->
+    <line x1="380" y1="97" x2="438" y2="97" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#zig-arr)"/>
+    <text x="400" y="90" font-size="12" fill="#2C3E50">η_G(B)</text>
+    <!-- Gε -->
+    <line x1="488" y1="115" x2="440" y2="185" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#zig-arr)"/>
+    <text x="472" y="158" font-size="12" fill="#2C3E50">Gε_B</text>
+    <!-- id -->
+    <line x1="340" y1="115" x2="400" y2="185" stroke="#E74C3C" stroke-width="2" marker-end="url(#zig-arr)"/>
+    <text x="340" y="158" font-size="13" fill="#E74C3C" font-weight="bold">id</text>
+  </svg>
+  <p class="svg-caption">图 3.5.5.4：三角恒等式——两个三角图都交换。这就是"zig-zag"名称的来源：$F \xrightarrow{F\eta} FGF \xrightarrow{\varepsilon F} F$ 和 $G \xrightarrow{\eta G} GFG \xrightarrow{G\varepsilon} G$。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.5.4（自由-遗忘伴随的 $\eta$ 和 $\varepsilon$）</div>
+  <p>对于 $F \dashv U: \mathbf{Set} \rightleftarrows \mathbf{Grp}$：</p>
+  <ul>
+    <li><strong>单位</strong> $\eta_S: S \to UF(S)$：将集合元素 $s$ 嵌入为自由群 $F(S)$ 中长度为 1 的字（即生成元本身）。直觉：$\eta$ 是"嵌入生成元"。</li>
+    <li><strong>余单位</strong> $\varepsilon_G: FU(G) \to G$：将以 $G$ 的底层集合为字母表的自由群映射到 $G$，规则是"按群运算计算每个字的值"。直觉：$\varepsilon$ 是"计算/求值"。</li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="tensor-hom">张量-Hom 伴随详解</h2>
+
+<div class="svg-container">
+  <svg width="520" height="220" viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="th-arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+    </defs>
+    <rect x="5" y="5" width="510" height="210" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="260" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">张量-Hom 伴随：- ⊗ M ⊣ Hom(M, -)</text>
+
+    <!-- R-Mod left -->
+    <ellipse cx="130" cy="130" rx="95" ry="70" fill="#FEF3E8" stroke="#E8A84C" stroke-width="1.2"/>
+    <text x="130" y="75" text-anchor="middle" font-size="13" fill="#E8A84C" font-weight="bold">R-Mod</text>
+    <text x="100" y="110" font-size="13" fill="#2C3E50">A</text>
+    <text x="100" y="165" font-size="13" fill="#2C3E50">Hom(M,B)</text>
+    <line x1="108" y1="116" x2="115" y2="148" stroke="#E74C3C" stroke-width="1.5" marker-end="url(#th-arr)"/>
+
+    <!-- R-Mod right -->
+    <ellipse cx="390" cy="130" rx="95" ry="70" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.2"/>
+    <text x="390" y="75" text-anchor="middle" font-size="13" fill="#4A90D9" font-weight="bold">R-Mod</text>
+    <text x="365" y="110" font-size="13" fill="#2C3E50">A ⊗ M</text>
+    <text x="395" y="165" font-size="13" fill="#2C3E50">B</text>
+    <line x1="385" y1="116" x2="400" y2="148" stroke="#4A90D9" stroke-width="1.5" marker-end="url(#th-arr)"/>
+
+    <!-- Functors -->
+    <path d="M 200 100 Q 260 65 340 100" fill="none" stroke="#4A90D9" stroke-width="1.8" marker-end="url(#th-arr)"/>
+    <text x="260" y="82" font-size="13" fill="#4A90D9" font-weight="bold">- ⊗ M</text>
+    <path d="M 340 165 Q 260 200 200 165" fill="none" stroke="#E74C3C" stroke-width="1.8" marker-end="url(#th-arr)"/>
+    <text x="255" y="200" font-size="13" fill="#E74C3C" font-weight="bold">Hom(M,-)</text>
+
+    <!-- ≅ -->
+    <text x="260" y="140" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">≅</text>
+  </svg>
+  <p class="svg-caption">图 3.5.5.5：张量-Hom 伴随——$A \otimes M \to B$ 的态射与 $A \to \mathrm{Hom}(M, B)$ 的态射一一对应。</p>
+</div>
+
+<p>张量-Hom 伴随的重要性在于：它是同调代数的基石。$- \otimes M$ 是右正合的（因为它是左伴随），$\mathrm{Hom}(M, -)$ 是左正合的（因为它是右伴随）。它们各自不正合的部分产生了导出函子 $\mathrm{Tor}$ 和 $\mathrm{Ext}$，这将是下一章的主题。</p>
+
+<!-- ============================================================ -->
+<h2 id="rapl-lapc">伴随函子与极限的关系</h2>
+
+<p>伴随函子有一个极其重要的性质：它们与极限/余极限之间有深刻的联系。</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 3.5.5.2（RAPL: Right Adjoints Preserve Limits）</div>
+  <p>如果 $G: \mathcal{D} \to \mathcal{C}$ 有左伴随 $F$（即 $F \dashv G$），则 $G$ <strong>保持所有极限</strong>。即对任意图 $D: \mathcal{J} \to \mathcal{D}$：</p>
+  $$G\left(\lim_\mathcal{J} D\right) \cong \lim_\mathcal{J} (G \circ D)$$
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 3.5.5.3（LAPC: Left Adjoints Preserve Colimits）</div>
+  <p>如果 $F: \mathcal{C} \to \mathcal{D}$ 有右伴随 $G$（即 $F \dashv G$），则 $F$ <strong>保持所有余极限</strong>。即对任意图 $D: \mathcal{J} \to \mathcal{C}$：</p>
+  $$F\left(\mathrm{colim}_\mathcal{J} D\right) \cong \mathrm{colim}_\mathcal{J} (F \circ D)$$
+</div>
+
+<details><summary>展开证明</summary><div>
+  <p><strong>RAPL 的证明思路</strong>：利用 Yoneda 引理和伴随的 Hom 集刻画。对任意 $A \in \mathcal{C}$：</p>
+  $$\mathrm{Hom}_\mathcal{C}(A, G(\lim D)) \cong \mathrm{Hom}_\mathcal{D}(F(A), \lim D) \cong \lim_j \mathrm{Hom}_\mathcal{D}(F(A), D(j))$$
+  $$\cong \lim_j \mathrm{Hom}_\mathcal{C}(A, GD(j)) \cong \mathrm{Hom}_\mathcal{C}(A, \lim_j GD(j))$$
+  <p>第一步用伴随，第二步用 $\mathrm{Hom}$ 将极限变为极限（$\mathrm{Hom}$ 是可表函子，保持极限），第三步再用伴随。由 Yoneda 引理，$G(\lim D) \cong \lim(G \circ D)$。LAPC 的证明完全对偶。</p>
+</div></details>
+
+<div class="svg-container">
+  <svg width="560" height="200" viewBox="0 0 560 200" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="550" height="190" rx="8" fill="#FFF9E8" stroke="#E8A84C" stroke-width="1.5"/>
+    <text x="280" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">RAPL / LAPC 示意</text>
+    <!-- Left box -->
+    <rect x="30" y="55" width="230" height="120" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="145" y="78" text-anchor="middle" font-size="13" fill="#4A90D9" font-weight="bold">左伴随 F</text>
+    <text x="145" y="105" text-anchor="middle" font-size="13" fill="#2C3E50">保持余极限 (colimits)</text>
+    <text x="145" y="130" text-anchor="middle" font-size="12" fill="#666">F(colim D) ≅ colim(F∘D)</text>
+    <text x="145" y="155" text-anchor="middle" font-size="12" fill="#666">例: - ⊗ M 保持直和、余核</text>
+    <!-- Right box -->
+    <rect x="290" y="55" width="245" height="120" rx="8" fill="#FEF3E8" stroke="#E8A84C" stroke-width="1.5"/>
+    <text x="412" y="78" text-anchor="middle" font-size="13" fill="#E74C3C" font-weight="bold">右伴随 G</text>
+    <text x="412" y="105" text-anchor="middle" font-size="13" fill="#2C3E50">保持极限 (limits)</text>
+    <text x="412" y="130" text-anchor="middle" font-size="12" fill="#666">G(lim D) ≅ lim(G∘D)</text>
+    <text x="412" y="155" text-anchor="middle" font-size="12" fill="#666">例: Hom(M,-) 保持积、核</text>
+  </svg>
+  <p class="svg-caption">图 3.5.5.6：RAPL/LAPC——左伴随保持余极限，右伴随保持极限。这是同调代数中正合性讨论的根源。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.5.5（RAPL/LAPC 的应用）</div>
+  <ul>
+    <li>遗忘函子 $U: \mathbf{Grp} \to \mathbf{Set}$ 是右伴随，所以<strong>保持积</strong>：$U(G \times H) = U(G) \times U(H)$。这说明群直积的底层集合就是集合的笛卡尔积——这是"显然"的事实，但它有一个深层的范畴论解释！</li>
+    <li>$- \otimes_R M$ 是左伴随，所以<strong>保持余极限</strong>，特别是保持余核。这意味着张量积是<strong>右正合</strong>的。</li>
+    <li>$\mathrm{Hom}_R(M, -)$ 是右伴随，所以<strong>保持极限</strong>，特别是保持核。这意味着 $\mathrm{Hom}$ 是<strong>左正合</strong>的。</li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="monads">单子简介</h2>
+
+<p>伴随对自然地产生一个重要的代数结构——<strong>单子</strong>（Monad）。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.5.3（单子/Monad）</div>
+  <p>范畴 $\mathcal{C}$ 上的一个<strong>单子</strong>是一个三元组 $(T, \mu, \eta)$，其中：</p>
+  <ul>
+    <li>$T: \mathcal{C} \to \mathcal{C}$ 是一个自函子</li>
+    <li>$\mu: T^2 \Rightarrow T$ 是自然变换（<strong>乘法</strong>，Multiplication）</li>
+    <li>$\eta: \mathrm{Id}_\mathcal{C} \Rightarrow T$ 是自然变换（<strong>单位</strong>，Unit）</li>
+  </ul>
+  <p>满足结合律和单位律：</p>
+  $$\mu \circ T\mu = \mu \circ \mu T, \quad \mu \circ T\eta = \mathrm{id}_T = \mu \circ \eta T$$
+</div>
+
+<p>每个伴随对 $F \dashv G$ 产生一个单子 $T = GF$，其中 $\mu = G\varepsilon F$（利用余单位），$\eta$ 就是单位。直觉上，$T = GF$ 是"先自由构造再遗忘"——对集合应用 $GF$ 就是"生成自由群再看底层集合"，得到所有有限字的集合。$\mu$ 把"字的字"压平为"字"。</p>
+
+<div class="side-note ag-link">
+  <strong>代数几何联系：伴随无处不在！</strong>
+  <ul>
+    <li><strong>层化是左伴随</strong>：层化函子 $a: \mathbf{PSh}(X) \to \mathbf{Sh}(X)$ 是包含函子 $i: \mathbf{Sh}(X) \hookrightarrow \mathbf{PSh}(X)$ 的左伴随，即 $a \dashv i$。这意味着层化保持余极限（特别是余核），而包含函子保持极限（特别是核）。</li>
+    <li><strong>直接像-逆像伴随</strong>：概形态射 $f: X \to Y$ 诱导伴随对 $f^* \dashv f_*$，其中 $f^*$（逆像/拉回）是左伴随，$f_*$（直接像/推前）是右伴随。由 RAPL，$f_*$ 保持极限；由 LAPC，$f^*$ 保持余极限。</li>
+    <li><strong>导出函子</strong>：$f^*$ 的左正合性保证其右导出函子 $Rf_*$ 的存在，这是层上同调理论的基础。</li>
+  </ul>
+</div>
+
+<div class="side-note dl-link">
+  <strong>深度学习联系：</strong>
+  <p>范畴论中的伴随在 Categorical Deep Learning 框架中用于描述<strong>编码器-解码器</strong>（Encoder-Decoder）结构。编码器 $F: \mathcal{X} \to \mathcal{Z}$（数据空间到潜在空间）与解码器 $G: \mathcal{Z} \to \mathcal{X}$（潜在空间到数据空间）的关系可以用 $F \dashv G$ 来形式化。单位 $\eta: \mathrm{Id} \Rightarrow GF$ 对应"重建误差"，余单位 $\varepsilon: FG \Rightarrow \mathrm{Id}$ 对应"编码效率"。三角恒等式则要求编码和解码的一致性。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="exercises">练习</h2>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.5.1</div>
+  <p>验证自由-遗忘伴随 $F \dashv U: \mathbf{Set} \rightleftarrows \mathbf{Grp}$ 的 Hom 集同构。具体地：给出 $\mathrm{Hom}_{\mathbf{Grp}}(F(S), G) \to \mathrm{Hom}_{\mathbf{Set}}(S, U(G))$ 和反方向映射的显式公式，并验证它们互逆。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.5.2</div>
+  <p>验证自由群伴随的单位 $\eta_S: S \to UF(S)$（将 $s$ 映到长度为 1 的字 $s$）和余单位 $\varepsilon_G: FU(G) \to G$（将字 $g_1 g_2 \cdots g_n$ 映到群积 $g_1 \cdot g_2 \cdots g_n$）满足三角恒等式。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.5.3</div>
+  <p>证明：如果 $F \dashv G$ 且 $F' \dashv G'$（$F: \mathcal{A} \to \mathcal{B}$，$F': \mathcal{B} \to \mathcal{C}$），则 $F'F \dashv GG'$。即伴随对可以复合。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.5.4</div>
+  <p>设 $\mathcal{C}$ 有二元积。证明对每个对象 $B$，函子 $- \times B: \mathcal{C} \to \mathcal{C}$ 有右伴随当且仅当 $\mathcal{C}$ 有<strong>指数对象</strong>（Exponential Object）$B^A$。此时 $\mathcal{C}$ 称为<strong>笛卡尔闭范畴</strong>（Cartesian Closed Category）。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.5.5</div>
+  <p>利用 LAPC 证明：在 $R$-模范畴中，张量积 $- \otimes_R M$ 保持直和，即 $(A \oplus B) \otimes_R M \cong (A \otimes_R M) \oplus (B \otimes_R M)$。</p>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="03_limits_colimits.html">← 上一章：极限与余极限</a>
+  <a href="05_homological_intro.html">下一章：同调代数初步 →</a>
+</div>
+
+</div>
+</body>
+</html>

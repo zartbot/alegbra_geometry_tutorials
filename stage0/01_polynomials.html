@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0.2 多项式与方程 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <!-- 面包屑导航 -->
+  <div class="breadcrumb">
+    <a href="../index.html">首页</a> <span>/</span>
+    <a href="../index.html#chapters">阶段 0</a> <span>/</span>
+    0.2 多项式与方程
+  </div>
+
+  <h1>0.2 多项式与方程</h1>
+
+  <!-- 目录 -->
+  <div class="toc">
+    <h4>本章目录</h4>
+    <ol></ol>
+  </div>
+
+  <!-- 前置知识 -->
+  <div class="prerequisites">
+    <strong>前置知识：</strong><a href="00_functions.html">0.1 函数与映射</a> — 函数的定义、复合与单射/满射的概念。
+  </div>
+
+  <main>
+
+    <!-- ==================== 1. 多项式的定义 ==================== -->
+    <h2 id="polynomial-definition">多项式的定义</h2>
+
+    <p>
+      多项式（Polynomial）是数学中最基本、最重要的函数类型之一。它们结构简单、性质优美，
+      而且是所有代数几何研究的出发点。
+    </p>
+
+    <div class="math-block definition">
+      <div class="block-title">定义 0.2.1（多项式）</div>
+      <p>
+        设 $a_0, a_1, \ldots, a_n$ 是给定的常数（称为<strong>系数</strong>，Coefficients），
+        其中 $a_n \ne 0$。形如
+      </p>
+      $$p(x) = a_n x^n + a_{n-1} x^{n-1} + \cdots + a_1 x + a_0 = \sum_{k=0}^{n} a_k x^k$$
+      <p>
+        的表达式称为 $x$ 的<strong>$n$ 次多项式</strong>（Polynomial of Degree $n$）。
+        其中 $n$ 称为多项式的<strong>次数</strong>（Degree），记作 $\deg(p) = n$。
+        $a_n$ 称为<strong>首项系数</strong>（Leading Coefficient），$a_0$ 称为<strong>常数项</strong>（Constant Term）。
+      </p>
+      <p>
+        若 $a_n = 1$，称 $p(x)$ 为<strong>首一多项式</strong>（Monic Polynomial）。
+      </p>
+    </div>
+
+    <p>
+      <strong>直觉解释：</strong>多项式是"最简单的函数"。它们只用到加法和乘法——不需要除法、
+      开方、三角函数等运算。正因如此，多项式在理论和计算上都特别好处理。
+    </p>
+
+    <div class="math-block example">
+      <div class="block-title">例 0.2.1</div>
+      <ul>
+        <li>$p(x) = 3x^4 - 2x^2 + 7$ 是 4 次多项式，首项系数为 3，常数项为 7。</li>
+        <li>$q(x) = x^2 - 1$ 是首一的 2 次多项式。</li>
+        <li>$r(x) = 5$ 是 0 次多项式（常数多项式）。</li>
+        <li>零多项式 $p(x) = 0$ 的次数约定为 $-\infty$。</li>
+      </ul>
+    </div>
+
+    <div class="math-block theorem">
+      <div class="block-title">定理 0.2.1（多项式次数的运算法则）</div>
+      <p>设 $p(x)$ 和 $q(x)$ 是非零多项式，则：</p>
+      <ol>
+        <li>$\deg(p \cdot q) = \deg(p) + \deg(q)$</li>
+        <li>$\deg(p + q) \le \max(\deg(p), \deg(q))$</li>
+      </ol>
+      <p>第 2 条中不等号可以取到（例如 $(x^2 + x) + (-x^2 + 1) = x + 1$，次数下降了）。</p>
+    </div>
+
+    <!-- ==================== 2. 多项式的根 ==================== -->
+    <h2 id="roots">多项式的根与零点</h2>
+
+    <div class="math-block definition">
+      <div class="block-title">定义 0.2.2（根 / 零点）</div>
+      <p>
+        设 $p(x)$ 是一个多项式。若 $p(r) = 0$，则称 $r$ 是 $p(x)$ 的一个<strong>根</strong>（Root）
+        或<strong>零点</strong>（Zero）。
+      </p>
+      <p>
+        几何上，根就是多项式图像 $y = p(x)$ 与 $x$ 轴交点的 $x$ 坐标。
+      </p>
+    </div>
+
+    <!-- SVG 1: 多项式图像展示零点 -->
+    <div class="svg-container">
+      <svg viewBox="0 0 560 340" xmlns="http://www.w3.org/2000/svg" style="max-width:540px;">
+        <defs>
+          <marker id="arrowAxis" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L8,3 L0,6" fill="#2C3E50"/>
+          </marker>
+        </defs>
+
+        <!-- 坐标轴 -->
+        <line x1="40" y1="200" x2="530" y2="200" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrowAxis)"/>
+        <line x1="280" y1="320" x2="280" y2="20" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrowAxis)"/>
+        <foreignObject x="520" y="200" width="30" height="25">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;">$x$</div>
+        </foreignObject>
+        <foreignObject x="285" y="15" width="30" height="25">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;">$y$</div>
+        </foreignObject>
+
+        <!-- 多项式曲线 p(x) = (x+2)(x-1)(x-3)/3 -->
+        <!-- 零点在 x=-2, x=1, x=3 -->
+        <!-- 映射到画布: x_px = 280 + x*50, y_px = 200 - y*25 -->
+        <path d="M80,133 Q110,80 140,100 Q170,125 205,168 Q230,194 280,200
+                 Q310,203 340,200 Q370,193 400,160 Q430,110 460,30"
+              fill="none" stroke="#4A90D9" stroke-width="2.5"/>
+
+        <!-- 零点标记 -->
+        <circle cx="180" cy="200" r="6" fill="#E74C3C" stroke="#fff" stroke-width="2"/>
+        <foreignObject x="160" y="208" width="50" height="25">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#E74C3C;">$-2$</div>
+        </foreignObject>
+
+        <circle cx="330" cy="200" r="6" fill="#E74C3C" stroke="#fff" stroke-width="2"/>
+        <foreignObject x="318" y="208" width="30" height="25">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#E74C3C;">$1$</div>
+        </foreignObject>
+
+        <circle cx="430" cy="200" r="6" fill="#E74C3C" stroke="#fff" stroke-width="2"/>
+        <foreignObject x="418" y="208" width="30" height="25">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#E74C3C;">$3$</div>
+        </foreignObject>
+
+        <!-- 标签 -->
+        <foreignObject x="440" y="40" width="120" height="40">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#4A90D9;font-weight:600;">$y = p(x)$</div>
+        </foreignObject>
+
+        <!-- 零点说明 -->
+        <rect x="60" y="275" width="440" height="35" rx="6" fill="#FDE8E8" stroke="#E74C3C" stroke-width="1" opacity="0.8"/>
+        <text x="280" y="298" text-anchor="middle" font-size="13" fill="#C0392B" font-weight="600">根 = 图像与 x 轴的交点: x = -2, 1, 3</text>
+      </svg>
+    </div>
+    <p class="svg-caption">图 0.2.1：三次多项式 $p(x) = \frac{1}{3}(x+2)(x-1)(x-3)$ 的图像，红点标出零点</p>
+
+    <div class="math-block theorem">
+      <div class="block-title">定理 0.2.2（代数基本定理）</div>
+      <p>
+        每个次数 $n \ge 1$ 的复系数多项式恰好有 $n$ 个复数根（计入重数）。
+      </p>
+      <p>
+        等价地，任何复系数多项式 $p(x) = a_n x^n + \cdots + a_0$（$a_n \ne 0$）
+        可以完全分解为一次因式之积：
+      </p>
+      $$p(x) = a_n(x - r_1)(x - r_2) \cdots (x - r_n)$$
+      <p>其中 $r_1, r_2, \ldots, r_n \in \mathbb{C}$ 是 $p(x)$ 的全部根（可能有重复）。</p>
+    </div>
+
+    <p>
+      代数基本定理（Fundamental Theorem of Algebra）是数学中最重要的定理之一。
+      它说明复数域 $\mathbb{C}$ 是<strong>代数封闭的</strong>（Algebraically Closed）：
+      任何多项式方程在 $\mathbb{C}$ 中总有解。实数域 $\mathbb{R}$ 则不是代数封闭的——
+      例如 $x^2 + 1 = 0$ 在 $\mathbb{R}$ 中无解。
+    </p>
+
+    <div class="math-block definition">
+      <div class="block-title">定义 0.2.3（重数）</div>
+      <p>
+        若 $p(x) = (x - r)^m \cdot q(x)$，其中 $q(r) \ne 0$，则称 $r$ 是 $p(x)$ 的
+        <strong>$m$ 重根</strong>（Root of Multiplicity $m$）。
+        当 $m = 1$ 时称为<strong>单根</strong>（Simple Root），$m \ge 2$ 时称为<strong>重根</strong>（Multiple Root）。
+      </p>
+    </div>
+
+    <!-- ==================== 3. 因式分解 ==================== -->
+    <h2 id="factorization">因式分解与不可约多项式</h2>
+
+    <div class="math-block definition">
+      <div class="block-title">定义 0.2.4（不可约多项式）</div>
+      <p>
+        设 $p(x)$ 是次数 $\ge 1$ 的多项式。若 $p(x)$ 不能写成两个次数更低的多项式之积，
+        则称 $p(x)$ 是<strong>不可约的</strong>（Irreducible）。
+      </p>
+      <p>
+        不可约性依赖于系数域的选择：
+      </p>
+      <ul>
+        <li>在 $\mathbb{C}$ 上，只有一次多项式是不可约的（代数基本定理）。</li>
+        <li>在 $\mathbb{R}$ 上，不可约多项式的次数最多为 2（无实根的二次式）。</li>
+        <li>在 $\mathbb{Q}$ 上，情况复杂得多。</li>
+      </ul>
+    </div>
+
+    <!-- SVG 2: 因式分解可视化 -->
+    <div class="svg-container">
+      <svg viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg" style="max-width:580px;">
+        <defs>
+          <marker id="arrowFact" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L8,3 L0,6" fill="#4A90D9"/>
+          </marker>
+        </defs>
+
+        <!-- 原多项式 -->
+        <rect x="150" y="10" width="300" height="50" rx="10" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+        <foreignObject x="150" y="15" width="300" height="45">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;line-height:45px;">$x^4 - 5x^2 + 4$</div>
+        </foreignObject>
+
+        <!-- 第一步分解 -->
+        <line x1="250" y1="60" x2="180" y2="100" stroke="#4A90D9" stroke-width="1.5" marker-end="url(#arrowFact)"/>
+        <line x1="350" y1="60" x2="420" y2="100" stroke="#4A90D9" stroke-width="1.5" marker-end="url(#arrowFact)"/>
+
+        <rect x="80" y="100" width="200" height="45" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+        <foreignObject x="80" y="105" width="200" height="40">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:15px;line-height:40px;">$(x^2 - 1)$</div>
+        </foreignObject>
+
+        <rect x="320" y="100" width="200" height="45" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+        <foreignObject x="320" y="105" width="200" height="40">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:15px;line-height:40px;">$(x^2 - 4)$</div>
+        </foreignObject>
+
+        <!-- 第二步分解 -->
+        <line x1="140" y1="145" x2="100" y2="185" stroke="#E67E22" stroke-width="1.5" marker-end="url(#arrowFact)"/>
+        <line x1="220" y1="145" x2="240" y2="185" stroke="#E67E22" stroke-width="1.5" marker-end="url(#arrowFact)"/>
+        <line x1="380" y1="145" x2="350" y2="185" stroke="#E67E22" stroke-width="1.5" marker-end="url(#arrowFact)"/>
+        <line x1="460" y1="145" x2="480" y2="185" stroke="#E67E22" stroke-width="1.5" marker-end="url(#arrowFact)"/>
+
+        <rect x="30" y="185" width="130" height="40" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+        <foreignObject x="30" y="190" width="130" height="35">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;line-height:35px;">$(x-1)$</div>
+        </foreignObject>
+
+        <rect x="180" y="185" width="130" height="40" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+        <foreignObject x="180" y="190" width="130" height="35">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;line-height:35px;">$(x+1)$</div>
+        </foreignObject>
+
+        <rect x="290" y="185" width="130" height="40" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+        <foreignObject x="290" y="190" width="130" height="35">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;line-height:35px;">$(x-2)$</div>
+        </foreignObject>
+
+        <rect x="440" y="185" width="130" height="40" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+        <foreignObject x="440" y="190" width="130" height="35">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;line-height:35px;">$(x+2)$</div>
+        </foreignObject>
+
+        <!-- 结论 -->
+        <rect x="60" y="240" width="480" height="35" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+        <foreignObject x="60" y="242" width="480" height="35">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;line-height:35px;">$x^4 - 5x^2 + 4 = (x-1)(x+1)(x-2)(x+2)$</div>
+        </foreignObject>
+
+        <!-- 标注 -->
+        <text x="20" y="128" font-size="11" fill="#95A5A6">在 R 上</text>
+        <text x="20" y="210" font-size="11" fill="#27AE60" font-weight="600">不可约因子</text>
+      </svg>
+    </div>
+    <p class="svg-caption">图 0.2.2：多项式 $x^4 - 5x^2 + 4$ 在 $\mathbb{R}$ 上的逐步因式分解</p>
+
+    <div class="math-block example">
+      <div class="block-title">例 0.2.2</div>
+      <p>在不同系数域上分解 $x^4 + 1$：</p>
+      <ul>
+        <li><strong>在 $\mathbb{R}$ 上：</strong>$x^4 + 1 = (x^2 + \sqrt{2}\,x + 1)(x^2 - \sqrt{2}\,x + 1)$</li>
+        <li><strong>在 $\mathbb{C}$ 上：</strong>$x^4 + 1 = (x - e^{i\pi/4})(x - e^{3i\pi/4})(x - e^{5i\pi/4})(x - e^{7i\pi/4})$</li>
+        <li><strong>在 $\mathbb{Q}$ 上：</strong>$x^4 + 1$ 是不可约的（这是一个不平凡的事实）。</li>
+      </ul>
+      <p>可见，<strong>分解能否继续进行</strong>完全取决于我们允许使用什么样的系数。</p>
+    </div>
+
+    <div class="side-note ag-link">
+      在代数几何中，多项式方程 $f(x, y) = 0$ 定义了平面上的<strong>代数曲线</strong>（Algebraic Curve）。
+      多项式的因式分解直接对应于曲线的"分量"：如果 $f = g \cdot h$，那么曲线 $V(f)$ 是
+      $V(g)$ 和 $V(h)$ 的并集。不可约多项式对应不可约的代数簇——这是最简单、最基本的几何对象。
+    </div>
+
+    <!-- ==================== 4. 韦达定理 ==================== -->
+    <h2 id="vieta">韦达定理</h2>
+
+    <p>
+      韦达定理（Vieta's Formulas）揭示了多项式的根与系数之间的深刻关系。
+    </p>
+
+    <div class="math-block theorem">
+      <div class="block-title">定理 0.2.3（韦达定理）</div>
+      <p>
+        设多项式 $p(x) = a_n x^n + a_{n-1}x^{n-1} + \cdots + a_0$ 的 $n$ 个根为
+        $r_1, r_2, \ldots, r_n$（在 $\mathbb{C}$ 中计入重数），则：
+      </p>
+      $$r_1 + r_2 + \cdots + r_n = -\frac{a_{n-1}}{a_n}$$
+      $$r_1 r_2 + r_1 r_3 + \cdots + r_{n-1}r_n = \frac{a_{n-2}}{a_n}$$
+      $$\vdots$$
+      $$r_1 r_2 \cdots r_n = (-1)^n \frac{a_0}{a_n}$$
+      <p>
+        更一般地，用初等对称多项式 $e_k$ 表示：
+      </p>
+      $$e_k(r_1, \ldots, r_n) = (-1)^k \frac{a_{n-k}}{a_n}, \quad k = 1, 2, \ldots, n$$
+    </div>
+
+    <p>
+      <strong>特别地，对二次方程</strong> $ax^2 + bx + c = 0$（设两根为 $r_1, r_2$）：
+    </p>
+    $$r_1 + r_2 = -\frac{b}{a}, \qquad r_1 \cdot r_2 = \frac{c}{a}$$
+
+    <!-- SVG 3: 韦达定理的几何解释 -->
+    <div class="svg-container">
+      <svg viewBox="0 0 560 320" xmlns="http://www.w3.org/2000/svg" style="max-width:540px;">
+        <defs>
+          <marker id="arrowV" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L8,3 L0,6" fill="#2C3E50"/>
+          </marker>
+        </defs>
+
+        <!-- 坐标轴 -->
+        <line x1="30" y1="220" x2="530" y2="220" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrowV)"/>
+        <line x1="50" y1="300" x2="50" y2="30" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrowV)"/>
+        <foreignObject x="515" y="222" width="30" height="25">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;">$x$</div>
+        </foreignObject>
+        <foreignObject x="30" y="22" width="30" height="25">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;">$y$</div>
+        </foreignObject>
+
+        <!-- 抛物线 y = (x-2)(x-5) = x^2 - 7x + 10 -->
+        <!-- 零点: x=2, x=5, 顶点: x=3.5, y=-2.25 -->
+        <!-- 映射: x_px = 50 + x*70, y_px = 220 - y*30 -->
+        <path d="M50,220 Q120,315 190,220 Q230,145 260,100 Q295,50 330,30 Q380,30 420,80 Q450,130 490,220"
+              fill="none" stroke="#4A90D9" stroke-width="2.5"/>
+
+        <!-- x=2 处零点 -->
+        <circle cx="190" cy="220" r="6" fill="#E74C3C" stroke="#fff" stroke-width="2"/>
+        <foreignObject x="170" y="226" width="50" height="25">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#E74C3C;">$r_1$</div>
+        </foreignObject>
+
+        <!-- x=5 处零点 -->
+        <circle cx="400" cy="220" r="6" fill="#E74C3C" stroke="#fff" stroke-width="2"/>
+        <foreignObject x="385" y="226" width="50" height="25">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#E74C3C;">$r_2$</div>
+        </foreignObject>
+
+        <!-- 根之和的标注 -->
+        <line x1="190" y1="260" x2="400" y2="260" stroke="#8E44AD" stroke-width="2"/>
+        <line x1="190" y1="255" x2="190" y2="265" stroke="#8E44AD" stroke-width="2"/>
+        <line x1="400" y1="255" x2="400" y2="265" stroke="#8E44AD" stroke-width="2"/>
+        <foreignObject x="250" y="262" width="100" height="25">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#8E44AD;font-weight:600;">$r_1 + r_2 = -b/a$</div>
+        </foreignObject>
+
+        <!-- 顶点 -->
+        <circle cx="295" cy="287" r="4" fill="#27AE60"/>
+        <line x1="295" y1="220" x2="295" y2="283" stroke="#27AE60" stroke-width="1" stroke-dasharray="4,3"/>
+        <foreignObject x="300" y="275" width="120" height="25">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#27AE60;">顶点 $x = \frac{r_1+r_2}{2}$</div>
+        </foreignObject>
+
+        <!-- y 轴截距 -->
+        <circle cx="50" cy="220" r="5" fill="#E67E22"/>
+        <foreignObject x="60" y="195" width="130" height="30">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E67E22;">$y(0) = c/a = r_1 \cdot r_2$</div>
+        </foreignObject>
+
+        <!-- 公式 -->
+        <foreignObject x="330" y="50" width="200" height="50">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;color:#4A90D9;font-weight:600;">$y = a(x - r_1)(x - r_2)$</div>
+        </foreignObject>
+      </svg>
+    </div>
+    <p class="svg-caption">图 0.2.3：韦达定理的几何意义——二次多项式的根与系数关系</p>
+
+    <div class="math-block example">
+      <div class="block-title">例 0.2.3</div>
+      <p>设 $x^3 - 6x^2 + 11x - 6 = 0$ 的三个根为 $r_1, r_2, r_3$。不解方程，求：</p>
+      <ol>
+        <li>$r_1 + r_2 + r_3$</li>
+        <li>$r_1 r_2 + r_1 r_3 + r_2 r_3$</li>
+        <li>$r_1 r_2 r_3$</li>
+        <li>$r_1^2 + r_2^2 + r_3^2$</li>
+      </ol>
+      <p><strong>解：</strong>由韦达定理（首一多项式 $a_3 = 1$）：</p>
+      <ul>
+        <li>$r_1 + r_2 + r_3 = 6$</li>
+        <li>$r_1 r_2 + r_1 r_3 + r_2 r_3 = 11$</li>
+        <li>$r_1 r_2 r_3 = 6$</li>
+        <li>$r_1^2 + r_2^2 + r_3^2 = (r_1 + r_2 + r_3)^2 - 2(r_1 r_2 + r_1 r_3 + r_2 r_3) = 36 - 22 = 14$</li>
+      </ul>
+      <p>（验证：实际上三个根是 $1, 2, 3$。）</p>
+    </div>
+
+    <!-- ==================== 5. 多项式除法 ==================== -->
+    <h2 id="polynomial-division">多项式除法</h2>
+
+    <div class="math-block theorem">
+      <div class="block-title">定理 0.2.4（带余除法）</div>
+      <p>
+        设 $f(x)$ 和 $g(x)$ 是多项式，$g(x) \ne 0$。则存在唯一的多项式 $q(x)$（商）
+        和 $r(x)$（余式），使得：
+      </p>
+      $$f(x) = g(x) \cdot q(x) + r(x), \quad \deg(r) < \deg(g) \;\text{或}\; r = 0$$
+    </div>
+
+    <p>
+      <strong>直觉解释：</strong>这就是多项式版本的"整数除法"。正如 $17 = 5 \times 3 + 2$ 中
+      被除数 = 除数 $\times$ 商 + 余数，多项式也有同样的结构。
+    </p>
+
+    <div class="math-block theorem">
+      <div class="block-title">定理 0.2.5（因式定理）</div>
+      <p>$r$ 是 $p(x)$ 的根，当且仅当 $(x - r)$ 整除 $p(x)$，即 $p(x) = (x - r) \cdot q(x)$。</p>
+    </div>
+
+    <details>
+      <summary>展开证明</summary>
+      <div>
+        <p>由带余除法，$p(x) = (x - r) \cdot q(x) + c$，其中 $c$ 是常数（因为余式的次数 $< 1$）。</p>
+        <p>令 $x = r$：$p(r) = (r - r) \cdot q(r) + c = c$。</p>
+        <p>因此 $p(r) = 0 \iff c = 0 \iff (x - r) \mid p(x)$。$\square$</p>
+      </div>
+    </details>
+
+    <div class="math-block example">
+      <div class="block-title">例 0.2.4</div>
+      <p>用 $(x - 2)$ 去除 $p(x) = x^3 - 3x^2 + 4$。</p>
+      <p><strong>解（综合除法 / Synthetic Division）：</strong></p>
+      <p>由于 $p(2) = 8 - 12 + 4 = 0$，所以 $(x - 2)$ 整除 $p(x)$。</p>
+      <p>执行除法：$x^3 - 3x^2 + 4 = (x - 2)(x^2 - x - 2) = (x - 2)(x - 2)(x + 1) = (x - 2)^2(x + 1)$。</p>
+      <p>因此 $x = 2$ 是二重根，$x = -1$ 是单根。</p>
+    </div>
+
+    <!-- ==================== 6. 多项式运算的性质 ==================== -->
+    <h2 id="polynomial-arithmetic">多项式的代数结构</h2>
+
+    <p>多项式的加法和乘法满足以下性质，使得<strong>多项式全体</strong>构成一个重要的代数结构：</p>
+
+    <table>
+      <tr><th>性质</th><th>加法</th><th>乘法</th></tr>
+      <tr><td>封闭性</td><td>$p + q$ 仍是多项式</td><td>$p \cdot q$ 仍是多项式</td></tr>
+      <tr><td>结合律</td><td>$(p + q) + r = p + (q + r)$</td><td>$(p \cdot q) \cdot r = p \cdot (q \cdot r)$</td></tr>
+      <tr><td>交换律</td><td>$p + q = q + p$</td><td>$p \cdot q = q \cdot p$</td></tr>
+      <tr><td>单位元</td><td>$p + 0 = p$</td><td>$p \cdot 1 = p$</td></tr>
+      <tr><td>逆元</td><td>$p + (-p) = 0$</td><td>不总存在</td></tr>
+      <tr><td>分配律</td><td colspan="2">$p \cdot (q + r) = p \cdot q + p \cdot r$</td></tr>
+    </table>
+
+    <p>
+      具有这些性质的代数结构叫做<strong>环</strong>（Ring）——我们将在阶段 2 中深入学习。
+      特别地，所有实系数多项式的集合 $\mathbb{R}[x]$ 构成一个<strong>多项式环</strong>（Polynomial Ring）。
+    </p>
+
+    <div class="side-note dl-link">
+      <strong>Weierstrass 逼近定理</strong>告诉我们：任何连续函数都可以被多项式任意精度地逼近。
+      这就是神经网络<strong>万能逼近定理</strong>（Universal Approximation Theorem）的古典版本。
+      神经网络通过复合非线性函数来逼近目标函数，而多项式通过增加项数来逼近——两者追求的目标本质相同。
+    </div>
+
+    <!-- ==================== 7. 练习 ==================== -->
+    <h2 id="exercises">练习</h2>
+
+    <div class="math-block exercise">
+      <div class="block-title">练习 0.2.1</div>
+      <p>对多项式 $p(x) = x^4 - 10x^2 + 9$ 进行因式分解，并求出所有实数根。</p>
+      <details>
+        <summary>展开提示</summary>
+        <div>
+          <p>令 $u = x^2$，得 $u^2 - 10u + 9 = (u-1)(u-9) = (x^2-1)(x^2-9)$。</p>
+          <p>$= (x-1)(x+1)(x-3)(x+3)$。根为 $x = \pm 1, \pm 3$。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="math-block exercise">
+      <div class="block-title">练习 0.2.2</div>
+      <p>
+        设三次方程 $x^3 + px + q = 0$ 的三个根为 $r_1, r_2, r_3$。
+        用韦达定理证明 $r_1^2 + r_2^2 + r_3^2 = -2p$。
+      </p>
+      <details>
+        <summary>展开提示</summary>
+        <div>
+          <p>由韦达定理：$r_1 + r_2 + r_3 = 0$（因为 $x^2$ 项系数为 0），$r_1 r_2 + r_1 r_3 + r_2 r_3 = p$。</p>
+          <p>$r_1^2 + r_2^2 + r_3^2 = (r_1 + r_2 + r_3)^2 - 2(r_1 r_2 + r_1 r_3 + r_2 r_3) = 0 - 2p = -2p$。$\square$</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="math-block exercise">
+      <div class="block-title">练习 0.2.3</div>
+      <p>证明因式定理的推论：若 $n$ 次多项式 $p(x)$ 有 $n + 1$ 个不同的根，则 $p(x) \equiv 0$（零多项式）。</p>
+      <details>
+        <summary>展开提示</summary>
+        <div>
+          <p>设 $r_1$ 是根，则 $p(x) = (x - r_1) q(x)$，$\deg(q) = n-1$。</p>
+          <p>其余 $n$ 个根中，对每个 $r_i$（$i \ge 2$），有 $p(r_i) = (r_i - r_1)q(r_i) = 0$。
+            由于 $r_i \ne r_1$，故 $q(r_i) = 0$。</p>
+          <p>因此 $q(x)$ 是 $n-1$ 次多项式，有 $n$ 个不同的根。归纳下去，最终得 $p \equiv 0$。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="math-block exercise">
+      <div class="block-title">练习 0.2.4</div>
+      <p>
+        对 $p(x) = 2x^4 + 3x^3 - x^2 - 3x + 1$ 执行带余除法，求 $p(x) \div (x^2 + 1)$ 的商和余式。
+      </p>
+      <details>
+        <summary>展开提示</summary>
+        <div>
+          <p>长除法：</p>
+          <p>$2x^4 + 3x^3 - x^2 - 3x + 1 = (x^2 + 1)(2x^2 + 3x - 3) + (-6x + 4)$</p>
+          <p>商 $q(x) = 2x^2 + 3x - 3$，余式 $r(x) = -6x + 4$。</p>
+        </div>
+      </details>
+    </div>
+
+    <!-- ==================== 总结 ==================== -->
+    <h2 id="summary">本章小结</h2>
+
+    <table>
+      <tr>
+        <th>概念</th>
+        <th>核心内容</th>
+        <th>与后续的联系</th>
+      </tr>
+      <tr>
+        <td>多项式</td>
+        <td>$\sum a_k x^k$，只用加法和乘法</td>
+        <td>多项式环 $k[x]$ 是代数几何的基础对象</td>
+      </tr>
+      <tr>
+        <td>根 / 零点</td>
+        <td>$p(r) = 0$，几何上是图像与 $x$ 轴的交点</td>
+        <td>代数簇 = 多项式方程的公共零点集</td>
+      </tr>
+      <tr>
+        <td>因式分解</td>
+        <td>分解为不可约因子之积</td>
+        <td>簇的不可约分量分解</td>
+      </tr>
+      <tr>
+        <td>韦达定理</td>
+        <td>根与系数的对称关系</td>
+        <td>对称多项式理论 → Galois 理论</td>
+      </tr>
+      <tr>
+        <td>带余除法</td>
+        <td>$f = g \cdot q + r$</td>
+        <td>欧几里得整环 → 理想论</td>
+      </tr>
+    </table>
+
+  </main>
+
+  <!-- 章节导航 -->
+  <div class="chapter-nav">
+    <a href="00_functions.html">← 上一章</a>
+    <a href="02_analytic_geometry.html">下一章 →</a>
+  </div>
+
+</div>
+</body>
+</html>

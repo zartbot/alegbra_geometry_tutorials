@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>簇的态射 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段5</a><span>›</span>簇的态射
+</div>
+
+<h1>5.4 簇的态射</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong><a href="01_coordinate_ring.html">5.2 坐标环</a>，<a href="02_nullstellensatz_geometric.html">5.3 Hilbert 零点定理的几何版</a>。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol>
+  <li><a href="#regular-maps">正则映射</a></li>
+  <li><a href="#pullback">拉回与反变函子</a></li>
+  <li><a href="#rational-maps">有理映射</a></li>
+  <li><a href="#examples">经典例子</a></li>
+  <li><a href="#anti-equivalence">范畴反等价</a></li>
+  <li><a href="#isomorphism">簇的同构</a></li>
+  <li><a href="#exercises">练习</a></li>
+</ol></div>
+
+<main>
+
+<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
+  <strong>态射是连接簇的桥梁。</strong>在范畴论中，对象之间的态射（Morphism）与对象本身同等重要。本章定义仿射簇之间的正则映射，并证明它们与坐标环的 $k$-代数同态一一对应——但<strong>方向相反</strong>。这种"反变性"是代数几何最深刻的特征之一。
+</p>
+
+<!-- ========== 1. 正则映射 ========== -->
+<h2 id="regular-maps">正则映射</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 5.4.1（正则映射 / 态射）</div>
+  <p>设 $V \subseteq \mathbb{A}^n$, $W \subseteq \mathbb{A}^m$ 是仿射代数集。映射 $\varphi: V \to W$ 称为<strong>正则映射</strong>（Regular Map）或<strong>态射</strong>（Morphism），如果存在多项式 $f_1, \ldots, f_m \in k[x_1, \ldots, x_n]$，使得</p>
+  $$\varphi(a) = (f_1(a), \ldots, f_m(a)), \quad \forall a \in V$$
+  <p>即 $\varphi$ 的每个坐标分量都是多项式函数（的限制）。</p>
+</div>
+
+<p>正则映射就是"可以用多项式公式描述的映射"。这是代数几何中最自然的映射概念——比连续映射更强，但恰好对应代数结构。</p>
+
+<!-- SVG 1: 正则映射的几何图示 -->
+<div class="svg-container">
+  <svg width="700" height="320" viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrow-morph" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+        <polygon points="0,0 10,3.5 0,7" fill="#4A90D9"/>
+      </marker>
+      <marker id="arrow-morph2" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+        <polygon points="0,0 10,3.5 0,7" fill="#E67E22"/>
+      </marker>
+    </defs>
+    <rect x="0" y="0" width="700" height="320" rx="12" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
+    <text x="350" y="25" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">正则映射: 簇之间的多项式映射</text>
+
+    <!-- Source variety V: circle -->
+    <rect x="30" y="45" width="230" height="245" rx="10" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="145" y="68" text-anchor="middle" font-size="13" fill="#4A90D9" font-weight="bold">V ⊂ A²</text>
+    <!-- Draw a circle: x^2 + y^2 = 1 -->
+    <ellipse cx="145" cy="175" rx="70" ry="70" fill="none" stroke="#4A90D9" stroke-width="2.5"/>
+    <text x="145" y="265" text-anchor="middle" font-size="11" fill="#4A90D9">V(x² + y² - 1)</text>
+    <!-- Some points -->
+    <circle cx="215" cy="175" r="4" fill="#E74C3C"/>
+    <text x="222" y="168" font-size="9" fill="#E74C3C">(1,0)</text>
+    <circle cx="145" cy="105" r="4" fill="#E74C3C"/>
+    <text x="155" y="100" font-size="9" fill="#E74C3C">(0,1)</text>
+    <circle cx="95" cy="135" r="4" fill="#27AE60"/>
+    <text x="72" y="130" font-size="9" fill="#27AE60">p</text>
+
+    <!-- Arrow: morphism -->
+    <path d="M 270,170 C 320,130 380,130 430,170" fill="none" stroke="#4A90D9" stroke-width="2.5" marker-end="url(#arrow-morph)"/>
+    <text x="350" y="125" text-anchor="middle" font-size="14" fill="#4A90D9" font-weight="bold">φ</text>
+    <text x="350" y="145" text-anchor="middle" font-size="11" fill="#2C3E50">φ(x,y) = (x², 2xy, y²)</text>
+
+    <!-- Target variety W -->
+    <rect x="440" y="45" width="230" height="245" rx="10" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="555" y="68" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">W ⊂ A³</text>
+    <!-- Abstract shape -->
+    <ellipse cx="555" cy="175" rx="60" ry="80" fill="none" stroke="#27AE60" stroke-width="2.5" transform="rotate(-15 555 175)"/>
+    <text x="555" y="265" text-anchor="middle" font-size="11" fill="#27AE60">某代数集</text>
+    <!-- Image points -->
+    <circle cx="555" cy="120" r="4" fill="#E74C3C"/>
+    <circle cx="525" cy="200" r="4" fill="#27AE60"/>
+    <text x="540" y="215" font-size="9" fill="#27AE60">φ(p)</text>
+
+    <!-- Bottom note -->
+    <rect x="30" y="295" width="640" height="20" rx="4" fill="#FFF9E8" stroke="none"/>
+    <text x="350" y="310" text-anchor="middle" font-size="11" fill="#E67E22">每个坐标分量 x², 2xy, y² 都是多项式 → 正则映射</text>
+  </svg>
+</div>
+<div class="svg-caption">图 5.4.1 — 正则映射 $\varphi: V \to W$ 由多项式给出，将一个簇的点映到另一个簇</div>
+
+<div class="math-block example">
+  <div class="block-title">例 5.4.2</div>
+  <ul>
+    <li><strong>投影:</strong> $\pi: \mathbb{A}^2 \to \mathbb{A}^1$, $(x,y) \mapsto x$。</li>
+    <li><strong>参数化:</strong> $\varphi: \mathbb{A}^1 \to V(y - x^2)$, $t \mapsto (t, t^2)$。</li>
+    <li><strong>尖点参数化:</strong> $\psi: \mathbb{A}^1 \to V(y^2 - x^3)$, $t \mapsto (t^2, t^3)$。</li>
+    <li><strong>包含映射:</strong> $\iota: V(y-x^2) \hookrightarrow \mathbb{A}^2$。</li>
+  </ul>
+</div>
+
+<!-- ========== 2. 拉回 ========== -->
+<h2 id="pullback">拉回与反变函子</h2>
+
+<p>正则映射最重要的代数对应物是<strong>拉回</strong>（Pullback）——一个方向反转的环同态。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 5.4.3（拉回同态）</div>
+  <p>设 $\varphi: V \to W$ 是正则映射。定义<strong>拉回</strong>（Pullback）$\varphi^*: k[W] \to k[V]$ 为</p>
+  $$\varphi^*(g) = g \circ \varphi$$
+  <p>即将 $W$ 上的正则函数 $g$ 通过 $\varphi$ "拉回"到 $V$ 上。$\varphi^*$ 是 $k$-代数同态。</p>
+</div>
+
+<p>关键观察：<strong>$\varphi$ 从 $V$ 到 $W$，但 $\varphi^*$ 从 $k[W]$ 到 $k[V]$——方向反了！</strong>这就是反变性。</p>
+
+<!-- SVG 2: 反变箭头图 -->
+<div class="svg-container">
+  <svg width="700" height="280" viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-fw" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+        <polygon points="0,0 10,3.5 0,7" fill="#4A90D9"/>
+      </marker>
+      <marker id="arr-bk" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto">
+        <polygon points="10,0 0,3.5 10,7" fill="#E67E22"/>
+      </marker>
+    </defs>
+    <rect x="0" y="0" width="700" height="280" rx="12" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
+    <text x="350" y="25" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">φ: V → W 对应 φ*: k[W] → k[V]（方向反转!）</text>
+
+    <!-- Top row: Geometry -->
+    <rect x="50" y="50" width="600" height="90" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
+    <text x="350" y="70" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">几何世界</text>
+
+    <rect x="80" y="85" width="120" height="40" rx="6" fill="white" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="140" y="110" text-anchor="middle" font-size="14" fill="#4A90D9" font-weight="bold">V</text>
+
+    <line x1="205" y1="105" x2="480" y2="105" stroke="#4A90D9" stroke-width="2.5" marker-end="url(#arr-fw)"/>
+    <text x="340" y="98" text-anchor="middle" font-size="14" fill="#4A90D9" font-weight="bold">φ</text>
+
+    <rect x="495" y="85" width="120" height="40" rx="6" fill="white" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="555" y="110" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="bold">W</text>
+
+    <!-- Bottom row: Algebra -->
+    <rect x="50" y="160" width="600" height="90" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
+    <text x="350" y="180" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">代数世界</text>
+
+    <rect x="80" y="195" width="120" height="40" rx="6" fill="white" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="140" y="220" text-anchor="middle" font-size="14" fill="#4A90D9" font-weight="bold">k[V]</text>
+
+    <line x1="480" y1="215" x2="205" y2="215" stroke="#E67E22" stroke-width="2.5" marker-end="url(#arr-bk)"/>
+    <text x="340" y="208" text-anchor="middle" font-size="14" fill="#E67E22" font-weight="bold">φ*</text>
+
+    <rect x="495" y="195" width="120" height="40" rx="6" fill="white" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="555" y="220" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="bold">k[W]</text>
+
+    <!-- Vertical dashed lines connecting -->
+    <line x1="140" y1="130" x2="140" y2="192" stroke="#95A5A6" stroke-width="1" stroke-dasharray="4,3"/>
+    <line x1="555" y1="130" x2="555" y2="192" stroke="#95A5A6" stroke-width="1" stroke-dasharray="4,3"/>
+
+    <!-- Direction arrows on sides -->
+    <text x="15" y="105" font-size="18" fill="#4A90D9">→</text>
+    <text x="15" y="215" font-size="18" fill="#E67E22">←</text>
+    <text x="670" y="160" font-size="12" fill="#E74C3C" font-weight="bold" transform="rotate(90 670 160)">反变!</text>
+  </svg>
+</div>
+<div class="svg-caption">图 5.4.2 — 几何中的正向箭头 $\varphi: V \to W$ 对应代数中的反向箭头 $\varphi^*: k[W] \to k[V]$</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 5.4.4</div>
+  <p>设 $V, W$ 是仿射代数集。则映射</p>
+  $$\varphi \mapsto \varphi^*$$
+  <p>建立了以下双射：</p>
+  $$\text{Mor}(V, W) \xleftrightarrow{1:1} \text{Hom}_{k\text{-alg}}(k[W], k[V])$$
+  <p>正则映射 $V \to W$ 与 $k$-代数同态 $k[W] \to k[V]$ 一一对应。</p>
+</div>
+
+<details><summary>展开证明</summary><div>
+<p><strong>$\varphi^*$ 确实是 $k$-代数同态：</strong>对 $g, h \in k[W]$，$\varphi^*(g + h) = (g+h) \circ \varphi = g \circ \varphi + h \circ \varphi = \varphi^*(g) + \varphi^*(h)$。类似地验证乘法和标量乘法。</p>
+<p><strong>构造逆映射：</strong>设 $\alpha: k[W] \to k[V]$ 是 $k$-代数同态。设 $W \subseteq \mathbb{A}^m$，坐标函数为 $\bar{y}_1, \ldots, \bar{y}_m \in k[W]$。令 $f_i = \alpha(\bar{y}_i) \in k[V]$。定义 $\varphi: V \to \mathbb{A}^m$，$\varphi(a) = (f_1(a), \ldots, f_m(a))$。</p>
+<p>需要验证 $\varphi(V) \subseteq W$：对任意 $g \in I(W)$，$\bar{g} = 0$ 在 $k[W]$ 中，所以 $\alpha(\bar{g}) = 0$ 在 $k[V]$ 中，即 $g \circ \varphi = 0$ 在 $V$ 上。这说明 $\varphi(a) \in V(I(W)) = W$。</p>
+<p>最后验证这两个构造互逆。$\square$</p>
+</div></details>
+
+<!-- ========== 3. 有理映射 ========== -->
+<h2 id="rational-maps">有理映射</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 5.4.5（有理映射）</div>
+  <p>设 $V, W$ 是不可约仿射簇。<strong>有理映射</strong>（Rational Map）$\varphi: V \dashrightarrow W$ 是一个等价类 $(U, \varphi_U)$，其中：</p>
+  <ul>
+    <li>$U \subseteq V$ 是非空开子集（定义域）</li>
+    <li>$\varphi_U: U \to W$ 是正则映射</li>
+    <li>$(U_1, \varphi_1) \sim (U_2, \varphi_2)$ 当 $\varphi_1|_{U_1 \cap U_2} = \varphi_2|_{U_1 \cap U_2}$</li>
+  </ul>
+  <p>虚线箭头 $\dashrightarrow$ 表示"不一定处处有定义"。</p>
+</div>
+
+<p>由于不可约簇的任何两个非空开集都有交（Zariski 拓扑的性质），上述等价关系是良好定义的。有理映射对应函数域之间的映射。</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 5.4.6</div>
+  <p>有理映射 $V \dashrightarrow W$ 与域嵌入 $k(W) \hookrightarrow k(V)$ 一一对应。</p>
+</div>
+
+<!-- ========== 4. 经典例子 ========== -->
+<h2 id="examples">经典例子</h2>
+
+<div class="math-block example">
+  <div class="block-title">例 5.4.7（尖点曲线的参数化）</div>
+  <p>考虑映射 $\varphi: \mathbb{A}^1 \to C = V(y^2 - x^3)$，$t \mapsto (t^2, t^3)$。</p>
+  <p><strong>几何上：</strong>$\varphi$ 是满射（每个 $C$ 上的点都被 $\mathbb{A}^1$ 中某个点映到），在 $t \neq 0$ 处是一一的，但不是同构。</p>
+  <p><strong>代数上：</strong>拉回 $\varphi^*: k[C] \to k[t]$，$\bar{x} \mapsto t^2$, $\bar{y} \mapsto t^3$。</p>
+  <p>$\varphi^*$ 是单射（所以 $\varphi$ 是<strong>支配映射</strong>），但不是满射：$t \notin \text{Im}(\varphi^*)$（因为 $k[C] = k[t^2, t^3] \subsetneq k[t]$）。所以 $C \not\cong \mathbb{A}^1$。</p>
+</div>
+
+<!-- SVG 3: 尖点曲线参数化 -->
+<div class="svg-container">
+  <svg width="700" height="350" viewBox="0 0 700 350" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrow-cusp" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+        <polygon points="0,0 10,3.5 0,7" fill="#8E44AD"/>
+      </marker>
+    </defs>
+    <rect x="0" y="0" width="700" height="350" rx="12" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
+    <text x="350" y="25" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">尖点曲线的参数化: t ↦ (t², t³)</text>
+
+    <!-- A^1: the line -->
+    <rect x="30" y="45" width="200" height="250" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="130" y="68" text-anchor="middle" font-size="13" fill="#4A90D9" font-weight="bold">A¹ (参数空间)</text>
+    <line x1="60" y1="170" x2="200" y2="170" stroke="#4A90D9" stroke-width="2.5"/>
+    <!-- Points on the line -->
+    <circle cx="80" cy="170" r="4" fill="#E74C3C"/>
+    <text x="80" y="190" text-anchor="middle" font-size="10" fill="#E74C3C">-1</text>
+    <circle cx="130" cy="170" r="5" fill="#27AE60" stroke="#2C3E50" stroke-width="1"/>
+    <text x="130" y="190" text-anchor="middle" font-size="10" fill="#27AE60">0</text>
+    <circle cx="160" cy="170" r="4" fill="#8E44AD"/>
+    <text x="160" y="190" text-anchor="middle" font-size="10" fill="#8E44AD">1</text>
+    <circle cx="185" cy="170" r="4" fill="#E67E22"/>
+    <text x="185" y="190" text-anchor="middle" font-size="10" fill="#E67E22">2</text>
+
+    <!-- Arrow -->
+    <path d="M 240,140 C 280,110 340,110 380,140" fill="none" stroke="#8E44AD" stroke-width="2.5" marker-end="url(#arrow-cusp)"/>
+    <text x="310" y="105" text-anchor="middle" font-size="13" fill="#8E44AD" font-weight="bold">φ: t ↦ (t², t³)</text>
+
+    <!-- Cusp curve -->
+    <rect x="390" y="45" width="280" height="250" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+    <text x="530" y="68" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">C = V(y² - x³) ⊂ A²</text>
+    <!-- Draw cusp: (t^2, t^3) for t from -1.5 to 2, scale x=80*t^2+420, y=170-40*t^3 -->
+    <path d="M 500,230 C 480,195 445,175 440,170 C 445,165 480,145 500,110 Q 540,50 600,30"
+          fill="none" stroke="#E67E22" stroke-width="2.5"/>
+    <path d="M 500,230 Q 540,290 600,310"
+          fill="none" stroke="#E67E22" stroke-width="2.5"/>
+    <!-- Cusp point -->
+    <circle cx="440" cy="170" r="5" fill="#27AE60" stroke="#2C3E50" stroke-width="1.5"/>
+    <text x="420" y="165" font-size="10" fill="#27AE60">(0,0)</text>
+    <!-- Other points -->
+    <circle cx="500" cy="110" r="4" fill="#E74C3C"/>
+    <text x="515" y="105" font-size="9" fill="#E74C3C">(1,-1)</text>
+    <circle cx="500" cy="230" r="4" fill="#8E44AD"/>
+    <text x="515" y="240" font-size="9" fill="#8E44AD">(1,1)</text>
+
+    <!-- Dashed connection lines showing the mapping -->
+    <line x1="80" y1="168" x2="500" y2="110" stroke="#E74C3C" stroke-width="1" stroke-dasharray="3,3"/>
+    <line x1="130" y1="168" x2="440" y2="170" stroke="#27AE60" stroke-width="1.5" stroke-dasharray="3,3"/>
+    <line x1="160" y1="168" x2="500" y2="230" stroke="#8E44AD" stroke-width="1" stroke-dasharray="3,3"/>
+
+    <!-- Bottom info -->
+    <text x="130" y="260" text-anchor="middle" font-size="10" fill="#95A5A6">t = 0 是唯一的</text>
+    <text x="130" y="275" text-anchor="middle" font-size="10" fill="#95A5A6">"特殊"参数点</text>
+    <text x="530" y="280" text-anchor="middle" font-size="10" fill="#95A5A6">尖点 (0,0) 是奇点</text>
+
+    <!-- Algebra note -->
+    <rect x="240" y="220" width="150" height="70" rx="6" fill="#F0E8FE" stroke="#D0C8E8" stroke-width="1"/>
+    <text x="315" y="240" text-anchor="middle" font-size="11" fill="#8E44AD" font-weight="bold">拉回 φ*</text>
+    <text x="315" y="258" text-anchor="middle" font-size="10" fill="#2C3E50">k[C] = k[t², t³]</text>
+    <text x="315" y="275" text-anchor="middle" font-size="10" fill="#E74C3C">⊊ k[t] (不满!)</text>
+  </svg>
+</div>
+<div class="svg-caption">图 5.4.3 — 参数化 $t \mapsto (t^2, t^3)$ 将直线映到尖点曲线。拉回不满射：$C \not\cong \mathbb{A}^1$</div>
+
+<div class="side-note dl-link">
+  神经网络可以看作仿射空间之间的映射——虽然 ReLU 不是多项式，但用多项式激活函数（如二次函数）可以得到严格意义上的正则映射。代数几何提供了分析这类映射的工具，特别是研究它的像（Image）和纤维（Fiber）的维数。
+</div>
+
+<!-- ========== 5. 范畴反等价 ========== -->
+<h2 id="anti-equivalence">范畴反等价</h2>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 5.4.8（仿射簇范畴的反等价）</div>
+  <p>函子 $V \mapsto k[V]$, $\varphi \mapsto \varphi^*$ 建立了范畴反等价：</p>
+  $$\mathbf{AffVar}_k^{\text{op}} \simeq \mathbf{FGRed}_k$$
+  <p>其中 $\mathbf{AffVar}_k$ 是仿射代数集与正则映射的范畴，$\mathbf{FGRed}_k$ 是有限生成约化 $k$-代数与 $k$-代数同态的范畴。</p>
+  <p>"$\text{op}$"表示反转所有箭头（即反变函子是等价）。</p>
+</div>
+
+<!-- SVG 4: 范畴反等价图 -->
+<div class="svg-container">
+  <svg width="700" height="380" viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-cat1" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <polygon points="0,0 8,3 0,6" fill="#4A90D9"/>
+      </marker>
+      <marker id="arr-cat2" markerWidth="8" markerHeight="6" refX="0" refY="3" orient="auto">
+        <polygon points="8,0 0,3 8,6" fill="#E67E22"/>
+      </marker>
+    </defs>
+    <rect x="0" y="0" width="700" height="380" rx="12" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
+    <text x="350" y="25" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">范畴反等价</text>
+
+    <!-- Left category: AffVar -->
+    <rect x="30" y="50" width="280" height="300" rx="10" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
+    <text x="170" y="75" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="bold">AffVar_k (几何范畴)</text>
+
+    <!-- Objects -->
+    <circle cx="100" cy="140" r="25" fill="white" stroke="#4A90D9" stroke-width="2"/>
+    <text x="100" y="145" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">V</text>
+
+    <circle cx="220" cy="140" r="25" fill="white" stroke="#27AE60" stroke-width="2"/>
+    <text x="220" y="145" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">W</text>
+
+    <circle cx="160" cy="260" r="25" fill="white" stroke="#8E44AD" stroke-width="2"/>
+    <text x="160" y="265" text-anchor="middle" font-size="12" fill="#8E44AD" font-weight="bold">U</text>
+
+    <!-- Morphisms in AffVar -->
+    <line x1="128" y1="135" x2="192" y2="135" stroke="#4A90D9" stroke-width="2" marker-end="url(#arr-cat1)"/>
+    <text x="160" y="127" text-anchor="middle" font-size="11" fill="#4A90D9">φ</text>
+
+    <line x1="118" y1="162" x2="142" y2="238" stroke="#4A90D9" stroke-width="1.5" marker-end="url(#arr-cat1)"/>
+    <text x="120" y="200" font-size="11" fill="#4A90D9">ψ</text>
+
+    <line x1="205" y1="163" x2="178" y2="238" stroke="#4A90D9" stroke-width="1.5" marker-end="url(#arr-cat1)"/>
+    <text x="200" y="200" font-size="11" fill="#4A90D9">ρ</text>
+
+    <!-- Right category: FGRed_k -->
+    <rect x="390" y="50" width="280" height="300" rx="10" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+    <text x="530" y="75" text-anchor="middle" font-size="14" fill="#4A90D9" font-weight="bold">FGRed_k (代数范畴)</text>
+
+    <!-- Objects -->
+    <circle cx="460" cy="140" r="25" fill="white" stroke="#4A90D9" stroke-width="2"/>
+    <text x="460" y="145" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">k[V]</text>
+
+    <circle cx="580" cy="140" r="25" fill="white" stroke="#27AE60" stroke-width="2"/>
+    <text x="580" y="145" text-anchor="middle" font-size="11" fill="#27AE60" font-weight="bold">k[W]</text>
+
+    <circle cx="520" cy="260" r="25" fill="white" stroke="#8E44AD" stroke-width="2"/>
+    <text x="520" y="265" text-anchor="middle" font-size="11" fill="#8E44AD" font-weight="bold">k[U]</text>
+
+    <!-- Morphisms in FGRed (reversed arrows!) -->
+    <line x1="552" y1="135" x2="488" y2="135" stroke="#E67E22" stroke-width="2" marker-end="url(#arr-cat2)"/>
+    <text x="520" y="127" text-anchor="middle" font-size="11" fill="#E67E22">φ*</text>
+
+    <line x1="502" y1="238" x2="478" y2="162" stroke="#E67E22" stroke-width="1.5" marker-end="url(#arr-cat2)"/>
+    <text x="480" y="200" font-size="11" fill="#E67E22">ψ*</text>
+
+    <line x1="538" y1="238" x2="565" y2="163" stroke="#E67E22" stroke-width="1.5" marker-end="url(#arr-cat2)"/>
+    <text x="560" y="200" font-size="11" fill="#E67E22">ρ*</text>
+
+    <!-- Central equivalence -->
+    <rect x="320" y="165" width="60" height="30" rx="5" fill="#FFF9E8" stroke="#F0E4C8" stroke-width="1"/>
+    <text x="350" y="185" text-anchor="middle" font-size="14" fill="#E74C3C" font-weight="bold">≃</text>
+
+    <!-- Note about op -->
+    <text x="350" y="215" text-anchor="middle" font-size="11" fill="#E74C3C">箭头全部反转!</text>
+  </svg>
+</div>
+<div class="svg-caption">图 5.4.4 — 范畴反等价 $\mathbf{AffVar}_k^{\text{op}} \simeq \mathbf{FGRed}_k$。几何中的每个箭头对应代数中的反向箭头。</div>
+
+<!-- ========== 6. 同构 ========== -->
+<h2 id="isomorphism">簇的同构</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 5.4.9（簇的同构）</div>
+  <p>正则映射 $\varphi: V \to W$ 称为<strong>同构</strong>（Isomorphism），如果存在正则映射 $\psi: W \to V$ 使得 $\psi \circ \varphi = \text{id}_V$，$\varphi \circ \psi = \text{id}_W$。</p>
+  <p>由反等价，$\varphi$ 是同构当且仅当 $\varphi^*: k[W] \to k[V]$ 是 $k$-代数同构。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 5.4.10</div>
+  <ul>
+    <li>$V(y - x^2) \cong \mathbb{A}^1$（因为 $k[V] \cong k[t]$），同构由 $t \mapsto (t, t^2)$ 给出。</li>
+    <li>$V(xy - 1) \not\cong \mathbb{A}^1$（因为 $k[V] = k[t, t^{-1}] \not\cong k[t]$，前者的单位群更大）。</li>
+    <li>$V(y^2 - x^3) \not\cong \mathbb{A}^1$（因为 $k[V] = k[t^2, t^3] \subsetneq k[t]$，不是正规环）。</li>
+  </ul>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">注意 5.4.11</div>
+  <p>正则映射可以是双射但不是同构！例如 $\varphi: \mathbb{A}^1 \to V(y^2 - x^3)$, $t \mapsto (t^2, t^3)$ 是双射，但逆映射 $(x,y) \mapsto y/x$ 在原点处没有定义（不是正则的）。这与微分几何中的情况截然不同，反映了 Zariski 拓扑的"刚性"。</p>
+</div>
+
+<!-- ========== 7. 练习 ========== -->
+<h2 id="exercises">练习</h2>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 5.4.1</div>
+  <p>设 $\varphi: \mathbb{A}^1 \to \mathbb{A}^1$, $t \mapsto t^2$。计算拉回 $\varphi^*: k[t] \to k[t]$。$\varphi$ 是满射吗？是单射吗？是同构吗？</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 5.4.2</div>
+  <p>验证：$V(xy - 1) \cong \mathbb{A}^1 \setminus \{0\}$（作为 Zariski 开子集）。这个同构的代数意义是什么？</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 5.4.3</div>
+  <p>设 $\varphi: \mathbb{A}^2 \to \mathbb{A}^2$, $(x,y) \mapsto (x, xy)$。</p>
+  <ol>
+    <li>计算 $\varphi^*: k[s,t] \to k[x,y]$。</li>
+    <li>$\varphi$ 是单射吗？</li>
+    <li>描述 $\varphi$ 的像。$\varphi$ 的像是闭集吗？</li>
+  </ol>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 5.4.4 <span class="badge advanced">进阶</span></div>
+  <p>设 $V = V(xz - y^2) \subseteq \mathbb{A}^3$（这是一个二次锥面）。证明 $V \cong \mathbb{A}^2$，并写出显式的同构映射。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 5.4.5 <span class="badge challenge">挑战</span></div>
+  <p>（Zariski 取消问题的简单情形）设 $V \times \mathbb{A}^1 \cong W \times \mathbb{A}^1$。是否一定有 $V \cong W$？给出论证或反例。</p>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="02_nullstellensatz_geometric.html">← 5.3 Hilbert 零点定理的几何版</a>
+  <a href="04_dimension_singularity.html">5.5 维数与奇异性 →</a>
+</div>
+
+</div>
+</body>
+</html>

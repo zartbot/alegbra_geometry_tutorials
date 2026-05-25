@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>范畴的定义与例子 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段3.5</a><span>›</span>范畴的定义与例子
+</div>
+
+<h1>3.5.1 范畴的定义与例子</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong>阶段2（群、环、模的基础知识，群同态、环同态）；阶段3（拓扑空间与连续映射的概念）。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol></ol></div>
+
+<main>
+
+<!-- ============================================================ -->
+<h2 id="motivation">为什么需要范畴论？</h2>
+
+<p>在前面的学习中，我们遇到了许多不同类型的数学对象——集合、群、环、模、拓扑空间——以及它们之间的"结构保持映射"（映射、群同态、环同态、连续映射等）。我们反复看到相似的模式：同构定理、积构造、自由对象……这些相似性并非巧合。</p>
+
+<p><strong>范畴论</strong>（Category Theory）提供了一个统一的语言来描述所有这些数学结构。它的核心洞见是：<em>数学对象的本质不在于它们"内部是什么"，而在于它们"如何与其他对象关联"</em>。这个视角将彻底改变我们看待数学的方式。</p>
+
+<p>范畴论诞生于1945年，由 Samuel Eilenberg 和 Saunders Mac Lane 在研究代数拓扑时引入。最初它只是一种方便的语言，后来逐渐成为现代数学——尤其是代数几何——的基础框架。</p>
+
+<!-- ============================================================ -->
+<h2 id="category-def">范畴的定义</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.1.1（范畴）</div>
+  <p>一个<strong>范畴</strong>（Category）$\mathcal{C}$ 由以下数据组成：</p>
+  <ol>
+    <li><strong>对象</strong>（Objects）的一个类 $\mathrm{Ob}(\mathcal{C})$；</li>
+    <li>对任意两个对象 $A, B \in \mathrm{Ob}(\mathcal{C})$，一个<strong>态射集</strong>（Morphism Set）$\mathrm{Hom}_{\mathcal{C}}(A, B)$，其元素 $f: A \to B$ 称为从 $A$ 到 $B$ 的<strong>态射</strong>（Morphism）或<strong>箭头</strong>（Arrow）；</li>
+    <li>对任意三个对象 $A, B, C$，一个<strong>复合运算</strong>（Composition）：
+      $$\circ: \mathrm{Hom}(B, C) \times \mathrm{Hom}(A, B) \to \mathrm{Hom}(A, C), \quad (g, f) \mapsto g \circ f$$</li>
+    <li>对每个对象 $A$，一个<strong>恒等态射</strong>（Identity Morphism）$\mathrm{id}_A \in \mathrm{Hom}(A, A)$。</li>
+  </ol>
+  <p>这些数据满足以下<strong>公理</strong>：</p>
+  <ul>
+    <li><strong>结合律</strong>（Associativity）：对任意 $f: A \to B$, $g: B \to C$, $h: C \to D$，有 $h \circ (g \circ f) = (h \circ g) \circ f$；</li>
+    <li><strong>恒等律</strong>（Identity Law）：对任意 $f: A \to B$，有 $f \circ \mathrm{id}_A = f$ 且 $\mathrm{id}_B \circ f = f$。</li>
+  </ul>
+</div>
+
+<p>直觉上，范畴就是一种"有箭头的图"：节点是对象，有向边是态射，箭头可以复合，每个节点有一个"原地不动"的自环。</p>
+
+<div class="svg-container">
+  <svg width="700" height="340" viewBox="0 0 700 340" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+      <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#4A90D9"/></marker>
+    </defs>
+    <!-- 背景 -->
+    <rect x="5" y="5" width="690" height="330" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="350" y="30" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">范畴的基本结构：对象、态射、复合、恒等</text>
+
+    <!-- 对象 A -->
+    <circle cx="120" cy="170" r="30" fill="#FFF9E8" stroke="#2C3E50" stroke-width="2"/>
+    <foreignObject x="105" y="155" width="30" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:18px;">$A$</div></foreignObject>
+    <!-- 恒等态射 id_A -->
+    <path d="M 100 145 C 60 120 60 220 100 195" fill="none" stroke="#95A5A6" stroke-width="1.5" marker-end="url(#arr)"/>
+    <foreignObject x="40" y="155" width="50" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#95A5A6;">$\mathrm{id}_A$</div></foreignObject>
+
+    <!-- 对象 B -->
+    <circle cx="350" cy="100" r="30" fill="#FEF3E8" stroke="#2C3E50" stroke-width="2"/>
+    <foreignObject x="335" y="85" width="30" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:18px;">$B$</div></foreignObject>
+
+    <!-- 对象 C -->
+    <circle cx="580" cy="170" r="30" fill="#E8FEF0" stroke="#2C3E50" stroke-width="2"/>
+    <foreignObject x="565" y="155" width="30" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:18px;">$C$</div></foreignObject>
+
+    <!-- 态射 f: A → B -->
+    <line x1="148" y1="155" x2="322" y2="112" stroke="#2C3E50" stroke-width="2" marker-end="url(#arr)"/>
+    <foreignObject x="200" y="110" width="50" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$f$</div></foreignObject>
+
+    <!-- 态射 g: B → C -->
+    <line x1="378" y1="112" x2="552" y2="155" stroke="#2C3E50" stroke-width="2" marker-end="url(#arr)"/>
+    <foreignObject x="440" y="110" width="50" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$g$</div></foreignObject>
+
+    <!-- 复合 g∘f: A → C -->
+    <line x1="150" y1="178" x2="550" y2="178" stroke="#4A90D9" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#arr-blue)"/>
+    <foreignObject x="310" y="185" width="80" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#4A90D9;">$g \circ f$</div></foreignObject>
+
+    <!-- 对象 D -->
+    <circle cx="350" cy="270" r="30" fill="#F0E8FE" stroke="#2C3E50" stroke-width="2"/>
+    <foreignObject x="335" y="255" width="30" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:18px;">$D$</div></foreignObject>
+
+    <!-- 态射 h: C → D -->
+    <line x1="558" y1="192" x2="378" y2="258" stroke="#2C3E50" stroke-width="2" marker-end="url(#arr)"/>
+    <foreignObject x="480" y="230" width="50" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$h$</div></foreignObject>
+
+    <!-- 结合律标注 -->
+    <foreignObject x="130" y="290" width="400" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#4A90D9;"><strong>结合律</strong>：$h \circ (g \circ f) = (h \circ g) \circ f$</div></foreignObject>
+  </svg>
+  <p class="svg-caption">图1: 范畴的基本组成——对象（圆圈）、态射（箭头）、复合（虚线）和恒等态射（自环）</p>
+</div>
+
+<p>关于定义的几个细节：</p>
+<ul>
+  <li>我们说对象构成一个"类"而非"集合"，因为所有集合的"集合"在 ZFC 集合论中不是一个集合（罗素悖论）。如果 $\mathrm{Ob}(\mathcal{C})$ 是一个集合，则称 $\mathcal{C}$ 为<strong>小范畴</strong>（Small Category）。</li>
+  <li>如果对每对对象 $A, B$，态射集 $\mathrm{Hom}(A,B)$ 是一个集合（而非真类），则称 $\mathcal{C}$ 为<strong>局部小范畴</strong>（Locally Small Category）。我们通常只考虑局部小范畴。</li>
+  <li>态射 $f: A \to B$ 中，$A$ 称为<strong>域</strong>（Domain）或<strong>源</strong>（Source），$B$ 称为<strong>陪域</strong>（Codomain）或<strong>目标</strong>（Target）。</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="examples">范畴的丰富例子</h2>
+
+<p>范畴无处不在。下面列举最重要的例子，每个都详细说明对象和态射是什么。</p>
+
+<h3 id="ex-set">$\mathbf{Set}$——集合范畴</h3>
+<div class="math-block example">
+  <div class="block-title">例 3.5.1.1（集合范畴 $\mathbf{Set}$）</div>
+  <ul>
+    <li><strong>对象</strong>：所有集合</li>
+    <li><strong>态射</strong>：$\mathrm{Hom}(A, B)$ = 从集合 $A$ 到集合 $B$ 的所有映射（函数）</li>
+    <li><strong>复合</strong>：函数的通常复合 $(g \circ f)(x) = g(f(x))$</li>
+    <li><strong>恒等</strong>：$\mathrm{id}_A(x) = x$</li>
+  </ul>
+  <p>这是最基本的范畴。结合律和恒等律就是函数复合的标准性质。</p>
+</div>
+
+<h3 id="ex-grp">$\mathbf{Grp}$——群范畴</h3>
+<div class="math-block example">
+  <div class="block-title">例 3.5.1.2（群范畴 $\mathbf{Grp}$）</div>
+  <ul>
+    <li><strong>对象</strong>：所有群</li>
+    <li><strong>态射</strong>：$\mathrm{Hom}(G, H)$ = 从群 $G$ 到群 $H$ 的所有群同态</li>
+    <li><strong>复合</strong>：群同态的复合（仍然是群同态）</li>
+    <li><strong>恒等</strong>：恒等同态 $\mathrm{id}_G: G \to G$, $g \mapsto g$</li>
+  </ul>
+  <p>类似地，还有 $\mathbf{Ab}$——交换群范畴（Abel群范畴），对象是所有交换群。</p>
+</div>
+
+<h3 id="ex-ring">$\mathbf{Ring}$——环范畴</h3>
+<div class="math-block example">
+  <div class="block-title">例 3.5.1.3（环范畴 $\mathbf{Ring}$）</div>
+  <ul>
+    <li><strong>对象</strong>：所有（含幺）环</li>
+    <li><strong>态射</strong>：$\mathrm{Hom}(R, S)$ = 从环 $R$ 到环 $S$ 的所有环同态（保持加法、乘法和单位元）</li>
+    <li><strong>复合</strong>：环同态的复合</li>
+    <li><strong>恒等</strong>：恒等同态</li>
+  </ul>
+  <p>子范畴 $\mathbf{CRing}$（交换环范畴）在代数几何中尤为重要。</p>
+</div>
+
+<h3 id="ex-top">$\mathbf{Top}$——拓扑空间范畴</h3>
+<div class="math-block example">
+  <div class="block-title">例 3.5.1.4（拓扑空间范畴 $\mathbf{Top}$）</div>
+  <ul>
+    <li><strong>对象</strong>：所有拓扑空间</li>
+    <li><strong>态射</strong>：$\mathrm{Hom}(X, Y)$ = 从 $X$ 到 $Y$ 的所有连续映射</li>
+    <li><strong>复合</strong>：连续映射的复合（连续映射的复合仍是连续的）</li>
+    <li><strong>恒等</strong>：恒等映射</li>
+  </ul>
+  <p>同构就是同胚（homeomorphism）。子范畴 $\mathbf{Haus}$（Hausdorff空间）也很重要。</p>
+</div>
+
+<h3 id="ex-vect">$\mathbf{Vect}_k$——向量空间范畴</h3>
+<div class="math-block example">
+  <div class="block-title">例 3.5.1.5（向量空间范畴 $\mathbf{Vect}_k$）</div>
+  <ul>
+    <li><strong>对象</strong>：域 $k$ 上的所有向量空间</li>
+    <li><strong>态射</strong>：$\mathrm{Hom}(V, W)$ = 从 $V$ 到 $W$ 的所有 $k$-线性映射</li>
+    <li><strong>复合</strong>：线性映射的复合</li>
+    <li><strong>恒等</strong>：恒等线性映射</li>
+  </ul>
+  <p>有限维版本记作 $\mathbf{FinVect}_k$，与矩阵的范畴等价。</p>
+</div>
+
+<h3 id="ex-rmod">$R\text{-}\mathbf{Mod}$——模范畴</h3>
+<div class="math-block example">
+  <div class="block-title">例 3.5.1.6（模范畴 $R\text{-}\mathbf{Mod}$）</div>
+  <ul>
+    <li><strong>对象</strong>：环 $R$ 上的所有左 $R$-模</li>
+    <li><strong>态射</strong>：$\mathrm{Hom}_R(M, N)$ = 从 $M$ 到 $N$ 的所有 $R$-模同态</li>
+    <li><strong>复合</strong>：模同态的复合</li>
+    <li><strong>恒等</strong>：恒等同态</li>
+  </ul>
+  <p>当 $R = k$ 是域时，$k\text{-}\mathbf{Mod} = \mathbf{Vect}_k$。当 $R = \mathbb{Z}$ 时，$\mathbb{Z}\text{-}\mathbf{Mod} = \mathbf{Ab}$。</p>
+</div>
+
+<h3 id="ex-poset">偏序集作为范畴</h3>
+<div class="math-block example">
+  <div class="block-title">例 3.5.1.7（偏序集范畴）</div>
+  <p>任何偏序集 $(P, \leq)$ 都可以看作一个范畴：</p>
+  <ul>
+    <li><strong>对象</strong>：$P$ 的元素</li>
+    <li><strong>态射</strong>：如果 $a \leq b$，则 $\mathrm{Hom}(a, b)$ 包含唯一一个态射；如果 $a \not\leq b$，则 $\mathrm{Hom}(a, b) = \emptyset$</li>
+    <li><strong>复合</strong>：由传递性保证——若 $a \leq b$ 且 $b \leq c$，则 $a \leq c$</li>
+    <li><strong>恒等</strong>：由自反性保证——$a \leq a$</li>
+  </ul>
+  <p>同构 = 反对称性下的等价。这个例子说明范畴论可以统一序论和代数。</p>
+</div>
+
+<h3 id="ex-group-as-cat">群作为单对象范畴</h3>
+<div class="math-block example">
+  <div class="block-title">例 3.5.1.8（群作为范畴）</div>
+  <p>任何群 $G$ 都可以看作一个只有<strong>一个对象</strong>的范畴 $\mathbf{B}G$：</p>
+  <ul>
+    <li><strong>对象</strong>：只有一个对象 $*$</li>
+    <li><strong>态射</strong>：$\mathrm{Hom}(*, *) = G$，即群元素就是态射</li>
+    <li><strong>复合</strong>：群的乘法运算</li>
+    <li><strong>恒等</strong>：群的单位元 $e$</li>
+  </ul>
+  <p>结合律 = 群乘法的结合律。恒等律 = 单位元的性质。由于每个群元素都有逆元，所以每个态射都是同构——这恰好对应<strong>群胚</strong>（Groupoid）的定义（所有态射都是同构的范畴）。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="700" height="320" viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+    </defs>
+    <rect x="5" y="5" width="690" height="310" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <text x="350" y="30" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">群 G 作为单对象范畴 BG</text>
+
+    <!-- 单个对象 -->
+    <circle cx="350" cy="170" r="40" fill="#FFF9E8" stroke="#2C3E50" stroke-width="2.5"/>
+    <foreignObject x="335" y="157" width="30" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:20px;">$*$</div></foreignObject>
+
+    <!-- 态射环 e -->
+    <path d="M 330 133 C 310 70 250 80 280 130" fill="none" stroke="#4A90D9" stroke-width="2" marker-end="url(#arr2)"/>
+    <foreignObject x="250" y="75" width="40" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#4A90D9;">$e$</div></foreignObject>
+
+    <!-- 态射环 g -->
+    <path d="M 370 133 C 390 70 450 80 420 130" fill="none" stroke="#E67E22" stroke-width="2" marker-end="url(#arr2)"/>
+    <foreignObject x="415" y="75" width="40" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#E67E22;">$g$</div></foreignObject>
+
+    <!-- 态射环 g^{-1} -->
+    <path d="M 370 207 C 390 270 450 260 420 210" fill="none" stroke="#27AE60" stroke-width="2" marker-end="url(#arr2)"/>
+    <foreignObject x="415" y="250" width="50" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#27AE60;">$g^{-1}$</div></foreignObject>
+
+    <!-- 态射环 h -->
+    <path d="M 330 207 C 310 270 250 260 280 210" fill="none" stroke="#E74C3C" stroke-width="2" marker-end="url(#arr2)"/>
+    <foreignObject x="248" y="250" width="40" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#E74C3C;">$h$</div></foreignObject>
+
+    <!-- 说明 -->
+    <foreignObject x="100" y="285" width="500" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#5D6D7E;">每个群元素是一个态射 $* \to *$，复合 = 群乘法，每个态射可逆</div></foreignObject>
+  </svg>
+  <p class="svg-caption">图2: 群 $G$ 视为单对象范畴 $\mathbf{B}G$——所有态射都是从唯一对象到自身的自环</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="special-morphisms">特殊态射</h2>
+
+<p>在 $\mathbf{Set}$ 中，映射可以分为单射、满射和双射。范畴论将这些概念推广到任意范畴。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.1.2（单态射）</div>
+  <p>态射 $f: A \to B$ 是<strong>单态射</strong>（Monomorphism），简记 $f: A \rightarrowtail B$，如果对任意对象 $C$ 和任意态射 $g_1, g_2: C \to A$：</p>
+  $$f \circ g_1 = f \circ g_2 \implies g_1 = g_2$$
+  <p>即 $f$ 可以被左消去。</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.1.3（满态射）</div>
+  <p>态射 $f: A \to B$ 是<strong>满态射</strong>（Epimorphism），简记 $f: A \twoheadrightarrow B$，如果对任意对象 $C$ 和任意态射 $h_1, h_2: B \to C$：</p>
+  $$h_1 \circ f = h_2 \circ f \implies h_1 = h_2$$
+  <p>即 $f$ 可以被右消去。</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.1.4（同构）</div>
+  <p>态射 $f: A \to B$ 是<strong>同构</strong>（Isomorphism），如果存在态射 $g: B \to A$ 使得 $g \circ f = \mathrm{id}_A$ 且 $f \circ g = \mathrm{id}_B$。此时 $g$ 称为 $f$ 的逆，记作 $f^{-1}$。若存在同构 $A \to B$，则称 $A$ 与 $B$ <strong>同构</strong>，记作 $A \cong B$。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.1.9（各范畴中的特殊态射）</div>
+  <table style="width:100%; border-collapse:collapse; margin:10px 0;">
+    <thead>
+      <tr style="border-bottom:2px solid #2C3E50;">
+        <th style="text-align:left; padding:6px;">范畴</th>
+        <th style="text-align:left; padding:6px;">单态射</th>
+        <th style="text-align:left; padding:6px;">满态射</th>
+        <th style="text-align:left; padding:6px;">同构</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="border-bottom:1px solid #E8ECF1;">
+        <td style="padding:6px;">$\mathbf{Set}$</td><td style="padding:6px;">单射</td><td style="padding:6px;">满射</td><td style="padding:6px;">双射</td>
+      </tr>
+      <tr style="border-bottom:1px solid #E8ECF1;">
+        <td style="padding:6px;">$\mathbf{Grp}$</td><td style="padding:6px;">单射群同态</td><td style="padding:6px;">满射群同态</td><td style="padding:6px;">群同构</td>
+      </tr>
+      <tr style="border-bottom:1px solid #E8ECF1;">
+        <td style="padding:6px;">$\mathbf{Ring}$</td><td style="padding:6px;">单射环同态</td><td style="padding:6px;">满射环同态</td><td style="padding:6px;">环同构</td>
+      </tr>
+      <tr style="border-bottom:1px solid #E8ECF1;">
+        <td style="padding:6px;">$\mathbf{Top}$</td><td style="padding:6px;">单射连续映射</td><td style="padding:6px;">满射连续映射</td><td style="padding:6px;">同胚</td>
+      </tr>
+      <tr>
+        <td style="padding:6px;">$\mathbf{Vect}_k$</td><td style="padding:6px;">单射线性映射</td><td style="padding:6px;">满射线性映射</td><td style="padding:6px;">线性同构</td>
+      </tr>
+    </tbody>
+  </table>
+  <p><strong>注意</strong>：在 $\mathbf{Top}$ 中，满射连续映射不一定是满态射的通常含义的完全匹配（但在此处实际上是吻合的），而同构（同胚）要求的比连续双射更强——还需要逆映射连续。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.1.1</div>
+  <p>证明：在任意范畴中，如果 $f$ 是同构，则 $f$ 既是单态射又是满态射。</p>
+  <p>（提示：利用 $f$ 的逆 $f^{-1}$ 的存在性。）</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.1.2</div>
+  <p>在 $\mathbf{Top}$ 中，给出一个既是单态射又是满态射但不是同构的例子。</p>
+  <p>（提示：考虑 $[0, 2\pi)$ 上的映射 $t \mapsto (\cos t, \sin t)$，目标空间为 $S^1$。）</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="initial-terminal">初始对象与终对象</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.1.5（初始对象与终对象）</div>
+  <p><strong>初始对象</strong>（Initial Object）：对象 $I$ 使得对任意对象 $A$，$\mathrm{Hom}(I, A)$ 恰好包含一个元素。</p>
+  <p><strong>终对象</strong>（Terminal Object）：对象 $T$ 使得对任意对象 $A$，$\mathrm{Hom}(A, T)$ 恰好包含一个元素。</p>
+  <p>如果一个对象既是初始对象又是终对象，则称为<strong>零对象</strong>（Zero Object）。</p>
+</div>
+
+<p>初始对象和终对象（如果存在）在同构意义下是唯一的。</p>
+
+<details><summary>展开证明</summary><div>
+<p>设 $I_1, I_2$ 都是初始对象。由 $I_1$ 初始，存在唯一态射 $f: I_1 \to I_2$。由 $I_2$ 初始，存在唯一态射 $g: I_2 \to I_1$。</p>
+<p>$g \circ f: I_1 \to I_1$ 是一个态射。但 $\mathrm{id}_{I_1}: I_1 \to I_1$ 也是。由 $I_1$ 初始，$\mathrm{Hom}(I_1, I_1)$ 只有一个元素，因此 $g \circ f = \mathrm{id}_{I_1}$。类似地 $f \circ g = \mathrm{id}_{I_2}$。故 $I_1 \cong I_2$。终对象的证明完全对偶。</p>
+</div></details>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.1.10（各范畴中的初始与终对象）</div>
+  <table style="width:100%; border-collapse:collapse; margin:10px 0;">
+    <thead>
+      <tr style="border-bottom:2px solid #2C3E50;">
+        <th style="text-align:left; padding:6px;">范畴</th>
+        <th style="text-align:left; padding:6px;">初始对象</th>
+        <th style="text-align:left; padding:6px;">终对象</th>
+        <th style="text-align:left; padding:6px;">零对象？</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="border-bottom:1px solid #E8ECF1;">
+        <td style="padding:6px;">$\mathbf{Set}$</td>
+        <td style="padding:6px;">$\emptyset$（空集到任何集合有唯一映射——空映射）</td>
+        <td style="padding:6px;">$\{*\}$（任何集合到单点集有唯一映射）</td>
+        <td style="padding:6px;">否（$\emptyset \neq \{*\}$）</td>
+      </tr>
+      <tr style="border-bottom:1px solid #E8ECF1;">
+        <td style="padding:6px;">$\mathbf{Grp}$</td>
+        <td style="padding:6px;">$\{e\}$（平凡群）</td>
+        <td style="padding:6px;">$\{e\}$（平凡群）</td>
+        <td style="padding:6px;"><strong>是</strong>（零对象）</td>
+      </tr>
+      <tr style="border-bottom:1px solid #E8ECF1;">
+        <td style="padding:6px;">$\mathbf{Ring}$</td>
+        <td style="padding:6px;">$\mathbb{Z}$（$\mathbb{Z} \to R$ 唯一：$1 \mapsto 1_R$）</td>
+        <td style="padding:6px;">零环 $\{0\}$</td>
+        <td style="padding:6px;">否</td>
+      </tr>
+      <tr style="border-bottom:1px solid #E8ECF1;">
+        <td style="padding:6px;">$\mathbf{Top}$</td>
+        <td style="padding:6px;">$\emptyset$</td>
+        <td style="padding:6px;">$\{*\}$（单点空间）</td>
+        <td style="padding:6px;">否</td>
+      </tr>
+      <tr>
+        <td style="padding:6px;">$\mathbf{Vect}_k$</td>
+        <td style="padding:6px;">$\{0\}$（零空间）</td>
+        <td style="padding:6px;">$\{0\}$（零空间）</td>
+        <td style="padding:6px;"><strong>是</strong>（零对象）</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.1.3</div>
+  <p>验证 $\mathbb{Z}$ 确实是 $\mathbf{Ring}$ 的初始对象：证明对任意含幺环 $R$，恰好存在唯一的环同态 $\mathbb{Z} \to R$。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="products-coproducts">积与余积</h2>
+
+<p>积（Product）和余积（Coproduct）是范畴论中最重要的泛性质构造之一。它们统一了笛卡尔积、直积、直和等看似不同的概念。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.1.6（积）</div>
+  <p>在范畴 $\mathcal{C}$ 中，对象 $A$ 和 $B$ 的<strong>积</strong>（Product）是一个对象 $A \times B$ 连同两个态射（<strong>投影</strong>）：</p>
+  $$\pi_1: A \times B \to A, \quad \pi_2: A \times B \to B$$
+  <p>满足以下<strong>泛性质</strong>（Universal Property）：对任意对象 $C$ 和态射 $f: C \to A$, $g: C \to B$，存在<strong>唯一</strong>的态射 $\langle f, g \rangle: C \to A \times B$ 使得 $\pi_1 \circ \langle f, g \rangle = f$ 且 $\pi_2 \circ \langle f, g \rangle = g$。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="450" height="300" viewBox="0 0 450 300" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+      <marker id="arr3-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#4A90D9"/></marker>
+    </defs>
+    <rect x="5" y="5" width="440" height="290" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+    <text x="225" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">积的泛性质</text>
+
+    <!-- C -->
+    <circle cx="225" cy="80" r="25" fill="#F0E8FE" stroke="#2C3E50" stroke-width="2"/>
+    <foreignObject x="213" y="67" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;">$C$</div></foreignObject>
+
+    <!-- A -->
+    <circle cx="80" cy="240" r="25" fill="#E8FEF0" stroke="#2C3E50" stroke-width="2"/>
+    <foreignObject x="68" y="227" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;">$A$</div></foreignObject>
+
+    <!-- A×B -->
+    <circle cx="225" cy="240" r="28" fill="#FFF9E8" stroke="#2C3E50" stroke-width="2.5"/>
+    <foreignObject x="197" y="225" width="56" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$A\!\times\!B$</div></foreignObject>
+
+    <!-- B -->
+    <circle cx="370" cy="240" r="25" fill="#E8F0FE" stroke="#2C3E50" stroke-width="2"/>
+    <foreignObject x="358" y="227" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;">$B$</div></foreignObject>
+
+    <!-- π₁: A×B → A -->
+    <line x1="198" y1="237" x2="108" y2="237" stroke="#2C3E50" stroke-width="2" marker-end="url(#arr3)"/>
+    <foreignObject x="135" y="242" width="40" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$\pi_1$</div></foreignObject>
+
+    <!-- π₂: A×B → B -->
+    <line x1="252" y1="237" x2="342" y2="237" stroke="#2C3E50" stroke-width="2" marker-end="url(#arr3)"/>
+    <foreignObject x="280" y="242" width="40" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$\pi_2$</div></foreignObject>
+
+    <!-- f: C → A -->
+    <line x1="203" y1="96" x2="98" y2="220" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr3)"/>
+    <foreignObject x="120" y="140" width="40" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$f$</div></foreignObject>
+
+    <!-- g: C → B -->
+    <line x1="247" y1="96" x2="352" y2="220" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr3)"/>
+    <foreignObject x="295" y="140" width="40" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$g$</div></foreignObject>
+
+    <!-- ⟨f,g⟩: C → A×B (虚线) -->
+    <line x1="225" y1="105" x2="225" y2="210" stroke="#4A90D9" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#arr3-blue)"/>
+    <foreignObject x="230" y="145" width="60" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#4A90D9;">$\langle f,g\rangle$</div></foreignObject>
+    <foreignObject x="236" y="168" width="40" height="20"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;color:#4A90D9;">唯一!</div></foreignObject>
+  </svg>
+  <p class="svg-caption">图3: 积的泛性质——对任意 $f,g$，存在唯一的 $\langle f,g\rangle$ 使三角交换</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.1.7（余积）</div>
+  <p>在范畴 $\mathcal{C}$ 中，对象 $A$ 和 $B$ 的<strong>余积</strong>（Coproduct）是一个对象 $A \sqcup B$（或 $A + B$）连同两个态射（<strong>余入</strong>）：</p>
+  $$\iota_1: A \to A \sqcup B, \quad \iota_2: B \to A \sqcup B$$
+  <p>满足以下泛性质：对任意对象 $C$ 和态射 $f: A \to C$, $g: B \to C$，存在唯一的态射 $[f, g]: A \sqcup B \to C$ 使得 $[f, g] \circ \iota_1 = f$ 且 $[f, g] \circ \iota_2 = g$。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="450" height="300" viewBox="0 0 450 300" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr4" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+      <marker id="arr4-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#4A90D9"/></marker>
+    </defs>
+    <rect x="5" y="5" width="440" height="290" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="225" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">余积的泛性质（积的对偶）</text>
+
+    <!-- C -->
+    <circle cx="225" cy="240" r="25" fill="#F0E8FE" stroke="#2C3E50" stroke-width="2"/>
+    <foreignObject x="213" y="227" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;">$C$</div></foreignObject>
+
+    <!-- A -->
+    <circle cx="80" cy="80" r="25" fill="#E8FEF0" stroke="#2C3E50" stroke-width="2"/>
+    <foreignObject x="68" y="67" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;">$A$</div></foreignObject>
+
+    <!-- A⊔B -->
+    <circle cx="225" cy="80" r="28" fill="#FFF9E8" stroke="#2C3E50" stroke-width="2.5"/>
+    <foreignObject x="199" y="65" width="52" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$A\!\sqcup\!B$</div></foreignObject>
+
+    <!-- B -->
+    <circle cx="370" cy="80" r="25" fill="#E8F0FE" stroke="#2C3E50" stroke-width="2"/>
+    <foreignObject x="358" y="67" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;">$B$</div></foreignObject>
+
+    <!-- ι₁: A → A⊔B -->
+    <line x1="108" y1="83" x2="198" y2="83" stroke="#2C3E50" stroke-width="2" marker-end="url(#arr4)"/>
+    <foreignObject x="138" y="60" width="30" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$\iota_1$</div></foreignObject>
+
+    <!-- ι₂: B → A⊔B -->
+    <line x1="342" y1="83" x2="252" y2="83" stroke="#2C3E50" stroke-width="2" marker-end="url(#arr4)"/>
+    <foreignObject x="280" y="60" width="30" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$\iota_2$</div></foreignObject>
+
+    <!-- f: A → C -->
+    <line x1="98" y1="100" x2="207" y2="222" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr4)"/>
+    <foreignObject x="120" y="165" width="40" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$f$</div></foreignObject>
+
+    <!-- g: B → C -->
+    <line x1="352" y1="100" x2="243" y2="222" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr4)"/>
+    <foreignObject x="295" y="165" width="40" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$g$</div></foreignObject>
+
+    <!-- [f,g]: A⊔B → C (虚线) -->
+    <line x1="225" y1="108" x2="225" y2="213" stroke="#4A90D9" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#arr4-blue)"/>
+    <foreignObject x="232" y="150" width="55" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#4A90D9;">$[f,g]$</div></foreignObject>
+    <foreignObject x="236" y="173" width="40" height="20"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;color:#4A90D9;">唯一!</div></foreignObject>
+  </svg>
+  <p class="svg-caption">图4: 余积的泛性质——将积的图"翻转所有箭头"即得</p>
+</div>
+
+<p>请注意积和余积的泛性质图的对偶性：将图4中的所有箭头反向，就得到图3。这正是<strong>对偶原理</strong>的体现。</p>
+
+<div class="math-block example">
+  <div class="block-title">例 3.5.1.11（各范畴中的积与余积）</div>
+  <table style="width:100%; border-collapse:collapse; margin:10px 0;">
+    <thead>
+      <tr style="border-bottom:2px solid #2C3E50;">
+        <th style="text-align:left; padding:6px;">范畴</th>
+        <th style="text-align:left; padding:6px;">积</th>
+        <th style="text-align:left; padding:6px;">余积</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="border-bottom:1px solid #E8ECF1;">
+        <td style="padding:6px;">$\mathbf{Set}$</td>
+        <td style="padding:6px;">笛卡尔积 $A \times B$</td>
+        <td style="padding:6px;">不交并 $A \sqcup B$</td>
+      </tr>
+      <tr style="border-bottom:1px solid #E8ECF1;">
+        <td style="padding:6px;">$\mathbf{Grp}$</td>
+        <td style="padding:6px;">直积 $G \times H$</td>
+        <td style="padding:6px;">自由积 $G * H$</td>
+      </tr>
+      <tr style="border-bottom:1px solid #E8ECF1;">
+        <td style="padding:6px;">$\mathbf{Ab}$</td>
+        <td style="padding:6px;">直积 $A \times B$</td>
+        <td style="padding:6px;">直和 $A \oplus B$（与积同构！）</td>
+      </tr>
+      <tr style="border-bottom:1px solid #E8ECF1;">
+        <td style="padding:6px;">$\mathbf{Vect}_k$</td>
+        <td style="padding:6px;">直积/直和 $V \oplus W$</td>
+        <td style="padding:6px;">直和 $V \oplus W$（积 = 余积）</td>
+      </tr>
+      <tr style="border-bottom:1px solid #E8ECF1;">
+        <td style="padding:6px;">$\mathbf{Top}$</td>
+        <td style="padding:6px;">积空间 $X \times Y$（积拓扑）</td>
+        <td style="padding:6px;">不交并 $X \sqcup Y$（不交并拓扑）</td>
+      </tr>
+      <tr>
+        <td style="padding:6px;">$\mathbf{Ring}$</td>
+        <td style="padding:6px;">直积 $R \times S$</td>
+        <td style="padding:6px;">张量积 $R \otimes_\mathbb{Z} S$（在 $\mathbf{CRing}$ 中）</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 3.5.1.1（积在同构意义下唯一）</div>
+  <p>如果 $P$ 和 $P'$ 都是 $A$ 和 $B$ 的积（都满足积的泛性质），则 $P \cong P'$。</p>
+</div>
+
+<details><summary>展开证明</summary><div>
+  <p>设 $P$ 有投影 $\pi_1, \pi_2$，$P'$ 有投影 $\pi_1', \pi_2'$。</p>
+  <p>由 $P$ 的泛性质（取 $C = P'$, $f = \pi_1'$, $g = \pi_2'$），存在唯一 $\phi: P' \to P$ 使得 $\pi_1 \circ \phi = \pi_1'$, $\pi_2 \circ \phi = \pi_2'$。</p>
+  <p>由 $P'$ 的泛性质（取 $C = P$, $f = \pi_1$, $g = \pi_2$），存在唯一 $\psi: P \to P'$ 使得 $\pi_1' \circ \psi = \pi_1$, $\pi_2' \circ \psi = \pi_2$。</p>
+  <p>则 $\phi \circ \psi: P \to P$ 满足 $\pi_i \circ (\phi \circ \psi) = \pi_i$，而 $\mathrm{id}_P$ 也满足此条件。由泛性质的唯一性，$\phi \circ \psi = \mathrm{id}_P$。类似地 $\psi \circ \phi = \mathrm{id}_{P'}$。故 $P \cong P'$。</p>
+</div></details>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.1.4</div>
+  <p>在 $\mathbf{Ab}$（交换群范畴）中，验证有限积与有限余积同构。具体地，证明直积 $A \times B$（配以自然的嵌入映射 $\iota_1: A \hookrightarrow A \times B$, $a \mapsto (a, 0)$ 和 $\iota_2: B \hookrightarrow A \times B$, $b \mapsto (0, b)$）满足余积的泛性质。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="opposite-category">反范畴与对偶原理</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.5.1.8（反范畴）</div>
+  <p>给定范畴 $\mathcal{C}$，其<strong>反范畴</strong>（Opposite Category）$\mathcal{C}^{\mathrm{op}}$ 定义为：</p>
+  <ul>
+    <li>$\mathrm{Ob}(\mathcal{C}^{\mathrm{op}}) = \mathrm{Ob}(\mathcal{C})$（对象不变）</li>
+    <li>$\mathrm{Hom}_{\mathcal{C}^{\mathrm{op}}}(A, B) = \mathrm{Hom}_{\mathcal{C}}(B, A)$（态射方向反转）</li>
+    <li>$\mathcal{C}^{\mathrm{op}}$ 中的复合 $g \circ^{\mathrm{op}} f$ 定义为 $\mathcal{C}$ 中的 $f \circ g$</li>
+  </ul>
+  <p>直觉上，$\mathcal{C}^{\mathrm{op}}$ 就是把 $\mathcal{C}$ 中所有箭头"掉头"。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="700" height="260" viewBox="0 0 700 260" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr5" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+      <marker id="arr5r" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#E74C3C"/></marker>
+    </defs>
+    <rect x="5" y="5" width="690" height="250" rx="8" fill="#FFF9E8" stroke="#E67E22" stroke-width="1.5"/>
+    <text x="350" y="28" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">范畴 C 与反范畴 C^op 的对比</text>
+
+    <!-- 左边: C -->
+    <rect x="30" y="45" width="300" height="195" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
+    <foreignObject x="30" y="48" width="300" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;font-weight:bold;color:#4A90D9;">范畴 $\mathcal{C}$</div></foreignObject>
+
+    <circle cx="100" cy="130" r="20" fill="#FFF9E8" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="88" y="118" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:15px;">$A$</div></foreignObject>
+
+    <circle cx="260" cy="100" r="20" fill="#FEF3E8" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="248" y="88" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:15px;">$B$</div></foreignObject>
+
+    <circle cx="260" cy="190" r="20" fill="#E8FEF0" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="248" y="178" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:15px;">$C$</div></foreignObject>
+
+    <line x1="120" y1="122" x2="238" y2="104" stroke="#2C3E50" stroke-width="2" marker-end="url(#arr5)"/>
+    <foreignObject x="160" y="95" width="30" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$f$</div></foreignObject>
+
+    <line x1="260" y1="122" x2="260" y2="168" stroke="#2C3E50" stroke-width="2" marker-end="url(#arr5)"/>
+    <foreignObject x="266" y="135" width="30" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$g$</div></foreignObject>
+
+    <!-- 右边: C^op -->
+    <rect x="370" y="45" width="300" height="195" rx="6" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1"/>
+    <foreignObject x="370" y="48" width="300" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;font-weight:bold;color:#8E44AD;">反范畴 $\mathcal{C}^{\mathrm{op}}$</div></foreignObject>
+
+    <circle cx="440" cy="130" r="20" fill="#FFF9E8" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="428" y="118" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:15px;">$A$</div></foreignObject>
+
+    <circle cx="600" cy="100" r="20" fill="#FEF3E8" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="588" y="88" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:15px;">$B$</div></foreignObject>
+
+    <circle cx="600" cy="190" r="20" fill="#E8FEF0" stroke="#2C3E50" stroke-width="1.5"/>
+    <foreignObject x="588" y="178" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:15px;">$C$</div></foreignObject>
+
+    <!-- 箭头反转! 红色 -->
+    <line x1="578" y1="104" x2="460" y2="122" stroke="#E74C3C" stroke-width="2" marker-end="url(#arr5r)"/>
+    <foreignObject x="500" y="95" width="30" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#E74C3C;">$f$</div></foreignObject>
+
+    <line x1="600" y1="168" x2="600" y2="122" stroke="#E74C3C" stroke-width="2" marker-end="url(#arr5r)"/>
+    <foreignObject x="606" y="135" width="30" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#E74C3C;">$g$</div></foreignObject>
+
+    <!-- 中间箭头 -->
+    <foreignObject x="320" y="130" width="60" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:22px;">⟶</div></foreignObject>
+  </svg>
+  <p class="svg-caption">图5: 反范畴就是把所有箭头"掉头"——对象不变，态射方向反转</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 3.5.1.2（对偶原理）</div>
+  <p>范畴论中的任何定理对偶化后仍然成立。具体地，如果一个命题 $P$ 对所有范畴 $\mathcal{C}$ 成立，则将 $P$ 中所有箭头反转后得到的命题 $P^{\mathrm{op}}$ 也对所有范畴成立（因为 $P^{\mathrm{op}}$ 就是 $P$ 应用于 $\mathcal{C}^{\mathrm{op}}$）。</p>
+</div>
+
+<p>对偶原理是范畴论的一个强大工具——它让我们"买一送一"！每证明一个定理，就自动得到其对偶定理。例如：</p>
+<ul>
+  <li>积 ↔ 余积</li>
+  <li>初始对象 ↔ 终对象</li>
+  <li>单态射 ↔ 满态射</li>
+  <li>核 ↔ 余核</li>
+  <li>极限 ↔ 余极限</li>
+</ul>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.1.5</div>
+  <p>证明：$\mathcal{C}$ 的初始对象就是 $\mathcal{C}^{\mathrm{op}}$ 的终对象，反之亦然。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.5.1.6</div>
+  <p>写出以下偏序集作为范畴时的反范畴：$(\{1,2,3,4,6,12\}, \mid)$（整除关系）。验证反范畴就是"反序"。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="summary">本章小结</h2>
+
+<div class="svg-container">
+  <svg width="700" height="360" viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr6" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+    </defs>
+    <rect x="5" y="5" width="690" height="350" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="350" y="30" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">常见范畴一览（对象 → 态射 → 同构）</text>
+
+    <!-- 表头 -->
+    <rect x="30" y="45" width="120" height="30" rx="4" fill="#4A90D9"/>
+    <text x="90" y="65" text-anchor="middle" font-size="13" fill="white" font-weight="bold">范畴</text>
+    <rect x="160" y="45" width="160" height="30" rx="4" fill="#4A90D9"/>
+    <text x="240" y="65" text-anchor="middle" font-size="13" fill="white" font-weight="bold">对象</text>
+    <rect x="330" y="45" width="180" height="30" rx="4" fill="#4A90D9"/>
+    <text x="420" y="65" text-anchor="middle" font-size="13" fill="white" font-weight="bold">态射</text>
+    <rect x="520" y="45" width="150" height="30" rx="4" fill="#4A90D9"/>
+    <text x="595" y="65" text-anchor="middle" font-size="13" fill="white" font-weight="bold">同构</text>
+
+    <!-- Set -->
+    <rect x="30" y="80" width="120" height="35" rx="3" fill="#FFF9E8" stroke="#E8ECF1"/>
+    <text x="90" y="102" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">Set</text>
+    <rect x="160" y="80" width="160" height="35" rx="3" fill="white" stroke="#E8ECF1"/>
+    <text x="240" y="102" text-anchor="middle" font-size="12" fill="#2C3E50">集合</text>
+    <rect x="330" y="80" width="180" height="35" rx="3" fill="white" stroke="#E8ECF1"/>
+    <text x="420" y="102" text-anchor="middle" font-size="12" fill="#2C3E50">映射（函数）</text>
+    <rect x="520" y="80" width="150" height="35" rx="3" fill="white" stroke="#E8ECF1"/>
+    <text x="595" y="102" text-anchor="middle" font-size="12" fill="#2C3E50">双射</text>
+
+    <!-- Grp -->
+    <rect x="30" y="120" width="120" height="35" rx="3" fill="#FEF3E8" stroke="#E8ECF1"/>
+    <text x="90" y="142" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">Grp</text>
+    <rect x="160" y="120" width="160" height="35" rx="3" fill="white" stroke="#E8ECF1"/>
+    <text x="240" y="142" text-anchor="middle" font-size="12" fill="#2C3E50">群</text>
+    <rect x="330" y="120" width="180" height="35" rx="3" fill="white" stroke="#E8ECF1"/>
+    <text x="420" y="142" text-anchor="middle" font-size="12" fill="#2C3E50">群同态</text>
+    <rect x="520" y="120" width="150" height="35" rx="3" fill="white" stroke="#E8ECF1"/>
+    <text x="595" y="142" text-anchor="middle" font-size="12" fill="#2C3E50">群同构</text>
+
+    <!-- Ring -->
+    <rect x="30" y="160" width="120" height="35" rx="3" fill="#E8FEF0" stroke="#E8ECF1"/>
+    <text x="90" y="182" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">Ring</text>
+    <rect x="160" y="160" width="160" height="35" rx="3" fill="white" stroke="#E8ECF1"/>
+    <text x="240" y="182" text-anchor="middle" font-size="12" fill="#2C3E50">含幺环</text>
+    <rect x="330" y="160" width="180" height="35" rx="3" fill="white" stroke="#E8ECF1"/>
+    <text x="420" y="182" text-anchor="middle" font-size="12" fill="#2C3E50">环同态</text>
+    <rect x="520" y="160" width="150" height="35" rx="3" fill="white" stroke="#E8ECF1"/>
+    <text x="595" y="182" text-anchor="middle" font-size="12" fill="#2C3E50">环同构</text>
+
+    <!-- Top -->
+    <rect x="30" y="200" width="120" height="35" rx="3" fill="#F0E8FE" stroke="#E8ECF1"/>
+    <text x="90" y="222" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">Top</text>
+    <rect x="160" y="200" width="160" height="35" rx="3" fill="white" stroke="#E8ECF1"/>
+    <text x="240" y="222" text-anchor="middle" font-size="12" fill="#2C3E50">拓扑空间</text>
+    <rect x="330" y="200" width="180" height="35" rx="3" fill="white" stroke="#E8ECF1"/>
+    <text x="420" y="222" text-anchor="middle" font-size="12" fill="#2C3E50">连续映射</text>
+    <rect x="520" y="200" width="150" height="35" rx="3" fill="white" stroke="#E8ECF1"/>
+    <text x="595" y="222" text-anchor="middle" font-size="12" fill="#2C3E50">同胚</text>
+
+    <!-- Vect_k -->
+    <rect x="30" y="240" width="120" height="35" rx="3" fill="#E8F0FE" stroke="#E8ECF1"/>
+    <text x="90" y="262" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">Vect_k</text>
+    <rect x="160" y="240" width="160" height="35" rx="3" fill="white" stroke="#E8ECF1"/>
+    <text x="240" y="262" text-anchor="middle" font-size="12" fill="#2C3E50">k-向量空间</text>
+    <rect x="330" y="240" width="180" height="35" rx="3" fill="white" stroke="#E8ECF1"/>
+    <text x="420" y="262" text-anchor="middle" font-size="12" fill="#2C3E50">线性映射</text>
+    <rect x="520" y="240" width="150" height="35" rx="3" fill="white" stroke="#E8ECF1"/>
+    <text x="595" y="262" text-anchor="middle" font-size="12" fill="#2C3E50">线性同构</text>
+
+    <!-- R-Mod -->
+    <rect x="30" y="280" width="120" height="35" rx="3" fill="#FFF9E8" stroke="#E8ECF1"/>
+    <text x="90" y="302" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">R-Mod</text>
+    <rect x="160" y="280" width="160" height="35" rx="3" fill="white" stroke="#E8ECF1"/>
+    <text x="240" y="302" text-anchor="middle" font-size="12" fill="#2C3E50">R-模</text>
+    <rect x="330" y="280" width="180" height="35" rx="3" fill="white" stroke="#E8ECF1"/>
+    <text x="420" y="302" text-anchor="middle" font-size="12" fill="#2C3E50">R-模同态</text>
+    <rect x="520" y="280" width="150" height="35" rx="3" fill="white" stroke="#E8ECF1"/>
+    <text x="595" y="302" text-anchor="middle" font-size="12" fill="#2C3E50">R-模同构</text>
+
+    <!-- 偏序集 -->
+    <rect x="30" y="320" width="120" height="30" rx="3" fill="#FEF3E8" stroke="#E8ECF1"/>
+    <text x="90" y="340" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">偏序集(P,≤)</text>
+    <rect x="160" y="320" width="160" height="30" rx="3" fill="white" stroke="#E8ECF1"/>
+    <text x="240" y="340" text-anchor="middle" font-size="12" fill="#2C3E50">P 的元素</text>
+    <rect x="330" y="320" width="180" height="30" rx="3" fill="white" stroke="#E8ECF1"/>
+    <text x="420" y="340" text-anchor="middle" font-size="12" fill="#2C3E50">a≤b 则唯一态射 a→b</text>
+    <rect x="520" y="320" width="150" height="30" rx="3" fill="white" stroke="#E8ECF1"/>
+    <text x="595" y="340" text-anchor="middle" font-size="12" fill="#2C3E50">a=b</text>
+  </svg>
+  <p class="svg-caption">图6: 常见范畴一览——每个范畴由其对象类型、态射类型和同构概念决定</p>
+</div>
+
+<p>本章引入了范畴论的核心概念。关键要点：</p>
+<ol>
+  <li><strong>范畴</strong> = 对象 + 态射 + 复合 + 恒等，满足结合律和恒等律</li>
+  <li>几乎所有数学结构（集合、群、环、拓扑空间、向量空间、偏序集）都自然地构成范畴</li>
+  <li><strong>泛性质</strong>（积、余积、初始对象、终对象）提供了一种用"与外部的关系"来定义对象的方式</li>
+  <li><strong>反范畴</strong>和<strong>对偶原理</strong>让每个定理自动产生对偶定理</li>
+</ol>
+
+<div class="side-note ag-link">
+  <strong>代数几何联系</strong>：代数簇和正则映射构成范畴 $\mathbf{Var}_k$。更一般地，概形（Scheme）和概形态射构成范畴 $\mathbf{Sch}$。范畴语言是现代代数几何不可或缺的基础——Grothendieck 的革命性贡献很大程度上在于将代数几何重建在范畴论的框架之上。特别是，交换环范畴 $\mathbf{CRing}$ 的反范畴 $\mathbf{CRing}^{\mathrm{op}}$ 与仿射概形范畴 $\mathbf{AffSch}$ 等价——这是代数几何的核心"字典"。
+</div>
+
+<div class="side-note dl-link">
+  <strong>深度学习联系</strong>：神经网络的层可以看作范畴的态射。具体地，可以构造一个范畴，其对象是张量空间（如 $\mathbb{R}^{m}$），态射是参数化的可微映射（如线性层、卷积层）。前向传播就是态射的复合。这个视角由 Fong, Spivak, Tuyéras (2019) 在"Backprop as Functor"中发展，将学习算法形式化为范畴论框架。
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="../stage3/04_algebraic_topology_intro.html">← 上一章: 代数拓扑初步</a>
+  <a href="01_functors.html">下一章: 函子与自然变换 →</a>
+</div>
+
+</div>
+</body>
+</html>

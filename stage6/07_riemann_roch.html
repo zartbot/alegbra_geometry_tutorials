@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riemann-Roch 定理 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段6</a><span>›</span>Riemann-Roch 定理
+</div>
+
+<h1>6.8 Riemann-Roch 定理</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong><a href="05_sheaf_cohomology.html">6.6 层上同调</a>，<a href="06_serre_duality.html">6.7 Serre 对偶</a>。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol>
+  <li><a href="#divisors">除子的定义</a></li>
+  <li><a href="#divisor-line-bundle">除子与线丛的对应</a></li>
+  <li><a href="#riemann-roch">Riemann-Roch 定理</a></li>
+  <li><a href="#applications">Riemann-Roch 的应用</a></li>
+  <li><a href="#higher-dim">高维推广</a></li>
+  <li><a href="#exercises">练习</a></li>
+</ol></div>
+
+<main>
+
+<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
+  <strong>Riemann-Roch 定理是代数几何中最美的定理之一。</strong>它将一个看似不可能回答的问题——"给定曲线上的一个除子 $D$，有多少个全局截面？"——转化为一个简洁的公式。这个公式连接了分析（截面的维数）、拓扑（亏格）和几何（除子的度数），体现了数学中最深层的统一性。从 Riemann 1857 年的原始工作到 Hirzebruch 和 Grothendieck 的高维推广，Riemann-Roch 定理的故事跨越了一百多年，至今仍是代数几何的中心。
+</p>
+
+<!-- ========== 1. 除子 ========== -->
+<h2 id="divisors">除子的定义</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 6.8.1（Weil 除子 / Weil Divisor）</div>
+  <p>设 $X$ 是一个 Noetherian 整概形。$X$ 上的一个 <strong>Weil 除子</strong>是余维数1的不可约闭子簇的形式整系数线性组合：</p>
+  $$D = \sum_{i} n_i Y_i, \quad n_i \in \mathbb{Z}$$
+  <p>其中 $Y_i$ 是 $X$ 的余维数1的不可约闭子集（在曲线上就是<strong>点</strong>）。所有 Weil 除子构成的自由阿贝尔群记为 $\mathrm{Div}(X)$。</p>
+  <p>除子 $D$ 的<strong>度数</strong>（Degree，当 $X$ 是射影曲线时）：$\deg(D) = \sum_i n_i$。</p>
+  <p>若所有 $n_i \geq 0$，称 $D$ 为<strong>有效除子</strong>（Effective Divisor），记 $D \geq 0$。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="700" height="300" viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-rr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+    </defs>
+    <rect x="5" y="5" width="690" height="290" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="350" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">曲线上的除子——点的形式线性组合</text>
+
+    <!-- Curve -->
+    <path d="M 60 150 Q 150 80 250 130 Q 350 180 450 120 Q 550 60 640 130" fill="none" stroke="#2C3E50" stroke-width="3"/>
+    <text x="650" y="125" font-size="13" fill="#2C3E50" font-weight="bold">C</text>
+
+    <!-- Points with multiplicities -->
+    <!-- P1: coefficient 2 -->
+    <circle cx="150" cy="108" r="7" fill="#E74C3C" stroke="#E74C3C" stroke-width="2"/>
+    <circle cx="150" cy="108" r="12" fill="none" stroke="#E74C3C" stroke-width="1.5"/>
+    <text x="150" y="85" text-anchor="middle" font-size="13" fill="#E74C3C" font-weight="bold">2P₁</text>
+
+    <!-- P2: coefficient 1 -->
+    <circle cx="300" cy="150" r="6" fill="#4A90D9" stroke="#4A90D9" stroke-width="2"/>
+    <text x="300" y="175" text-anchor="middle" font-size="13" fill="#4A90D9" font-weight="bold">P₂</text>
+
+    <!-- P3: coefficient -1 -->
+    <circle cx="420" cy="128" r="6" fill="#27AE60" stroke="#27AE60" stroke-width="2"/>
+    <text x="420" y="110" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">-P₃</text>
+
+    <!-- P4: coefficient 3 -->
+    <circle cx="550" cy="88" r="7" fill="#8E44AD" stroke="#8E44AD" stroke-width="2"/>
+    <circle cx="550" cy="88" r="12" fill="none" stroke="#8E44AD" stroke-width="1.2"/>
+    <circle cx="550" cy="88" r="17" fill="none" stroke="#8E44AD" stroke-width="0.8"/>
+    <text x="550" y="68" text-anchor="middle" font-size="13" fill="#8E44AD" font-weight="bold">3P₄</text>
+
+    <!-- Divisor formula -->
+    <rect x="80" y="210" width="540" height="70" rx="6" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.2"/>
+    <text x="350" y="235" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">D = 2P₁ + P₂ - P₃ + 3P₄</text>
+    <text x="350" y="258" text-anchor="middle" font-size="12" fill="#666">deg(D) = 2 + 1 + (-1) + 3 = 5</text>
+    <text x="350" y="273" text-anchor="middle" font-size="11" fill="#E74C3C">正系数 = "零点"，负系数 = "极点"</text>
+  </svg>
+  <p class="svg-caption">图1: 曲线上的除子——点的形式线性组合，系数可正可负，度数是系数之和</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 6.8.2（Cartier 除子 / Cartier Divisor）</div>
+  <p>$X$ 上的一个 <strong>Cartier 除子</strong>是一个用局部数据定义的除子：在开覆盖 $\{U_i\}$ 上，由有理函数 $f_i \in k(X)^*$ 给出，满足在交集 $U_i \cap U_j$ 上 $f_i / f_j \in \mathcal{O}_X^*(U_i \cap U_j)$（是正则且不为零的函数）。</p>
+  <p>直觉上，Cartier 除子是"局部由一个方程定义"的除子。</p>
+  <p><strong>关键事实：</strong>在光滑簇上，Weil 除子和 Cartier 除子是等价的概念。</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 6.8.3（主除子 / Principal Divisor）</div>
+  <p>设 $f \in k(X)^*$ 是 $X$ 上的非零有理函数。$f$ 的<strong>主除子</strong>定义为：</p>
+  $$\mathrm{div}(f) = \sum_{Y} \mathrm{ord}_Y(f) \cdot Y$$
+  <p>其中 $\mathrm{ord}_Y(f)$ 是 $f$ 沿 $Y$ 的零点阶数（正）或极点阶数（负）。</p>
+  <p>两个除子 $D_1, D_2$ 称为<strong>线性等价</strong>（Linearly Equivalent）的，记 $D_1 \sim D_2$，若 $D_1 - D_2 = \mathrm{div}(f)$ 对某个有理函数 $f$。</p>
+</div>
+
+<!-- ========== 2. 除子与线丛 ========== -->
+<h2 id="divisor-line-bundle">除子与线丛的对应</h2>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 6.8.1（除子与线丛的对应）</div>
+  <p>设 $X$ 是光滑射影簇。则存在群同构：</p>
+  $$\{\text{Cartier 除子}\} / \sim \;\; \xrightarrow{\;\sim\;} \;\; \mathrm{Pic}(X) = \{\text{线丛的同构类}\}$$
+  $$D \mapsto \mathcal{O}(D)$$
+  <p>其中 $\mathcal{O}(D)$ 是与 $D$ 关联的线丛，其全局截面为：</p>
+  $$\Gamma(X, \mathcal{O}(D)) = \{f \in k(X)^* \mid \mathrm{div}(f) + D \geq 0\} \cup \{0\}$$
+  <p>即"极点不超过 $D$ 的有理函数"。记 $\ell(D) = \dim_k \Gamma(X, \mathcal{O}(D)) = \dim_k H^0(X, \mathcal{O}(D))$。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="660" height="290" viewBox="0 0 660 290" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-dlb" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
+      <marker id="arr-dlb-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#E74C3C"/></marker>
+    </defs>
+    <rect x="5" y="5" width="650" height="280" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+    <text x="330" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">除子与线丛的对应</text>
+
+    <!-- Left: Divisors -->
+    <rect x="30" y="50" width="250" height="210" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.2"/>
+    <text x="155" y="72" text-anchor="middle" font-size="13" fill="#4A90D9" font-weight="bold">Cartier 除子 / ~ </text>
+
+    <text x="50" y="100" font-size="12" fill="#2C3E50">D = 2P - Q</text>
+    <text x="50" y="125" font-size="12" fill="#2C3E50">D' = 3P + R</text>
+    <text x="50" y="155" font-size="11" fill="#666">加法群: D + D'</text>
+    <text x="50" y="175" font-size="11" fill="#666">主除子 ~ 0</text>
+    <text x="50" y="200" font-size="12" fill="#E74C3C" font-weight="bold">deg: Div → Z</text>
+    <text x="50" y="225" font-size="11" fill="#2C3E50">几何直觉: 点+重数</text>
+    <text x="50" y="245" font-size="11" fill="#2C3E50">（零点和极点）</text>
+
+    <!-- Right: Line bundles -->
+    <rect x="380" y="50" width="250" height="210" rx="6" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.2"/>
+    <text x="505" y="72" text-anchor="middle" font-size="13" fill="#8E44AD" font-weight="bold">Pic(X) = 线丛同构类</text>
+
+    <text x="400" y="100" font-size="12" fill="#2C3E50">O(D) = O(2P-Q)</text>
+    <text x="400" y="125" font-size="12" fill="#2C3E50">O(D') = O(3P+R)</text>
+    <text x="400" y="155" font-size="11" fill="#666">张量积: O(D) ⊗ O(D')</text>
+    <text x="400" y="175" font-size="11" fill="#666">平凡丛 O_X ~ 0</text>
+    <text x="400" y="200" font-size="12" fill="#E74C3C" font-weight="bold">deg: Pic → Z</text>
+    <text x="400" y="225" font-size="11" fill="#2C3E50">层论直觉: 局部自由秩1</text>
+    <text x="400" y="245" font-size="11" fill="#2C3E50">（转换函数）</text>
+
+    <!-- Arrows -->
+    <line x1="285" y1="120" x2="375" y2="120" stroke="#E74C3C" stroke-width="2.5" marker-end="url(#arr-dlb-red)"/>
+    <text x="330" y="112" text-anchor="middle" font-size="14" fill="#E74C3C" font-weight="bold">≅</text>
+    <text x="330" y="140" text-anchor="middle" font-size="11" fill="#E74C3C">D ↦ O(D)</text>
+  </svg>
+  <p class="svg-caption">图2: 除子与线丛的对应——两种看待"线性等价类"的方式，本质上是同一个群 $\mathrm{Pic}(X)$</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 6.8.1（$\mathbb{P}^1$ 上的除子和截面）</div>
+  <p>在 $\mathbb{P}^1$ 上，设 $D = d \cdot [0]$（$d$ 重的原点）。则：</p>
+  $$\ell(D) = \dim H^0(\mathbb{P}^1, \mathcal{O}(d)) = \begin{cases} d + 1 & \text{若 } d \geq 0 \\ 0 & \text{若 } d < 0 \end{cases}$$
+  <p>当 $d = 2$ 时，$H^0(\mathbb{P}^1, \mathcal{O}(2))$ 有基 $\{1, t, t^2\}$——即次数 $\leq 2$ 的多项式（视为有理函数，其极点阶数 $\leq 2$）。</p>
+</div>
+
+<!-- ========== 3. Riemann-Roch ========== -->
+<h2 id="riemann-roch">Riemann-Roch 定理</h2>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 6.8.2（曲线上的 Riemann-Roch 定理）</div>
+  <p>设 $C$ 是 $k$ 上亏格 $g$ 的光滑射影曲线，$D$ 是 $C$ 上的除子，$K$ 是典范除子（即 $\omega_C = \mathcal{O}(K)$）。则：</p>
+  $$\boxed{\ell(D) - \ell(K - D) = \deg(D) - g + 1}$$
+  <p>其中：</p>
+  <ul>
+    <li>$\ell(D) = \dim_k H^0(C, \mathcal{O}(D))$——与 $D$ 关联的线丛的全局截面维数</li>
+    <li>$\ell(K - D) = \dim_k H^0(C, \omega_C \otimes \mathcal{O}(-D)) = \dim_k H^1(C, \mathcal{O}(D))$（由 Serre 对偶）</li>
+    <li>$\deg(D) = \sum_i n_i$——除子的度数</li>
+    <li>$g$——曲线的亏格</li>
+  </ul>
+  <p>等价地，用 Euler 特征写：$\chi(\mathcal{O}(D)) = \deg(D) - g + 1 = \deg(D) + \chi(\mathcal{O}_C)$。</p>
+  <details><summary>展开证明思路</summary><div>
+    <p>利用短正合列 $0 \to \mathcal{O}(D) \to \mathcal{O}(D + p) \to k(p) \to 0$（添加一个点 $p$），得到长正合列。对 Euler 特征取交替和：$\chi(\mathcal{O}(D + p)) = \chi(\mathcal{O}(D)) + 1$。由此 $\chi(\mathcal{O}(D)) = \chi(\mathcal{O}_C) + \deg(D) = (1 - g) + \deg(D)$。最后用 Serre 对偶将 $\chi = h^0 - h^1$ 展开。</p>
+  </div></details>
+</div>
+
+<div class="svg-container">
+  <svg width="700" height="350" viewBox="0 0 700 350" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="690" height="340" rx="8" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
+    <text x="350" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Riemann-Roch 的"维数计数"直觉</text>
+
+    <!-- Central formula -->
+    <rect x="120" y="45" width="460" height="50" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+    <text x="350" y="75" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">ℓ(D) - ℓ(K-D) = deg(D) - g + 1</text>
+
+    <!-- Left side: what we want -->
+    <rect x="30" y="115" width="200" height="100" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.2"/>
+    <text x="130" y="137" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">ℓ(D) = 想知道的</text>
+    <text x="130" y="160" text-anchor="middle" font-size="11" fill="#2C3E50">"极点阶数 ≤ D 的</text>
+    <text x="130" y="177" text-anchor="middle" font-size="11" fill="#2C3E50">有理函数的个数"</text>
+    <text x="130" y="200" text-anchor="middle" font-size="11" fill="#27AE60">= dim H⁰(C, O(D))</text>
+
+    <!-- Right side: correction term -->
+    <rect x="250" y="115" width="200" height="100" rx="6" fill="#FCE4EC" stroke="#E74C3C" stroke-width="1.2"/>
+    <text x="350" y="137" text-anchor="middle" font-size="12" fill="#E74C3C" font-weight="bold">ℓ(K-D) = 修正项</text>
+    <text x="350" y="160" text-anchor="middle" font-size="11" fill="#2C3E50">由 Serre 对偶:</text>
+    <text x="350" y="177" text-anchor="middle" font-size="11" fill="#2C3E50">= dim H¹(C, O(D))</text>
+    <text x="350" y="200" text-anchor="middle" font-size="11" fill="#E74C3C">当 deg(D) > 2g-2 时 = 0</text>
+
+    <!-- Right side: known quantity -->
+    <rect x="470" y="115" width="200" height="100" rx="6" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.2"/>
+    <text x="570" y="137" text-anchor="middle" font-size="12" fill="#8E44AD" font-weight="bold">deg(D) - g + 1</text>
+    <text x="570" y="160" text-anchor="middle" font-size="11" fill="#2C3E50">纯粹的数值不变量:</text>
+    <text x="570" y="177" text-anchor="middle" font-size="11" fill="#2C3E50">deg(D) = 除子的度</text>
+    <text x="570" y="200" text-anchor="middle" font-size="11" fill="#2C3E50">g = 曲线的亏格</text>
+
+    <!-- Special cases -->
+    <rect x="30" y="235" width="640" height="95" rx="6" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.2"/>
+    <text x="350" y="257" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">特殊情形</text>
+
+    <text x="50" y="280" font-size="12" fill="#2C3E50" font-weight="bold">D = 0:</text>
+    <text x="120" y="280" font-size="12" fill="#2C3E50">ℓ(0) - ℓ(K) = 0 - g + 1, 即 1 - g = 1 - g ✓</text>
+
+    <text x="50" y="300" font-size="12" fill="#2C3E50" font-weight="bold">D = K:</text>
+    <text x="120" y="300" font-size="12" fill="#2C3E50">ℓ(K) - ℓ(0) = deg(K) - g + 1, 即 g - 1 = (2g-2) - g + 1 ✓</text>
+
+    <text x="50" y="320" font-size="12" fill="#E74C3C" font-weight="bold">deg(D) > 2g-2:</text>
+    <text x="195" y="320" font-size="12" fill="#2C3E50">ℓ(K-D) = 0，所以 ℓ(D) = deg(D) - g + 1（精确值!）</text>
+  </svg>
+  <p class="svg-caption">图3: Riemann-Roch 的维数计数直觉——想知道 $\ell(D)$，公式说它等于"期望值 $\deg(D)-g+1$"加上"Serre 对偶修正项 $\ell(K-D)$"</p>
+</div>
+
+<!-- ========== 4. 应用 ========== -->
+<h2 id="applications">Riemann-Roch 的应用</h2>
+
+<h3>应用1: 计算全局截面的维数</h3>
+
+<div class="math-block example">
+  <div class="block-title">例 6.8.2（亏格2曲线上的计算）</div>
+  <p>设 $C$ 是亏格 $g = 2$ 的光滑射影曲线，$D$ 是度数 $d$ 的除子。</p>
+  <ul>
+    <li>$d = 0$：$\ell(D) \leq 1$（常数函数），$\ell(K - D) = \ell(K) = g = 2$。RR：$\ell(D) - 2 = 0 - 2 + 1 = -1$，即 $\ell(D) = 1$。</li>
+    <li>$d = 1$：RR 给出 $\ell(D) - \ell(K-D) = 1 - 2 + 1 = 0$。由于 $\deg(K - D) = 2g - 2 - 1 = 1 \geq 0$，需要更多信息才能确定 $\ell(D)$（可能是 0 或 1）。</li>
+    <li>$d = 3 > 2g - 2 = 2$：$\ell(K - D) = 0$（因为 $\deg(K - D) = -1 < 0$），所以 $\ell(D) = 3 - 2 + 1 = 2$。</li>
+    <li>$d = 5$：$\ell(D) = 5 - 2 + 1 = 4$。</li>
+  </ul>
+</div>
+
+<h3>应用2: 嵌入定理</h3>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 6.8.3（曲线的射影嵌入）</div>
+  <p>设 $C$ 是亏格 $g$ 的光滑射影曲线，$D$ 是 $C$ 上的除子。</p>
+  <ul>
+    <li>若 $\deg(D) \geq 2g$，则 $\mathcal{O}(D)$ 是<strong>生成的</strong>（Generated by Global Sections）——即 $|D|$ 给出了从 $C$ 到射影空间的态射。</li>
+    <li>若 $\deg(D) \geq 2g + 1$，则 $\mathcal{O}(D)$ 给出的态射是<strong>嵌入</strong>（Closed Embedding）。</li>
+  </ul>
+  <p>特别地，<strong>典范嵌入</strong>：若 $g \geq 2$ 且 $C$ 不是超椭圆的，则典范除子 $K$（$\deg(K) = 2g - 2$）给出 $C \hookrightarrow \mathbb{P}^{g-1}$ 的嵌入。</p>
+</div>
+
+<h3>应用3: 曲线的分类</h3>
+
+<div class="svg-container">
+  <svg width="700" height="350" viewBox="0 0 700 350" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="690" height="340" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <text x="350" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">不同亏格曲线的 Riemann-Roch 应用对比</text>
+
+    <!-- g=0 -->
+    <rect x="25" y="50" width="200" height="130" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.2"/>
+    <text x="125" y="72" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">g = 0 (有理曲线)</text>
+    <text x="40" y="95" font-size="11" fill="#2C3E50">C ≅ P¹</text>
+    <text x="40" y="115" font-size="11" fill="#2C3E50">K 的度 = -2</text>
+    <text x="40" y="135" font-size="11" fill="#2C3E50">ℓ(D) = d + 1 (d ≥ 0)</text>
+    <text x="40" y="160" font-size="11" fill="#27AE60" font-weight="bold">RR: ℓ(D) = d + 1</text>
+
+    <!-- g=1 -->
+    <rect x="245" y="50" width="200" height="130" rx="6" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.2"/>
+    <text x="345" y="72" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">g = 1 (椭圆曲线)</text>
+    <text x="260" y="95" font-size="11" fill="#2C3E50">ω_C ≅ O_C (平凡!)</text>
+    <text x="260" y="115" font-size="11" fill="#2C3E50">K 的度 = 0</text>
+    <text x="260" y="135" font-size="11" fill="#2C3E50">ℓ(D) = d (d ≥ 1)</text>
+    <text x="260" y="160" font-size="11" fill="#E67E22" font-weight="bold">3P → P² 嵌入 (三次曲线)</text>
+
+    <!-- g=2 -->
+    <rect x="465" y="50" width="210" height="130" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.2"/>
+    <text x="570" y="72" text-anchor="middle" font-size="13" fill="#4A90D9" font-weight="bold">g = 2 (超椭圆)</text>
+    <text x="480" y="95" font-size="11" fill="#2C3E50">deg(K) = 2, ℓ(K) = 2</text>
+    <text x="480" y="115" font-size="11" fill="#2C3E50">典范映射 C → P¹</text>
+    <text x="480" y="135" font-size="11" fill="#2C3E50">（2:1 覆盖，超椭圆!）</text>
+    <text x="480" y="160" font-size="11" fill="#4A90D9" font-weight="bold">5P → P³ 嵌入</text>
+
+    <!-- g>=3 -->
+    <rect x="25" y="200" width="320" height="130" rx="6" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.2"/>
+    <text x="185" y="222" text-anchor="middle" font-size="13" fill="#F39C12" font-weight="bold">g ≥ 3 (非超椭圆曲线)</text>
+    <text x="40" y="248" font-size="11" fill="#2C3E50">deg(K) = 2g-2, ℓ(K) = g</text>
+    <text x="40" y="270" font-size="11" fill="#2C3E50" font-weight="bold">典范嵌入: C ↪ P^{g-1}</text>
+    <text x="40" y="292" font-size="11" fill="#2C3E50">g=3: 平面四次曲线 C ↪ P²</text>
+    <text x="40" y="312" font-size="11" fill="#2C3E50">g=4: 空间曲线 C ↪ P³ (二次与三次的交)</text>
+
+    <!-- Summary -->
+    <rect x="370" y="200" width="305" height="130" rx="6" fill="#FCE4EC" stroke="#E74C3C" stroke-width="1.2"/>
+    <text x="522" y="222" text-anchor="middle" font-size="12" fill="#E74C3C" font-weight="bold">Riemann-Roch 的威力</text>
+    <text x="385" y="248" font-size="11" fill="#2C3E50">1. 计算任意线丛的截面维数</text>
+    <text x="385" y="268" font-size="11" fill="#2C3E50">2. 确定嵌入所需的最小度数</text>
+    <text x="385" y="288" font-size="11" fill="#2C3E50">3. 分类所有亏格的代数曲线</text>
+    <text x="385" y="308" font-size="11" fill="#E74C3C" font-weight="bold">4. 连接分析、拓扑与代数!</text>
+  </svg>
+  <p class="svg-caption">图4: 不同亏格曲线的 Riemann-Roch 应用对比——从有理曲线到高亏格曲线，RR 给出统一的框架</p>
+</div>
+
+<!-- ========== 5. 高维推广 ========== -->
+<h2 id="higher-dim">高维推广</h2>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 6.8.4（Hirzebruch-Riemann-Roch 定理，概述）</div>
+  <p>设 $X$ 是 $k$ 上的 $n$ 维光滑射影簇，$\mathcal{E}$ 是 $X$ 上的向量丛。则：</p>
+  $$\chi(X, \mathcal{E}) = \sum_{i=0}^{n} (-1)^i \dim H^i(X, \mathcal{E}) = \int_X \mathrm{ch}(\mathcal{E}) \cdot \mathrm{td}(T_X)$$
+  <p>其中：</p>
+  <ul>
+    <li>$\mathrm{ch}(\mathcal{E})$ 是 $\mathcal{E}$ 的 <strong>Chern 特征</strong>（Chern Character）</li>
+    <li>$\mathrm{td}(T_X)$ 是 $X$ 的切丛 $T_X$ 的 <strong>Todd 类</strong>（Todd Class）</li>
+    <li>$\int_X$ 是在 $X$ 的基本类上的积分（取最高次项的度数）</li>
+  </ul>
+  <p>在曲线（$n = 1$）上，这退化为经典的 Riemann-Roch：$\chi(\mathcal{O}(D)) = \deg(D) + 1 - g$。</p>
+</div>
+
+<p>更一般的 <strong>Grothendieck-Riemann-Roch 定理</strong>将 Euler 特征的计算推广到任意正常态射 $f: X \to Y$ 的高阶直接像层：</p>
+$$\mathrm{ch}(Rf_*\mathcal{E}) = f_*(\mathrm{ch}(\mathcal{E}) \cdot \mathrm{td}(T_{X/Y}))$$
+
+<p>这个定理统一了大量的经典结果，包括 Gauss-Bonnet 定理、Noether 公式、Hurwitz 公式等。</p>
+
+<div class="side-note ag-link">
+  <strong>代数几何联系：Riemann-Roch 的地位</strong>
+  <p>Riemann-Roch 定理是代数几何的"万有工具"。它在以下问题中扮演核心角色：(1) 曲线的模空间 $\mathcal{M}_g$ 的构造——通过确定嵌入和参数化；(2) 交换代数中的 Hilbert 函数和 Hilbert 多项式——它们就是 $\chi(\mathcal{O}(d))$ 的高维推广；(3) 弦理论中的分配函数计算——通过 Riemann 面的 Riemann-Roch。Atiyah-Singer 指标定理可以视为 Riemann-Roch 向椭圆算子的推广。</p>
+</div>
+
+<div class="side-note dl-link">
+  <strong>深度学习联系：维数计数与模型容量</strong>
+  <p>Riemann-Roch 定理的核心是"维数计数"——给定约束条件下自由度（参数）的个数。这与深度学习中的模型容量分析在精神上是一致的。VC 维（Vapnik-Chervonenkis Dimension）度量假设空间的"有效自由度"，而 Rademacher 复杂度则度量模型类的表达能力。Riemann-Roch 中 $\ell(D) = \deg(D) - g + 1 + \ell(K-D)$ 的形式——"维数 = 期望值 + 修正项"——类似于偏差-方差分解中的结构。</p>
+</div>
+
+<!-- ========== 6. 练习 ========== -->
+<h2 id="exercises">练习</h2>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.8.1</div>
+  <p>在 $\mathbb{P}^1$ 上，用 Riemann-Roch（$g = 0$）验证 $\ell(d \cdot [0]) = d + 1$（$d \geq 0$），并说明为什么 $\ell(K - D) = 0$ 当 $d \geq 0$。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.8.2</div>
+  <p>设 $C$ 是亏格 $g$ 的光滑射影曲线。证明 $\deg(K) = 2g - 2$。（提示：对 Riemann-Roch 公式取 $D = K$，利用 $\ell(K) = g$ 和 $\ell(0) = 1$。）</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.8.3</div>
+  <p>设 $C$ 是亏格3的非超椭圆曲线。证明典范映射 $\varphi_K: C \to \mathbb{P}^2$ 将 $C$ 嵌入为4次平面曲线。（提示：用 $\ell(K) = 3$，$\deg(K) = 4$，然后验证 $\varphi_K$ 是嵌入。）</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.8.4</div>
+  <p>（Clifford 定理）设 $C$ 是亏格 $g \geq 2$ 的曲线，$D$ 是 $C$ 上的<strong>特殊除子</strong>（即 $\ell(K - D) > 0$，等价于 $0 \leq \deg(D) \leq 2g - 2$）。证明 $\ell(D) - 1 \leq \frac{1}{2}\deg(D)$（即 Riemann-Roch 的修正项 $\ell(K-D)$ 在 $D$ 特殊时提供了额外的约束）。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 6.8.5</div>
+  <p>设 $E$ 是椭圆曲线（$g = 1$），$P \in E$ 是一个点。</p>
+  <ol>
+    <li>用 RR 计算 $\ell(nP)$ 对 $n = 0, 1, 2, 3, 4, 5$。</li>
+    <li>说明 $3P$ 给出 $E \hookrightarrow \mathbb{P}^2$ 的嵌入（Weierstrass 嵌入），$E$ 的像是一条三次曲线。</li>
+    <li>利用 $\ell(2P) = 2$ 和 $\ell(3P) = 3$，说明存在函数 $x$ 有2阶极点、$y$ 有3阶极点，从而写出 Weierstrass 方程 $y^2 = x^3 + ax + b$。</li>
+  </ol>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="06_serre_duality.html">&larr; 上一章: Serre 对偶</a>
+  <a href="../stage7/00_loss_landscape.html">下一章: 损失景观 &rarr;</a>
+</div>
+
+</div>
+</body>
+</html>

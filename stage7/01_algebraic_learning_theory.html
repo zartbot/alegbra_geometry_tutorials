@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>代数学习理论 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段7</a><span>›</span>代数学习理论
+</div>
+
+<h1>7.2 代数学习理论 (Singular Learning Theory)</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong><a href="00_loss_landscape.html">7.1 损失函数的几何景观</a>，<a href="../stage2/05_ideals.html">2.6 理想与商环</a>，<a href="../stage2/06_polynomial_rings.html">2.7 多项式环</a>。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol>
+  <li><a href="#watanabe-framework">Watanabe 框架</a></li>
+  <li><a href="#singular-models">奇异模型</a></li>
+  <li><a href="#rlct">实对数典范阈值 RLCT</a></li>
+  <li><a href="#generalization">RLCT 与泛化误差</a></li>
+  <li><a href="#resolution">奇点消解</a></li>
+  <li><a href="#bic-wbic">BIC vs WBIC</a></li>
+  <li><a href="#exercises">练习</a></li>
+</ol></div>
+
+<main>
+
+<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
+  <strong>代数几何与统计学习的深层联系。</strong>经典统计学理论（如 AIC、BIC）建立在参数可辨识的<strong>正则模型</strong>假设上。但神经网络是<strong>奇异模型</strong>——参数空间中存在大量不可辨识的参数（不同参数对应同一概率分布）。日本数学家渡辺澄夫（Sumio Watanabe）发展了<strong>代数学习理论</strong>（Algebraic Learning Theory / Singular Learning Theory），用代数几何的奇点消解工具解决了这一根本性困难。
+</p>
+
+<!-- ========== 1. Watanabe 框架 ========== -->
+<h2 id="watanabe-framework">Watanabe 框架</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 7.2.1（统计模型）</div>
+  <p>一个<strong>统计模型</strong>（Statistical Model）是一族由参数 $\theta \in \Theta \subseteq \mathbb{R}^N$ 索引的概率分布 $\{p(x|\theta)\}$。给定真实分布 $q(x)$，学习的目标是找到最优参数：</p>
+  $$\theta^* = \arg\min_\theta D_{KL}(q \| p_\theta) = \arg\min_\theta \int q(x) \ln \frac{q(x)}{p(x|\theta)} dx$$
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 7.2.2（KL 散度函数）</div>
+  <p>定义参数空间上的 <strong>KL 散度函数</strong>：</p>
+  $$K(\theta) = D_{KL}(q \| p_\theta) = \int q(x) \ln \frac{q(x)}{p(x|\theta)} dx$$
+  <p>$K(\theta) \geq 0$，且 $K(\theta) = 0$ 当且仅当 $p_\theta = q$。最优参数集 $\Theta_0 = \{\theta : K(\theta) = 0\}$ 是参数空间中的<strong>零点集</strong>。</p>
+</div>
+
+<p>关键观察：当模型正确指定时（$q \in \{p_\theta\}$），$\Theta_0$ 的结构决定了统计推断的行为。</p>
+
+<!-- ========== 2. 奇异模型 ========== -->
+<h2 id="singular-models">奇异模型</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 7.2.3（正则模型 vs 奇异模型）</div>
+  <p>设 $\theta_0 \in \Theta_0$ 是一个最优参数。模型在 $\theta_0$ 处是：</p>
+  <ul>
+    <li><strong>正则的</strong>（Regular）：若 Fisher 信息矩阵 $I(\theta_0) = \mathbb{E}_q\left[\nabla \ln p(x|\theta_0) \cdot \nabla \ln p(x|\theta_0)^T\right]$ 正定。这等价于参数映射 $\theta \mapsto p_\theta$ 在 $\theta_0$ 处是<strong>单射</strong>（可辨识的）。</li>
+    <li><strong>奇异的</strong>（Singular）：若 $I(\theta_0)$ 退化（不满秩）。此时存在不同参数对应相同分布——参数<strong>不可辨识</strong>（Non-identifiable）。</li>
+  </ul>
+</div>
+
+<div class="svg-container">
+  <svg width="680" height="300" viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="670" height="290" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <text x="340" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">正则模型 vs 奇异模型的参数空间</text>
+    <!-- 正则模型 -->
+    <g transform="translate(30, 50)">
+      <rect x="0" y="0" width="280" height="220" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+      <text x="140" y="22" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">正则模型</text>
+      <!-- 参数空间 -->
+      <ellipse cx="140" cy="120" rx="110" ry="80" fill="#E8FEF0" stroke="#27AE60" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="140" y="55" text-anchor="middle" font-size="10" fill="#7F8C8D">参数空间 $$\Theta$$</text>
+      <!-- 单个最优点 -->
+      <circle cx="140" cy="120" r="6" fill="#E74C3C" stroke="#2C3E50" stroke-width="1.5"/>
+      <text x="140" y="145" text-anchor="middle" font-size="10" fill="#E74C3C" font-weight="bold">$$\theta_0$$（唯一）</text>
+      <!-- Fisher 信息 -->
+      <text x="140" y="175" text-anchor="middle" font-size="10" fill="#2C3E50">$$I(\theta_0)$$ 正定</text>
+      <text x="140" y="195" text-anchor="middle" font-size="10" fill="#27AE60">参数可辨识</text>
+      <text x="140" y="215" text-anchor="middle" font-size="10" fill="#7F8C8D">例：指数族模型</text>
+    </g>
+    <!-- 奇异模型 -->
+    <g transform="translate(360, 50)">
+      <rect x="0" y="0" width="280" height="220" rx="6" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="140" y="22" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">奇异模型</text>
+      <!-- 参数空间 -->
+      <ellipse cx="140" cy="120" rx="110" ry="80" fill="#FEF3E8" stroke="#E67E22" stroke-width="1" stroke-dasharray="4,3"/>
+      <text x="140" y="55" text-anchor="middle" font-size="10" fill="#7F8C8D">参数空间 $$\Theta$$</text>
+      <!-- 奇异的最优集 - 十字形 -->
+      <line x1="90" y1="120" x2="190" y2="120" stroke="#E74C3C" stroke-width="3"/>
+      <line x1="140" y1="80" x2="140" y2="160" stroke="#E74C3C" stroke-width="3"/>
+      <circle cx="140" cy="120" r="5" fill="#8E44AD" stroke="#2C3E50" stroke-width="1.5"/>
+      <text x="200" y="115" font-size="10" fill="#E74C3C" font-weight="bold">$$\Theta_0$$（簇！）</text>
+      <text x="140" y="100" text-anchor="middle" font-size="9" fill="#8E44AD">奇点</text>
+      <!-- Fisher 信息 -->
+      <text x="140" y="178" text-anchor="middle" font-size="10" fill="#2C3E50">$$I(\theta_0)$$ 退化</text>
+      <text x="140" y="198" text-anchor="middle" font-size="10" fill="#E67E22">参数不可辨识</text>
+      <text x="140" y="215" text-anchor="middle" font-size="10" fill="#7F8C8D">例：神经网络</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图1: 正则模型的最优参数是孤立点，奇异模型的最优参数集是一个代数簇（可能有奇点）</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 7.2.1（神经网络为何是奇异模型）</div>
+  <p>考虑两层网络 $f(x; a_1, a_2, b_1, b_2) = a_1 \sigma(b_1 x) + a_2 \sigma(b_2 x)$。以下操作不改变函数：</p>
+  <ol>
+    <li><strong>置换对称：</strong>$(a_1, b_1, a_2, b_2) \mapsto (a_2, b_2, a_1, b_1)$</li>
+    <li><strong>零化：</strong>若 $a_1 = 0$，则 $b_1$ 可以是任意值——$b_1$ 不可辨识。</li>
+    <li><strong>合并：</strong>若 $b_1 = b_2$，则 $(a_1, a_2)$ 可以被 $(a_1 + t, a_2 - t)$ 替换——有一维自由度。</li>
+  </ol>
+  <p>这些退化点在参数空间中形成代数子簇 $\{a_1 = 0\}$、$\{b_1 = b_2\}$ 等。在这些子簇上，Fisher 信息矩阵退化。</p>
+</div>
+
+<!-- ========== 3. RLCT ========== -->
+<h2 id="rlct">实对数典范阈值 RLCT</h2>
+
+<p>RLCT 是代数学习理论中最核心的不变量，它量化了奇点处 KL 散度 $K(\theta)$ 趋于零的"速率"。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 7.2.4（状态密度函数与 RLCT）</div>
+  <p>定义<strong>状态密度函数</strong>（Zeta Function）：</p>
+  $$\zeta(z) = \int_\Theta K(\theta)^z \varphi(\theta) \, d\theta$$
+  <p>其中 $\varphi(\theta)$ 是参数的先验密度，$z \in \mathbb{C}$。这个积分在 $\mathrm{Re}(z) > 0$ 时收敛，并可以亚纯延拓到整个复平面。</p>
+  <p><strong>实对数典范阈值</strong>（Real Log Canonical Threshold, RLCT）$\lambda$ 定义为 $\zeta(z)$ 的<strong>最大极点</strong>（最接近零的负极点的绝对值）：</p>
+  $$\lambda = -\max\{z_0 : z_0 \text{ 是 } \zeta(z) \text{ 的极点}\}$$
+  <p>$\lambda$ 的重数（Multiplicity）记为 $m$。</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 7.2.1（RLCT 的几何意义）</div>
+  <p>RLCT $\lambda$ 度量了 $K(\theta)$ 在零点集 $\Theta_0$ 附近的"平坦程度"：</p>
+  <ul>
+    <li>$\lambda$ 越小，$K(\theta)$ 在 $\Theta_0$ 附近越"平坦"，奇点越"严重"。</li>
+    <li>对于正则模型（Fisher 信息矩阵正定），$\lambda = d/2$（$d$ 是参数维数）。</li>
+    <li>对于奇异模型，$\lambda < d/2$，且 $\lambda$ 可以是有理数。</li>
+  </ul>
+  <p>RLCT 是纯粹的代数几何不变量——它只取决于 $K(\theta)$ 作为函数的奇点结构。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="680" height="280" viewBox="0 0 680 280" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="670" height="270" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+    <text x="340" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">RLCT 的几何意义：奇点处 KL 散度的"陡峭度"</text>
+    <!-- 三种情况 -->
+    <!-- 正则 -->
+    <g transform="translate(30, 50)">
+      <text x="85" y="0" text-anchor="middle" font-size="11" fill="#27AE60" font-weight="bold">正则 ($$\lambda = d/2$$)</text>
+      <line x1="10" y1="180" x2="170" y2="180" stroke="#2C3E50" stroke-width="1"/>
+      <line x1="85" y1="15" x2="85" y2="185" stroke="#2C3E50" stroke-width="1"/>
+      <text x="85" y="200" text-anchor="middle" font-size="9" fill="#2C3E50">$$\theta$$</text>
+      <text x="8" y="25" font-size="9" fill="#2C3E50">$$K(\theta)$$</text>
+      <!-- 抛物线 -->
+      <path d="M 25,40 Q 85,180 145,40" fill="none" stroke="#27AE60" stroke-width="2.5"/>
+      <circle cx="85" cy="178" r="4" fill="#E74C3C"/>
+      <text x="85" y="215" text-anchor="middle" font-size="9" fill="#27AE60">$$K \sim |\theta - \theta_0|^2$$</text>
+    </g>
+    <!-- 温和奇异 -->
+    <g transform="translate(240, 50)">
+      <text x="85" y="0" text-anchor="middle" font-size="11" fill="#E67E22" font-weight="bold">温和奇异 ($$\lambda$$ 稍小)</text>
+      <line x1="10" y1="180" x2="170" y2="180" stroke="#2C3E50" stroke-width="1"/>
+      <line x1="85" y1="15" x2="85" y2="185" stroke="#2C3E50" stroke-width="1"/>
+      <text x="85" y="200" text-anchor="middle" font-size="9" fill="#2C3E50">$$\theta$$</text>
+      <!-- 更平坦的曲线 -->
+      <path d="M 25,35 Q 55,120 85,178 Q 115,120 145,35" fill="none" stroke="#E67E22" stroke-width="2.5"/>
+      <circle cx="85" cy="178" r="4" fill="#E74C3C"/>
+      <text x="85" y="215" text-anchor="middle" font-size="9" fill="#E67E22">$$K \sim |\theta|^4$$</text>
+    </g>
+    <!-- 强烈奇异 -->
+    <g transform="translate(450, 50)">
+      <text x="85" y="0" text-anchor="middle" font-size="11" fill="#E74C3C" font-weight="bold">强烈奇异 ($$\lambda$$ 很小)</text>
+      <line x1="10" y1="180" x2="170" y2="180" stroke="#2C3E50" stroke-width="1"/>
+      <line x1="85" y1="15" x2="85" y2="185" stroke="#2C3E50" stroke-width="1"/>
+      <text x="85" y="200" text-anchor="middle" font-size="9" fill="#2C3E50">$$\theta$$</text>
+      <!-- 非常平坦 -->
+      <path d="M 20,30 Q 40,170 65,178 L 105,178 Q 130,170 150,30" fill="none" stroke="#E74C3C" stroke-width="2.5"/>
+      <line x1="65" y1="178" x2="105" y2="178" stroke="#E74C3C" stroke-width="3"/>
+      <circle cx="85" cy="178" r="4" fill="#E74C3C"/>
+      <text x="85" y="215" text-anchor="middle" font-size="9" fill="#E74C3C">$$K$$ 沿整条曲线为零</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图2: RLCT 越小，KL 散度在零点集附近越平坦——奇点越严重，模型越"简单"</p>
+</div>
+
+<div class="side-note ag-link">
+  <strong>代数几何回链：Krull 维数与 Hilbert 函数</strong>
+  <p>RLCT 与代数几何中的核心不变量密切相关。零点集 $\Theta_0 = V(K)$ 的 <strong>Krull 维数</strong>反映了该簇的"大小"，而 RLCT 进一步量化了 $K(\theta)$ 在 $\Theta_0$ 附近的消失阶——这类似于理想的<strong>Hilbert-Samuel 重数</strong>。当 $\Theta_0$ 是一个光滑点时，RLCT 由余维数决定 $\lambda = \text{codim}(\Theta_0)/2$；当 $\Theta_0$ 有奇点时，RLCT 会进一步减小。</p>
+</div>
+
+<!-- ========== 4. RLCT 与泛化 ========== -->
+<h2 id="generalization">RLCT 与泛化误差</h2>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 7.2.2（Watanabe 泛化误差公式）</div>
+  <p>在贝叶斯框架下，给定 $n$ 个 i.i.d. 训练样本，泛化误差（用 KL 散度度量）的渐近行为为：</p>
+  $$G_n = \mathbb{E}\left[D_{KL}(q \| p_{\hat{\theta}})\right] \approx \frac{\lambda}{n} \ln n + O\left(\frac{1}{n}\right)$$
+  <p>其中 $\lambda$ 是 RLCT，$\hat{\theta}$ 是贝叶斯后验均值或 MAP 估计。</p>
+  <p><strong>对比经典结果</strong>（正则模型）：$G_n \approx \frac{d}{2n}$（$d$ 是参数数量）。在奇异模型中，$\lambda$ 取代了 $d/2$ 的角色，且 $\lambda \leq d/2$。</p>
+</div>
+
+<p>这个公式的深刻含义：<strong>过参数化并不一定导致过拟合</strong>。即使参数数量 $d$ 很大（如数十亿），只要 RLCT $\lambda$ 较小（奇点结构丰富），泛化误差仍然可控。这从理论上解释了为何现代大型神经网络能够泛化。</p>
+
+<div class="svg-container">
+  <svg width="680" height="300" viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="670" height="290" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="340" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">泛化误差 $$G_n$$ 随样本量 $$n$$ 的变化（不同 RLCT）</text>
+    <!-- 坐标轴 -->
+    <line x1="80" y1="250" x2="630" y2="250" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrGn)"/>
+    <line x1="80" y1="250" x2="80" y2="50" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrGn)"/>
+    <text x="630" y="270" text-anchor="end" font-size="11" fill="#2C3E50">样本量 $$n$$</text>
+    <text x="55" y="50" font-size="11" fill="#2C3E50">$$G_n$$</text>
+    <defs>
+      <marker id="arrGn" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#2C3E50"/>
+      </marker>
+    </defs>
+    <!-- 经典 BIC: d/2 -->
+    <path d="M 100,80 Q 200,140 300,180 Q 400,210 500,225 Q 560,232 600,235"
+          fill="none" stroke="#E74C3C" stroke-width="2.5"/>
+    <text x="605" y="230" font-size="10" fill="#E74C3C">$$\lambda = d/2$$（正则）</text>
+    <!-- lambda = d/4 -->
+    <path d="M 100,130 Q 200,175 300,200 Q 400,220 500,233 Q 560,238 600,240"
+          fill="none" stroke="#E67E22" stroke-width="2"/>
+    <text x="605" y="245" font-size="10" fill="#E67E22">$$\lambda = d/4$$</text>
+    <!-- lambda = d/8 -->
+    <path d="M 100,175 Q 200,210 300,225 Q 400,236 500,241 Q 560,243 600,244"
+          fill="none" stroke="#4A90D9" stroke-width="2"/>
+    <text x="605" y="255" font-size="10" fill="#4A90D9">$$\lambda = d/8$$</text>
+    <!-- lambda 很小 -->
+    <path d="M 100,210 Q 200,230 300,238 Q 400,243 500,245 Q 560,246 600,247"
+          fill="none" stroke="#27AE60" stroke-width="2.5"/>
+    <text x="605" y="265" font-size="10" fill="#27AE60">$$\lambda \ll d/2$$（强奇异）</text>
+    <!-- 注释 -->
+    <rect x="150" y="60" width="280" height="55" rx="5" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
+    <text x="290" y="78" text-anchor="middle" font-size="10" fill="#2C3E50">$$G_n \approx \frac{\lambda \ln n}{n}$$</text>
+    <text x="290" y="95" text-anchor="middle" font-size="10" fill="#2C3E50">$$\lambda$$ 越小 $$\Rightarrow$$ 泛化越好</text>
+    <text x="290" y="110" text-anchor="middle" font-size="10" fill="#E74C3C">过参数化 $$\neq$$ 过拟合！</text>
+  </svg>
+  <p class="svg-caption">图3: 不同 RLCT 下泛化误差的衰减曲线——RLCT 越小（奇异性越强），泛化越好</p>
+</div>
+
+<!-- ========== 5. 奇点消解 ========== -->
+<h2 id="resolution">奇点消解</h2>
+
+<p>RLCT 的计算依赖于代数几何中最深刻的定理之一——<strong>Hironaka 奇点消解定理</strong>。</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 7.2.3（Hironaka 奇点消解定理，1964）</div>
+  <p>设 $f: \mathbb{R}^N \to \mathbb{R}$ 是实解析函数。则存在适当的光滑映射（有限次 blow-up 的复合）$g: U \to \mathbb{R}^N$，使得 $f \circ g$ 在新坐标 $(u_1, \ldots, u_N)$ 下可以写成<strong>正规交叉</strong>（Normal Crossing）形式：</p>
+  $$f(g(u)) = u_1^{k_1} u_2^{k_2} \cdots u_N^{k_N} \cdot h(u)$$
+  <p>其中 $h(u) > 0$ 处处不为零，$k_i \geq 0$ 是非负整数。</p>
+</div>
+
+<p>Watanabe 将此定理应用于 $K(\theta)$：通过奇点消解，将奇异的 KL 散度函数变为正规交叉形式，然后 RLCT 可以从指数 $k_i$ 和 blow-up 的 Jacobian 直接计算：</p>
+
+$$\lambda = \min_j \frac{k_j}{h_j}$$
+
+<p>其中 $k_j$ 来自 $K$ 的正规交叉形式，$h_j$ 来自坐标变换的 Jacobian 的正规交叉形式。</p>
+
+<div class="svg-container">
+  <svg width="680" height="300" viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg">
+    <rect x="5" y="5" width="670" height="290" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+    <text x="340" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">奇点消解过程：blow-up 将奇点变为正规交叉</text>
+    <!-- 消解前 -->
+    <g transform="translate(30, 55)">
+      <rect x="0" y="0" width="250" height="210" rx="6" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="125" y="22" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">消解前：奇异零点集</text>
+      <!-- 坐标轴 -->
+      <line x1="30" y1="180" x2="230" y2="180" stroke="#2C3E50" stroke-width="1"/>
+      <line x1="125" y1="40" x2="125" y2="185" stroke="#2C3E50" stroke-width="1"/>
+      <text x="235" y="180" font-size="9" fill="#2C3E50">$$\theta_1$$</text>
+      <text x="125" y="37" text-anchor="middle" font-size="9" fill="#2C3E50">$$\theta_2$$</text>
+      <!-- 尖点曲线 y^2 = x^3 -->
+      <path d="M 125,180 Q 140,140 180,100 Q 200,80 220,65" fill="none" stroke="#E74C3C" stroke-width="2.5"/>
+      <path d="M 125,180 Q 110,140 70,100 Q 50,80 30,65" fill="none" stroke="#E74C3C" stroke-width="2.5"/>
+      <circle cx="125" cy="180" r="5" fill="#E74C3C" stroke="#2C3E50" stroke-width="1.5"/>
+      <text x="145" y="200" font-size="10" fill="#E74C3C" font-weight="bold">奇点（尖点）</text>
+      <text x="125" y="215" text-anchor="middle" font-size="9" fill="#7F8C8D">$$K(\theta) = \theta_2^2 - \theta_1^3$$</text>
+    </g>
+    <!-- 箭头 -->
+    <g transform="translate(290, 120)">
+      <line x1="0" y1="30" x2="80" y2="30" stroke="#8E44AD" stroke-width="2" marker-end="url(#arrRes)"/>
+      <text x="40" y="20" text-anchor="middle" font-size="11" fill="#8E44AD" font-weight="bold">blow-up</text>
+      <text x="40" y="55" text-anchor="middle" font-size="9" fill="#8E44AD">$$\theta_1 = u_1, \theta_2 = u_1 u_2$$</text>
+      <defs>
+        <marker id="arrRes" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#8E44AD"/>
+        </marker>
+      </defs>
+    </g>
+    <!-- 消解后 -->
+    <g transform="translate(390, 55)">
+      <rect x="0" y="0" width="260" height="210" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+      <text x="130" y="22" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">消解后：正规交叉</text>
+      <!-- 坐标轴 -->
+      <line x1="30" y1="180" x2="240" y2="180" stroke="#2C3E50" stroke-width="1"/>
+      <line x1="130" y1="40" x2="130" y2="185" stroke="#2C3E50" stroke-width="1"/>
+      <text x="245" y="180" font-size="9" fill="#2C3E50">$$u_1$$</text>
+      <text x="130" y="37" text-anchor="middle" font-size="9" fill="#2C3E50">$$u_2$$</text>
+      <!-- 正规交叉：两条光滑线 -->
+      <line x1="130" y1="45" x2="130" y2="180" stroke="#27AE60" stroke-width="2.5"/>
+      <line x1="35" y1="120" x2="235" y2="120" stroke="#4A90D9" stroke-width="2.5"/>
+      <line x1="35" y1="145" x2="235" y2="145" stroke="#4A90D9" stroke-width="2.5"/>
+      <circle cx="130" cy="120" r="4" fill="#27AE60"/>
+      <circle cx="130" cy="145" r="4" fill="#27AE60"/>
+      <text x="130" y="200" text-anchor="middle" font-size="10" fill="#27AE60" font-weight="bold">光滑交叉点</text>
+      <text x="130" y="215" text-anchor="middle" font-size="9" fill="#7F8C8D">$$K \circ g = u_1^2(u_2^2 - u_1)$$</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图4: 奇点消解将不可处理的奇异零点变为光滑的正规交叉——RLCT 可直接从指数读出</p>
+</div>
+
+<div class="side-note ag-link">
+  <strong>代数几何回链：奇点与 blow-up</strong>
+  <p>Blow-up（胀开）是代数几何中研究奇点的核心工具。直觉上，blow-up 在奇点处"插入"一个射影空间，将通过奇点的不同方向"分离"开来。Hironaka 1964 年证明了特征零域上簇的奇点总可以通过有限次 blow-up 消解——这个结果获得了 Fields 奖。Watanabe 的洞察是：这个纯粹的代数几何工具可以直接用于计算统计学习的基本量。</p>
+</div>
+
+<!-- ========== 6. BIC vs WBIC ========== -->
+<h2 id="bic-wbic">BIC vs WBIC</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 7.2.5（BIC 与 WBIC）</div>
+  <p><strong>贝叶斯信息准则</strong>（Bayesian Information Criterion, BIC）：</p>
+  $$\text{BIC} = -2 \ln p(D|\hat{\theta}_{\text{MLE}}) + d \ln n$$
+  <p>BIC 适用于正则模型（$d$ 是参数数量），但对奇异模型失效。</p>
+  <p><strong>广泛适用贝叶斯信息准则</strong>（Widely Applicable BIC, WBIC）：</p>
+  $$\text{WBIC} = -\frac{1}{n} \sum_{i=1}^n \mathbb{E}_{\theta \sim p_\beta}\left[\ln p(x_i|\theta)\right], \quad \beta = \frac{1}{\ln n}$$
+  <p>其中 $p_\beta(\theta) \propto \prod_i p(x_i|\theta)^\beta \varphi(\theta)$ 是"温度化"后验（$\beta < 1$ 对应升温）。</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 7.2.4（WBIC 渐近等式）</div>
+  <p>Watanabe 证明了：</p>
+  $$\text{WBIC} \approx -\ln p(D) + \lambda \ln n + (m - 1)\ln \ln n + O(1)$$
+  <p>其中 $\lambda$ 是 RLCT，$m$ 是其重数。因此 WBIC 可以用来<strong>估计 RLCT</strong>——不需要显式计算奇点消解！</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 7.2.2（RLCT 的已知值）</div>
+  <p>对于一些简单模型，RLCT 已被显式计算：</p>
+  <ul>
+    <li><strong>正则模型</strong>（可辨识参数）：$\lambda = d/2$</li>
+    <li><strong>缩减秩回归</strong>（矩阵分解 $M = AB$，真实秩 $r$，模型秩 $H > r$）：$\lambda = \frac{r(d_1 + d_2 - r) + (H-r)(d_1 + d_2 - 2r + 1)/2}{2}$</li>
+    <li><strong>三层线性网络</strong>（$f = W_3 W_2 W_1$）：RLCT 取决于真实秩和各层宽度，可以是非整数有理数。</li>
+    <li><strong>ReLU 网络</strong>（实践中）：通常 $\lambda \ll d/2$，这解释了过参数化网络的良好泛化。</li>
+  </ul>
+</div>
+
+<!-- ========== 7. 练习 ========== -->
+<h2 id="exercises">练习</h2>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 7.2.1</div>
+  <p>考虑一维模型 $p(x|\theta) = \mathcal{N}(x; \theta^2, 1)$，真实分布 $q = \mathcal{N}(0, 1)$。</p>
+  <ol>
+    <li>计算 $K(\theta) = D_{KL}(q \| p_\theta)$。</li>
+    <li>确定最优参数集 $\Theta_0$。</li>
+    <li>判断模型在 $\Theta_0$ 上是正则的还是奇异的。</li>
+    <li>计算 RLCT $\lambda$。（提示：直接从 $\zeta(z) = \int K(\theta)^z \varphi(\theta) d\theta$ 计算。）</li>
+  </ol>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 7.2.2</div>
+  <p>考虑混合模型 $p(x|a, b, c) = (1-a) \mathcal{N}(x; 0, 1) + a \mathcal{N}(x; b, c^2)$，真实分布 $q = \mathcal{N}(0, 1)$。</p>
+  <ol>
+    <li>证明最优参数集 $\Theta_0 = \{a = 0\} \cup \{b = 0, c = 1\}$。</li>
+    <li>解释为什么参数 $b$ 在 $a = 0$ 时不可辨识。</li>
+    <li>这说明了神经网络中"神经元零化"对称性的什么性质？</li>
+  </ol>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 7.2.3</div>
+  <p>对曲线 $y^2 = x^3$（尖点）在原点处做 blow-up $x = t, y = ts$。</p>
+  <ol>
+    <li>在新坐标 $(t, s)$ 下写出方程。</li>
+    <li>验证奇点被消解了（新曲线是光滑的）。</li>
+    <li>这个例子如何类比到 KL 散度函数的奇点消解？</li>
+  </ol>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 7.2.4</div>
+  <p>解释为什么 Watanabe 的泛化误差公式 $G_n \approx \lambda \ln(n)/n$ 意味着：增加神经网络的参数数量（从而增加对称性，降低 RLCT）反而可能<strong>改善</strong>泛化。这与经典偏差-方差权衡有什么不同？</p>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="00_loss_landscape.html">&larr; 上一章: 损失函数的几何景观</a>
+  <a href="02_tropical_geometry.html">下一章: 热带几何与 ReLU 网络 &rarr;</a>
+</div>
+
+</div>
+</body>
+</html>

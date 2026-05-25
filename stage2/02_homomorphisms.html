@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>群同态 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段2</a><span>›</span>群同态
+</div>
+
+<h1>2.3 群同态</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong>2.2 子群与陪集
+</div>
+
+<div class="toc">
+  <h4>本章目录</h4>
+  <ol></ol>
+</div>
+
+<main>
+
+<!-- ==================== 第一节 ==================== -->
+<h2>群同态的定义</h2>
+
+<p>在数学中，我们不仅关心单个结构，更关心结构之间的"联系"。群同态就是群之间"保持运算结构"的映射——它是群论中最核心的概念之一。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 2.3.1（群同态 Group Homomorphism）</div>
+  <p>设 $(G, \star)$ 和 $(H, \cdot)$ 是两个群。映射 $\varphi : G \to H$ 称为<strong>群同态</strong>，如果对所有 $a, b \in G$：</p>
+  $$\varphi(a \star b) = \varphi(a) \cdot \varphi(b)$$
+  <p>即：先运算再映射 = 先映射再运算。</p>
+</div>
+
+<p><strong>直觉理解：</strong>群同态是一种"翻译"——它把 $G$ 中的运算忠实地翻译成 $H$ 中的运算。就像一个好的翻译不会改变句子的逻辑结构一样，群同态不会改变运算的代数结构。</p>
+
+<div class="math-block example">
+  <div class="block-title">例 2.3.1（指数函数是同态）</div>
+  <p>映射 $\exp : (\mathbb{R}, +) \to (\mathbb{R}^*, \times)$，$x \mapsto e^x$，是群同态：</p>
+  $$\exp(x + y) = e^{x+y} = e^x \cdot e^y = \exp(x) \cdot \exp(y)$$
+  <p>它把加法"翻译"为乘法！</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 2.3.2（行列式是同态）</div>
+  <p>映射 $\det : GL_n(\mathbb{R}) \to (\mathbb{R}^*, \times)$ 是群同态：</p>
+  $$\det(AB) = \det(A) \cdot \det(B)$$
+  <p>这个同态在线性代数中无处不在。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 2.3.3（模约化同态）</div>
+  <p>映射 $\pi : (\mathbb{Z}, +) \to (\mathbb{Z}/n\mathbb{Z}, +)$，$a \mapsto a \bmod n$，是群同态：</p>
+  $$\pi(a + b) = (a+b) \bmod n = (a \bmod n) + (b \bmod n) = \pi(a) + \pi(b)$$
+</div>
+
+
+<!-- ==================== 第二节 ==================== -->
+<h2>同态的基本性质</h2>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 2.3.1（同态保持结构）</div>
+  <p>设 $\varphi : G \to H$ 是群同态。则：</p>
+  <ol>
+    <li>$\varphi(e_G) = e_H$（保持单位元）</li>
+    <li>$\varphi(g^{-1}) = \varphi(g)^{-1}$（保持逆元）</li>
+    <li>$\varphi(g^n) = \varphi(g)^n$，对所有 $n \in \mathbb{Z}$（保持幂次）</li>
+  </ol>
+</div>
+
+<details><summary>展开证明</summary><div>
+  <p>1. $\varphi(e_G) = \varphi(e_G \star e_G) = \varphi(e_G) \cdot \varphi(e_G)$。在两边左乘 $\varphi(e_G)^{-1}$，得 $e_H = \varphi(e_G)$。</p>
+  <p>2. $\varphi(g) \cdot \varphi(g^{-1}) = \varphi(g \star g^{-1}) = \varphi(e_G) = e_H$。所以 $\varphi(g^{-1})$ 是 $\varphi(g)$ 的逆元。</p>
+  <p>3. 对 $n > 0$，归纳法：$\varphi(g^n) = \varphi(g \star g^{n-1}) = \varphi(g) \cdot \varphi(g^{n-1}) = \varphi(g) \cdot \varphi(g)^{n-1} = \varphi(g)^n$。$n < 0$ 的情况用 2 转化。$\blacksquare$</p>
+</div></details>
+
+
+<!-- ==================== 第三节 ==================== -->
+<h2>核与像</h2>
+
+<p>核和像是同态最重要的两个附属结构，它们分别刻画了同态"忽略了什么"和"到达了哪里"。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 2.3.2（核 Kernel）</div>
+  <p>同态 $\varphi : G \to H$ 的<strong>核</strong>定义为：</p>
+  $$\ker\varphi = \{g \in G : \varphi(g) = e_H\} = \varphi^{-1}(\{e_H\})$$
+  <p>即所有被映射到 $H$ 的单位元的元素组成的集合。</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 2.3.3（像 Image）</div>
+  <p>同态 $\varphi : G \to H$ 的<strong>像</strong>定义为：</p>
+  $$\mathrm{im}\,\varphi = \{\varphi(g) : g \in G\} = \varphi(G)$$
+  <p>即 $H$ 中所有"被 $\varphi$ 打到"的元素组成的集合。</p>
+</div>
+
+<div class="svg-container">
+  <svg viewBox="0 0 650 340" xmlns="http://www.w3.org/2000/svg" style="max-width:650px;">
+    <defs>
+      <marker id="arrowH" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#2C3E50"/>
+      </marker>
+      <marker id="arrowHblue" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#4A90D9"/>
+      </marker>
+    </defs>
+    <text x="325" y="25" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">群同态的核与像</text>
+
+    <!-- 群 G -->
+    <ellipse cx="170" cy="185" rx="140" ry="130" fill="#E8F0FE" fill-opacity="0.3" stroke="#4A90D9" stroke-width="2"/>
+    <text x="170" y="65" text-anchor="middle" font-size="18" fill="#4A90D9" font-weight="bold">G</text>
+
+    <!-- ker φ (在 G 内) -->
+    <ellipse cx="140" cy="210" rx="55" ry="65" fill="#FEF3E8" fill-opacity="0.6" stroke="#E67E22" stroke-width="2"/>
+    <foreignObject x="100" y="185" width="80" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#E67E22;font-weight:bold;">$\ker\varphi$</div>
+    </foreignObject>
+    <!-- 核内元素 -->
+    <circle cx="125" cy="230" r="4" fill="#E67E22"/>
+    <circle cx="155" cy="245" r="4" fill="#E67E22"/>
+    <circle cx="140" cy="260" r="4" fill="#E67E22"/>
+
+    <!-- G 中其他元素 -->
+    <circle cx="200" cy="130" r="4" fill="#4A90D9"/>
+    <circle cx="240" cy="170" r="4" fill="#4A90D9"/>
+    <circle cx="220" cy="220" r="4" fill="#4A90D9"/>
+    <circle cx="180" cy="150" r="4" fill="#4A90D9"/>
+    <circle cx="120" cy="140" r="4" fill="#4A90D9"/>
+
+    <!-- 群 H -->
+    <ellipse cx="490" cy="185" rx="130" ry="130" fill="#E8FEF0" fill-opacity="0.3" stroke="#27AE60" stroke-width="2"/>
+    <text x="490" y="65" text-anchor="middle" font-size="18" fill="#27AE60" font-weight="bold">H</text>
+
+    <!-- im φ (在 H 内) -->
+    <ellipse cx="475" cy="195" rx="70" ry="80" fill="#F0E8FE" fill-opacity="0.5" stroke="#8E44AD" stroke-width="2"/>
+    <foreignObject x="435" y="115" width="80" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#8E44AD;font-weight:bold;">$\mathrm{im}\,\varphi$</div>
+    </foreignObject>
+
+    <!-- e_H 点 -->
+    <circle cx="455" cy="220" r="6" fill="#E67E22" stroke="#2C3E50" stroke-width="1"/>
+    <foreignObject x="425" y="225" width="60" height="22">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#E67E22;">$e_H$</div>
+    </foreignObject>
+
+    <!-- im中其他元素 -->
+    <circle cx="490" cy="170" r="4" fill="#8E44AD"/>
+    <circle cx="480" cy="250" r="4" fill="#8E44AD"/>
+    <circle cx="510" cy="200" r="4" fill="#8E44AD"/>
+
+    <!-- H中不在im中的元素 -->
+    <circle cx="550" cy="150" r="4" fill="#95A5A6"/>
+    <circle cx="570" cy="210" r="4" fill="#95A5A6"/>
+
+    <!-- 映射箭头 φ -->
+    <path d="M310,100 Q360,80 410,100" stroke="#2C3E50" stroke-width="2.5" fill="none" marker-end="url(#arrowH)"/>
+    <foreignObject x="340" y="68" width="40" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;">$\varphi$</div>
+    </foreignObject>
+
+    <!-- ker 映射到 e_H 的箭头 -->
+    <path d="M195,235 Q330,280 445,225" stroke="#E67E22" stroke-width="1.5" fill="none" stroke-dasharray="5,3" marker-end="url(#arrowH)"/>
+    <text x="320" y="275" text-anchor="middle" font-size="11" fill="#E67E22">核中所有元素 → e_H</text>
+
+    <!-- 标注 -->
+    <rect x="10" y="310" width="630" height="25" rx="4" fill="#FFF9E8"/>
+    <foreignObject x="15" y="310" width="620" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$\ker\varphi \trianglelefteq G$（核是正规子群） &nbsp;&nbsp;|&nbsp;&nbsp; $\mathrm{im}\,\varphi \leq H$（像是子群）</div>
+    </foreignObject>
+  </svg>
+  <p class="svg-caption">图1: 群同态 $\varphi: G \to H$ 的核与像。核是 $G$ 中被"压扁"为单位元的部分，像是 $H$ 中被"覆盖到"的部分</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 2.3.2（核是正规子群，像是子群）</div>
+  <p>设 $\varphi : G \to H$ 是群同态。则：</p>
+  <ol>
+    <li>$\ker\varphi \trianglelefteq G$（核是 $G$ 的正规子群）</li>
+    <li>$\mathrm{im}\,\varphi \leq H$（像是 $H$ 的子群）</li>
+  </ol>
+</div>
+
+<details><summary>展开证明</summary><div>
+  <p><strong>1. 核是正规子群：</strong></p>
+  <ul>
+    <li>非空：$\varphi(e_G) = e_H$，所以 $e_G \in \ker\varphi$。</li>
+    <li>封闭性：若 $a, b \in \ker\varphi$，则 $\varphi(ab) = \varphi(a)\varphi(b) = e_H \cdot e_H = e_H$。</li>
+    <li>逆元：若 $a \in \ker\varphi$，则 $\varphi(a^{-1}) = \varphi(a)^{-1} = e_H^{-1} = e_H$。</li>
+    <li>正规性：对 $g \in G$, $n \in \ker\varphi$，$\varphi(gng^{-1}) = \varphi(g)\varphi(n)\varphi(g)^{-1} = \varphi(g) e_H \varphi(g)^{-1} = e_H$。</li>
+  </ul>
+  <p><strong>2. 像是子群：</strong></p>
+  <ul>
+    <li>非空：$e_H = \varphi(e_G) \in \mathrm{im}\,\varphi$。</li>
+    <li>对 $\varphi(a), \varphi(b) \in \mathrm{im}\,\varphi$：$\varphi(a)\varphi(b)^{-1} = \varphi(a)\varphi(b^{-1}) = \varphi(ab^{-1}) \in \mathrm{im}\,\varphi$。</li>
+  </ul>
+  <p>$\blacksquare$</p>
+</div></details>
+
+<div class="math-block example">
+  <div class="block-title">例 2.3.4（行列式同态的核与像）</div>
+  <p>对 $\det : GL_n(\mathbb{R}) \to \mathbb{R}^*$：</p>
+  <ul>
+    <li>$\ker(\det) = \{A \in GL_n(\mathbb{R}) : \det(A) = 1\} = SL_n(\mathbb{R})$（特殊线性群）</li>
+    <li>$\mathrm{im}(\det) = \mathbb{R}^*$（因为对任何 $c \neq 0$，矩阵 $\mathrm{diag}(c,1,\ldots,1)$ 的行列式为 $c$）</li>
+  </ul>
+  <p>所以 $SL_n(\mathbb{R}) \trianglelefteq GL_n(\mathbb{R})$，这从 Lagrange 定理直接不好看出，但从同态的角度一目了然。</p>
+</div>
+
+<div class="svg-container">
+  <svg viewBox="0 0 650 300" xmlns="http://www.w3.org/2000/svg" style="max-width:650px;">
+    <defs>
+      <marker id="arrowDet" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#2C3E50"/>
+      </marker>
+    </defs>
+    <text x="325" y="25" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">行列式作为群同态</text>
+
+    <!-- GL_n -->
+    <ellipse cx="180" cy="170" rx="150" ry="115" fill="#E8F0FE" fill-opacity="0.3" stroke="#4A90D9" stroke-width="2"/>
+    <foreignObject x="100" y="55" width="160" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;color:#4A90D9;font-weight:bold;">$GL_n(\mathbb{R})$</div>
+    </foreignObject>
+
+    <!-- SL_n 在 GL_n 内 -->
+    <ellipse cx="155" cy="190" rx="70" ry="70" fill="#FEF3E8" fill-opacity="0.6" stroke="#E67E22" stroke-width="2"/>
+    <foreignObject x="105" y="170" width="100" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#E67E22;font-weight:bold;">$SL_n$</div>
+    </foreignObject>
+    <text x="155" y="205" text-anchor="middle" font-size="11" fill="#E67E22">det = 1</text>
+
+    <!-- 矩阵例子 -->
+    <foreignObject x="200" y="110" width="100" height="50">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;">$\begin{pmatrix}2&0\\0&3\end{pmatrix}$</div>
+    </foreignObject>
+    <foreignObject x="100" y="220" width="80" height="40">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;">$\begin{pmatrix}1&1\\0&1\end{pmatrix}$</div>
+    </foreignObject>
+
+    <!-- R* -->
+    <line x1="400" y1="170" x2="620" y2="170" stroke="#27AE60" stroke-width="3"/>
+    <foreignObject x="470" y="145" width="80" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;color:#27AE60;font-weight:bold;">$\mathbb{R}^*$</div>
+    </foreignObject>
+
+    <!-- 标记点 -->
+    <circle cx="510" cy="170" r="6" fill="#E67E22" stroke="#2C3E50" stroke-width="1.5"/>
+    <text x="510" y="190" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">1</text>
+
+    <circle cx="440" cy="170" r="4" fill="#27AE60"/>
+    <text x="440" y="190" text-anchor="middle" font-size="11" fill="#27AE60">-2</text>
+
+    <circle cx="570" cy="170" r="4" fill="#27AE60"/>
+    <text x="570" y="190" text-anchor="middle" font-size="11" fill="#27AE60">6</text>
+
+    <!-- det 箭头 -->
+    <path d="M330,120 Q380,90 430,120" stroke="#2C3E50" stroke-width="2.5" fill="none" marker-end="url(#arrowDet)"/>
+    <text x="380" y="95" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">det</text>
+
+    <!-- 核箭头 -->
+    <path d="M225,195 Q370,240 505,178" stroke="#E67E22" stroke-width="1.5" fill="none" stroke-dasharray="5,3" marker-end="url(#arrowDet)"/>
+    <foreignObject x="310" y="225" width="130" height="22">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#E67E22;">$\ker(\det) = SL_n$</div>
+    </foreignObject>
+
+    <!-- 结论 -->
+    <rect x="100" y="275" width="450" height="25" rx="5" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
+    <foreignObject x="105" y="275" width="440" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$GL_n / SL_n \cong \mathbb{R}^*$（第一同构定理！）</div>
+    </foreignObject>
+  </svg>
+  <p class="svg-caption">图2: 行列式 $\det: GL_n(\mathbb{R}) \to \mathbb{R}^*$ 是群同态。核 $SL_n$ 由行列式为 1 的矩阵组成</p>
+</div>
+
+
+<!-- ==================== 第四节 ==================== -->
+<h2>同构、单同态、满同态</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 2.3.4（特殊同态类型）</div>
+  <p>设 $\varphi: G \to H$ 是群同态。</p>
+  <ul>
+    <li><strong>单同态（Monomorphism）：</strong>$\varphi$ 是单射。等价条件：$\ker\varphi = \{e_G\}$。</li>
+    <li><strong>满同态（Epimorphism）：</strong>$\varphi$ 是满射。等价条件：$\mathrm{im}\,\varphi = H$。</li>
+    <li><strong>同构（Isomorphism）：</strong>$\varphi$ 既是单射又是满射（双射）。记作 $G \cong H$。</li>
+    <li><strong>自同态（Endomorphism）：</strong>$\varphi: G \to G$（定义域和值域相同）。</li>
+    <li><strong>自同构（Automorphism）：</strong>$G \to G$ 的同构。所有自同构组成群 $\mathrm{Aut}(G)$。</li>
+  </ul>
+</div>
+
+<p><strong>直觉理解：</strong>如果两个群是同构的（$G \cong H$），那么从群论的角度来看，它们是"完全一样"的——只是元素的名字不同而已。同构是数学中"结构相同"的精确表述。</p>
+
+<div class="svg-container">
+  <svg viewBox="0 0 500 240" xmlns="http://www.w3.org/2000/svg" style="max-width:500px;">
+    <defs>
+      <marker id="arrowIso" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <polygon points="0 0, 8 3, 0 6" fill="#4A90D9"/>
+      </marker>
+    </defs>
+    <text x="250" y="22" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">同构：Z/2Z ≅ {1, -1}</text>
+
+    <!-- Z/2Z -->
+    <ellipse cx="130" cy="130" rx="90" ry="80" fill="#E8F0FE" fill-opacity="0.4" stroke="#4A90D9" stroke-width="2"/>
+    <foreignObject x="85" y="55" width="90" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:15px;color:#4A90D9;font-weight:bold;">$\mathbb{Z}/2\mathbb{Z}$</div>
+    </foreignObject>
+
+    <circle cx="105" cy="115" r="18" fill="white" stroke="#4A90D9" stroke-width="2"/>
+    <foreignObject x="92" y="106" width="26" height="22">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:15px;">$\bar{0}$</div>
+    </foreignObject>
+
+    <circle cx="155" cy="160" r="18" fill="white" stroke="#4A90D9" stroke-width="2"/>
+    <foreignObject x="142" y="151" width="26" height="22">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:15px;">$\bar{1}$</div>
+    </foreignObject>
+
+    <!-- {1,-1} -->
+    <ellipse cx="370" cy="130" rx="90" ry="80" fill="#E8FEF0" fill-opacity="0.4" stroke="#27AE60" stroke-width="2"/>
+    <foreignObject x="325" y="55" width="90" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:15px;color:#27AE60;font-weight:bold;">$\{1, -1\}$</div>
+    </foreignObject>
+
+    <circle cx="345" cy="115" r="18" fill="white" stroke="#27AE60" stroke-width="2"/>
+    <foreignObject x="334" y="106" width="22" height="22">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:15px;">$1$</div>
+    </foreignObject>
+
+    <circle cx="395" cy="160" r="18" fill="white" stroke="#27AE60" stroke-width="2"/>
+    <foreignObject x="378" y="151" width="34" height="22">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$-1$</div>
+    </foreignObject>
+
+    <!-- 双向箭头 -->
+    <line x1="123" y1="112" x2="325" y2="112" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrowIso)"/>
+    <line x1="173" y1="160" x2="375" y2="160" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrowIso)"/>
+
+    <foreignObject x="190" y="90" width="120" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#4A90D9;">$\varphi(\bar{0}) = 1$</div>
+    </foreignObject>
+    <foreignObject x="190" y="162" width="120" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#4A90D9;">$\varphi(\bar{1}) = -1$</div>
+    </foreignObject>
+
+    <!-- 验证 -->
+    <foreignObject x="100" y="215" width="300" height="22">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#95A5A6;">$\varphi(\bar{1}+\bar{1}) = \varphi(\bar{0}) = 1 = (-1)(-1) = \varphi(\bar{1})\varphi(\bar{1})$ ✓</div>
+    </foreignObject>
+  </svg>
+  <p class="svg-caption">图3: 同构 $\mathbb{Z}/2\mathbb{Z} \cong \{1, -1\}$——加法群和乘法群，结构完全相同</p>
+</div>
+
+
+<!-- ==================== 第五节 ==================== -->
+<h2>第一同构定理</h2>
+
+<p>第一同构定理是群论中最重要的定理之一。它揭示了同态、核与商群之间的深刻联系。</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 2.3.3（第一同构定理 First Isomorphism Theorem）</div>
+  <p>设 $\varphi : G \to H$ 是群同态。则：</p>
+  $$G / \ker\varphi \cong \mathrm{im}\,\varphi$$
+  <p>具体地，映射 $\bar{\varphi} : G/\ker\varphi \to \mathrm{im}\,\varphi$，$g\ker\varphi \mapsto \varphi(g)$ 是一个良定义的同构。</p>
+</div>
+
+<details><summary>展开证明</summary><div>
+  <p>记 $N = \ker\varphi$。</p>
+  <p><strong>良定义：</strong>若 $gN = g'N$，则 $g^{-1}g' \in N$，即 $\varphi(g^{-1}g') = e_H$，即 $\varphi(g)^{-1}\varphi(g') = e_H$，即 $\varphi(g) = \varphi(g')$。</p>
+  <p><strong>同态：</strong>$\bar{\varphi}(gN \cdot g'N) = \bar{\varphi}((gg')N) = \varphi(gg') = \varphi(g)\varphi(g') = \bar{\varphi}(gN)\bar{\varphi}(g'N)$。</p>
+  <p><strong>单射：</strong>若 $\bar{\varphi}(gN) = e_H$，则 $\varphi(g) = e_H$，即 $g \in N$，即 $gN = N$。所以 $\ker\bar{\varphi} = \{N\}$。</p>
+  <p><strong>满射：</strong>对任何 $\varphi(g) \in \mathrm{im}\,\varphi$，有 $\bar{\varphi}(gN) = \varphi(g)$。$\blacksquare$</p>
+</div></details>
+
+<div class="svg-container">
+  <svg viewBox="0 0 550 300" xmlns="http://www.w3.org/2000/svg" style="max-width:550px;">
+    <defs>
+      <marker id="arrowFIT" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#2C3E50"/>
+      </marker>
+      <marker id="arrowFITblue" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#4A90D9"/>
+      </marker>
+      <marker id="arrowFITred" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#E74C3C"/>
+      </marker>
+    </defs>
+    <text x="275" y="25" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">第一同构定理的交换图</text>
+
+    <!-- G -->
+    <rect x="30" y="60" width="80" height="45" rx="10" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+    <foreignObject x="40" y="68" width="60" height="30">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:20px;font-weight:bold;">$G$</div>
+    </foreignObject>
+
+    <!-- H -->
+    <rect x="400" y="60" width="80" height="45" rx="10" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
+    <foreignObject x="410" y="68" width="60" height="30">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:20px;font-weight:bold;">$H$</div>
+    </foreignObject>
+
+    <!-- im φ -->
+    <rect x="400" y="210" width="80" height="45" rx="10" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
+    <foreignObject x="395" y="218" width="90" height="30">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;font-weight:bold;">$\mathrm{im}\,\varphi$</div>
+    </foreignObject>
+
+    <!-- G/ker φ -->
+    <rect x="30" y="210" width="120" height="45" rx="10" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
+    <foreignObject x="30" y="218" width="120" height="30">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;font-weight:bold;">$G/\ker\varphi$</div>
+    </foreignObject>
+
+    <!-- 箭头 G → H (φ) -->
+    <line x1="110" y1="80" x2="395" y2="80" stroke="#2C3E50" stroke-width="2.5" marker-end="url(#arrowFIT)"/>
+    <foreignObject x="230" y="55" width="50" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;">$\varphi$</div>
+    </foreignObject>
+
+    <!-- 箭头 G → G/ker φ (π, 典范投射) -->
+    <line x1="70" y1="105" x2="85" y2="205" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrowFITblue)"/>
+    <foreignObject x="22" y="145" width="50" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#4A90D9;">$\pi$</div>
+    </foreignObject>
+    <text x="18" y="175" font-size="10" fill="#4A90D9">（满射）</text>
+
+    <!-- 箭头 G/ker φ → im φ (同构) -->
+    <line x1="150" y1="232" x2="395" y2="232" stroke="#E74C3C" stroke-width="2.5" marker-end="url(#arrowFITred)"/>
+    <foreignObject x="240" y="235" width="50" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#E74C3C;">$\bar{\varphi}$</div>
+    </foreignObject>
+    <text x="270" y="263" text-anchor="middle" font-size="13" fill="#E74C3C" font-weight="bold">≅ 同构！</text>
+
+    <!-- 箭头 im φ ↪ H (包含) -->
+    <line x1="440" y1="210" x2="440" y2="110" stroke="#8E44AD" stroke-width="2" marker-end="url(#arrowFIT)"/>
+    <foreignObject x="448" y="150" width="50" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#8E44AD;">$\iota$</div>
+    </foreignObject>
+    <text x="490" y="165" font-size="10" fill="#8E44AD">（包含映射）</text>
+
+    <!-- 交换图标注 -->
+    <text x="275" y="295" text-anchor="middle" font-size="13" fill="#95A5A6">φ = ι ∘ φ̄ ∘ π （图表交换）</text>
+  </svg>
+  <p class="svg-caption">图4: 第一同构定理的交换图——每个同态都可以分解为满射 → 同构 → 单射</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 2.3.5（第一同构定理的应用）</div>
+  <p>1. <strong>模约化同态</strong> $\pi: \mathbb{Z} \to \mathbb{Z}/n\mathbb{Z}$：</p>
+  <ul>
+    <li>$\ker\pi = n\mathbb{Z}$</li>
+    <li>$\mathrm{im}\,\pi = \mathbb{Z}/n\mathbb{Z}$</li>
+    <li>第一同构定理给出：$\mathbb{Z}/n\mathbb{Z} \cong \mathbb{Z}/n\mathbb{Z}$（平凡但印证了定理）</li>
+  </ul>
+  <p>2. <strong>行列式同态</strong> $\det: GL_n(\mathbb{R}) \to \mathbb{R}^*$：</p>
+  <ul>
+    <li>$\ker(\det) = SL_n(\mathbb{R})$，$\mathrm{im}(\det) = \mathbb{R}^*$</li>
+    <li>第一同构定理给出：$GL_n(\mathbb{R})/SL_n(\mathbb{R}) \cong \mathbb{R}^*$</li>
+  </ul>
+  <p>3. <strong>符号同态</strong> $\mathrm{sgn}: S_n \to \{1, -1\}$：</p>
+  <ul>
+    <li>$\ker(\mathrm{sgn}) = A_n$（交替群，所有偶置换）</li>
+    <li>第一同构定理给出：$S_n/A_n \cong \mathbb{Z}/2\mathbb{Z}$</li>
+  </ul>
+</div>
+
+
+<!-- ==================== 第六节 ==================== -->
+<h2>第二、第三同构定理</h2>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 2.3.4（第二同构定理 / 菱形定理 Diamond Isomorphism Theorem）</div>
+  <p>设 $H \leq G$，$N \trianglelefteq G$。则 $HN \leq G$，$H \cap N \trianglelefteq H$，且</p>
+  $$H/(H \cap N) \cong HN/N$$
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 2.3.5（第三同构定理）</div>
+  <p>设 $N \trianglelefteq G$，$M \trianglelefteq G$，且 $N \leq M$。则 $M/N \trianglelefteq G/N$，且</p>
+  $$(G/N)/(M/N) \cong G/M$$
+  <p>直觉："商的商就是直接取更大的商"。</p>
+</div>
+
+
+<!-- ==================== 第七节 ==================== -->
+<h2>自同构群</h2>
+
+<div class="math-block definition">
+  <div class="block-title">定义 2.3.5（自同构群 Automorphism Group）</div>
+  <p>群 $G$ 的所有自同构（$G \to G$ 的同构映射）在映射复合下构成群，记作 $\mathrm{Aut}(G)$。</p>
+  <p>对每个 $g \in G$，<strong>内自同构</strong> $\iota_g : G \to G$, $x \mapsto gxg^{-1}$ 是一个自同构。所有内自同构组成正规子群 $\mathrm{Inn}(G) \trianglelefteq \mathrm{Aut}(G)$。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 2.3.6</div>
+  <ul>
+    <li>$\mathrm{Aut}(\mathbb{Z}/n\mathbb{Z}) \cong (\mathbb{Z}/n\mathbb{Z})^*$（模 $n$ 的可逆元群），阶为 $\phi(n)$（Euler 函数）。</li>
+    <li>$\mathrm{Aut}(\mathbb{Z}/6\mathbb{Z}) \cong \{1, 5\} \cong \mathbb{Z}/2\mathbb{Z}$，因为 $\phi(6) = 2$。</li>
+    <li>阿贝尔群的内自同构群是平凡的（因为 $gxg^{-1} = x$）。</li>
+  </ul>
+</div>
+
+
+<!-- ==================== 练习 ==================== -->
+<h2>练习</h2>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 2.3.1</div>
+  <p>设 $\varphi : G \to H$ 是群同态。证明：$\varphi$ 是单射当且仅当 $\ker\varphi = \{e_G\}$。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 2.3.2</div>
+  <p>定义映射 $\varphi: \mathbb{Z} \to \mathbb{Z}/4\mathbb{Z} \times \mathbb{Z}/3\mathbb{Z}$，$n \mapsto (n \bmod 4, n \bmod 3)$。</p>
+  <ol>
+    <li>验证 $\varphi$ 是群同态。</li>
+    <li>求 $\ker\varphi$。</li>
+    <li>利用第一同构定理说明 $\mathbb{Z}/12\mathbb{Z} \cong \mathbb{Z}/4\mathbb{Z} \times \mathbb{Z}/3\mathbb{Z}$。</li>
+  </ol>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 2.3.3</div>
+  <p>证明：两个循环群 $\mathbb{Z}/m\mathbb{Z}$ 和 $\mathbb{Z}/n\mathbb{Z}$ 同构当且仅当 $m = n$。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 2.3.4</div>
+  <p>求 $\mathrm{Aut}(\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z})$ 的所有元素。这个自同构群同构于哪个已知的群？</p>
+  <p>（提示：该群有 3 个非单位元素，自同构由它们的像完全决定。）</p>
+</div>
+
+
+<!-- ==================== 联系 ==================== -->
+<div class="side-note ag-link">
+  <p>在代数几何中，代数簇之间的<strong>态射</strong>（Morphism）$f: X \to Y$ 会诱导坐标环之间的<strong>反向</strong>环同态 $f^*: k[Y] \to k[X]$。第一同构定理的精神在代数几何中无处不在：簇的商（由理想 / 正规子群给出）对应几何上的"粘合"或"投影"。代数几何中，$\mathrm{Spec}(A/I) \hookrightarrow \mathrm{Spec}(A)$ 精确对应了理想 $I$ 给出的闭子簇。</p>
+</div>
+
+<div class="side-note dl-link">
+  <p><strong>等变映射</strong>（Equivariant Map）是群同态思想在深度学习中的应用。设群 $G$ 分别作用在输入空间 $X$ 和输出空间 $Y$ 上，映射 $f: X \to Y$ 称为 $G$-等变的，如果 $f(g \cdot x) = g \cdot f(x)$ 对所有 $g \in G, x \in X$ 成立。这正是"同态条件"在更一般框架下的推广。等变神经网络的每一层都满足这个条件。</p>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="01_subgroups_cosets.html">&larr; 上一章: 子群与陪集</a>
+  <a href="03_group_actions.html">下一章: 群作用与对称群 &rarr;</a>
+</div>
+
+</div>
+</body>
+</html>

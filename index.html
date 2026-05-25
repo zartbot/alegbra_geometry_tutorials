@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>从高中数学到代数几何 — 完整学习教程</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="assets/common.js"></script>
+  <style>
+    /* --- Hero --- */
+    .hero { text-align: center; padding: 2.5rem 0 1.5rem; }
+    .hero h1 { border: none; font-size: 2.2rem; margin-bottom: 0.3em; }
+    .hero .subtitle { color: var(--color-text-secondary); font-size: 1.05rem; margin-top: 0; }
+    .stats { display: flex; justify-content: center; gap: 2.5rem; margin: 1.5rem 0 0.5rem; flex-wrap: wrap; }
+    .stat { text-align: center; }
+    .stat .num { font-size: 1.8rem; font-weight: 700; color: var(--color-primary); }
+    .stat .label { font-size: 0.8rem; color: var(--color-text-muted); }
+
+    /* --- Quick Nav --- */
+    .quick-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 1.5rem 0 2rem; }
+    .quick-nav a {
+      display: inline-block; padding: 0.4rem 1rem; border-radius: 20px;
+      font-size: 0.85rem; font-weight: 600; text-decoration: none;
+      transition: all 0.2s;
+    }
+    .quick-nav a:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,0.1); text-decoration: none; }
+    .quick-nav .nav-part1 { background: #E8F0FE; color: #3570A8; border: 1px solid #C8D8F0; }
+    .quick-nav .nav-part2 { background: #FEF3E8; color: #B8650E; border: 1px solid #E8D0B0; }
+    .quick-nav .nav-part3 { background: #E8FEF0; color: #1B7A3D; border: 1px solid #B0D8C0; }
+    .quick-nav .nav-part4 { background: #FDE8E8; color: #C0392B; border: 1px solid #E0B8B8; }
+    .quick-nav .nav-part5 { background: #FFF9E8; color: #9A7B1A; border: 1px solid #E0D098; }
+
+    /* --- Part Headers --- */
+    .part-header {
+      margin: 2.5rem 0 1rem;
+      padding: 1rem 1.5rem;
+      border-radius: var(--radius);
+      position: relative;
+    }
+    .part-header h2 { margin: 0 0 0.3em; border: none; padding: 0; font-size: 1.4rem; }
+    .part-header .part-desc { font-size: 0.9rem; margin: 0; line-height: 1.6; }
+    .part-header .part-time {
+      position: absolute; top: 1rem; right: 1.5rem;
+      font-size: 0.8rem; font-weight: 600; padding: 2px 10px;
+      border-radius: 12px; background: rgba(255,255,255,0.7);
+    }
+    .part-1 { background: linear-gradient(135deg, #E8F0FE 0%, #F0F4FE 100%); border-left: 4px solid #4A90D9; }
+    .part-1 h2 { color: #3570A8; }
+    .part-1 .part-time { color: #3570A8; }
+    .part-2 { background: linear-gradient(135deg, #FEF3E8 0%, #FEF8F2 100%); border-left: 4px solid #E67E22; }
+    .part-2 h2 { color: #B8650E; }
+    .part-2 .part-time { color: #B8650E; }
+    .part-3 { background: linear-gradient(135deg, #E8FEF0 0%, #F0FEF5 100%); border-left: 4px solid #27AE60; }
+    .part-3 h2 { color: #1B7A3D; }
+    .part-3 .part-time { color: #1B7A3D; }
+    .part-4 { background: linear-gradient(135deg, #FDE8E8 0%, #FEF0F0 100%); border-left: 4px solid #E74C3C; }
+    .part-4 h2 { color: #C0392B; }
+    .part-4 .part-time { color: #C0392B; }
+    .part-5 { background: linear-gradient(135deg, #FFF9E8 0%, #FFFCF2 100%); border-left: 4px solid #D4A017; }
+    .part-5 h2 { color: #9A7B1A; }
+    .part-5 .part-time { color: #9A7B1A; }
+
+    /* --- Enhanced Stage Cards --- */
+    .stage-card { margin-bottom: 0.8rem; }
+    .stage-card .stage-desc {
+      font-size: 0.85rem; color: var(--color-text-muted);
+      margin: 0.3em 0 0.6em; line-height: 1.5;
+    }
+    .stage-card .chapter-list { column-count: 1; }
+    @media (min-width: 500px) {
+      .stage-card .chapter-list.two-col { column-count: 2; column-gap: 1.5rem; }
+    }
+    .stage-card .chapter-list a {
+      display: flex; align-items: baseline; gap: 0.4em;
+      padding: 0.25em 0; break-inside: avoid;
+    }
+    .stage-card .chapter-list .ch-num {
+      font-weight: 700; font-size: 0.8rem; color: var(--color-primary);
+      min-width: 2.2em; flex-shrink: 0;
+    }
+    .stage-card .meta-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 0.5em; font-size: 0.78rem; color: var(--color-text-muted);
+    }
+
+    /* --- Collapsible Roadmap --- */
+    .roadmap-toggle { margin: 1.5rem 0; }
+    .roadmap-toggle summary {
+      font-size: 1.1rem; font-weight: 600; cursor: pointer;
+      padding: 0.8rem 1rem; user-select: none;
+    }
+    .roadmap-toggle .svg-container { margin-top: 1rem; }
+
+    /* --- KaTeX test --- */
+    .katex-test { text-align: center; margin: 1em 0; padding: 1em; background: var(--color-bg-subtle); border-radius: var(--radius); font-size: 0.85rem; color: var(--color-text-muted); }
+
+    /* --- Responsive --- */
+    @media (max-width: 640px) {
+      .part-header .part-time { position: static; margin-top: 0.5em; display: inline-block; }
+      .quick-nav { gap: 0.3rem; }
+      .quick-nav a { padding: 0.3rem 0.7rem; font-size: 0.78rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>从高中数学到代数几何</h1>
+    <p class="subtitle">一套完整的可视化学习教程，涵盖代数、拓扑、范畴论与深度学习应用</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="num">9</div><div class="label">学习阶段</div></div>
+    <div class="stat"><div class="num">66</div><div class="label">教程页面</div></div>
+    <div class="stat"><div class="num">264</div><div class="label">SVG 图解</div></div>
+    <div class="stat"><div class="num">20-26</div><div class="label">月学习周期</div></div>
+  </div>
+
+  <!-- Quick Jump Navigation -->
+  <nav class="quick-nav">
+    <a href="#part-1" class="nav-part1">I. 基础数学</a>
+    <a href="#part-2" class="nav-part2">II. 代数与拓扑</a>
+    <a href="#part-3" class="nav-part3">III. 代数几何</a>
+    <a href="#part-4" class="nav-part4">IV. 现代理论</a>
+    <a href="#part-5" class="nav-part5">V. 深度学习应用</a>
+    <a href="#roadmap" style="background:var(--color-bg-subtle);color:var(--color-text-secondary);border:1px solid var(--color-border);">路线图</a>
+  </nav>
+
+  <!-- ============================================ -->
+  <!-- PART I: 基础数学 -->
+  <!-- ============================================ -->
+  <div class="part-header part-1" id="part-1">
+    <h2>Part I — 基础数学</h2>
+    <p class="part-desc">从高中数学出发，系统建立线性代数、微积分和集合论基础，为后续抽象代数学习做准备。</p>
+    <span class="part-time">约 4-5 个月</span>
+  </div>
+
+  <!-- Stage 0 -->
+  <div class="stage-card">
+    <span class="stage-tag">阶段 0</span>
+    <h3>高中数学巩固与衔接</h3>
+    <p class="stage-desc">回顾函数、多项式、解析几何和数学归纳法，建立从具体到抽象的思维桥梁。</p>
+    <div class="chapter-list two-col">
+      <a href="stage0/00_functions.html"><span class="ch-num">0.1</span> 函数与映射</a>
+      <a href="stage0/01_polynomials.html"><span class="ch-num">0.2</span> 多项式与方程</a>
+      <a href="stage0/02_analytic_geometry.html"><span class="ch-num">0.3</span> 解析几何</a>
+      <a href="stage0/03_induction_logic.html"><span class="ch-num">0.4</span> 数学归纳法与集合逻辑</a>
+    </div>
+    <div class="meta-row">
+      <span>4 节 · 约 1 个月</span>
+      <span class="progress-label"></span>
+    </div>
+    <div class="progress-bar" data-pages="stage0/00_functions.html,stage0/01_polynomials.html,stage0/02_analytic_geometry.html,stage0/03_induction_logic.html"><div class="fill" style="width:0%"></div></div>
+  </div>
+
+  <!-- Stage 1 -->
+  <div class="stage-card">
+    <span class="stage-tag">阶段 1</span>
+    <h3>大学数学基础</h3>
+    <p class="stage-desc">线性代数、微积分与集合论——现代数学的三大支柱。这是整个教程中内容最多的阶段。</p>
+    <div class="chapter-list two-col">
+      <a href="stage1/00_vectors_matrices.html"><span class="ch-num">1.1</span> 向量与矩阵</a>
+      <a href="stage1/01_linear_systems.html"><span class="ch-num">1.2</span> 线性方程组</a>
+      <a href="stage1/02_vector_spaces.html"><span class="ch-num">1.3</span> 向量空间</a>
+      <a href="stage1/03_linear_maps.html"><span class="ch-num">1.4</span> 线性映射</a>
+      <a href="stage1/04_eigenvalues.html"><span class="ch-num">1.5</span> 特征值与对角化</a>
+      <a href="stage1/05_inner_product.html"><span class="ch-num">1.6</span> 内积空间</a>
+      <a href="stage1/06_limits_continuity.html"><span class="ch-num">1.7</span> 极限与连续</a>
+      <a href="stage1/07_derivatives.html"><span class="ch-num">1.8</span> 微分学</a>
+      <a href="stage1/08_integrals.html"><span class="ch-num">1.9</span> 积分学</a>
+      <a href="stage1/09_multivariable.html"><span class="ch-num">1.10</span> 多元微积分</a>
+      <a href="stage1/10_series.html"><span class="ch-num">1.11</span> 级数</a>
+      <a href="stage1/11_sets_logic.html"><span class="ch-num">1.12</span> 集合论与逻辑</a>
+    </div>
+    <div class="meta-row">
+      <span>12 节 · 约 3-4 个月</span>
+      <span class="progress-label"></span>
+    </div>
+    <div class="progress-bar" data-pages="stage1/00_vectors_matrices.html,stage1/01_linear_systems.html,stage1/02_vector_spaces.html,stage1/03_linear_maps.html,stage1/04_eigenvalues.html,stage1/05_inner_product.html,stage1/06_limits_continuity.html,stage1/07_derivatives.html,stage1/08_integrals.html,stage1/09_multivariable.html,stage1/10_series.html,stage1/11_sets_logic.html"><div class="fill" style="width:0%"></div></div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- PART II: 代数与拓扑 -->
+  <!-- ============================================ -->
+  <div class="part-header part-2" id="part-2">
+    <h2>Part II — 代数与拓扑</h2>
+    <p class="part-desc">进入抽象数学的核心：群、环、域的代数结构，拓扑空间的连续性理论，以及将两者统一的范畴论语言。</p>
+    <span class="part-time">约 6-8 个月</span>
+  </div>
+
+  <!-- Stage 2 -->
+  <div class="stage-card">
+    <span class="stage-tag">阶段 2</span>
+    <h3>抽象代数</h3>
+    <p class="stage-desc">从群论到环论再到域论，掌握代数结构的核心思想——同态、商结构和 Galois 理论。</p>
+    <div class="chapter-list two-col">
+      <a href="stage2/00_groups_definition.html"><span class="ch-num">2.1</span> 群的定义与例子</a>
+      <a href="stage2/01_subgroups_cosets.html"><span class="ch-num">2.2</span> 子群与陪集</a>
+      <a href="stage2/02_homomorphisms.html"><span class="ch-num">2.3</span> 群同态</a>
+      <a href="stage2/03_group_actions.html"><span class="ch-num">2.4</span> 群作用与对称群</a>
+      <a href="stage2/04_rings.html"><span class="ch-num">2.5</span> 环的定义</a>
+      <a href="stage2/05_ideals.html"><span class="ch-num">2.6</span> 理想与商环</a>
+      <a href="stage2/06_polynomial_rings.html"><span class="ch-num">2.7</span> 多项式环</a>
+      <a href="stage2/07_fields.html"><span class="ch-num">2.8</span> 域论与 Galois 理论</a>
+    </div>
+    <div class="meta-row">
+      <span>8 节 · 约 2-3 个月</span>
+      <span class="progress-label"></span>
+    </div>
+    <div class="progress-bar" data-pages="stage2/00_groups_definition.html,stage2/01_subgroups_cosets.html,stage2/02_homomorphisms.html,stage2/03_group_actions.html,stage2/04_rings.html,stage2/05_ideals.html,stage2/06_polynomial_rings.html,stage2/07_fields.html"><div class="fill" style="width:0%"></div></div>
+  </div>
+
+  <!-- Stage 3 -->
+  <div class="stage-card">
+    <span class="stage-tag">阶段 3</span>
+    <h3>拓扑学基础</h3>
+    <p class="stage-desc">开集、连续映射、紧致性——学习用"形变不变量"的眼光看待空间，为层论和概形做铺垫。</p>
+    <div class="chapter-list">
+      <a href="stage3/00_topological_spaces.html"><span class="ch-num">3.1</span> 拓扑空间与开集</a>
+      <a href="stage3/01_continuity_homeomorphism.html"><span class="ch-num">3.2</span> 连续映射与同胚</a>
+      <a href="stage3/02_compactness_connectedness.html"><span class="ch-num">3.3</span> 紧致性与连通性</a>
+      <a href="stage3/03_separation_quotient.html"><span class="ch-num">3.4</span> 分离公理与商空间</a>
+      <a href="stage3/04_algebraic_topology_intro.html"><span class="ch-num">3.5</span> 代数拓扑初步</a>
+    </div>
+    <div class="meta-row">
+      <span>5 节 · 约 1.5 个月</span>
+      <span class="progress-label"></span>
+    </div>
+    <div class="progress-bar" data-pages="stage3/00_topological_spaces.html,stage3/01_continuity_homeomorphism.html,stage3/02_compactness_connectedness.html,stage3/03_separation_quotient.html,stage3/04_algebraic_topology_intro.html"><div class="fill" style="width:0%"></div></div>
+  </div>
+
+  <!-- Stage 3.5 -->
+  <div class="stage-card">
+    <span class="stage-tag" style="background:#8E44AD;">阶段 3.5</span>
+    <h3>范畴论</h3>
+    <p class="stage-desc">数学的"统一语言"——用范畴、函子和自然变换重新理解代数和拓扑之间的深层联系。</p>
+    <div class="chapter-list two-col">
+      <a href="stage3.5/00_categories.html"><span class="ch-num">3.5.1</span> 范畴的定义与例子</a>
+      <a href="stage3.5/01_functors.html"><span class="ch-num">3.5.2</span> 函子与自然变换</a>
+      <a href="stage3.5/02_yoneda.html"><span class="ch-num">3.5.3</span> Yoneda 引理与泛性质</a>
+      <a href="stage3.5/03_limits_colimits.html"><span class="ch-num">3.5.4</span> 极限与余极限</a>
+      <a href="stage3.5/04_adjunctions.html"><span class="ch-num">3.5.5</span> 伴随函子</a>
+      <a href="stage3.5/05_homological_intro.html"><span class="ch-num">3.5.6</span> 同调代数初步</a>
+    </div>
+    <div class="meta-row">
+      <span>6 节 · 约 2 个月</span>
+      <span class="progress-label"></span>
+    </div>
+    <div class="progress-bar" data-pages="stage3.5/00_categories.html,stage3.5/01_functors.html,stage3.5/02_yoneda.html,stage3.5/03_limits_colimits.html,stage3.5/04_adjunctions.html,stage3.5/05_homological_intro.html"><div class="fill" style="width:0%"></div></div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- PART III: 代数几何 -->
+  <!-- ============================================ -->
+  <div class="part-header part-3" id="part-3">
+    <h2>Part III — 古典代数几何</h2>
+    <p class="part-desc">从交换代数到仿射簇和射影簇，体验"代数 = 几何"这一核心思想的力量。</p>
+    <span class="part-time">约 4-5 个月</span>
+  </div>
+
+  <!-- Stage 4 -->
+  <div class="stage-card">
+    <span class="stage-tag" style="background:#27AE60;">阶段 4</span>
+    <h3>交换代数</h3>
+    <p class="stage-desc">代数几何的代数基础——素理想、局部化、模论和 Noether 性质，以 Hilbert 零点定理为巅峰。</p>
+    <div class="chapter-list">
+      <a href="stage4/00_prime_maximal_ideals.html"><span class="ch-num">4.1</span> 素理想与极大理想</a>
+      <a href="stage4/01_localization.html"><span class="ch-num">4.2</span> 局部化</a>
+      <a href="stage4/02_modules.html"><span class="ch-num">4.3</span> 模论</a>
+      <a href="stage4/03_noetherian.html"><span class="ch-num">4.4</span> Noether 环与 Hilbert 定理</a>
+      <a href="stage4/04_nullstellensatz.html"><span class="ch-num">4.5</span> Hilbert 零点定理</a>
+    </div>
+    <div class="meta-row">
+      <span>5 节 · 约 1.5-2 个月</span>
+      <span class="progress-label"></span>
+    </div>
+    <div class="progress-bar" data-pages="stage4/00_prime_maximal_ideals.html,stage4/01_localization.html,stage4/02_modules.html,stage4/03_noetherian.html,stage4/04_nullstellensatz.html"><div class="fill" style="width:0%"></div></div>
+  </div>
+
+  <!-- Stage 5 -->
+  <div class="stage-card">
+    <span class="stage-tag" style="background:#27AE60;">阶段 5</span>
+    <h3>代数几何入门 — 古典理论</h3>
+    <p class="stage-desc">仿射簇、坐标环、态射、维数、奇异性，再到射影空间和 Bezout 定理——古典代数几何的完整图景。</p>
+    <div class="chapter-list two-col">
+      <a href="stage5/00_affine_varieties.html"><span class="ch-num">5.1</span> 仿射簇与 Zariski 拓扑</a>
+      <a href="stage5/01_coordinate_ring.html"><span class="ch-num">5.2</span> 坐标环</a>
+      <a href="stage5/02_nullstellensatz_geometric.html"><span class="ch-num">5.3</span> Hilbert 零点定理的几何版</a>
+      <a href="stage5/03_morphisms.html"><span class="ch-num">5.4</span> 簇的态射</a>
+      <a href="stage5/04_dimension_singularity.html"><span class="ch-num">5.5</span> 维数与奇异性</a>
+      <a href="stage5/05_projective_space.html"><span class="ch-num">5.6</span> 射影空间</a>
+      <a href="stage5/06_projective_varieties.html"><span class="ch-num">5.7</span> 射影簇</a>
+      <a href="stage5/07_curves_bezout.html"><span class="ch-num">5.8</span> 射影曲线与 Bezout 定理</a>
+    </div>
+    <div class="meta-row">
+      <span>8 节 · 约 2-3 个月</span>
+      <span class="progress-label"></span>
+    </div>
+    <div class="progress-bar" data-pages="stage5/00_affine_varieties.html,stage5/01_coordinate_ring.html,stage5/02_nullstellensatz_geometric.html,stage5/03_morphisms.html,stage5/04_dimension_singularity.html,stage5/05_projective_space.html,stage5/06_projective_varieties.html,stage5/07_curves_bezout.html"><div class="fill" style="width:0%"></div></div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- PART IV: 现代理论 -->
+  <!-- ============================================ -->
+  <div class="part-header part-4" id="part-4">
+    <h2>Part IV — 现代代数几何</h2>
+    <p class="part-desc">层论、概形、凝聚层、上同调——Grothendieck 革命性的语言，以 Riemann-Roch 定理作为终章。</p>
+    <span class="part-time">约 4-5 个月</span>
+  </div>
+
+  <!-- Stage 6 -->
+  <div class="stage-card">
+    <span class="stage-tag" style="background:#E74C3C;">阶段 6</span>
+    <h3>现代代数几何</h3>
+    <p class="stage-desc">从预层到层，从仿射概形到一般概形，从凝聚层到上同调——现代代数几何的完整框架。</p>
+    <div class="chapter-list two-col">
+      <a href="stage6/00_presheaves_sheaves.html"><span class="ch-num">6.1</span> 预层与层</a>
+      <a href="stage6/01_stalks_sections.html"><span class="ch-num">6.2</span> 茎与截面</a>
+      <a href="stage6/02_affine_schemes.html"><span class="ch-num">6.3</span> 仿射概形</a>
+      <a href="stage6/03_schemes.html"><span class="ch-num">6.4</span> 一般概形</a>
+      <a href="stage6/04_coherent_sheaves.html"><span class="ch-num">6.5</span> 凝聚层</a>
+      <a href="stage6/05_sheaf_cohomology.html"><span class="ch-num">6.6</span> 层上同调</a>
+      <a href="stage6/06_serre_duality.html"><span class="ch-num">6.7</span> Serre 对偶</a>
+      <a href="stage6/07_riemann_roch.html"><span class="ch-num">6.8</span> Riemann-Roch 定理</a>
+    </div>
+    <div class="meta-row">
+      <span>8 节 · 约 4-5 个月</span>
+      <span class="progress-label"></span>
+    </div>
+    <div class="progress-bar" data-pages="stage6/00_presheaves_sheaves.html,stage6/01_stalks_sections.html,stage6/02_affine_schemes.html,stage6/03_schemes.html,stage6/04_coherent_sheaves.html,stage6/05_sheaf_cohomology.html,stage6/06_serre_duality.html,stage6/07_riemann_roch.html"><div class="fill" style="width:0%"></div></div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- PART V: 深度学习应用 -->
+  <!-- ============================================ -->
+  <div class="part-header part-5" id="part-5">
+    <h2>Part V — 代数几何 × 深度学习/LLM</h2>
+    <p class="part-desc">将代数几何的工具应用于理解神经网络：损失景观、奇异学习理论、热带几何、Transformer 几何和 Scaling Laws。</p>
+    <span class="part-time">约 3-4 个月</span>
+  </div>
+
+  <!-- Stage 7 -->
+  <div class="stage-card">
+    <span class="stage-tag" style="background:#D4A017;">阶段 7</span>
+    <h3>代数几何 × 深度学习/LLM 应用</h3>
+    <p class="stage-desc">前沿交叉领域——用代数几何的视角理解损失函数、神经网络架构、模型压缩和 Scaling Laws。</p>
+    <div class="chapter-list two-col">
+      <a href="stage7/00_loss_landscape.html"><span class="ch-num">7.1</span> 损失函数的几何景观</a>
+      <a href="stage7/01_algebraic_learning_theory.html"><span class="ch-num">7.2</span> 代数学习理论 (SLT)</a>
+      <a href="stage7/02_tropical_geometry.html"><span class="ch-num">7.3</span> 热带几何与 ReLU</a>
+      <a href="stage7/03_tensors_equivariance.html"><span class="ch-num">7.4</span> 张量分解与等变网络</a>
+      <a href="stage7/04_manifold_representation.html"><span class="ch-num">7.5</span> 流形假设与表示学习</a>
+      <a href="stage7/05_transformer_geometry.html"><span class="ch-num">7.6</span> Transformer 的几何理解</a>
+      <a href="stage7/06_embedding_geometry.html"><span class="ch-num">7.7</span> 嵌入空间的几何结构</a>
+      <a href="stage7/07_compression_quantization.html"><span class="ch-num">7.8</span> 模型压缩的代数视角</a>
+      <a href="stage7/08_slt_scaling_laws.html"><span class="ch-num">7.9</span> SLT 与 Scaling Laws</a>
+      <a href="stage7/09_tools_readings.html"><span class="ch-num">7.10</span> 计算工具与阅读指南</a>
+    </div>
+    <div class="meta-row">
+      <span>10 节 · 约 3-4 个月</span>
+      <span class="progress-label"></span>
+    </div>
+    <div class="progress-bar" data-pages="stage7/00_loss_landscape.html,stage7/01_algebraic_learning_theory.html,stage7/02_tropical_geometry.html,stage7/03_tensors_equivariance.html,stage7/04_manifold_representation.html,stage7/05_transformer_geometry.html,stage7/06_embedding_geometry.html,stage7/07_compression_quantization.html,stage7/08_slt_scaling_laws.html,stage7/09_tools_readings.html"><div class="fill" style="width:0%"></div></div>
+  </div>
+
+  <!-- ============================================ -->
+  <!-- Roadmap (collapsible) -->
+  <!-- ============================================ -->
+  <details class="roadmap-toggle" id="roadmap">
+    <summary>学习路线图 (点击展开)</summary>
+    <div class="svg-container">
+      <svg viewBox="0 0 720 580" xmlns="http://www.w3.org/2000/svg" style="max-width:660px;">
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L8,3 L0,6" fill="#4A90D9"/>
+          </marker>
+        </defs>
+        <!-- Nodes -->
+        <rect x="250" y="10"  width="220" height="40" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+        <text x="360" y="35" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="600">阶段0: 高中数学巩固</text>
+
+        <rect x="250" y="80"  width="220" height="40" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+        <text x="360" y="105" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="600">阶段1: 大学数学基础</text>
+
+        <rect x="250" y="150" width="220" height="40" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+        <text x="360" y="175" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="600">阶段2: 抽象代数</text>
+
+        <rect x="250" y="220" width="220" height="40" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+        <text x="360" y="245" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="600">阶段3: 拓扑学基础</text>
+
+        <rect x="250" y="290" width="220" height="40" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+        <text x="360" y="315" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="600">阶段3.5: 范畴论</text>
+
+        <rect x="250" y="360" width="220" height="40" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+        <text x="360" y="385" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="600">阶段4: 交换代数</text>
+
+        <rect x="250" y="430" width="220" height="40" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+        <text x="360" y="455" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="600">阶段5: 代数几何入门</text>
+
+        <rect x="250" y="500" width="220" height="40" rx="8" fill="#FDE8E8" stroke="#E74C3C" stroke-width="1.5"/>
+        <text x="360" y="525" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="600">阶段6: 现代代数几何</text>
+
+        <rect x="10"  y="430" width="210" height="40" rx="8" fill="#FFF9E8" stroke="#D4A017" stroke-width="1.5"/>
+        <text x="115" y="455" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="600">阶段7: DL/LLM 应用</text>
+
+        <!-- Arrows -->
+        <line x1="360" y1="50"  x2="360" y2="80"  stroke="#4A90D9" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="360" y1="120" x2="360" y2="150" stroke="#4A90D9" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="360" y1="190" x2="360" y2="220" stroke="#4A90D9" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="360" y1="260" x2="360" y2="290" stroke="#4A90D9" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="360" y1="330" x2="360" y2="360" stroke="#4A90D9" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="360" y1="400" x2="360" y2="430" stroke="#4A90D9" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="360" y1="470" x2="360" y2="500" stroke="#4A90D9" stroke-width="1.5" marker-end="url(#arr)"/>
+        <!-- Branch to DL/LLM -->
+        <line x1="250" y1="450" x2="220" y2="450" stroke="#D4A017" stroke-width="1.5" marker-end="url(#arr)" stroke-dasharray="6,3"/>
+        <path d="M250,520 Q180,520 170,470" fill="none" stroke="#D4A017" stroke-width="1.2" marker-end="url(#arr)" stroke-dasharray="6,3"/>
+      </svg>
+    </div>
+  </details>
+
+  <hr>
+
+  <!-- KaTeX Test -->
+  <div class="katex-test">
+    KaTeX 渲染测试: $E = mc^2$ &nbsp;|&nbsp; $$\int_{-\infty}^{\infty} e^{-x^2} dx = \sqrt{\pi}$$
+    如果上方公式正确显示，说明 KaTeX 配置正常。
+  </div>
+
+  <footer style="text-align:center; color:var(--color-text-muted); font-size:0.8rem; margin-top:2rem;">
+    从高中数学到代数几何 — 完整学习教程 &copy; 2026
+  </footer>
+
+</div>
+</body>
+</html>

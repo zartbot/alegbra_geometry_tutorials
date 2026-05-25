@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>积分学 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="#">阶段1</a><span>›</span>积分学
+</div>
+
+<h1>1.9 积分学</h1>
+
+<div class="toc"><h4>本章目录</h4><ol></ol></div>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong>1.8 微分学（导数定义、求导法则、微分中值定理）。
+</div>
+
+<p>如果说微分学研究函数的"局部变化率"，那么积分学（Integral Calculus）研究的就是"累积效应"。积分最直观的理解是求曲线下的面积，但它的应用远不止于此——从计算弧长、体积、功，到概率分布、信号处理，积分无处不在。本章将严格定义黎曼积分，证明微积分基本定理，并介绍两种核心的积分技巧。</p>
+
+<!-- ============================================================ -->
+<h2>1.9.1 黎曼积分的定义</h2>
+
+<p>如何精确定义"曲线 $y = f(x)$ 下方的面积"？直觉告诉我们：用越来越窄的矩形去逼近。这正是<strong>黎曼和</strong>（Riemann sum）的思想。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 1.9.1（分割与黎曼和）</div>
+  <p>设 $f$ 在 $[a, b]$ 上有界。$[a, b]$ 的一个<strong>分割</strong>（partition）$P$ 是一组点 $a = x_0 < x_1 < x_2 < \cdots < x_n = b$。在每个子区间 $[x_{i-1}, x_i]$ 上选取采样点 $c_i \in [x_{i-1}, x_i]$，令 $\Delta x_i = x_i - x_{i-1}$，则<strong>黎曼和</strong>为</p>
+  <p>$$S(f, P) = \sum_{i=1}^{n} f(c_i) \Delta x_i$$</p>
+  <p>分割的<strong>网格宽度</strong>（mesh）为 $\|P\| = \max_{1 \le i \le n} \Delta x_i$。</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 1.9.2（黎曼积分）</div>
+  <p>若存在实数 $I$，使得对任意 $\varepsilon > 0$，存在 $\delta > 0$，只要 $\|P\| < \delta$，无论采样点 $c_i$ 如何选取，都有 $|S(f, P) - I| < \varepsilon$，则称 $f$ 在 $[a, b]$ 上<strong>黎曼可积</strong>（Riemann integrable），$I$ 称为 $f$ 在 $[a, b]$ 上的<strong>定积分</strong>（definite integral），记作</p>
+  <p>$$\int_a^b f(x)\,dx = I$$</p>
+</div>
+
+<p><strong>直觉：</strong>把区间 $[a, b]$ 切成很多小段，每段上用矩形面积 $f(c_i)\Delta x_i$ 近似。当分割越来越细时（$\|P\| \to 0$），所有矩形面积之和趋近一个确定的值——这就是积分。</p>
+
+<div class="svg-container">
+  <svg width="600" height="300" viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg">
+    <!-- Left panel: coarse partition -->
+    <g transform="translate(0,0)">
+      <text x="140" y="20" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="600">粗分割（4段）</text>
+      <!-- Axes -->
+      <line x1="40" y1="260" x2="270" y2="260" stroke="#2C3E50" stroke-width="1.5"/>
+      <line x1="40" y1="30" x2="40" y2="260" stroke="#2C3E50" stroke-width="1.5"/>
+      <!-- Rectangles -->
+      <rect x="60" y="120" width="45" height="140" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
+      <rect x="105" y="80" width="45" height="180" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
+      <rect x="150" y="60" width="45" height="200" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
+      <rect x="195" y="100" width="45" height="160" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
+      <!-- Curve -->
+      <path d="M 60,160 Q 105,90 150,65 Q 195,60 240,110"
+            stroke="#E74C3C" stroke-width="2.5" fill="none"/>
+      <!-- Labels -->
+      <foreignObject x="50" y="265" width="20" height="20">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#2C3E50;">$a$</div>
+      </foreignObject>
+      <foreignObject x="230" y="265" width="20" height="20">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#2C3E50;">$b$</div>
+      </foreignObject>
+    </g>
+    <!-- Right panel: fine partition -->
+    <g transform="translate(300,0)">
+      <text x="140" y="20" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="600">细分割（12段）</text>
+      <!-- Axes -->
+      <line x1="40" y1="260" x2="270" y2="260" stroke="#2C3E50" stroke-width="1.5"/>
+      <line x1="40" y1="30" x2="40" y2="260" stroke="#2C3E50" stroke-width="1.5"/>
+      <!-- Many thin rectangles -->
+      <rect x="60" y="155" width="15" height="105" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
+      <rect x="75" y="130" width="15" height="130" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
+      <rect x="90" y="108" width="15" height="152" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
+      <rect x="105" y="90" width="15" height="170" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
+      <rect x="120" y="75" width="15" height="185" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
+      <rect x="135" y="65" width="15" height="195" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
+      <rect x="150" y="60" width="15" height="200" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
+      <rect x="165" y="62" width="15" height="198" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
+      <rect x="180" y="70" width="15" height="190" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
+      <rect x="195" y="80" width="15" height="180" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
+      <rect x="210" y="93" width="15" height="167" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
+      <rect x="225" y="105" width="15" height="155" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
+      <!-- Curve -->
+      <path d="M 60,160 Q 105,90 150,65 Q 195,60 240,110"
+            stroke="#E74C3C" stroke-width="2.5" fill="none"/>
+      <foreignObject x="50" y="265" width="20" height="20">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#2C3E50;">$a$</div>
+      </foreignObject>
+      <foreignObject x="230" y="265" width="20" height="20">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#2C3E50;">$b$</div>
+      </foreignObject>
+    </g>
+  </svg>
+</div>
+<p class="svg-caption">图 1.9.1 — 黎曼和逼近面积：左图用 4 个矩形逼近（误差较大），右图用 12 个矩形逼近（更接近真实面积）。分割越细，逼近越精确。</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 1.9.1（可积性条件）</div>
+  <p>若 $f$ 在 $[a, b]$ 上连续，则 $f$ 在 $[a, b]$ 上黎曼可积。更一般地，有界函数在 $[a, b]$ 上黎曼可积当且仅当其不连续点的集合是零测集（Lebesgue 准则）。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 1.9.1</div>
+  <p>用定义计算 $\int_0^1 x\,dx$。</p>
+  <p>取等距分割：$x_i = i/n$，$\Delta x_i = 1/n$，取右端点 $c_i = i/n$。</p>
+  <p>$$S_n = \sum_{i=1}^{n} \frac{i}{n} \cdot \frac{1}{n} = \frac{1}{n^2}\sum_{i=1}^{n} i = \frac{1}{n^2} \cdot \frac{n(n+1)}{2} = \frac{n+1}{2n}$$</p>
+  <p>$\lim_{n \to \infty} \frac{n+1}{2n} = \frac{1}{2}$。所以 $\int_0^1 x\,dx = \frac{1}{2}$。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 1.9.1</div>
+  <p>用黎曼和的定义计算 $\int_0^1 x^2\,dx$。</p>
+  <p><em>提示：$\sum_{i=1}^n i^2 = \frac{n(n+1)(2n+1)}{6}$。</em></p>
+</div>
+
+<!-- ============================================================ -->
+<h2>1.9.2 微积分基本定理</h2>
+
+<p>微积分基本定理（Fundamental Theorem of Calculus）是数学史上最深刻的发现之一——它揭示了微分和积分是<strong>互逆运算</strong>。这个看似直觉的事实，将两个看起来毫不相关的问题（求切线斜率和求面积）统一起来。</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 1.9.2（微积分基本定理第一部分）</div>
+  <p>设 $f$ 在 $[a, b]$ 上连续。定义 $F(x) = \int_a^x f(t)\,dt$，$x \in [a, b]$。则 $F$ 在 $(a, b)$ 上可微，且</p>
+  <p>$$F'(x) = f(x)$$</p>
+  <p>即"先积后微，得到原函数"。</p>
+</div>
+
+<details><summary>展开证明</summary><div>
+  <p>$$F'(x) = \lim_{h \to 0}\frac{F(x+h) - F(x)}{h} = \lim_{h \to 0}\frac{1}{h}\int_x^{x+h} f(t)\,dt$$</p>
+  <p>由积分中值定理，$\int_x^{x+h} f(t)\,dt = f(\xi_h) \cdot h$，其中 $\xi_h$ 在 $x$ 与 $x+h$ 之间。</p>
+  <p>当 $h \to 0$ 时，$\xi_h \to x$，由 $f$ 的连续性，$f(\xi_h) \to f(x)$。所以 $F'(x) = f(x)$。$\square$</p>
+</div></details>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 1.9.3（Newton-Leibniz 公式）</div>
+  <p>设 $f$ 在 $[a, b]$ 上连续，$F$ 是 $f$ 的一个原函数（即 $F' = f$），则</p>
+  <p>$$\int_a^b f(x)\,dx = F(b) - F(a) = \Big[F(x)\Big]_a^b$$</p>
+</div>
+
+<details><summary>展开证明</summary><div>
+  <p>令 $G(x) = \int_a^x f(t)\,dt$。由第一部分，$G'(x) = f(x) = F'(x)$。</p>
+  <p>所以 $(F - G)'(x) = 0$ 在 $(a, b)$ 上成立，由 Lagrange 中值定理推论，$F(x) - G(x) = C$（常数）。</p>
+  <p>$G(a) = 0$，故 $C = F(a)$。于是 $G(b) = F(b) - F(a)$。$\square$</p>
+</div></details>
+
+<div class="math-block example">
+  <div class="block-title">例 1.9.2</div>
+  <p>计算 $\int_0^{\pi} \sin x\,dx$。</p>
+  <p>$\sin x$ 的原函数为 $-\cos x$。</p>
+  <p>$$\int_0^{\pi} \sin x\,dx = [-\cos x]_0^{\pi} = -\cos\pi - (-\cos 0) = -(-1) + 1 = 2$$</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>1.9.3 换元积分法</h2>
+
+<p>换元积分法（Substitution / Change of Variables）是链式法则的"逆运算"，也是最常用的积分技巧之一。</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 1.9.4（换元积分公式）</div>
+  <p>设 $f$ 连续，$\varphi$ 可微且 $\varphi'$ 连续。则</p>
+  <p>$$\int f(\varphi(t))\varphi'(t)\,dt = \int f(u)\,du \quad \text{（其中 } u = \varphi(t)\text{）}$$</p>
+  <p>定积分版本：$\int_a^b f(\varphi(t))\varphi'(t)\,dt = \int_{\varphi(a)}^{\varphi(b)} f(u)\,du$。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="500" height="240" viewBox="0 0 500 240" xmlns="http://www.w3.org/2000/svg">
+    <!-- t-axis domain -->
+    <rect x="30" y="80" width="180" height="60" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
+    <foreignObject x="60" y="90" width="120" height="45">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50;">$t$-空间<br/>$[a, b]$</div>
+    </foreignObject>
+    <!-- u-axis domain -->
+    <rect x="290" y="80" width="180" height="60" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+    <foreignObject x="310" y="90" width="140" height="45">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50;">$u$-空间<br/>$[\varphi(a), \varphi(b)]$</div>
+    </foreignObject>
+    <!-- Arrow -->
+    <line x1="210" y1="110" x2="285" y2="110" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrowS)"/>
+    <defs>
+      <marker id="arrowS" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L8,3 L0,6" fill="#2C3E50"/>
+      </marker>
+    </defs>
+    <foreignObject x="215" y="85" width="70" height="25">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#27AE60;">$u = \varphi(t)$</div>
+    </foreignObject>
+    <!-- Integral expressions -->
+    <foreignObject x="15" y="165" width="220" height="50">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#4A90D9;">$\displaystyle\int_a^b f(\varphi(t))\varphi'(t)\,dt$</div>
+    </foreignObject>
+    <foreignObject x="285" y="165" width="200" height="50">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#E67E22;">$\displaystyle\int_{\varphi(a)}^{\varphi(b)} f(u)\,du$</div>
+    </foreignObject>
+    <!-- Equal sign -->
+    <text x="250" y="190" text-anchor="middle" font-size="20" fill="#2C3E50" font-weight="bold">=</text>
+  </svg>
+</div>
+<p class="svg-caption">图 1.9.2 — 换元积分的几何意义：通过变量替换 $u = \varphi(t)$，将 $t$-空间的积分变换为 $u$-空间的积分，两者的值相等。</p>
+
+<div class="math-block example">
+  <div class="block-title">例 1.9.3</div>
+  <p>计算 $\int_0^1 2x \cdot e^{x^2}\,dx$。</p>
+  <p>令 $u = x^2$，$du = 2x\,dx$。当 $x = 0$ 时 $u = 0$，$x = 1$ 时 $u = 1$。</p>
+  <p>$$\int_0^1 2x e^{x^2}\,dx = \int_0^1 e^u\,du = [e^u]_0^1 = e - 1$$</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 1.9.4</div>
+  <p>计算 $\int \frac{1}{\sqrt{1-x^2}}\,dx$。</p>
+  <p>令 $x = \sin\theta$，$dx = \cos\theta\,d\theta$。</p>
+  <p>$$\int\frac{1}{\sqrt{1-\sin^2\theta}}\cos\theta\,d\theta = \int\frac{\cos\theta}{\cos\theta}\,d\theta = \theta + C = \arcsin x + C$$</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>1.9.4 分部积分法</h2>
+
+<p>分部积分法（Integration by Parts）是乘积法则的"逆运算"。</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 1.9.5（分部积分公式）</div>
+  <p>设 $u(x), v(x)$ 可微，则</p>
+  <p>$$\int u\,dv = uv - \int v\,du$$</p>
+  <p>定积分版本：$\int_a^b u\,dv = [uv]_a^b - \int_a^b v\,du$。</p>
+</div>
+
+<p><strong>口诀：</strong>"反对幂指三"——选取 $u$ 的优先顺序：反三角函数 > 对数 > 幂函数 > 指数 > 三角函数。让优先级高的当 $u$（被微分），优先级低的当 $dv$（被积分）。</p>
+
+<div class="math-block example">
+  <div class="block-title">例 1.9.5</div>
+  <p>计算 $\int x e^x\,dx$。</p>
+  <p>令 $u = x$，$dv = e^x dx$，则 $du = dx$，$v = e^x$。</p>
+  <p>$$\int x e^x\,dx = xe^x - \int e^x\,dx = xe^x - e^x + C = (x-1)e^x + C$$</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 1.9.6</div>
+  <p>计算 $\int \ln x\,dx$。</p>
+  <p>令 $u = \ln x$，$dv = dx$，则 $du = \frac{1}{x}dx$，$v = x$。</p>
+  <p>$$\int \ln x\,dx = x\ln x - \int x \cdot \frac{1}{x}\,dx = x\ln x - x + C$$</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 1.9.2</div>
+  <p>计算以下积分：</p>
+  <ol>
+    <li>$\int x^2 e^x\,dx$（需两次分部积分）</li>
+    <li>$\int e^x \sin x\,dx$（需技巧性地两次分部积分后解方程）</li>
+  </ol>
+</div>
+
+<!-- ============================================================ -->
+<h2>1.9.5 广义积分</h2>
+
+<p>当积分区间无界或被积函数无界时，我们需要扩展定积分的概念，引入<strong>广义积分</strong>（Improper integral）/ 反常积分。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 1.9.3（无穷积分）</div>
+  <p>若 $f$ 在 $[a, +\infty)$ 上可积，定义</p>
+  <p>$$\int_a^{+\infty} f(x)\,dx = \lim_{b \to +\infty} \int_a^b f(x)\,dx$$</p>
+  <p>若此极限存在，称广义积分<strong>收敛</strong>（convergent）；否则称<strong>发散</strong>（divergent）。</p>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 1.9.7</div>
+  <p>判断 $\int_1^{+\infty} \frac{1}{x^p}\,dx$ 的收敛性。</p>
+  <p>当 $p \ne 1$ 时：$\int_1^b \frac{1}{x^p}\,dx = \left[\frac{x^{1-p}}{1-p}\right]_1^b = \frac{b^{1-p} - 1}{1-p}$。</p>
+  <ul>
+    <li>若 $p > 1$：$b^{1-p} \to 0$，积分收敛，$= \frac{1}{p-1}$。</li>
+    <li>若 $p < 1$：$b^{1-p} \to +\infty$，积分发散。</li>
+  </ul>
+  <p>当 $p = 1$：$\int_1^b \frac{1}{x}\,dx = \ln b \to +\infty$，发散。</p>
+  <p><strong>结论：</strong>$\int_1^{+\infty} \frac{1}{x^p}\,dx$ 收敛 $\iff$ $p > 1$。这是判断级数和积分收敛性的重要参考。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 1.9.3</div>
+  <p>计算 $\int_0^{+\infty} e^{-x}\,dx$。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 1.9.4</div>
+  <p>判断 $\int_0^1 \frac{1}{\sqrt{x}}\,dx$ 是否收敛（这是一个瑕积分——被积函数在 $x = 0$ 处无界）。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2>1.9.6 积分的基本性质</h2>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 1.9.6（积分的性质）</div>
+  <p>设 $f, g$ 在 $[a, b]$ 上可积，则：</p>
+  <ol>
+    <li><strong>线性性：</strong>$\int_a^b [\alpha f + \beta g]\,dx = \alpha\int_a^b f\,dx + \beta\int_a^b g\,dx$</li>
+    <li><strong>区间可加性：</strong>$\int_a^b f\,dx = \int_a^c f\,dx + \int_c^b f\,dx$（$a < c < b$）</li>
+    <li><strong>保序性：</strong>若 $f(x) \le g(x)$，则 $\int_a^b f\,dx \le \int_a^b g\,dx$</li>
+    <li><strong>三角不等式：</strong>$\left|\int_a^b f\,dx\right| \le \int_a^b |f|\,dx$</li>
+  </ol>
+</div>
+
+<div class="svg-container">
+  <svg width="420" height="280" viewBox="0 0 420 280" xmlns="http://www.w3.org/2000/svg">
+    <!-- Axes -->
+    <line x1="40" y1="240" x2="400" y2="240" stroke="#2C3E50" stroke-width="1.5"/>
+    <line x1="40" y1="20" x2="40" y2="240" stroke="#2C3E50" stroke-width="1.5"/>
+    <!-- Filled area under curve -->
+    <path d="M 80,240 L 80,180 Q 140,100 200,80 Q 260,60 320,120 L 360,160 L 360,240 Z"
+          fill="#F0E8FE" opacity="0.6"/>
+    <!-- Curve -->
+    <path d="M 80,180 Q 140,100 200,80 Q 260,60 320,120 Q 350,145 360,160"
+          stroke="#8E44AD" stroke-width="2.5" fill="none"/>
+    <!-- Split at c -->
+    <line x1="220" y1="75" x2="220" y2="240" stroke="#E74C3C" stroke-width="1.5" stroke-dasharray="5,4"/>
+    <!-- Left fill highlight -->
+    <path d="M 80,240 L 80,180 Q 140,100 200,80 L 220,75 L 220,240 Z"
+          fill="#E8F0FE" opacity="0.4"/>
+    <!-- Labels -->
+    <foreignObject x="70" y="245" width="20" height="20">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#2C3E50;">$a$</div>
+    </foreignObject>
+    <foreignObject x="213" y="245" width="20" height="20">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E74C3C;">$c$</div>
+    </foreignObject>
+    <foreignObject x="352" y="245" width="20" height="20">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#2C3E50;">$b$</div>
+    </foreignObject>
+    <foreignObject x="120" y="175" width="80" height="30">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#4A90D9;">$\int_a^c f$</div>
+    </foreignObject>
+    <foreignObject x="260" y="175" width="80" height="30">
+      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#8E44AD;">$\int_c^b f$</div>
+    </foreignObject>
+  </svg>
+</div>
+<p class="svg-caption">图 1.9.3 — 区间可加性：$\int_a^b f = \int_a^c f + \int_c^b f$，曲线下面积可以沿任意中间点 $c$ 拆分。</p>
+
+<!-- ============================================================ -->
+<h2>1.9.7 与后续学习的联系</h2>
+
+<div class="side-note ag-link">
+  积分理论在代数几何中有深刻的推广。在代数曲线上沿路径对<strong>微分形式</strong>（differential form）$\omega = f(x,y)\,dx + g(x,y)\,dy$ 进行积分，产生了<strong>阿贝尔积分</strong>（Abelian integral）。这些积分的性质——特别是它们对路径的依赖方式——揭示了曲线的拓扑和代数结构，是代数几何中 Jacobian 簇理论的起点。
+</div>
+
+<div class="side-note dl-link">
+  在深度学习的理论分析中，积分出现在许多关键场景：概率分布的归一化（$\int p(x)\,dx = 1$）、期望值的计算（$\mathbb{E}[f(X)] = \int f(x)p(x)\,dx$）、以及变分推断（Variational Inference）中的 ELBO 界。广义积分的收敛性也与正则化技术密切相关。
+</div>
+
+<div class="chapter-nav">
+  <a href="07_derivatives.html">← 上一章：微分学</a>
+  <a href="09_multivariable.html">下一章：多元微积分 →</a>
+</div>
+
+</div>
+</body>
+</html>

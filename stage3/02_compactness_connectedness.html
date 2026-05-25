@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>紧致性与连通性 — 从高中数学到代数几何</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/common.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+
+<div class="breadcrumb">
+  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段3</a><span>›</span>紧致性与连通性
+</div>
+
+<h1>3.3 紧致性与连通性</h1>
+
+<div class="prerequisites">
+  <strong>前置知识：</strong>3.2 连续映射与同胚。
+</div>
+
+<div class="toc"><h4>本章目录</h4><ol></ol></div>
+
+<main>
+
+<!-- ============================================================ -->
+<h2 id="compactness">紧致性</h2>
+
+<p>紧致性（Compactness）是拓扑学中最重要的概念之一。直觉上，紧致空间是"有限"空间的推广——它虽然可能包含无穷多个点，但在某种意义上仍然"可控"。许多在有限集上显而易见的性质（如连续函数取到最大值），在紧致空间上仍然成立。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.3.1（开覆盖）</div>
+  <p>设 $(X, \mathcal{T})$ 是拓扑空间。$X$ 的一个<strong>开覆盖</strong>（Open Cover）是一族开集 $\{U_\alpha\}_{\alpha \in I}$，使得 $X = \bigcup_{\alpha \in I} U_\alpha$。</p>
+  <p>若 $\{U_\alpha\}_{\alpha \in J}$（$J \subseteq I$）仍然覆盖 $X$，则称其为原覆盖的一个<strong>子覆盖</strong>（Subcover）。</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.3.2（紧致空间）</div>
+  <p>拓扑空间 $(X, \mathcal{T})$ 是<strong>紧致的</strong>（Compact），如果 $X$ 的每个开覆盖都有<strong>有限子覆盖</strong>：</p>
+  $$X = \bigcup_{\alpha \in I} U_\alpha \implies \exists \, \alpha_1, \ldots, \alpha_n \in I, \; X = U_{\alpha_1} \cup \cdots \cup U_{\alpha_n}$$
+  <p>$X$ 的子集 $K$ 称为<strong>紧致子集</strong>，如果 $K$ 作为 $X$ 的子空间（赋予子空间拓扑）是紧致的。</p>
+</div>
+
+<p><strong>直觉理解：</strong>想象你要用"窗口"（开集）覆盖整个空间。紧致性说：无论你选择怎样的窗口方案，总能从中选出有限个就够覆盖全部。这排除了"无穷散落"的情况。</p>
+
+<div class="svg-container">
+  <svg width="700" height="300" viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg">
+    <!-- 有限子覆盖 -->
+    <g transform="translate(0,0)">
+      <rect x="5" y="5" width="340" height="280" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+      <text x="175" y="28" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">紧致：有限子覆盖存在</text>
+      <!-- 空间 -->
+      <ellipse cx="175" cy="160" rx="100" ry="70" fill="#FFF9E8" stroke="#2C3E50" stroke-width="2"/>
+      <text x="175" y="250" text-anchor="middle" font-size="12" fill="#2C3E50">K = [0, 1]</text>
+      <!-- 多个开集覆盖 -->
+      <ellipse cx="110" cy="135" rx="55" ry="40" fill="none" stroke="#4A90D9" stroke-width="2" opacity="0.6"/>
+      <ellipse cx="175" cy="170" rx="50" ry="45" fill="none" stroke="#E67E22" stroke-width="2" opacity="0.6"/>
+      <ellipse cx="230" cy="140" rx="55" ry="38" fill="none" stroke="#9B59B6" stroke-width="2" opacity="0.6"/>
+      <text x="90" y="120" font-size="10" fill="#4A90D9" font-weight="bold">U₁</text>
+      <text x="175" y="155" font-size="10" fill="#E67E22" font-weight="bold">U₂</text>
+      <text x="245" y="125" font-size="10" fill="#9B59B6" font-weight="bold">U₃</text>
+      <text x="175" y="270" text-anchor="middle" font-size="11" fill="#27AE60" font-weight="bold">3个就够 ✓</text>
+    </g>
+    <!-- 非紧致 -->
+    <g transform="translate(360,0)">
+      <rect x="5" y="5" width="330" height="280" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="170" y="28" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">非紧致：某个覆盖无有限子覆盖</text>
+      <!-- 开区间 (0,1) -->
+      <line x1="40" y1="160" x2="310" y2="160" stroke="#2C3E50" stroke-width="2"/>
+      <circle cx="40" cy="160" r="4" fill="white" stroke="#2C3E50" stroke-width="2"/>
+      <circle cx="310" cy="160" r="4" fill="white" stroke="#2C3E50" stroke-width="2"/>
+      <text x="175" y="180" text-anchor="middle" font-size="12" fill="#2C3E50">(0, 1)</text>
+      <!-- 无穷多开集 -->
+      <line x1="60" y1="90" x2="310" y2="90" stroke="#4A90D9" stroke-width="2"/>
+      <text x="50" y="88" font-size="9" fill="#4A90D9">U₁ = (1/2, 1)</text>
+      <line x1="65" y1="105" x2="310" y2="105" stroke="#9B59B6" stroke-width="2"/>
+      <text x="55" y="103" font-size="9" fill="#9B59B6">U₂ = (1/3, 1)</text>
+      <line x1="70" y1="120" x2="310" y2="120" stroke="#E67E22" stroke-width="2"/>
+      <text x="60" y="118" font-size="9" fill="#E67E22">U₃ = (1/4, 1)</text>
+      <text x="175" y="140" text-anchor="middle" font-size="11" fill="#95A5A6">⋮ Uₙ = (1/(n+1), 1)</text>
+      <text x="175" y="205" text-anchor="middle" font-size="11" fill="#E74C3C" font-weight="bold">无穷多个才够覆盖 ✗</text>
+      <text x="175" y="225" text-anchor="middle" font-size="10" fill="#666">去掉任何一个 Uₙ，</text>
+      <text x="175" y="240" text-anchor="middle" font-size="10" fill="#666">靠近 0 的点就覆盖不了</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图1: 紧致 vs 非紧致——[0,1] 的任何开覆盖都有有限子覆盖，但 (0,1) 不行</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 3.3.1（Heine-Borel 定理）</div>
+  <p>$\mathbb{R}^n$ 的子集 $K$ 是紧致的（在标准拓扑下），当且仅当 $K$ 是<strong>有界闭集</strong>。</p>
+  <details><summary>展开证明</summary><div>
+    <p><strong>（紧致 $\Rightarrow$ 有界闭）：</strong></p>
+    <p>有界性：$K \subseteq \bigcup_{n=1}^{\infty} B(0, n)$ 是一个开覆盖，由紧致性存在有限子覆盖，故 $K \subseteq B(0, N)$，即 $K$ 有界。</p>
+    <p>闭性：设 $x \notin K$。对每个 $y \in K$，取不相交的开球 $U_y \ni y$ 和 $V_y \ni x$，半径为 $\frac{d(x,y)}{3}$。$\{U_y\}_{y \in K}$ 覆盖 $K$，由紧致性取有限子覆盖 $U_{y_1}, \ldots, U_{y_m}$，则 $V = V_{y_1} \cap \cdots \cap V_{y_m}$ 是 $x$ 的开邻域且 $V \cap K = \emptyset$。因此 $X \setminus K$ 是开集，$K$ 是闭集。</p>
+    <p><strong>（有界闭 $\Rightarrow$ 紧致）：</strong></p>
+    <p>先证 $[a,b]$ 紧致（用区间套定理/反证法），再用有限积定理推广到 $\mathbb{R}^n$ 中的闭方体。因 $K$ 是闭方体的闭子集，$K$ 紧致。</p>
+  </div></details>
+</div>
+
+<p><strong>警告：</strong>Heine-Borel 定理是 $\mathbb{R}^n$ 的特殊性质！在一般的拓扑空间（甚至一般的度量空间）中，有界闭集不一定紧致。例如，在离散度量空间中，无穷集 $X$ 是有界闭的但不紧致。</p>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 3.3.2（紧致性的基本性质）</div>
+  <ol>
+    <li><strong>紧致集的连续像仍紧致：</strong>若 $f: X \to Y$ 连续且 $K \subseteq X$ 紧致，则 $f(K) \subseteq Y$ 紧致。</li>
+    <li><strong>Hausdorff 空间中紧致集是闭集：</strong>若 $X$ 是 Hausdorff 空间，$K \subseteq X$ 紧致，则 $K$ 是闭集。</li>
+    <li><strong>紧致集的闭子集仍紧致：</strong>若 $K$ 紧致且 $F \subseteq K$ 是闭集，则 $F$ 紧致。</li>
+    <li><strong>极值定理的推广：</strong>若 $f: X \to \mathbb{R}$ 连续且 $X$ 紧致，则 $f$ 取到最大值和最小值。</li>
+  </ol>
+  <details><summary>展开证明（性质1）</summary><div>
+    <p>设 $\{V_\alpha\}$ 是 $f(K)$ 的开覆盖。由 $f$ 连续，$\{f^{-1}(V_\alpha)\}$ 是 $K$ 的开覆盖。由 $K$ 紧致，存在有限子覆盖 $f^{-1}(V_{\alpha_1}), \ldots, f^{-1}(V_{\alpha_n})$。则 $V_{\alpha_1}, \ldots, V_{\alpha_n}$ 覆盖 $f(K)$。</p>
+  </div></details>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.3.1</div>
+  <p>性质4给出了微积分中<strong>极值定理</strong>的完美推广。在微积分中，"闭区间 $[a,b]$ 上的连续函数取到最大最小值"——这正是因为 $[a,b]$ 是紧致的，而 $f$ 的连续像 $f([a,b])$ 也紧致，在 $\mathbb{R}$ 中即有界闭集，因此包含最大值和最小值。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="650" height="250" viewBox="0 0 650 250" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-b" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+        <path d="M0,0 L10,3.5 L0,7 Z" fill="#4A90D9"/>
+      </marker>
+    </defs>
+    <!-- 紧致 vs 非紧致对比表 -->
+    <rect x="5" y="5" width="310" height="230" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+    <text x="160" y="30" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="bold">紧致空间 [a, b]</text>
+    <line x1="30" y1="50" x2="280" y2="50" stroke="#2C3E50" stroke-width="1.5"/>
+    <circle cx="30" cy="50" r="4" fill="#2C3E50"/>
+    <circle cx="280" cy="50" r="4" fill="#2C3E50"/>
+    <text x="30" y="70" text-anchor="middle" font-size="11" fill="#2C3E50">a</text>
+    <text x="280" y="70" text-anchor="middle" font-size="11" fill="#2C3E50">b</text>
+    <!-- 连续函数曲线 -->
+    <path d="M 30 130 Q 80 80 155 150 Q 230 200 280 100" fill="none" stroke="#4A90D9" stroke-width="2.5"/>
+    <!-- 极值标记 -->
+    <circle cx="95" cy="95" r="5" fill="#E74C3C" stroke="white" stroke-width="1.5"/>
+    <text x="95" y="85" text-anchor="middle" font-size="10" fill="#E74C3C" font-weight="bold">max ✓</text>
+    <circle cx="200" cy="180" r="5" fill="#4A90D9" stroke="white" stroke-width="1.5"/>
+    <text x="200" y="200" text-anchor="middle" font-size="10" fill="#4A90D9" font-weight="bold">min ✓</text>
+
+    <!-- 非紧致 -->
+    <rect x="335" y="5" width="310" height="230" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+    <text x="490" y="30" text-anchor="middle" font-size="14" fill="#E67E22" font-weight="bold">非紧致空间 (a, b)</text>
+    <line x1="360" y1="50" x2="610" y2="50" stroke="#2C3E50" stroke-width="1.5"/>
+    <circle cx="360" cy="50" r="4" fill="white" stroke="#2C3E50" stroke-width="2"/>
+    <circle cx="610" cy="50" r="4" fill="white" stroke="#2C3E50" stroke-width="2"/>
+    <text x="360" y="70" text-anchor="middle" font-size="11" fill="#2C3E50">a</text>
+    <text x="610" y="70" text-anchor="middle" font-size="11" fill="#2C3E50">b</text>
+    <!-- f(x) = 1/x 类型 -->
+    <path d="M 370 180 Q 400 90 485 130 Q 530 145 600 50" fill="none" stroke="#E67E22" stroke-width="2.5"/>
+    <!-- 趋向无穷的箭头 -->
+    <text x="600" y="45" font-size="10" fill="#E74C3C">→ ∞</text>
+    <text x="490" y="210" text-anchor="middle" font-size="11" fill="#E74C3C" font-weight="bold">可能不取到极值 ✗</text>
+  </svg>
+  <p class="svg-caption">图2: 紧致性与极值——紧致空间上的连续函数必取到最值，非紧致空间上不一定</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="connectedness">连通性</h2>
+
+<p>紧致性刻画了空间的"有限性"，而<strong>连通性</strong>刻画了空间的"整体性"——空间是否"一块连在一起"。</p>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.3.3（连通空间）</div>
+  <p>拓扑空间 $(X, \mathcal{T})$ 是<strong>连通的</strong>（Connected），如果它不能表示为两个非空不相交开集的并：</p>
+  $$\nexists\, U, V \in \mathcal{T} \text{ 使得 } U \neq \emptyset,\, V \neq \emptyset,\, U \cap V = \emptyset,\, U \cup V = X$$
+  <p>等价地：$X$ 中唯一的<strong>开闭集</strong>（Clopen Set）是 $\emptyset$ 和 $X$。</p>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.3.4（道路连通）</div>
+  <p>拓扑空间 $X$ 是<strong>道路连通的</strong>（Path-Connected），如果对任意 $x, y \in X$，存在连续映射 $\gamma: [0,1] \to X$ 使得 $\gamma(0) = x$, $\gamma(1) = y$。$\gamma$ 称为从 $x$ 到 $y$ 的<strong>道路</strong>（Path）。</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 3.3.3（道路连通与连通的关系）</div>
+  <p>道路连通 $\Rightarrow$ 连通，但反过来不一定成立。</p>
+  <details><summary>展开证明</summary><div>
+    <p>设 $X$ 道路连通。若 $X = U \sqcup V$（$U, V$ 非空开集），取 $x \in U$, $y \in V$ 和连续道路 $\gamma: [0,1] \to X$。则 $\gamma^{-1}(U)$ 和 $\gamma^{-1}(V)$ 构成 $[0,1]$ 的一个分割为两个非空开集——但 $[0,1]$ 是连通的（这是实数完备性的推论），矛盾。</p>
+    <p>反例："拓扑学家的正弦曲线" $S = \{(x, \sin(1/x)) : x > 0\} \cup \{(0,y) : -1 \leq y \leq 1\}$ 是连通的但不是道路连通的。</p>
+  </div></details>
+</div>
+
+<div class="math-block definition">
+  <div class="block-title">定义 3.3.5（连通分支）</div>
+  <p>$x \in X$ 的<strong>连通分支</strong>（Connected Component）是包含 $x$ 的最大连通子集：</p>
+  $$C(x) = \bigcup \{A \subseteq X : x \in A,\, A \text{ 是连通的}\}$$
+  <p>不同的连通分支要么相同，要么不相交，因此连通分支构成 $X$ 的一个划分。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="700" height="250" viewBox="0 0 700 250" xmlns="http://www.w3.org/2000/svg">
+    <!-- 连通 -->
+    <g transform="translate(0,0)">
+      <rect x="5" y="5" width="220" height="230" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
+      <text x="115" y="28" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">连通</text>
+      <ellipse cx="115" cy="130" rx="80" ry="65" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+      <text x="115" y="135" text-anchor="middle" font-size="12" fill="#2C3E50">整体一块</text>
+      <text x="115" y="215" text-anchor="middle" font-size="10" fill="#27AE60">无法分成不相交的</text>
+      <text x="115" y="230" text-anchor="middle" font-size="10" fill="#27AE60">非空开集之并</text>
+    </g>
+    <!-- 不连通 -->
+    <g transform="translate(240,0)">
+      <rect x="5" y="5" width="220" height="230" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="115" y="28" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">不连通</text>
+      <ellipse cx="70" cy="120" rx="45" ry="40" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+      <text x="70" y="125" text-anchor="middle" font-size="11" fill="#4A90D9">U</text>
+      <ellipse cx="160" cy="140" rx="40" ry="35" fill="#FFF9E8" stroke="#E67E22" stroke-width="2"/>
+      <text x="160" y="145" text-anchor="middle" font-size="11" fill="#E67E22">V</text>
+      <text x="115" y="210" text-anchor="middle" font-size="10" fill="#E67E22">X = U ⊔ V</text>
+      <text x="115" y="227" text-anchor="middle" font-size="10" fill="#E67E22">两块分开</text>
+    </g>
+    <!-- 道路连通 -->
+    <g transform="translate(480,0)">
+      <rect x="5" y="5" width="210" height="230" rx="8" fill="#F0E8FE" stroke="#9B59B6" stroke-width="1.5"/>
+      <text x="110" y="28" text-anchor="middle" font-size="13" fill="#9B59B6" font-weight="bold">道路连通</text>
+      <ellipse cx="110" cy="130" rx="80" ry="65" fill="#F0E8FE" stroke="#9B59B6" stroke-width="1.5"/>
+      <!-- 两个点和路径 -->
+      <circle cx="60" cy="110" r="4" fill="#E74C3C"/>
+      <text x="47" y="105" font-size="10" fill="#E74C3C">x</text>
+      <circle cx="160" cy="145" r="4" fill="#E74C3C"/>
+      <text x="170" y="140" font-size="10" fill="#E74C3C">y</text>
+      <path d="M 60 110 Q 90 80 120 120 Q 140 160 160 145" fill="none" stroke="#9B59B6" stroke-width="2.5" stroke-dasharray="5,3"/>
+      <text x="100" y="92" font-size="10" fill="#9B59B6" font-weight="bold">γ</text>
+      <text x="110" y="215" text-anchor="middle" font-size="10" fill="#9B59B6">任意两点间存在</text>
+      <text x="110" y="232" text-anchor="middle" font-size="10" fill="#9B59B6">连续道路</text>
+    </g>
+  </svg>
+  <p class="svg-caption">图3: 连通性概念——连通、不连通与道路连通</p>
+</div>
+
+<div class="math-block theorem">
+  <div class="block-title">定理 3.3.4（连通性的基本性质）</div>
+  <ol>
+    <li><strong>连通集的连续像仍连通：</strong>若 $f: X \to Y$ 连续且 $X$ 连通，则 $f(X)$ 连通。</li>
+    <li><strong>中间值定理的推广：</strong>若 $f: X \to \mathbb{R}$ 连续且 $X$ 连通，则 $f(X)$ 是区间。</li>
+    <li><strong>连通集的闭包仍连通：</strong>若 $A$ 连通，则 $\overline{A}$ 也连通。</li>
+    <li><strong>有公共点的连通集之并仍连通：</strong>若 $\{A_\alpha\}$ 都连通且 $\bigcap A_\alpha \neq \emptyset$，则 $\bigcup A_\alpha$ 连通。</li>
+  </ol>
+</div>
+
+<div class="math-block example">
+  <div class="block-title">例 3.3.2</div>
+  <p>性质2正是微积分中<strong>介值定理</strong>的拓扑推广。经典的介值定理说：若 $f: [a,b] \to \mathbb{R}$ 连续且 $f(a) < c < f(b)$，则存在 $x_0 \in (a,b)$ 使得 $f(x_0) = c$。这等价于说 $[a,b]$ 连通（因此 $f([a,b])$ 也连通，即为区间）。</p>
+</div>
+
+<div class="svg-container">
+  <svg width="600" height="220" viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg">
+    <!-- 道路连通的环路 -->
+    <rect x="5" y="5" width="590" height="205" rx="8" fill="#FFF9E8" stroke="#E67E22" stroke-width="1"/>
+    <text x="300" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">道路连通空间中的道路</text>
+    <!-- 空间轮廓 -->
+    <path d="M 100 110 Q 100 50 200 50 Q 350 50 400 80 Q 500 50 500 110 Q 500 170 400 180 Q 250 190 200 180 Q 100 170 100 110 Z" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
+    <!-- 点 -->
+    <circle cx="160" cy="100" r="5" fill="#E74C3C"/>
+    <text x="148" y="92" font-size="12" fill="#E74C3C" font-weight="bold">x</text>
+    <circle cx="440" cy="120" r="5" fill="#E74C3C"/>
+    <text x="452" y="115" font-size="12" fill="#E74C3C" font-weight="bold">y</text>
+    <circle cx="300" cy="160" r="5" fill="#E74C3C"/>
+    <text x="312" y="155" font-size="12" fill="#E74C3C" font-weight="bold">z</text>
+    <!-- 路径 x→y -->
+    <path d="M 160 100 Q 250 60 350 90 Q 400 100 440 120" fill="none" stroke="#9B59B6" stroke-width="2.5"/>
+    <text x="280" y="65" font-size="11" fill="#9B59B6" font-weight="bold">γ₁: x→y</text>
+    <!-- 路径 y→z -->
+    <path d="M 440 120 Q 420 160 370 170 Q 330 175 300 160" fill="none" stroke="#27AE60" stroke-width="2.5"/>
+    <text x="400" y="170" font-size="11" fill="#27AE60" font-weight="bold">γ₂: y→z</text>
+    <!-- 路径 x→z -->
+    <path d="M 160 100 Q 180 150 230 165 Q 260 170 300 160" fill="none" stroke="#E67E22" stroke-width="2.5" stroke-dasharray="5,3"/>
+    <text x="190" y="165" font-size="11" fill="#E67E22" font-weight="bold">γ₃: x→z</text>
+  </svg>
+  <p class="svg-caption">图4: 道路连通空间——任意两点间可以用连续道路相连</p>
+</div>
+
+<div class="side-note ag-link">
+  <strong>代数几何联系：完备簇与不可约性</strong>
+  <p>紧致性在代数几何中的对应概念是<strong>完备性</strong>（Completeness）。一个代数簇 $X$ 是完备的，直觉上意味着它"不缺少任何点"。最重要的例子：<strong>射影簇是完备的</strong>，仿射簇一般不完备（类似于 $\mathbb{R}^n$ 不紧致）。这是射影几何优于仿射几何的关键原因之一——射影空间中的 Bezout 定理等计数结果需要完备性。</p>
+  <p>连通性在代数几何中有一个更强的版本——<strong>不可约性</strong>（Irreducibility）。代数集 $V$ 是不可约的，如果它不能写成两个真闭子集的并。不可约性比连通性更强：不可约一定连通，但连通不一定不可约（例如两条相交的直线是连通但可约的）。不可约代数集对应于<strong>代数簇</strong>（Algebraic Variety），它的坐标环是整环。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.3.1</div>
+  <p>证明：有限集上的余有限拓扑空间一定是紧致的。（提示：有限集上的余有限拓扑就是离散拓扑。）</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.3.2</div>
+  <p>$\mathbb{Q}$（有理数集，赋予标准拓扑）是否连通？是否紧致？给出证明或反例。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.3.3</div>
+  <p>证明：连通空间上的连续函数 $f: X \to \{0, 1\}$（其中 $\{0,1\}$ 赋予离散拓扑）一定是常函数。</p>
+</div>
+
+<div class="math-block exercise">
+  <div class="block-title">练习 3.3.4</div>
+  <p>设 $X$ 是一个无穷集合，赋予余有限拓扑。证明 $X$ 是紧致的且连通的。</p>
+</div>
+
+</main>
+
+<div class="chapter-nav">
+  <a href="01_continuity_homeomorphism.html">← 上一章: 连续映射与同胚</a>
+  <a href="03_separation_quotient.html">下一章: 分离公理与商空间 →</a>
+</div>
+
+</div>
+</body>
+</html>
