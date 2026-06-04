@@ -1,356 +1,1484 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>分离公理与商空间 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>分离公理与商空间 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段3: 拓扑学基础<span
+        class="breadcrumb__sep"
+        >›</span
+      >
+      点集拓扑<span class="breadcrumb__sep">›</span>分离公理与商空间
+    </nav>
 
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段3</a><span>›</span>分离公理与商空间
-</div>
+    <header>
+      <h1>分离公理与商空间（Separation Axioms &amp; Quotient Spaces）</h1>
+      <p class="chapter-meta">
+        阶段3 · 点集拓扑 · 第4章 | 预计学习时间: 4小时 | 难度: 🟡 进阶
+      </p>
+    </header>
 
-<h1>3.4 分离公理与商空间</h1>
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>拓扑空间、开集、闭集（本阶段 · 第1章）</li>
+        <li>连续映射、同胚（本阶段 · 第2章）</li>
+        <li>紧致性与连通性（本阶段 · 第3章）</li>
+        <li>等价关系与商集合（阶段2 · 群论）</li>
+      </ul>
+    </section>
 
-<div class="prerequisites">
-  <strong>前置知识：</strong>3.3 紧致性与连通性。
-</div>
+    <main>
+      <p>
+        到目前为止我们已经看见<em>太多奇怪的拓扑</em>：平凡拓扑里所有点都"挤在一起"，余有限拓扑里两个开集总相交，Zariski
+        拓扑下闭集少得只剩多项式的零点……要把"几何感觉"找回来，我们需要把拓扑空间分门别类——这就是<strong>分离公理</strong>（Separation
+        Axioms）的角色。
+      </p>
 
-<div class="toc"><h4>本章目录</h4><ol></ol></div>
+      <p>
+        而本章的另一半"商空间"则是反方向的造物：它告诉我们如何把一个空间<em>粘起来</em>。把线段两端粘合
+        → 圆；把正方形对边按特定方向粘合 → 环面、Klein 瓶、射影平面
+        ……粘合的语言不仅造出了拓扑学最重要的<strong>玩具样本</strong>，也是后来<em>纤维丛、商概形、商代数簇</em>的几何雏形。
+      </p>
 
-<main>
+      <blockquote
+        style="
+          border-left: 3px solid var(--color-primary-light);
+          padding-left: 1em;
+          color: var(--color-text-light);
+          font-style: italic;
+          margin: 1em 0;
+        "
+      >
+        "拓扑学家分不清咖啡杯和甜甜圈" —— 这句俏皮话的背后，正是同胚 +
+        商空间的双重力量。
+      </blockquote>
 
-<!-- ============================================================ -->
-<h2 id="separation-axioms">分离公理</h2>
+      <!-- ===== 第1节：分离公理 ===== -->
+      <h2>1. 分离公理 $T_0,\ T_1,\ T_2$</h2>
 
-<p>在度量空间中，任意两个不同的点都可以被不相交的开球分离。但在一般的拓扑空间中，这并不总是成立。<strong>分离公理</strong>（Separation Axioms）描述了拓扑空间"区分点"的能力，形成了一个由弱到强的层级。</p>
+      <p>
+        分离公理是一组<em>逐渐变强</em>的条件，刻画"拓扑能在多大程度上区分不同的点"。
+      </p>
 
-<div class="math-block definition">
-  <div class="block-title">定义 3.4.1（分离公理层级）</div>
-  <p>设 $(X, \mathcal{T})$ 是拓扑空间：</p>
-  <ul>
-    <li><strong>$T_0$（Kolmogorov）</strong>：任意两个不同点 $x \neq y$，至少有一个有开邻域不含另一个。即 $\exists U \in \mathcal{T}$，$x \in U, y \notin U$ 或 $y \in U, x \notin U$。</li>
-    <li><strong>$T_1$（Frechet）</strong>：任意两个不同点 $x \neq y$，各自有一个不含对方的开邻域。即 $\exists U, V \in \mathcal{T}$，$x \in U, y \notin U$ 且 $y \in V, x \notin V$。等价条件：每个单点集 $\{x\}$ 是闭集。</li>
-    <li><strong>$T_2$（Hausdorff）</strong>：任意两个不同点 $x \neq y$，存在<strong>不相交的</strong>开邻域。即 $\exists U, V \in \mathcal{T}$，$x \in U, y \in V, U \cap V = \emptyset$。</li>
-    <li><strong>$T_3$（正则，Regular）</strong>：$T_1$ + 任意闭集 $F$ 与点 $x \notin F$ 可以用不相交开集分离。</li>
-    <li><strong>$T_4$（正规，Normal）</strong>：$T_1$ + 任意两个不相交闭集可以用不相交开集分离。</li>
-  </ul>
-  <p>蕴含关系：$T_4 \Rightarrow T_3 \Rightarrow T_2 \Rightarrow T_1 \Rightarrow T_0$。</p>
-</div>
+      <div class="math-block definition">
+        <h4>$T_0$ 公理（Kolmogorov）</h4>
+        <p>
+          对任意两点 $x\neq
+          y$，至少存在一个开邻域只含其中之一。换言之：从拓扑角度看，没有两个点是"完全不可区分"的。
+        </p>
+      </div>
 
-<div class="svg-container">
-  <svg width="700" height="280" viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="690" height="265" rx="8" fill="#FAFBFC" stroke="#E8ECF1" stroke-width="1"/>
-    <text x="350" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Hausdorff 条件：两点可被不相交开集分离</text>
-    <!-- 空间 X -->
-    <ellipse cx="350" cy="155" rx="250" ry="100" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-    <text x="590" y="85" font-size="14" fill="#4A90D9" font-weight="bold">X</text>
-    <!-- 点 x -->
-    <circle cx="200" cy="145" r="5" fill="#E74C3C"/>
-    <text x="188" y="135" font-size="13" fill="#E74C3C" font-weight="bold">x</text>
-    <!-- 点 y -->
-    <circle cx="500" cy="145" r="5" fill="#E74C3C"/>
-    <text x="512" y="135" font-size="13" fill="#E74C3C" font-weight="bold">y</text>
-    <!-- U 开邻域 -->
-    <ellipse cx="200" cy="150" rx="80" ry="55" fill="#E8FEF0" stroke="#27AE60" stroke-width="2.5" opacity="0.7"/>
-    <text x="200" y="185" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">U</text>
-    <!-- V 开邻域 -->
-    <ellipse cx="500" cy="150" rx="80" ry="55" fill="#FFF9E8" stroke="#E67E22" stroke-width="2.5" opacity="0.7"/>
-    <text x="500" y="185" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">V</text>
-    <!-- 分离标记 -->
-    <line x1="330" y1="95" x2="330" y2="210" stroke="#E74C3C" stroke-width="1.5" stroke-dasharray="5,3"/>
-    <text x="350" y="240" text-anchor="middle" font-size="13" fill="#E74C3C" font-weight="bold">U ∩ V = ∅</text>
-  </svg>
-  <p class="svg-caption">图1: Hausdorff 条件——任意两个不同点可以被不相交的开邻域分离</p>
-</div>
+      <div class="math-block definition">
+        <h4>$T_1$ 公理（Fréchet）</h4>
+        <p>
+          对任意两点 $x\neq y$，存在开邻域 $U\ni x$ 不含
+          $y$，<em>同时</em>存在开邻域 $V\ni y$ 不含 $x$。
+        </p>
+        <p>等价描述：<strong>每个单点集 $\{x\}$ 都是闭的</strong>。</p>
+      </div>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 3.4.1（Hausdorff 空间的重要性质）</div>
-  <ol>
-    <li><strong>极限的唯一性：</strong>在 Hausdorff 空间中，序列（或更一般的网）如果收敛，则极限唯一。</li>
-    <li><strong>紧致子集是闭集：</strong>Hausdorff 空间中的紧致子集一定是闭集。</li>
-    <li><strong>紧 Hausdorff 到 Hausdorff 的连续双射是同胚：</strong>若 $X$ 紧致 Hausdorff，$Y$ Hausdorff，$f: X \to Y$ 连续双射，则 $f$ 是同胚。</li>
-  </ol>
-  <details><summary>展开证明（性质1）</summary><div>
-    <p>反证法。设序列 $x_n \to a$ 且 $x_n \to b$，$a \neq b$。由 Hausdorff 条件，存在不相交开集 $U \ni a$, $V \ni b$。由 $x_n \to a$，存在 $N_1$ 使得 $n > N_1$ 时 $x_n \in U$。由 $x_n \to b$，存在 $N_2$ 使得 $n > N_2$ 时 $x_n \in V$。取 $n > \max(N_1, N_2)$，则 $x_n \in U \cap V = \emptyset$——矛盾。</p>
-  </div></details>
-</div>
+      <div class="math-block definition">
+        <h4>$T_2$ 公理（Hausdorff，豪斯多夫）</h4>
+        <p>
+          对任意两点 $x\neq y$，存在<em>不相交</em>的开邻域 $U\ni x$, $V\ni
+          y$，即 $U\cap V = \varnothing$。
+        </p>
+        <p>形象：两个点能被"两个不重叠的小气泡"装下。</p>
+      </div>
 
-<div class="math-block example">
-  <div class="block-title">例 3.4.1</div>
-  <p>几种拓扑的分离性：</p>
-  <ul>
-    <li><strong>度量空间：</strong>总是 Hausdorff（取 $\varepsilon = d(x,y)/2$ 的开球即可分离）。因此 $\mathbb{R}^n$ 是 $T_4$。</li>
-    <li><strong>余有限拓扑</strong>（无穷集上）：$T_1$（单点集闭），但不是 $T_2$（任意两个非空开集都相交——它们的补是有限的，而全集无穷）。</li>
-    <li><strong>平凡拓扑</strong>（多于一点时）：不满足 $T_0$。</li>
-  </ul>
-</div>
+      <div class="math-block theorem">
+        <h4>强弱关系</h4>
+        <p>$$ T_2 \;\Longrightarrow\; T_1 \;\Longrightarrow\; T_0. $$</p>
+        <p>且每个箭头都是<em>严格</em>的（即存在反例），下面的图解会给出。</p>
+      </div>
 
-<div class="side-note ag-link">
-  <strong>代数几何联系：Zariski 拓扑不是 Hausdorff 的！</strong>
-  <p>这是代数几何中最重要的拓扑事实之一。在 Zariski 拓扑下，任意两个非空开集都相交——因为开集的补是"小的"代数集，而开集是"大的"。具体来说：</p>
-  <ul>
-    <li>在 $\mathbb{A}^1_k$ 上，Zariski 拓扑就是余有限拓扑（$k$ 代数封闭时），满足 $T_1$ 但不满足 $T_2$。</li>
-    <li>在 $\mathrm{Spec}(\mathbb{Z})$ 中更极端：一般点 $(0)$ 的闭包是整个空间！这意味着 $(0)$ 不是闭点（不满足 $T_1$），只满足 $T_0$。</li>
-  </ul>
-  <p>由于 Hausdorff 条件失效，代数几何用<strong>分离态射</strong>（Separated Morphism）来替代：态射 $f: X \to Y$ 是分离的，如果对角映射 $\Delta: X \to X \times_Y X$ 是闭嵌入。这是 Hausdorff 条件的"概形版本"。</p>
-</div>
+      <!-- ===== SVG 1：Hausdorff 条件图解 ===== -->
+      <h3>图解 1：Hausdorff vs 非 Hausdorff</h3>
+      <svg
+        viewBox="0 0 760 360"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <foreignObject x="0" y="6" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            两点能否被"互不相交的开邻域"分开？
+          </div></foreignObject
+        >
 
-<!-- ============================================================ -->
-<h2 id="quotient-topology">商拓扑</h2>
+        <!-- 左：Hausdorff，两点被两个不相交的椭圆包围 -->
+        <foreignObject x="20" y="40" width="340" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #27ae60;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            ✅ Hausdorff（$\textcolor{27ae60}{T_2}$）：两个气泡不重叠
+          </div></foreignObject
+        >
 
-<p>商空间是通过"粘合"或"等价关系"从已有空间构造新空间的基本方法。直觉上，我们把某些点"视为相同"。</p>
+        <g transform="translate(20,80)">
+          <rect
+            x="0"
+            y="0"
+            width="340"
+            height="240"
+            rx="14"
+            fill="#fafbfd"
+            stroke="#D5DBE3"
+            stroke-width="1.2"
+            stroke-dasharray="4 4"
+          />
+          <!-- 两个开邻域 -->
+          <ellipse
+            cx="100"
+            cy="120"
+            rx="78"
+            ry="58"
+            fill="rgba(74,144,217,0.18)"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+          />
+          <ellipse
+            cx="240"
+            cy="120"
+            rx="78"
+            ry="58"
+            fill="rgba(231,126,34,0.18)"
+            stroke="#E67E22"
+            stroke-width="1.6"
+          />
+          <!-- 两个点 -->
+          <circle cx="100" cy="120" r="5" fill="#1e5fa8" />
+          <circle cx="240" cy="120" r="5" fill="#b85c10" />
+          <foreignObject x="80" y="78" width="40" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1e5fa8}{x}$
+            </div></foreignObject
+          >
+          <foreignObject x="220" y="78" width="40" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #b85c10;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{b85c10}{y}$
+            </div></foreignObject
+          >
+          <foreignObject x="50" y="180" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #3a7bc8;
+                font-weight: 600;
+                text-align: center;
+              "
+            >
+              $\textcolor{3a7bc8}{U_x}$
+            </div></foreignObject
+          >
+          <foreignObject x="210" y="180" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #e67e22;
+                font-weight: 600;
+                text-align: center;
+              "
+            >
+              $\textcolor{e67e22}{U_y}$
+            </div></foreignObject
+          >
+          <!-- 公式 -->
+          <foreignObject x="20" y="210" width="300" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #1d7a45;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              $\textcolor{1d7a45}{U_x \cap U_y = \varnothing}$
+            </div></foreignObject
+          >
+        </g>
 
-<div class="math-block definition">
-  <div class="block-title">定义 3.4.2（商拓扑）</div>
-  <p>设 $(X, \mathcal{T})$ 是拓扑空间，$\sim$ 是 $X$ 上的等价关系。商集 $X/{\sim}$ 上的<strong>商拓扑</strong>（Quotient Topology）定义为：</p>
-  $$\mathcal{T}_{X/\sim} = \{U \subseteq X/{\sim} : \pi^{-1}(U) \in \mathcal{T}\}$$
-  <p>其中 $\pi: X \to X/{\sim}$，$\pi(x) = [x]$ 是自然的<strong>商映射</strong>（Quotient Map）。</p>
-  <p>换言之：$X/{\sim}$ 中的一个集合是开集，当且仅当它在 $\pi$ 下的原像在 $X$ 中是开集。这是使 $\pi$ 连续的最细拓扑。</p>
-</div>
+        <!-- 右：非 Hausdorff，两个邻域必相交 -->
+        <foreignObject x="400" y="40" width="340" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #c0392b;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            ❌ 非 Hausdorff：开邻域总相交
+          </div></foreignObject
+        >
 
-<div class="math-block theorem">
-  <div class="block-title">定理 3.4.2（商空间的泛性质）</div>
-  <p>设 $\pi: X \to X/{\sim}$ 是商映射。映射 $g: X/{\sim} \to Y$ 连续，当且仅当 $g \circ \pi: X \to Y$ 连续。</p>
-  <details><summary>展开证明</summary><div>
-    <p>($\Rightarrow$) 连续映射的复合仍连续。</p>
-    <p>($\Leftarrow$) 设 $V \subseteq Y$ 是开集，则 $(g \circ \pi)^{-1}(V) = \pi^{-1}(g^{-1}(V))$ 是 $X$ 中的开集。由商拓扑的定义，$g^{-1}(V)$ 是 $X/{\sim}$ 中的开集。因此 $g$ 连续。</p>
-  </div></details>
-</div>
+        <g transform="translate(400,80)">
+          <rect
+            x="0"
+            y="0"
+            width="340"
+            height="240"
+            rx="14"
+            fill="#fdf6f5"
+            stroke="#D5DBE3"
+            stroke-width="1.2"
+            stroke-dasharray="4 4"
+          />
+          <!-- 两个开邻域，强烈重叠 -->
+          <ellipse
+            cx="130"
+            cy="120"
+            rx="100"
+            ry="62"
+            fill="rgba(74,144,217,0.18)"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+          />
+          <ellipse
+            cx="210"
+            cy="120"
+            rx="100"
+            ry="62"
+            fill="rgba(231,126,34,0.18)"
+            stroke="#E67E22"
+            stroke-width="1.6"
+          />
+          <!-- 重叠区域填涂 -->
+          <ellipse
+            cx="170"
+            cy="120"
+            rx="32"
+            ry="40"
+            fill="rgba(231,76,60,0.30)"
+            stroke="#c0392b"
+            stroke-width="1.4"
+            stroke-dasharray="3 2"
+          />
+          <!-- 两个点 -->
+          <circle cx="100" cy="120" r="5" fill="#1e5fa8" />
+          <circle cx="240" cy="120" r="5" fill="#b85c10" />
+          <foreignObject x="80" y="78" width="40" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1e5fa8}{x}$
+            </div></foreignObject
+          >
+          <foreignObject x="220" y="78" width="40" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #b85c10;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{b85c10}{y}$
+            </div></foreignObject
+          >
+          <foreignObject x="135" y="106" width="70" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #c0392b;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{c0392b}{U_x\cap U_y}$
+            </div></foreignObject
+          >
+          <foreignObject x="20" y="210" width="300" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #c0392b;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              任何含 $\textcolor{c0392b}{x}$、$\textcolor{c0392b}{y}$ 的开邻域必相交
+            </div></foreignObject
+          >
+        </g>
 
-<!-- ============================================================ -->
-<h2 id="classic-constructions">经典商空间构造</h2>
+        <foreignObject x="20" y="328" width="720" height="26"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 12px;
+              color: #5d6d7e;
+              line-height: 1.7;
+              text-align: center;
+            "
+          >
+            <strong>反例</strong>：双源直线 $\textcolor{5d6d7e}{\mathbb{R}\sqcup\{0'\}}$（two-origin
+            line）—— 是 $\textcolor{5d6d7e}{T_1}$ 但不是 $\textcolor{5d6d7e}{T_2}$。
+          </div></foreignObject
+        >
+      </svg>
 
-<p>商空间最精彩的应用是从简单的空间（如正方形）出发，通过"粘合边"构造出各种有趣的曲面。</p>
+      <!-- ===== 第2节：Hausdorff 的重要性 ===== -->
+      <h2>2. 为什么 Hausdorff 这么重要？</h2>
 
-<div class="math-block example">
-  <div class="block-title">例 3.4.2（圆柱、环面、Mobius 带、Klein 瓶）</div>
-  <p>从单位正方形 $[0,1] \times [0,1]$ 出发：</p>
-  <ul>
-    <li><strong>圆柱</strong>（Cylinder）：粘合 $(0, y) \sim (1, y)$（左右边同向粘合）</li>
-    <li><strong>环面</strong>（Torus, $T^2$）：粘合 $(0, y) \sim (1, y)$ 且 $(x, 0) \sim (x, 1)$（上下左右都同向粘合）</li>
-    <li><strong>Mobius 带</strong>（Mobius Band）：粘合 $(0, y) \sim (1, 1-y)$（左右边反向粘合）</li>
-    <li><strong>Klein 瓶</strong>（Klein Bottle）：粘合 $(0, y) \sim (1, 1-y)$ 且 $(x, 0) \sim (x, 1)$（左右反向 + 上下同向）</li>
-    <li><strong>射影平面</strong>（$\mathbb{R}P^2$）：粘合 $(0, y) \sim (1, 1-y)$ 且 $(x, 0) \sim (1-x, 1)$（两对边都反向）</li>
-  </ul>
-</div>
+      <div class="math-block theorem">
+        <h4>极限的唯一性</h4>
+        <p>在 Hausdorff 空间中，序列 $\{x_n\}$ 的极限<em>若存在则唯一</em>。</p>
+        <p>
+          证明草图：若 $x_n\to x$ 且 $x_n\to y$ 而 $x\neq y$，取不相交开邻域
+          $U\ni x, V\ni y$，则尾段同时落入 $U$ 和 $V$，矛盾。
+        </p>
+      </div>
 
-<div class="svg-container">
-  <svg width="700" height="400" viewBox="0 0 700 400" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arr-torus" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <path d="M0,0 L8,3 L0,6 Z" fill="#4A90D9"/>
-      </marker>
-      <marker id="arr-torus-r" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <path d="M0,0 L8,3 L0,6 Z" fill="#E67E22"/>
-      </marker>
-    </defs>
-    <text x="350" y="25" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">正方形粘合 → 曲面</text>
-    <!-- 环面构造 -->
-    <g transform="translate(20, 40)">
-      <rect x="5" y="5" width="310" height="160" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-      <text x="160" y="25" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">环面 T²</text>
-      <!-- 正方形 -->
-      <rect x="30" y="40" width="100" height="100" fill="#FFF9E8" stroke="#2C3E50" stroke-width="1.5"/>
-      <!-- 粘合箭头 -->
-      <line x1="30" y1="90" x2="30" y2="55" stroke="#4A90D9" stroke-width="3" marker-end="url(#arr-torus)"/>
-      <line x1="130" y1="90" x2="130" y2="55" stroke="#4A90D9" stroke-width="3" marker-end="url(#arr-torus)"/>
-      <text x="22" y="73" font-size="10" fill="#4A90D9" font-weight="bold">a</text>
-      <text x="135" y="73" font-size="10" fill="#4A90D9" font-weight="bold">a</text>
-      <line x1="65" y1="40" x2="110" y2="40" stroke="#E67E22" stroke-width="3" marker-end="url(#arr-torus-r)"/>
-      <line x1="65" y1="140" x2="110" y2="140" stroke="#E67E22" stroke-width="3" marker-end="url(#arr-torus-r)"/>
-      <text x="80" y="35" font-size="10" fill="#E67E22" font-weight="bold">b</text>
-      <text x="80" y="155" font-size="10" fill="#E67E22" font-weight="bold">b</text>
-      <!-- 箭头 → 环面 -->
-      <text x="160" y="95" font-size="20" fill="#95A5A6">→</text>
-      <!-- 环面 -->
-      <ellipse cx="240" cy="90" rx="55" ry="40" fill="#FFF9E8" stroke="#2C3E50" stroke-width="2"/>
-      <ellipse cx="240" cy="90" rx="18" ry="14" fill="#E8F0FE" stroke="#2C3E50" stroke-width="1.5"/>
-    </g>
-    <!-- Mobius 带构造 -->
-    <g transform="translate(360, 40)">
-      <rect x="5" y="5" width="310" height="160" rx="6" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-      <text x="160" y="25" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">Mobius 带</text>
-      <!-- 正方形 -->
-      <rect x="30" y="40" width="100" height="100" fill="#FFF9E8" stroke="#2C3E50" stroke-width="1.5"/>
-      <!-- 同向 -->
-      <line x1="30" y1="100" x2="30" y2="60" stroke="#4A90D9" stroke-width="3" marker-end="url(#arr-torus)"/>
-      <!-- 反向（箭头朝下） -->
-      <line x1="130" y1="70" x2="130" y2="115" stroke="#E74C3C" stroke-width="3" marker-end="url(#arr-torus-r)"/>
-      <text x="22" y="80" font-size="10" fill="#4A90D9" font-weight="bold">a</text>
-      <text x="135" y="95" font-size="10" fill="#E74C3C" font-weight="bold">a</text>
-      <text x="80" y="95" text-anchor="middle" font-size="9" fill="#666">反向!</text>
-      <!-- 箭头 → Mobius -->
-      <text x="160" y="95" font-size="20" fill="#95A5A6">→</text>
-      <!-- Mobius 带简图 -->
-      <path d="M 210 70 Q 250 50 280 80 Q 300 110 270 120 Q 240 130 220 110 Q 200 90 210 70 Z" fill="#FEF3E8" stroke="#2C3E50" stroke-width="2"/>
-      <text x="250" y="100" text-anchor="middle" font-size="10" fill="#E67E22">半扭</text>
-    </g>
-    <!-- $\mathbb{R}/\mathbb{Z} ≅ S¹ -->
-    <g transform="translate(20, 220)">
-      <rect x="5" y="5" width="660" height="160" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-      <text x="340" y="28" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">经典商空间：ℝ/ℤ ≅ S¹</text>
-      <!-- 实数轴 -->
-      <line x1="30" y1="80" x2="350" y2="80" stroke="#2C3E50" stroke-width="2"/>
-      <!-- 整数点标记 -->
-      <line x1="60" y1="75" x2="60" y2="85" stroke="#E74C3C" stroke-width="2"/>
-      <text x="60" y="100" text-anchor="middle" font-size="11" fill="#E74C3C">-1</text>
-      <line x1="140" y1="75" x2="140" y2="85" stroke="#E74C3C" stroke-width="2"/>
-      <text x="140" y="100" text-anchor="middle" font-size="11" fill="#E74C3C">0</text>
-      <line x1="220" y1="75" x2="220" y2="85" stroke="#E74C3C" stroke-width="2"/>
-      <text x="220" y="100" text-anchor="middle" font-size="11" fill="#E74C3C">1</text>
-      <line x1="300" y1="75" x2="300" y2="85" stroke="#E74C3C" stroke-width="2"/>
-      <text x="300" y="100" text-anchor="middle" font-size="11" fill="#E74C3C">2</text>
-      <!-- 等价类标记 -->
-      <text x="190" y="65" text-anchor="middle" font-size="10" fill="#4A90D9">x ~ x+1 (整数差的点等价)</text>
-      <!-- 区间 [0,1) 高亮 -->
-      <rect x="140" y="72" width="80" height="16" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5" opacity="0.5" rx="3"/>
-      <text x="180" y="125" text-anchor="middle" font-size="10" fill="#27AE60">基本域 [0,1)</text>
-      <!-- 箭头 -->
-      <text x="400" y="87" font-size="18" fill="#95A5A6">→</text>
-      <text x="400" y="110" text-anchor="middle" font-size="10" fill="#95A5A6">粘合 0 和 1</text>
-      <!-- 圆 -->
-      <circle cx="530" cy="85" r="45" fill="none" stroke="#27AE60" stroke-width="2.5"/>
-      <circle cx="575" cy="85" r="4" fill="#E74C3C"/>
-      <text x="590" y="89" font-size="11" fill="#E74C3C">[0]</text>
-      <text x="530" y="40" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">S¹</text>
-      <text x="530" y="150" text-anchor="middle" font-size="11" fill="#666">ℝ/ℤ ≅ S¹（卷起来！）</text>
-    </g>
-  </svg>
-  <p class="svg-caption">图2: 商空间构造——正方形粘合为环面和 Mobius 带，实数线模整数得到圆</p>
-</div>
+      <div class="math-block theorem">
+        <h4>紧 Hausdorff 空间的好性质</h4>
+        <ul>
+          <li>紧 Hausdorff 空间的紧子集 $\Longleftrightarrow$ 闭子集。</li>
+          <li>紧 Hausdorff 空间上的连续双射自动是同胚。</li>
+          <li>Tychonoff 定理：任意 Hausdorff 紧空间族的乘积仍紧 Hausdorff。</li>
+          <li>
+            紧 Hausdorff
+            空间是<em>正规</em>（$T_4$）的——任意两个不相交闭集可被开集分开。
+          </li>
+        </ul>
+        <p>
+          一句话：<em>紧 Hausdorff 空间是数学家的好朋友</em>。Phase 7
+          的范畴论里，"紧 Hausdorff 空间范畴"是最常被举的例子之一。
+        </p>
+      </div>
 
-<div class="math-block example">
-  <div class="block-title">例 3.4.3（$\mathbb{R}/\mathbb{Z} \cong S^1$）</div>
-  <p>在 $\mathbb{R}$ 上定义等价关系 $x \sim y \iff x - y \in \mathbb{Z}$。商空间 $\mathbb{R}/\mathbb{Z}$ 同胚于单位圆 $S^1$。</p>
-  <p>映射 $\varphi: \mathbb{R} \to S^1$，$\varphi(t) = e^{2\pi i t} = (\cos 2\pi t, \sin 2\pi t)$ 将等价类 $[t]$ 映到圆上的一点。这个映射诱导了商空间到 $S^1$ 的同胚。</p>
-</div>
+      <div class="math-block example">
+        <h4>例 1：常见空间的 $T$-性</h4>
+        <ul>
+          <li>$\mathbb{R}^n$、所有度量空间：$T_2$（实际上是 $T_4$）。</li>
+          <li>
+            余有限拓扑 $(\mathbb{R}, \tau_{\text{cof}})$：$T_1$ 但不
+            $T_2$（任意两个非空开集都相交）。
+          </li>
+          <li>
+            平凡拓扑 $\tau = \{\varnothing, X\}$（$|X|\ge 2$）：连 $T_0$
+            都不是。
+          </li>
+          <li>
+            Sierpiński 空间 $\{0,1\}$ 配 $\{\varnothing, \{1\}, \{0,1\}\}$：是
+            $T_0$，不是 $T_1$。
+          </li>
+        </ul>
+      </div>
 
-<div class="svg-container">
-  <svg width="700" height="320" viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg">
-    <!-- Hausdorff 条件对比 -->
-    <text x="350" y="25" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Hausdorff 与非 Hausdorff 拓扑对比</text>
-    <!-- 欧氏拓扑 (Hausdorff) -->
-    <g transform="translate(20, 40)">
-      <rect x="5" y="5" width="310" height="260" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-      <text x="160" y="30" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">欧氏拓扑 (Hausdorff) ✓</text>
-      <!-- 数轴 -->
-      <line x1="30" y1="100" x2="280" y2="100" stroke="#2C3E50" stroke-width="2"/>
-      <!-- 两点 -->
-      <circle cx="100" cy="100" r="4" fill="#E74C3C"/>
-      <text x="100" y="120" text-anchor="middle" font-size="11" fill="#E74C3C">x</text>
-      <circle cx="220" cy="100" r="4" fill="#E74C3C"/>
-      <text x="220" y="120" text-anchor="middle" font-size="11" fill="#E74C3C">y</text>
-      <!-- 不相交邻域 -->
-      <line x1="60" y1="85" x2="140" y2="85" stroke="#4A90D9" stroke-width="3"/>
-      <circle cx="60" cy="85" r="3" fill="white" stroke="#4A90D9" stroke-width="1.5"/>
-      <circle cx="140" cy="85" r="3" fill="white" stroke="#4A90D9" stroke-width="1.5"/>
-      <text x="100" y="78" text-anchor="middle" font-size="10" fill="#4A90D9">U</text>
-      <line x1="180" y1="85" x2="260" y2="85" stroke="#E67E22" stroke-width="3"/>
-      <circle cx="180" cy="85" r="3" fill="white" stroke="#E67E22" stroke-width="1.5"/>
-      <circle cx="260" cy="85" r="3" fill="white" stroke="#E67E22" stroke-width="1.5"/>
-      <text x="220" y="78" text-anchor="middle" font-size="10" fill="#E67E22">V</text>
-      <text x="160" y="155" text-anchor="middle" font-size="11" fill="#27AE60">U ∩ V = ∅ ✓</text>
-      <text x="160" y="180" text-anchor="middle" font-size="10" fill="#666">• 极限唯一</text>
-      <text x="160" y="200" text-anchor="middle" font-size="10" fill="#666">• 紧致集是闭集</text>
-      <text x="160" y="220" text-anchor="middle" font-size="10" fill="#666">• 拓扑学的"好空间"</text>
-    </g>
-    <!-- Zariski 拓扑 (非 Hausdorff) -->
-    <g transform="translate(360, 40)">
-      <rect x="5" y="5" width="310" height="260" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-      <text x="160" y="30" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">Zariski 拓扑 (非 Hausdorff) ✗</text>
-      <!-- 数轴 -->
-      <line x1="30" y1="100" x2="280" y2="100" stroke="#2C3E50" stroke-width="2"/>
-      <!-- 两点 -->
-      <circle cx="100" cy="100" r="4" fill="#E74C3C"/>
-      <text x="100" y="120" text-anchor="middle" font-size="11" fill="#E74C3C">x</text>
-      <circle cx="220" cy="100" r="4" fill="#E74C3C"/>
-      <text x="220" y="120" text-anchor="middle" font-size="11" fill="#E74C3C">y</text>
-      <!-- 开集都很大，必相交 -->
-      <line x1="40" y1="80" x2="260" y2="80" stroke="#4A90D9" stroke-width="3" opacity="0.5"/>
-      <text x="150" y="75" text-anchor="middle" font-size="9" fill="#4A90D9">U (去掉有限点)</text>
-      <line x1="50" y1="90" x2="270" y2="90" stroke="#E67E22" stroke-width="3" opacity="0.5"/>
-      <text x="160" y="65" text-anchor="middle" font-size="9" fill="#E67E22">V (去掉有限点)</text>
-      <text x="160" y="155" text-anchor="middle" font-size="11" fill="#E74C3C">U ∩ V ≠ ∅ (总是相交！) ✗</text>
-      <text x="160" y="180" text-anchor="middle" font-size="10" fill="#666">• 开集"太大"</text>
-      <text x="160" y="200" text-anchor="middle" font-size="10" fill="#666">• 需要"分离态射"替代</text>
-      <text x="160" y="220" text-anchor="middle" font-size="10" fill="#666">• 代数几何的标准拓扑</text>
-    </g>
-  </svg>
-  <p class="svg-caption">图3: 欧氏拓扑 vs Zariski 拓扑——Hausdorff 与非 Hausdorff 的根本差异</p>
-</div>
+      <!-- ===== Zariski 不 Hausdorff ===== -->
+      <h2>3. Zariski 拓扑：$T_1$ 但不是 $T_2$！</h2>
 
-<div class="side-note ag-link">
-  <strong>代数几何联系：射影空间是商空间</strong>
-  <p><strong>射影空间</strong> $\mathbb{P}^n_k$ 是代数几何中最重要的空间之一，它正是通过商空间构造的。在 $k^{n+1} \setminus \{0\}$ 上定义等价关系：</p>
-  $$(x_0, x_1, \ldots, x_n) \sim (\lambda x_0, \lambda x_1, \ldots, \lambda x_n), \quad \lambda \in k^*$$
-  <p>射影空间 $\mathbb{P}^n_k = (k^{n+1} \setminus \{0\}) / {\sim}$ 中的点 $[x_0 : x_1 : \cdots : x_n]$ 称为<strong>齐次坐标</strong>（Homogeneous Coordinates）。射影直线 $\mathbb{P}^1_k \cong \mathbb{A}^1_k \cup \{\infty\}$，即在仿射直线上添加一个"无穷远点"。</p>
-  <p>射影簇的关键优势在于其<strong>完备性</strong>——类似于紧致性，使得 Bezout 定理等交点计数公式成立。</p>
-</div>
+      <p>
+        在仿射空间 $\mathbb{A}^n_k = k^n$ 上，<strong>Zariski 拓扑</strong
+        >把闭集定义为多项式的公共零点集 $V(I) = \{x : f(x) = 0,\ \forall f\in
+        I\}$。
+      </p>
 
-<div class="svg-container">
-  <svg width="600" height="240" viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg">
-    <!-- 射影空间构造 -->
-    <rect x="5" y="5" width="590" height="225" rx="8" fill="#F0E8FE" stroke="#9B59B6" stroke-width="1.5"/>
-    <text x="300" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">射影空间 ℙ¹ = (k² \ {0}) / ~</text>
-    <!-- 原点和射线 -->
-    <circle cx="200" cy="140" r="4" fill="#2C3E50"/>
-    <text x="200" y="160" text-anchor="middle" font-size="11" fill="#2C3E50">原点 O</text>
-    <!-- 多条射线 -->
-    <line x1="200" y1="140" x2="380" y2="60" stroke="#4A90D9" stroke-width="2"/>
-    <line x1="200" y1="140" x2="390" y2="100" stroke="#E67E22" stroke-width="2"/>
-    <line x1="200" y1="140" x2="400" y2="140" stroke="#27AE60" stroke-width="2"/>
-    <line x1="200" y1="140" x2="380" y2="200" stroke="#9B59B6" stroke-width="2"/>
-    <line x1="200" y1="140" x2="300" y2="220" stroke="#E74C3C" stroke-width="2"/>
-    <!-- 射线上的等价类点 -->
-    <circle cx="290" cy="100" r="3" fill="#4A90D9"/>
-    <circle cx="340" cy="78" r="3" fill="#4A90D9"/>
-    <text x="350" y="55" font-size="10" fill="#4A90D9" font-weight="bold">[1:a]</text>
-    <circle cx="300" cy="120" r="3" fill="#E67E22"/>
-    <circle cx="350" cy="110" r="3" fill="#E67E22"/>
-    <text x="400" y="95" font-size="10" fill="#E67E22" font-weight="bold">[1:b]</text>
-    <!-- 标注 -->
-    <text x="440" y="150" font-size="11" fill="#2C3E50">每条过原点的直线</text>
-    <text x="440" y="168" font-size="11" fill="#2C3E50">= ℙ¹ 中的一个点</text>
-    <text x="440" y="195" font-size="11" fill="#9B59B6" font-weight="bold">同一直线上的点 ~ 等价</text>
-  </svg>
-  <p class="svg-caption">图4: 射影空间的构造——过原点的每条直线对应射影空间中的一个点</p>
-</div>
+      <div class="math-block theorem">
+        <h4>$\mathbb{A}^1$ 上的 Zariski 拓扑</h4>
+        <p>闭集 = 有限点集（包括空集和全集）。开集 = 余有限集合。</p>
+        <ul>
+          <li>$T_1$：单点 $\{a\}$ 是 $V(x-a)$ 的零点集，闭。</li>
+          <li>
+            <strong>非</strong>
+            $T_2$：任两个非空开集（=余有限集）必相交，因为两个有限集合的并集仍然有限。
+          </li>
+        </ul>
+      </div>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 3.4.1</div>
-  <p>证明：余有限拓扑（在无穷集上）满足 $T_1$ 但不满足 $T_2$。</p>
-</div>
+      <div class="math-block theorem">
+        <h4>⚠️ 这意味着什么？</h4>
+        <p>
+          代数几何<em>不能</em>直接套用"Hausdorff
+          空间→极限唯一"等熟悉的论证。Grothendieck 给出的解决方案：把 Hausdorff
+          性"<em>挪到态射上</em>"。
+        </p>
+        <p>
+          <strong>分离态射（separated morphism）</strong>$f: X\to Y$
+          定义为：对角态射 $\Delta_f: X\to X\times_Y X$
+          是闭浸入。这恰好是经典中"$X$ 是 Hausdorff $\iff$ $\Delta\subset
+          X\times X$ 是闭"的代数化版本。
+        </p>
+        <p>
+          换言之：在概形（scheme）的世界里，Hausdorff
+          性<em>不是空间的属性</em>，<em>而是"$X$ 相对于一个基 $S$ 的属性"</em
+          >。
+        </p>
+      </div>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 3.4.2</div>
-  <p>设 $X = [0, 1]$，定义 $0 \sim 1$（其余点只与自身等价）。证明商空间 $X/{\sim}$ 同胚于 $S^1$。</p>
-</div>
+      <!-- ===== 第4节：商空间 ===== -->
+      <h2>4. 商拓扑（Quotient Topology）</h2>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 3.4.3</div>
-  <p>考虑 $\mathbb{R}^2$ 上的等价关系 $(x_1, y_1) \sim (x_2, y_2)$ 当且仅当 $x_1 - x_2 \in \mathbb{Z}$ 且 $y_1 - y_2 \in \mathbb{Z}$。证明商空间 $\mathbb{R}^2 / {\sim}$ 同胚于环面 $T^2 = S^1 \times S^1$。</p>
-</div>
+      <div class="math-block definition">
+        <h4>商集合与商空间</h4>
+        <p>
+          设 $X$ 是拓扑空间，$\sim$ 是 $X$ 上的等价关系。商集合 $$
+          X/\!\sim\;=\;\{[x] : x\in X\} $$
+          赋予<strong>商拓扑</strong>：$U\subseteq X/\!\sim$
+          是开的当且仅当其原像 $\pi^{-1}(U)\subseteq X$ 是开的，其中 $\pi: X\to
+          X/\!\sim,\ x\mapsto [x]$ 是<em>商映射</em>。
+        </p>
+        <p>这是使 $\pi$ 连续的<em>最细</em>拓扑。</p>
+      </div>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 3.4.4</div>
-  <p>射影直线 $\mathbb{P}^1_{\mathbb{R}}$ 同胚于哪个熟悉的空间？（提示：考虑 $S^1$ 上的对径点等价。）</p>
-</div>
+      <div class="math-block theorem">
+        <h4>商空间的泛性质（Universal Property）</h4>
+        <p>
+          连续映射 $f: X\to Y$ 若 $f(x_1) = f(x_2)$ 对所有 $x_1\sim x_2$
+          成立，则存在<em>唯一</em>连续映射 $\bar f: X/\!\sim\,\to Y$ 使 $f =
+          \bar f\circ \pi$：
+        </p>
+        <p>
+          $$ \begin{array}{ccc} X & \xrightarrow{\;f\;} & Y \\
+          {\scriptstyle\pi}\downarrow & \nearrow_{\bar f} & \\ X/\!\sim & &
+          \end{array} $$
+        </p>
+        <p>
+          这是<em>所有"商对象"</em>共同的语言模板，Phase 7
+          范畴论中会被反复看到。
+        </p>
+      </div>
 
-</main>
+      <!-- ===== 第5节：粘合构造 ===== -->
+      <h2>5. 粘合（Gluing）：从纸条到甜甜圈</h2>
 
-<div class="chapter-nav">
-  <a href="02_compactness_connectedness.html">← 上一章: 紧致性与连通性</a>
-  <a href="04_algebraic_topology_intro.html">下一章: 代数拓扑初步 →</a>
-</div>
+      <p>
+        商空间最迷人的应用是把简单图形<em>粘合</em>成复杂的曲面。我们从最朴素的开始：把一根线段的两端粘成一个点。
+      </p>
 
-</div>
-</body>
+      <div class="math-block example">
+        <h4>例 2：$[0,1] \to S^1$（一维粘合）</h4>
+        <p>
+          在 $[0,1]$ 上定义 $0\sim 1$（其余每个点只与自己等价）。则 $$
+          [0,1]/(0\sim 1) \;\cong\; S^1. $$ 直观：把橡皮筋的两端捏到一起。
+        </p>
+      </div>
+
+      <div class="math-block example">
+        <h4>例 3：Möbius 带</h4>
+        <p>
+          在矩形 $[0,1]\times[0,1]$ 上定义 $(0, t)\sim (1,
+          1-t)$（左右边按<em>反方向</em>粘合）。所得空间是著名的 Möbius
+          带——只有<em>一面</em>、<em>一条边</em>。
+        </p>
+        <p>它是<strong>不可定向</strong>（non-orientable）流形最经典的例子。</p>
+      </div>
+
+      <!-- ===== SVG 2：正方形→环面 ===== -->
+      <h3>图解 2：正方形 → 环面（4 步粘合）</h3>
+      <svg
+        viewBox="0 0 760 460"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="g03-arr"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3A7BC8" />
+          </marker>
+          <marker
+            id="g03-arrR"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#E67E22" />
+          </marker>
+        </defs>
+
+        <foreignObject x="0" y="6" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            等价关系：$\textcolor{5d6d7e}{(x, 0)\sim (x, 1)}$（上下边）；$\textcolor{5d6d7e}{(0, y)\sim (1,
+            y)}$（左右边）
+          </div></foreignObject
+        >
+
+        <!-- Frame 1 :  正方形 -->
+        <g transform="translate(30,50)">
+          <foreignObject x="0" y="-12" width="160" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #3a7bc8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              ① 正方形
+            </div></foreignObject
+          >
+          <rect
+            x="20"
+            y="20"
+            width="120"
+            height="120"
+            fill="rgba(74,144,217,0.10)"
+            stroke="#3A7BC8"
+            stroke-width="2"
+          />
+          <!-- a 上 + 下 同向 -->
+          <line
+            x1="20"
+            y1="20"
+            x2="140"
+            y2="20"
+            stroke="#3A7BC8"
+            stroke-width="3"
+            marker-end="url(#g03-arr)"
+          />
+          <line
+            x1="20"
+            y1="140"
+            x2="140"
+            y2="140"
+            stroke="#3A7BC8"
+            stroke-width="3"
+            marker-end="url(#g03-arr)"
+          />
+          <!-- b 左 + 右 同向 -->
+          <line
+            x1="20"
+            y1="140"
+            x2="20"
+            y2="20"
+            stroke="#E67E22"
+            stroke-width="3"
+            marker-end="url(#g03-arrR)"
+          />
+          <line
+            x1="140"
+            y1="140"
+            x2="140"
+            y2="20"
+            stroke="#E67E22"
+            stroke-width="3"
+            marker-end="url(#g03-arrR)"
+          />
+          <foreignObject x="60" y="0" width="40" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1e5fa8}{a}$
+            </div></foreignObject
+          >
+          <foreignObject x="60" y="142" width="40" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1e5fa8}{a}$
+            </div></foreignObject
+          >
+          <foreignObject x="-2" y="68" width="22" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #b85c10;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{b85c10}{b}$
+            </div></foreignObject
+          >
+          <foreignObject x="142" y="68" width="22" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #b85c10;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{b85c10}{b}$
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- 箭头 1→2 -->
+        <foreignObject x="190" y="100" width="30" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 16px; color: #5d6d7e; text-align: center"
+          >
+            →
+          </div></foreignObject
+        >
+
+        <!-- Frame 2: 圆柱 -->
+        <g transform="translate(220,50)">
+          <foreignObject x="0" y="-12" width="160" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #3a7bc8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              ② 粘合上下 → 圆柱
+            </div></foreignObject
+          >
+          <!-- 圆柱：椭圆+矩形+椭圆 -->
+          <ellipse
+            cx="80"
+            cy="35"
+            rx="48"
+            ry="14"
+            fill="rgba(74,144,217,0.18)"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+          />
+          <line
+            x1="32"
+            y1="35"
+            x2="32"
+            y2="125"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+          />
+          <line
+            x1="128"
+            y1="35"
+            x2="128"
+            y2="125"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+          />
+          <ellipse
+            cx="80"
+            cy="125"
+            rx="48"
+            ry="14"
+            fill="none"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+          />
+          <ellipse
+            cx="80"
+            cy="125"
+            rx="48"
+            ry="14"
+            fill="rgba(74,144,217,0.06)"
+          />
+          <!-- b 边 -->
+          <path
+            d="M 32 125 L 32 35"
+            stroke="#E67E22"
+            stroke-width="2"
+            marker-end="url(#g03-arrR)"
+            fill="none"
+          />
+          <path
+            d="M 128 125 L 128 35"
+            stroke="#E67E22"
+            stroke-width="2"
+            marker-end="url(#g03-arrR)"
+            fill="none"
+          />
+          <foreignObject x="14" y="68" width="22" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #b85c10;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{b85c10}{b}$
+            </div></foreignObject
+          >
+          <foreignObject x="130" y="68" width="22" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #b85c10;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{b85c10}{b}$
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- 箭头 2→3 -->
+        <foreignObject x="380" y="100" width="30" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 16px; color: #5d6d7e; text-align: center"
+          >
+            →
+          </div></foreignObject
+        >
+
+        <!-- Frame 3: 弯曲圆柱 -->
+        <g transform="translate(410,50)">
+          <foreignObject x="0" y="-12" width="160" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #3a7bc8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              ③ 圆柱两端弯近
+            </div></foreignObject
+          >
+          <path
+            d="M 30 80 Q 30 20 80 20 Q 130 20 130 80"
+            stroke="#3A7BC8"
+            stroke-width="2"
+            fill="rgba(74,144,217,0.10)"
+          />
+          <ellipse
+            cx="30"
+            cy="100"
+            rx="14"
+            ry="22"
+            fill="rgba(74,144,217,0.20)"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+          />
+          <ellipse
+            cx="130"
+            cy="100"
+            rx="14"
+            ry="22"
+            fill="rgba(74,144,217,0.20)"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+          />
+          <path
+            d="M 30 80 Q 30 130 80 130 Q 130 130 130 80"
+            stroke="#3A7BC8"
+            stroke-width="2"
+            fill="rgba(74,144,217,0.05)"
+          />
+          <!-- 提示弧线 -->
+          <path
+            d="M 30 100 C 30 160 130 160 130 100"
+            stroke="#E67E22"
+            stroke-width="1.5"
+            stroke-dasharray="4 3"
+            fill="none"
+          />
+          <foreignObject x="60" y="148" width="60" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #b85c10;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              即将粘合
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- 箭头 3→4 -->
+        <foreignObject x="570" y="100" width="30" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 16px; color: #5d6d7e; text-align: center"
+          >
+            →
+          </div></foreignObject
+        >
+
+        <!-- Frame 4: 环面 -->
+        <g transform="translate(600,50)">
+          <foreignObject x="0" y="-12" width="160" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #3a7bc8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              ④ 环面 $\textcolor{3a7bc8}{T^2}$
+            </div></foreignObject
+          >
+          <!-- 外圆 -->
+          <ellipse
+            cx="80"
+            cy="80"
+            rx="60"
+            ry="42"
+            fill="rgba(74,144,217,0.18)"
+            stroke="#3A7BC8"
+            stroke-width="2"
+          />
+          <!-- 内孔 -->
+          <ellipse
+            cx="80"
+            cy="80"
+            rx="26"
+            ry="10"
+            fill="white"
+            stroke="#3A7BC8"
+            stroke-width="2"
+          />
+          <!-- 上方阴影 -->
+          <path
+            d="M 54 78 Q 80 64 106 78"
+            stroke="#3A7BC8"
+            stroke-width="1.4"
+            fill="none"
+          />
+          <foreignObject x="40" y="135" width="80" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              甜甜圈
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- 下方解释条 -->
+        <g transform="translate(40,210)">
+          <rect
+            x="0"
+            y="50"
+            width="680"
+            height="180"
+            rx="12"
+            fill="#fafbfd"
+            stroke="#D5DBE3"
+          />
+          <foreignObject x="30" y="64" width="640" height="200"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12.5px; color: #2c3e50; line-height: 1.85"
+            >
+              <strong>步骤说明</strong>：<br /> ①
+              <span style="color: #1e5fa8; font-weight: 600">蓝色边 $\textcolor{2c3e50}{a}$</span
+              >（上下）和<span style="color: #b85c10; font-weight: 600">
+                橙色边 $\textcolor{2c3e50}{b}$</span
+              >（左右）成对出现，箭头<em>同向</em>。<br /> ② 把两条 $\textcolor{2c3e50}{a}$
+              边按箭头方向粘合：上下边重合 → 得到圆柱面（侧面是 $\textcolor{2c3e50}{b}$
+              留下的两个圆）。<br /> ③ 把圆柱弯曲，使两个 $\textcolor{2c3e50}{b}$
+              圆靠拢；现在它们仍是<em>分开的</em>两个圆。<br /> ④ 把两个 $\textcolor{2c3e50}{b}$
+              圆按箭头方向粘合 → 环面 $\textcolor{2c3e50}{T^2}$。<br />
+              <strong>边界字母串</strong
+              >：$\textcolor{2c3e50}{aba^{-1}b^{-1}}$（环面的<em>多边形表示</em>，是 $\textcolor{2c3e50}{\pi_1(T^2)}$
+              的基本关系，下一章会用到）。
+            </div></foreignObject
+          >
+        </g>
+      </svg>
+
+      <!-- ===== 第6节：Klein vs 环面 ===== -->
+      <h2>6. 一念之差：环面 vs Klein 瓶</h2>
+
+      <p>
+        <strong>环面</strong>和
+        <strong>Klein 瓶</strong
+        >都来自正方形粘合，唯一区别是：<em>其中一对边的方向</em>是否反过来。这一念之差，把
+        Klein 瓶变成了<em>不可定向</em>的曲面，它无法在 $\mathbb{R}^3$
+        中无自交地嵌入。
+      </p>
+
+      <!-- ===== SVG 3：Klein vs Torus ===== -->
+      <h3>图解 3：环面 $T^2$ vs Klein 瓶 $K^2$ vs 射影平面 $\mathbb{RP}^2$</h3>
+      <svg
+        viewBox="0 0 760 380"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="g03b-arr"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3A7BC8" />
+          </marker>
+          <marker
+            id="g03b-arr2"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#E67E22" />
+          </marker>
+        </defs>
+
+        <foreignObject x="0" y="6" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #5d6d7e; text-align: center"
+          >
+            把箭头方向换一下，曲面拓扑就完全变了！
+          </div></foreignObject
+        >
+
+        <!-- 环面 -->
+        <g transform="translate(40,50)">
+          <foreignObject x="0" y="-8" width="180" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              环面 $\textcolor{1e5fa8}{T^2}$
+            </div></foreignObject
+          >
+          <rect
+            x="20"
+            y="22"
+            width="140"
+            height="140"
+            fill="rgba(74,144,217,0.10)"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+          />
+          <line
+            x1="20"
+            y1="22"
+            x2="160"
+            y2="22"
+            stroke="#3A7BC8"
+            stroke-width="3"
+            marker-end="url(#g03b-arr)"
+          />
+          <line
+            x1="20"
+            y1="162"
+            x2="160"
+            y2="162"
+            stroke="#3A7BC8"
+            stroke-width="3"
+            marker-end="url(#g03b-arr)"
+          />
+          <line
+            x1="20"
+            y1="162"
+            x2="20"
+            y2="22"
+            stroke="#E67E22"
+            stroke-width="3"
+            marker-end="url(#g03b-arr2)"
+          />
+          <line
+            x1="160"
+            y1="162"
+            x2="160"
+            y2="22"
+            stroke="#E67E22"
+            stroke-width="3"
+            marker-end="url(#g03b-arr2)"
+          />
+          <foreignObject x="0" y="186" width="180" height="44"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #1e5fa8;
+                text-align: center;
+                line-height: 1.7;
+              "
+            >
+              边界串 $\textcolor{1e5fa8}{aba^{-1}b^{-1}}$<br />对边<em>同向</em> → 可定向
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- Klein -->
+        <g transform="translate(290,50)">
+          <foreignObject x="0" y="-8" width="180" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #c0392b;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              Klein 瓶 $\textcolor{c0392b}{K^2}$
+            </div></foreignObject
+          >
+          <rect
+            x="20"
+            y="22"
+            width="140"
+            height="140"
+            fill="rgba(231,76,60,0.08)"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+          />
+          <!-- 上 a → -->
+          <line
+            x1="20"
+            y1="22"
+            x2="160"
+            y2="22"
+            stroke="#3A7BC8"
+            stroke-width="3"
+            marker-end="url(#g03b-arr)"
+          />
+          <!-- 下 a → -->
+          <line
+            x1="20"
+            y1="162"
+            x2="160"
+            y2="162"
+            stroke="#3A7BC8"
+            stroke-width="3"
+            marker-end="url(#g03b-arr)"
+          />
+          <!-- 左 b ↑ -->
+          <line
+            x1="20"
+            y1="162"
+            x2="20"
+            y2="22"
+            stroke="#E67E22"
+            stroke-width="3"
+            marker-end="url(#g03b-arr2)"
+          />
+          <!-- 右 b ↓ —— 反向！ -->
+          <line
+            x1="160"
+            y1="22"
+            x2="160"
+            y2="162"
+            stroke="#E67E22"
+            stroke-width="3"
+            marker-end="url(#g03b-arr2)"
+          />
+          <foreignObject x="0" y="186" width="180" height="44"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #c0392b;
+                text-align: center;
+                line-height: 1.7;
+              "
+            >
+              边界串 $\textcolor{c0392b}{abab^{-1}}$<br />$\textcolor{c0392b}{b}$ 反向 → <strong>不可定向</strong>
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- RP^2 -->
+        <g transform="translate(540,50)">
+          <foreignObject x="0" y="-8" width="180" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #8e44ad;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              射影平面 $\textcolor{8e44ad}{\mathbb{RP}^2}$
+            </div></foreignObject
+          >
+          <rect
+            x="20"
+            y="22"
+            width="140"
+            height="140"
+            fill="rgba(142,68,173,0.08)"
+            stroke="#8E44AD"
+            stroke-width="1.6"
+          />
+          <!-- 两对边都反向（对径粘合） -->
+          <line
+            x1="20"
+            y1="22"
+            x2="160"
+            y2="22"
+            stroke="#3A7BC8"
+            stroke-width="3"
+            marker-end="url(#g03b-arr)"
+          />
+          <line
+            x1="160"
+            y1="162"
+            x2="20"
+            y2="162"
+            stroke="#3A7BC8"
+            stroke-width="3"
+            marker-end="url(#g03b-arr)"
+          />
+          <line
+            x1="20"
+            y1="162"
+            x2="20"
+            y2="22"
+            stroke="#E67E22"
+            stroke-width="3"
+            marker-end="url(#g03b-arr2)"
+          />
+          <line
+            x1="160"
+            y1="22"
+            x2="160"
+            y2="162"
+            stroke="#E67E22"
+            stroke-width="3"
+            marker-end="url(#g03b-arr2)"
+          />
+          <foreignObject x="0" y="186" width="180" height="44"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #8e44ad;
+                text-align: center;
+                line-height: 1.7;
+              "
+            >
+              边界串 $\textcolor{8e44ad}{abab}$<br />对径相等 $\textcolor{8e44ad}{S^2/\{x\sim -x\}}$
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- 底部对比表 -->
+        <g transform="translate(40,266)">
+          <rect
+            x="0"
+            y="20"
+            width="680"
+            height="90"
+            rx="12"
+            fill="#fafbfd"
+            stroke="#D5DBE3"
+          />
+          <foreignObject x="20" y="20" width="640" height="84"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #2c3e50; line-height: 1.85"
+            >
+              <strong>三胞胎对比</strong>：<br /> · $\textcolor{2c3e50}{T^2}$ —— $\textcolor{2c3e50}{\chi =
+              0}$，可定向，可嵌入 $\textcolor{2c3e50}{\mathbb{R}^3}$ 无自交；$\textcolor{2c3e50}{\pi_1 =
+              \mathbb{Z}\times\mathbb{Z}}$。<br /> · $\textcolor{2c3e50}{K^2}$ —— $\textcolor{2c3e50}{\chi =
+              0}$，<em>不可定向</em>，<em>无法</em>在 $\textcolor{2c3e50}{\mathbb{R}^3}$
+              中无自交嵌入（需要 $\textcolor{2c3e50}{\mathbb{R}^4}$）；$\textcolor{2c3e50}{\pi_1 = \langle
+              a,b\,|\,abab^{-1}\rangle}$。<br />
+              · $\textcolor{2c3e50}{\mathbb{RP}^2}$ —— $\textcolor{2c3e50}{\chi = 1}$，不可定向；$\textcolor{2c3e50}{\pi_1 =
+              \mathbb{Z}/2\mathbb{Z}}$。
+            </div></foreignObject
+          >
+        </g>
+      </svg>
+
+      <!-- ===== 第7节：生活实例 ===== -->
+      <h2>7. 生活实例：地球仪 vs 世界地图</h2>
+
+      <p>
+        把地球（球面
+        $S^2$）展开成一张<em>平面世界地图</em>，本质上就是寻找一个连续映射 $S^2
+        \to \text{图}\subset\mathbb{R}^2$。但球面是紧的，平面不是 →
+        这个映射必然有<em>奇点</em>（南北极变成线段、太平洋一切两半）。
+      </p>
+
+      <p>
+        反过来：把一张矩形地图<em>左右边粘合</em> → 圆柱（赤道附近
+        OK，但极点扭曲）；再把上下边各<em>各自缩成一点</em> → 拓扑上变成
+        $S^2$。这正是商空间<strong>"两端各塌缩为一点"</strong>的构造。
+      </p>
+
+      <p>
+        而把 $S^2$ <em>对径点等同</em> $x\sim -x$ → 得到
+        $\mathbb{RP}^2$。这就是计算机视觉里"齐次坐标"的几何形象——两条相反方向的射线代表同一条直线。
+      </p>
+
+      <!-- ===== 练习 ===== -->
+      <h2>8. 练习</h2>
+
+      <div class="math-block exercise">
+        <h4>练习 1（$T_0$ 反例）</h4>
+        <p>
+          在 $X = \{a,b\}$ 上构造拓扑使其<em>不</em>是
+          $T_0$。该空间总共有几种拓扑？哪几种是 $T_0$？
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              平凡拓扑 $\{\varnothing, X\}$ 不是 $T_0$（$a,b$ 不可区分）。$X$
+              上共有 4
+              种拓扑：平凡、离散、$\{\varnothing,\{a\},X\}$、$\{\varnothing,\{b\},X\}$。后三种都是
+              $T_0$。其中只有离散拓扑是 $T_2$。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 2（Hausdorff = $\Delta$ 闭）</h4>
+        <p>
+          证明：$X$ 是 Hausdorff 当且仅当对角集 $\Delta_X = \{(x,x) : x\in
+          X\}\subseteq X\times X$ 是闭的（积空间拓扑下）。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              ($\Rightarrow$) 若 $(x,y)\notin \Delta$ 即 $x\neq y$，由 Hausdorff
+              取不相交开邻域 $U,V$，则 $U\times V$ 是 $(x,y)$ 的开邻域且不交
+              $\Delta$。<br />
+              ($\Leftarrow$) 反之，$x\neq y$ ⇒ $(x,y)\notin\Delta$，由 $\Delta$
+              闭，存在开 $W\ni (x,y)$ 不交 $\Delta$。可取基本开集 $U\times
+              V\subseteq W$，则 $U\cap V = \varnothing$。<br />
+              <em
+                >这正是 Grothendieck 把 Hausdorff
+                推广到"分离态射"的灵感来源。</em
+              >
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 3（粘合识别）</h4>
+        <p>
+          下列每个矩形按所标边粘合得到何种曲面？(a) $aabb$；(b) $aba^{-1}b$；(c)
+          $abcabc$（六边形）。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              (a) $aabb$ = Klein 瓶（用换字母可得 $abab^{-1}$ 标准形）；<br />
+              (b) $aba^{-1}b$ = Klein 瓶（同上）；<br />
+              (c) $abcabc$ —— 六边形对边按 $abc, abc$ 粘合 = $\mathbb{RP}^2 \#
+              \mathbb{RP}^2 \# \mathbb{RP}^2$（不可定向亏格 3 曲面）。<br />
+              <em>分类定理</em>：每个紧致曲面均同胚于 $S^2$、$T^2\#\cdots\#T^2$
+              或 $\mathbb{RP}^2\#\cdots\#\mathbb{RP}^2$ 之一。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 4（商映射连续）</h4>
+        <p>
+          利用商空间的泛性质，证明 $\exp: [0,1]\to S^1, t\mapsto e^{2\pi i t}$
+          诱导出 $[0,1]/(0\sim 1)\to S^1$ 的同胚。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $\exp$ 连续且 $\exp(0) = \exp(1) = 1$，故由泛性质诱导连续
+              $\bar{\exp}: [0,1]/\sim\to S^1$。它是双射；$[0,1]/\sim$
+              紧（紧集的连续像），$S^1$ Hausdorff，故连续双射 + 紧 + Hausdorff ⇒
+              同胚。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 5（射影空间作为商）</h4>
+        <p>
+          证明 $\mathbb{RP}^n = (\mathbb{R}^{n+1}\setminus\{0\})/\sim$（其中
+          $x\sim \lambda x,\ \lambda\neq 0$）等价于 $S^n/(x\sim -x)$。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              每条过原点直线与 $S^n$ 交于一对对径点。包含映射
+              $S^n\hookrightarrow \mathbb{R}^{n+1}\setminus\{0\}$ 与 $\sim$
+              兼容，诱导连续双射 $S^n/\sim\to \mathbb{RP}^n$。$S^n/\sim$
+              紧，$\mathbb{RP}^n$ Hausdorff（可证），故同胚。
+            </p>
+          </div>
+        </details>
+      </div>
+    </main>
+
+    <aside class="connection-cards">
+      <h3>与后续知识的联系</h3>
+      <div class="math-block theorem">
+        <h4>🔗 通往代数几何</h4>
+        <p>
+          Zariski 拓扑<em>不是 Hausdorff</em
+          >，这意味着代数几何无法直接套用经典分离公理。Grothendieck
+          的解决方案：把 Hausdorff 性"<strong>挪到态射上</strong>"——一个态射 $f:
+          X\to Y$ 称为<strong>分离的（separated）</strong>，若对角态射
+          $\Delta_f: X\to X\times_Y X$ 是<em>闭浸入</em>。这是经典命题"$X$
+          Hausdorff $\iff$ $\Delta_X\subset X\times X$ 闭"的"相对化"。<br />
+          商空间在代数几何中演化为<strong>商概形</strong>与<strong
+            >GIT 商</strong
+          >（几何不变量理论）：当一个代数群 $G$ 作用在簇 $X$ 上时，"$X/G$
+          是不是仍是代数簇" 是一个<em>极其微妙</em>的问题，也是 Mumford、Kempf
+          等人构造模空间（如曲线模空间 $\mathcal{M}_g$）的核心技术。
+        </p>
+      </div>
+      <div class="math-block theorem">
+        <h4>🧠 通往深度学习</h4>
+        <p>
+          商空间 =
+          <strong>对称性被"商掉"后的输出空间</strong
+          >。在<em>等变神经网络</em>（Equivariant Neural
+          Networks）和<em>群不变特征学习</em>中，模型的输入空间 $X$ 上有群 $G$
+          作用（如 SO(3) 旋转、$S_n$ 置换），我们希望网络的输出只依赖等价类
+          $X/G$。这一思想直接来自商拓扑：若 $f: X\to Y$ 满足 $f(g\cdot x) =
+          f(x)$，则它<em>分解</em>为 $X\to X/G\to Y$。<br />
+          在<em>3D 形状识别</em>中，把 $\mathbb{RP}^2$
+          当作"无朝向的平面"建模法线方向；在<em>分子图神经网络</em>中，把图的节点排列商掉以保证置换不变性——这些都是商空间在
+          AI 工程中的具体身影。
+        </p>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="02_compactness_connectedness.html" class="prev">
+        <small>上一章</small>
+        ← 紧致性与连通性
+      </a>
+      <a href="../index.html" class="home">
+        <small>导航</small>
+        目录
+      </a>
+      <a href="04_algebraic_topology_intro.html" class="next">
+        <small>下一章</small>
+        代数拓扑初步 →
+      </a>
+    </nav>
+  </body>
 </html>

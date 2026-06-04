@@ -1,469 +1,739 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>嵌入空间的几何结构 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>嵌入空间的几何结构 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段7: DL/LLM 应用<span
+        class="breadcrumb__sep"
+        >›</span
+      >
+      LLM 篇<span class="breadcrumb__sep">›</span>
+      嵌入空间的几何结构
+    </nav>
 
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="../index.html#stage7">阶段7</a><span>›</span>嵌入空间的几何结构
-</div>
+    <header>
+      <h1>嵌入空间的几何结构</h1>
+      <p class="chapter-meta">阶段7 · LLM 应用 | 难度: 🟡 进阶</p>
+    </header>
 
-<h1>7.7 嵌入空间的几何结构</h1>
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>Phase 14 流形假设与表示学习</li>
+        <li>本阶段 05 章 Transformer 的几何理解</li>
+        <li>线性子空间、仿射子空间（阶段1）</li>
+        <li>不可约代数簇与维数（阶段5）</li>
+      </ul>
+    </section>
 
-<div class="prerequisites">
-  <strong>前置知识：</strong><a href="05_transformer_geometry.html">7.6 Transformer 的几何理解</a>，向量空间（阶段1），仿射簇（阶段5.1）。
-</div>
+    <main>
+      <p>
+        Word2Vec 时代的著名等式 "king − man + woman ≈ queen"
+        让无数人惊呼：词义居然有<em>线性结构</em>。本章用代数几何的语言重新审视：嵌入空间中的"方向"对应<strong>线性子簇</strong>，"概念"对应<strong>仿射子空间</strong>，而不同语义类别在嵌入空间中铺开成的就是<strong>低维代数簇</strong>。
+      </p>
 
-<div class="toc"><h4>本章目录</h4><ol>
-  <li><a href="#word2vec">Word2Vec 与词嵌入的代数结构</a></li>
-  <li><a href="#analogy">类比关系的几何解释</a></li>
-  <li><a href="#manifold-hypothesis">Token 嵌入的流形假设</a></li>
-  <li><a href="#concept-subspace">概念子空间与线性子簇</a></li>
-  <li><a href="#anisotropy">嵌入空间的各向异性问题</a></li>
-  <li><a href="#exercises">练习</a></li>
-</ol></div>
+      <!-- ===== 第1节 ===== -->
+      <h2>1. Word Embedding 空间的代数性质</h2>
 
-<main>
-
-<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
-  <strong>词嵌入是语言的几何化。</strong>当我们把离散的词映射到连续的向量空间时，语言的结构——语义关系、语法规则、概念层次——被编码为几何性质：方向、距离、子空间。理解嵌入空间的几何结构不仅揭示了语言模型"看到"了什么，也为代数几何提供了新的应用场景。
-</p>
-
-<!-- ========== 1. Word2Vec ========== -->
-<h2 id="word2vec">Word2Vec 与词嵌入的代数结构</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 7.7.1（词嵌入）</div>
-  <p><strong>词嵌入</strong>（Word Embedding）是一个映射 $\phi: \mathcal{V} \to \mathbb{R}^d$，将有限词汇表 $\mathcal{V}$ 中的每个词映射到 $d$ 维实向量空间中的一个点。典型维度 $d \in \{50, 100, 300, 768, \ldots\}$。</p>
-  <p>Word2Vec (Mikolov et al., 2013) 通过预测上下文词来训练嵌入，使得语义相似的词在向量空间中距离接近。</p>
-</div>
-
-<p>Word2Vec 最令人惊讶的发现是嵌入空间中的<strong>线性结构</strong>：语义关系被编码为近似恒定的向量偏移。</p>
-
-<div class="math-block theorem">
-  <div class="block-title">观察 7.7.1（词向量的线性规律性）</div>
-  <p>训练得到的词嵌入满足近似的向量算术：</p>
-  $$\phi(\text{King}) - \phi(\text{Man}) + \phi(\text{Woman}) \approx \phi(\text{Queen})$$
-  <p>更一般地，如果 $(a, b)$ 和 $(c, d)$ 具有相同的语义关系（如性别关系），则：</p>
-  $$\phi(a) - \phi(b) \approx \phi(c) - \phi(d)$$
-</div>
-
-<!-- SVG 1: King-Man+Woman=Queen 平行四边形 -->
-<div class="svg-container">
-  <svg width="660" height="380" viewBox="0 0 660 380" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="emb-arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <path d="M0,0 L8,3 L0,6" fill="none" stroke="#2C3E50" stroke-width="1"/>
-      </marker>
-      <marker id="emb-arr-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <path d="M0,0 L8,3 L0,6" fill="none" stroke="#E74C3C" stroke-width="1"/>
-      </marker>
-      <marker id="emb-arr-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <path d="M0,0 L8,3 L0,6" fill="none" stroke="#4A90D9" stroke-width="1"/>
-      </marker>
-    </defs>
-    <rect x="5" y="5" width="650" height="370" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="330" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">"King − Man + Woman = Queen" 的平行四边形法则</text>
-
-    <!-- 坐标平面 -->
-    <rect x="40" y="50" width="580" height="300" rx="6" fill="#FAFBFD" stroke="#E8ECF1" stroke-width="1"/>
-
-    <!-- 四个词向量点 -->
-    <!-- Man -->
-    <circle cx="150" cy="280" r="8" fill="#4A90D9" stroke="#fff" stroke-width="2"/>
-    <text x="150" y="310" text-anchor="middle" font-size="13" fill="#4A90D9" font-weight="bold">Man</text>
-    <!-- King -->
-    <circle cx="450" cy="260" r="8" fill="#E67E22" stroke="#fff" stroke-width="2"/>
-    <text x="450" y="290" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">King</text>
-    <!-- Woman -->
-    <circle cx="170" cy="120" r="8" fill="#27AE60" stroke="#fff" stroke-width="2"/>
-    <text x="170" y="105" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">Woman</text>
-    <!-- Queen -->
-    <circle cx="470" cy="100" r="8" fill="#8E44AD" stroke="#fff" stroke-width="2"/>
-    <text x="470" y="85" text-anchor="middle" font-size="13" fill="#8E44AD" font-weight="bold">Queen</text>
-
-    <!-- "皇室"方向 (水平) -->
-    <line x1="158" y1="280" x2="440" y2="260" stroke="#E74C3C" stroke-width="2.5" marker-end="url(#emb-arr-red)"/>
-    <text x="290" y="285" text-anchor="middle" font-size="10" fill="#E74C3C" font-weight="bold">"皇室"方向</text>
-    <line x1="178" y1="120" x2="460" y2="100" stroke="#E74C3C" stroke-width="2.5" marker-end="url(#emb-arr-red)"/>
-    <text x="310" y="100" text-anchor="middle" font-size="10" fill="#E74C3C" font-weight="bold">"皇室"方向</text>
-
-    <!-- "性别"方向 (垂直) -->
-    <line x1="150" y1="272" x2="170" y2="130" stroke="#4A90D9" stroke-width="2.5" marker-end="url(#emb-arr-blue)"/>
-    <text x="120" y="200" text-anchor="middle" font-size="10" fill="#4A90D9" font-weight="bold" transform="rotate(-83,120,200)">"性别"方向</text>
-    <line x1="450" y1="252" x2="470" y2="110" stroke="#4A90D9" stroke-width="2.5" marker-end="url(#emb-arr-blue)"/>
-    <text x="500" y="180" text-anchor="middle" font-size="10" fill="#4A90D9" font-weight="bold" transform="rotate(-83,500,180)">"性别"方向</text>
-
-    <!-- 虚线平行四边形 -->
-    <polygon points="150,280 450,260 470,100 170,120" fill="none" stroke="#95A5A6" stroke-width="1" stroke-dasharray="5,4"/>
-
-    <!-- 公式注释 -->
-    <foreignObject x="200" y="330" width="260" height="30">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#2C3E50;text-align:center;font-weight:bold;">
-        $\vec{v}_\text{King} - \vec{v}_\text{Man} \approx \vec{v}_\text{Queen} - \vec{v}_\text{Woman}$
+      <div class="math-block definition">
+        <h4>词嵌入（Word Embedding）</h4>
+        <p>
+          一个词嵌入是映射 $$ \mathrm{emb}: \mathcal{V} \to \mathbb{R}^d, \quad
+          w\mapsto v_w, $$ 其中 $\mathcal{V}$
+          是词表。Word2Vec、GloVe、Transformer 输入嵌入都是这种映射的特例。
+        </p>
       </div>
-    </foreignObject>
-  </svg>
-</div>
-<div class="svg-caption">图 7.7.1 — 词嵌入空间中的平行四边形法则：语义关系编码为近似平行的向量偏移</div>
 
-<!-- ========== 2. 类比关系 ========== -->
-<h2 id="analogy">类比关系的几何解释</h2>
+      <p>
+        实证观察（Mikolov 2013、Pennington
+        2014）：嵌入空间中存在大量<em>近似线性的语义关系</em>——性别、时态、单复数、首都关系等都对应一条相对稳定的方向向量。
+      </p>
 
-<p>平行四边形法则意味着嵌入空间中存在着近似的<strong>平移对称性</strong>。从代数的角度看：</p>
+      <!-- ===== 第2节 ===== -->
+      <h2>2. King − Man + Woman ≈ Queen 的代数解释</h2>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 7.7.1（类比关系的线性结构）</div>
-  <p>设概念关系 $R$（如"性别"）在嵌入空间中由一个近似恒定的偏移向量 $\delta_R \in \mathbb{R}^d$ 表示。则对所有具有关系 $R$ 的词对 $(a, b)$：</p>
-  $$\phi(b) - \phi(a) \approx \delta_R$$
-  <p>这意味着关系 $R$ 对应的词对的差向量近似位于 $\mathbb{R}^d$ 的一个<strong>1 维仿射子空间</strong>上。更精确地说，如果多种关系同时存在，嵌入空间分解为：</p>
-  $$\mathbb{R}^d \approx \bigoplus_{R} V_R \oplus V_{\text{residual}}$$
-  <p>其中每个 $V_R$ 是编码关系 $R$ 的子空间。</p>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 7.7.1（多种类比关系）</div>
-  <p>经典的词向量类比测试包括：</p>
-  <ul>
-    <li><strong>性别</strong>：Man:Woman $\approx$ King:Queen $\approx$ Uncle:Aunt</li>
-    <li><strong>时态</strong>：walk:walked $\approx$ swim:swam $\approx$ go:went</li>
-    <li><strong>国家-首都</strong>：France:Paris $\approx$ Japan:Tokyo $\approx$ China:Beijing</li>
-    <li><strong>比较级</strong>：good:better $\approx$ big:bigger $\approx$ fast:faster</li>
-  </ul>
-  <p>每种关系近似对应嵌入空间中一个不同的"方向"。</p>
-</div>
-
-<div class="side-note ag-link">
-  嵌入空间中的<strong>线性子空间</strong>直接联系到阶段 1 中向量空间的子空间理论。词嵌入的线性结构表明：语义关系在向量空间中具有（近似的）线性可分性，这是向量空间理论在 NLP 中最直接的应用。
-</div>
-
-<!-- ========== 3. 流形假设 ========== -->
-<h2 id="manifold-hypothesis">Token 嵌入的流形假设</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 7.7.2（流形假设）</div>
-  <p><strong>流形假设</strong>（Manifold Hypothesis）：高维数据（包括词/token 嵌入）实际上集中在高维空间的一个低维<strong>流形</strong>（Manifold）附近。</p>
-  <p>形式化地，嵌入向量 $\{\phi(w)\}_{w \in \mathcal{V}} \subset \mathbb{R}^d$ 近似分布在一个 $m$ 维流形 $\mathcal{M} \subset \mathbb{R}^d$ 上，其中 $m \ll d$。</p>
-</div>
-
-<p>流形假设在嵌入空间中有多种证据：</p>
-<ul>
-  <li>词嵌入的有效维数远小于 $d$（通过 PCA 分析）</li>
-  <li>嵌入向量的分布不是各向同性的（存在主要方向）</li>
-  <li>局部邻域中的语义关系近似线性</li>
-</ul>
-
-<!-- SVG 3: 嵌入空间的局部流形结构 -->
-<div class="svg-container">
-  <svg width="660" height="370" viewBox="0 0 660 370" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="650" height="360" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="330" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">嵌入流形：高维空间中的低维结构</text>
-
-    <!-- 左：高维空间中的流形 -->
-    <rect x="30" y="50" width="280" height="290" rx="8" fill="#FAFBFD" stroke="#E8ECF1" stroke-width="1"/>
-    <text x="170" y="72" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">嵌入空间 $\mathbb{R}^d$ 中的流形 $\mathcal{M}$</text>
-
-    <!-- 曲面流形 -->
-    <path d="M 60,280 Q 80,160 140,140 Q 200,120 230,180 Q 260,240 280,200" fill="none" stroke="#4A90D9" stroke-width="3"/>
-    <!-- 数据点 -->
-    <circle cx="75" cy="250" r="4" fill="#27AE60"/>
-    <circle cx="95" cy="200" r="4" fill="#27AE60"/>
-    <circle cx="110" cy="175" r="4" fill="#27AE60"/>
-    <circle cx="130" cy="150" r="4" fill="#27AE60"/>
-    <circle cx="155" cy="140" r="4" fill="#27AE60"/>
-    <circle cx="180" cy="135" r="4" fill="#27AE60"/>
-    <circle cx="205" cy="145" r="4" fill="#27AE60"/>
-    <circle cx="230" cy="180" r="4" fill="#27AE60"/>
-    <circle cx="250" cy="210" r="4" fill="#27AE60"/>
-    <circle cx="270" cy="205" r="4" fill="#27AE60"/>
-
-    <!-- 切空间 -->
-    <line x1="110" y1="210" x2="210" y2="120" stroke="#E74C3C" stroke-width="1.5" stroke-dasharray="4,3"/>
-    <text x="220" y="115" font-size="9" fill="#E74C3C">切空间 $T_p\mathcal{M}$</text>
-
-    <!-- 离流形的散落点 -->
-    <circle cx="140" cy="250" r="3" fill="#95A5A6" opacity="0.4"/>
-    <circle cx="200" cy="100" r="3" fill="#95A5A6" opacity="0.4"/>
-    <circle cx="90" cy="120" r="3" fill="#95A5A6" opacity="0.4"/>
-
-    <foreignObject x="50" y="295" width="240" height="40">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;color:#5D6D7E;text-align:center;">
-        数据集中在低维流形附近<br/>$\dim \mathcal{M} = m \ll d$
+      <div class="math-block theorem">
+        <h4>线性类比关系</h4>
+        <p>
+          若一个语义关系 $r$ 在嵌入空间中对应方向向量 $\vec
+          d_r$，则对所有满足关系 $r$ 的词对 $(a,b)$， $$ v_b - v_a \;\approx\;
+          \vec d_r. $$ 于是 $v_{\text{king}} - v_{\text{man}} + v_{\text{woman}}
+          \approx v_{\text{queen}}$。
+        </p>
       </div>
-    </foreignObject>
 
-    <!-- 右：局部线性近似 -->
-    <rect x="340" y="50" width="290" height="290" rx="8" fill="#FAFBFD" stroke="#E8ECF1" stroke-width="1"/>
-    <text x="485" y="72" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">局部结构：概念方向</text>
+      <p>
+        <strong>代数几何视角</strong
+        >：把嵌入空间中所有"国王类"词向量的位置看作集合
+        $X_{\text{king}}\subset\mathbb{R}^d$，"王后类"
+        $X_{\text{queen}}$。两者通过仿射平移 $$ X_{\text{queen}} =
+        X_{\text{king}} + \vec d_{\text{gender}} $$
+        互相对应——这是一对平行的<em>仿射子簇</em>。
+      </p>
 
-    <!-- 放大区域 -->
-    <circle cx="480" cy="200" r="100" fill="#FFF9E8" fill-opacity="0.5" stroke="#F39C12" stroke-width="1" stroke-dasharray="3,3"/>
-    <text x="480" y="310" text-anchor="middle" font-size="9" fill="#F39C12">局部邻域</text>
+      <!-- SVG 1: Word2Vec 类比的线性子簇图 -->
+      <h3>类比关系的平行四边形</h3>
+      <svg
+        viewBox="0 0 760 320"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <rect x="0" y="0" width="760" height="320" fill="#fafbfd" rx="12" />
 
-    <!-- 中心词 -->
-    <circle cx="480" cy="200" r="6" fill="#E67E22" stroke="#fff" stroke-width="2"/>
-    <text x="498" y="197" font-size="10" fill="#E67E22" font-weight="bold">cat</text>
+        <!-- 坐标 -->
+        <line
+          x1="60"
+          y1="280"
+          x2="720"
+          y2="280"
+          stroke="#d5dbe3"
+          stroke-width="1"
+        />
+        <line
+          x1="60"
+          y1="40"
+          x2="60"
+          y2="280"
+          stroke="#d5dbe3"
+          stroke-width="1"
+        />
 
-    <!-- 语义方向1：动物类 -->
-    <circle cx="440" cy="150" r="4" fill="#4A90D9"/>
-    <text x="410" y="148" font-size="9" fill="#4A90D9">dog</text>
-    <circle cx="510" cy="140" r="4" fill="#4A90D9"/>
-    <text x="522" y="138" font-size="9" fill="#4A90D9">tiger</text>
-    <circle cx="460" cy="130" r="4" fill="#4A90D9"/>
-    <text x="440" y="122" font-size="9" fill="#4A90D9">lion</text>
+        <!-- 平行四边形 -->
+        <line
+          x1="200"
+          y1="220"
+          x2="380"
+          y2="100"
+          stroke="#e67e22"
+          stroke-width="2"
+          stroke-dasharray="4,3"
+          marker-end="url(#arrOr6)"
+        />
+        <line
+          x1="500"
+          y1="240"
+          x2="680"
+          y2="120"
+          stroke="#e67e22"
+          stroke-width="2"
+          stroke-dasharray="4,3"
+          marker-end="url(#arrOr6)"
+        />
+        <line
+          x1="200"
+          y1="220"
+          x2="500"
+          y2="240"
+          stroke="#8e44ad"
+          stroke-width="2"
+          marker-end="url(#arrPp6)"
+        />
+        <line
+          x1="380"
+          y1="100"
+          x2="680"
+          y2="120"
+          stroke="#8e44ad"
+          stroke-width="2"
+          marker-end="url(#arrPp6)"
+        />
 
-    <!-- 语义方向2：宠物类 -->
-    <circle cx="540" cy="180" r="4" fill="#27AE60"/>
-    <text x="555" y="178" font-size="9" fill="#27AE60">kitten</text>
-    <circle cx="560" cy="210" r="4" fill="#27AE60"/>
-    <text x="575" y="210" font-size="9" fill="#27AE60">puppy</text>
+        <!-- 节点 -->
+        <circle cx="200" cy="220" r="6" fill="#4a90d9" />
+        <foreignObject x="155" y="225" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #4a90d9"
+          >
+            man
+          </div></foreignObject
+        >
 
-    <!-- 方向箭头 -->
-    <line x1="480" y1="195" x2="460" y2="140" stroke="#4A90D9" stroke-width="1.5" stroke-dasharray="3,2"/>
-    <text x="420" y="175" font-size="8" fill="#4A90D9">"野生"方向</text>
-    <line x1="485" y1="200" x2="555" y2="200" stroke="#27AE60" stroke-width="1.5" stroke-dasharray="3,2"/>
-    <text x="530" y="230" font-size="8" fill="#27AE60">"幼小"方向</text>
+        <circle cx="380" cy="100" r="6" fill="#4a90d9" />
+        <foreignObject x="335" y="76" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #4a90d9"
+          >
+            woman
+          </div></foreignObject
+        >
 
-    <!-- 远处不相关的词 -->
-    <circle cx="400" cy="250" r="3" fill="#95A5A6"/>
-    <text x="375" y="260" font-size="8" fill="#95A5A6">table</text>
-    <circle cx="380" cy="280" r="3" fill="#95A5A6"/>
-    <text x="355" y="288" font-size="8" fill="#95A5A6">math</text>
+        <circle cx="500" cy="240" r="6" fill="#27ae60" />
+        <foreignObject x="510" y="245" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #27ae60"
+          >
+            king
+          </div></foreignObject
+        >
 
-    <foreignObject x="355" y="300" width="260" height="35">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;color:#5D6D7E;text-align:center;">局部邻域中语义关系近似线性<br/>不同方向编码不同的语义维度</div>
-    </foreignObject>
-  </svg>
-</div>
-<div class="svg-caption">图 7.7.2 — 嵌入流形：词嵌入集中在高维空间的低维流形上，局部邻域中语义关系近似线性</div>
+        <circle cx="680" cy="120" r="6" fill="#27ae60" />
+        <foreignObject x="685" y="100" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #27ae60"
+          >
+            queen
+          </div></foreignObject
+        >
 
-<div class="side-note ag-link">
-  <strong>流形</strong>在代数几何中对应光滑代数簇（阶段 5）。嵌入流形的局部线性性质类似于代数簇在正则点处的切空间结构——都是用低维线性空间局部逼近非线性对象。
-</div>
+        <!-- 标注方向 -->
+        <foreignObject x="270" y="148" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e67e22"
+          >
+            $\textcolor{e67e22}{\vec d_{\text{gender}}}$
+          </div></foreignObject
+        >
+        <foreignObject x="555" y="170" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e67e22"
+          >
+            $\textcolor{e67e22}{\vec d_{\text{gender}}}$
+          </div></foreignObject
+        >
+        <foreignObject x="320" y="245" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #8e44ad"
+          >
+            $\textcolor{8e44ad}{\vec d_{\text{royal}}}$
+          </div></foreignObject
+        >
 
-<!-- ========== 4. 概念子空间 ========== -->
-<h2 id="concept-subspace">概念子空间与线性子簇</h2>
+        <!-- 等式 -->
+        <foreignObject x="200" y="290" width="500" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #2c3e50; text-align: center"
+          >
+            $\textcolor{2c3e50}{v_{\text{queen}} - v_{\text{king}} \;\approx\; v_{\text{woman}} -
+            v_{\text{man}} \;=\; \vec d_{\text{gender}}}$
+          </div></foreignObject
+        >
 
-<p>嵌入空间中的概念不仅是单个方向，而是可以构成<strong>子空间</strong>。</p>
+        <defs>
+          <marker
+            id="arrOr6"
+            markerWidth="7"
+            markerHeight="5"
+            refX="7"
+            refY="2.5"
+            orient="auto"
+          >
+            <path d="M0,0 L7,2.5 L0,5" fill="#e67e22" />
+          </marker>
+          <marker
+            id="arrPp6"
+            markerWidth="7"
+            markerHeight="5"
+            refX="7"
+            refY="2.5"
+            orient="auto"
+          >
+            <path d="M0,0 L7,2.5 L0,5" fill="#8e44ad" />
+          </marker>
+        </defs>
+      </svg>
 
-<div class="math-block definition">
-  <div class="block-title">定义 7.7.3（概念子空间）</div>
-  <p>给定一个语义概念 $C$（如"性别"），其对应的<strong>概念子空间</strong>（Concept Subspace）$V_C \subset \mathbb{R}^d$ 是通过以下方式确定的线性子空间：</p>
-  <ol>
-    <li>收集与概念 $C$ 相关的词对 $\{(a_i, b_i)\}$，如 (he, she), (king, queen), ...</li>
-    <li>计算差向量 $\delta_i = \phi(b_i) - \phi(a_i)$</li>
-    <li>对 $\{\delta_i\}$ 做 PCA，取前 $k$ 个主成分张成 $V_C$</li>
-  </ol>
-  <p>通常 $k = 1$ 或 $k$ 很小，表明概念编码是低维的。</p>
-</div>
+      <!-- ===== 第3节 ===== -->
+      <h2>3. 概念子空间 = 线性子空间</h2>
 
-<!-- SVG 2: 概念子空间（性别方向） -->
-<div class="svg-container">
-  <svg width="660" height="340" viewBox="0 0 660 340" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="cs-arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <path d="M0,0 L8,3 L0,6" fill="none" stroke="#E74C3C" stroke-width="1.2"/>
-      </marker>
-    </defs>
-    <rect x="5" y="5" width="650" height="330" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="330" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">概念子空间：性别方向的提取</text>
+      <p>
+        Bolukbasi 等（2016）发现：性别偏见可以通过<em>投影到一条 1 维子空间</em
+        >来定位与去除。这意味着"性别"在嵌入空间中近似是一个<strong
+          >1 维线性子空间</strong
+        >。
+      </p>
 
-    <!-- 嵌入空间 -->
-    <rect x="30" y="50" width="600" height="250" rx="8" fill="#FAFBFD" stroke="#E8ECF1" stroke-width="1"/>
+      <div class="math-block theorem">
+        <h4>线性表示假设（Linear Representation Hypothesis）</h4>
+        <p>
+          对许多自然语言概念 $c$，存在一组方向
+          $\{u_c^{(1)},\dots,u_c^{(k)}\}\subset\mathbb{R}^d$，使得概念 $c$
+          在嵌入空间中由<strong>线性子空间</strong> $V_c =
+          \mathrm{span}(u_c^{(j)})$ 描述。
+        </p>
+        <p>
+          这一假设由 Park-Choe-Veitch (2023)
+          给出严格的<em>因果性</em>论证：在最大似然嵌入中，因果可分的概念对应正交子空间。
+        </p>
+      </div>
 
-    <!-- 性别方向（红色线） -->
-    <line x1="60" y1="270" x2="600" y2="60" stroke="#E74C3C" stroke-width="2.5" stroke-dasharray="8,4"/>
-    <text x="595" y="55" font-size="10" fill="#E74C3C" font-weight="bold">性别方向 $V_\text{gender}$</text>
+      <!-- SVG 2: 概念子空间 SVG -->
+      <h3>多个概念子空间的并行结构</h3>
+      <svg
+        viewBox="0 0 760 340"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <rect x="0" y="0" width="760" height="340" fill="#fafbfd" rx="12" />
 
-    <!-- 词对：he/she -->
-    <circle cx="120" cy="235" r="5" fill="#4A90D9"/>
-    <text x="100" y="253" font-size="10" fill="#4A90D9">he</text>
-    <circle cx="160" cy="215" r="5" fill="#27AE60"/>
-    <text x="163" y="210" font-size="10" fill="#27AE60">she</text>
-    <line x1="125" y1="233" x2="155" y2="218" stroke="#E74C3C" stroke-width="1.5" marker-end="url(#cs-arr)"/>
+        <!-- 中心点 -->
+        <circle cx="380" cy="170" r="3" fill="#2c3e50" />
+        <foreignObject x="386" y="170" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #2c3e50"
+          >
+            $\textcolor{2c3e50}{0}$
+          </div></foreignObject
+        >
 
-    <!-- 词对：king/queen -->
-    <circle cx="280" cy="185" r="5" fill="#4A90D9"/>
-    <text x="260" y="200" font-size="10" fill="#4A90D9">king</text>
-    <circle cx="320" cy="165" r="5" fill="#27AE60"/>
-    <text x="325" y="160" font-size="10" fill="#27AE60">queen</text>
-    <line x1="285" y1="183" x2="315" y2="168" stroke="#E74C3C" stroke-width="1.5" marker-end="url(#cs-arr)"/>
+        <!-- 性别方向 -->
+        <line
+          x1="80"
+          y1="170"
+          x2="680"
+          y2="170"
+          stroke="#4a90d9"
+          stroke-width="1.6"
+        />
+        <foreignObject x="690" y="160" width="80" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #4a90d9"
+          >
+            性别 (gender)
+          </div></foreignObject
+        >
+        <circle cx="500" cy="170" r="4" fill="#4a90d9" />
+        <foreignObject x="500" y="148" width="80" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #4a90d9"
+          >
+            she
+          </div></foreignObject
+        >
+        <circle cx="260" cy="170" r="4" fill="#4a90d9" />
+        <foreignObject x="240" y="148" width="80" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #4a90d9"
+          >
+            he
+          </div></foreignObject
+        >
 
-    <!-- 词对：man/woman -->
-    <circle cx="190" cy="220" r="5" fill="#4A90D9"/>
-    <text x="170" y="238" font-size="10" fill="#4A90D9">man</text>
-    <circle cx="230" cy="200" r="5" fill="#27AE60"/>
-    <text x="235" y="195" font-size="10" fill="#27AE60">woman</text>
-    <line x1="195" y1="218" x2="225" y2="203" stroke="#E74C3C" stroke-width="1.5" marker-end="url(#cs-arr)"/>
+        <!-- 时态方向 -->
+        <line
+          x1="380"
+          y1="40"
+          x2="380"
+          y2="300"
+          stroke="#e67e22"
+          stroke-width="1.6"
+        />
+        <foreignObject x="395" y="35" width="80" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e67e22"
+          >
+            时态 (tense)
+          </div></foreignObject
+        >
+        <circle cx="380" cy="80" r="4" fill="#e67e22" />
+        <foreignObject x="395" y="70" width="80" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #e67e22"
+          >
+            walked
+          </div></foreignObject
+        >
+        <circle cx="380" cy="260" r="4" fill="#e67e22" />
+        <foreignObject x="395" y="252" width="80" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #e67e22"
+          >
+            walks
+          </div></foreignObject
+        >
 
-    <!-- 词对：uncle/aunt -->
-    <circle cx="400" cy="140" r="5" fill="#4A90D9"/>
-    <text x="380" y="155" font-size="10" fill="#4A90D9">uncle</text>
-    <circle cx="440" cy="120" r="5" fill="#27AE60"/>
-    <text x="445" y="115" font-size="10" fill="#27AE60">aunt</text>
-    <line x1="405" y1="138" x2="435" y2="123" stroke="#E74C3C" stroke-width="1.5" marker-end="url(#cs-arr)"/>
+        <!-- 单复数方向 -->
+        <line
+          x1="170"
+          y1="40"
+          x2="590"
+          y2="300"
+          stroke="#8e44ad"
+          stroke-width="1.6"
+        />
+        <foreignObject x="155" y="20" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #8e44ad"
+          >
+            单复数 (number)
+          </div></foreignObject
+        >
 
-    <!-- 词对：boy/girl -->
-    <circle cx="490" cy="110" r="5" fill="#4A90D9"/>
-    <text x="470" y="125" font-size="10" fill="#4A90D9">boy</text>
-    <circle cx="530" cy="90" r="5" fill="#27AE60"/>
-    <text x="535" y="85" font-size="10" fill="#27AE60">girl</text>
-    <line x1="495" y1="108" x2="525" y2="93" stroke="#E74C3C" stroke-width="1.5" marker-end="url(#cs-arr)"/>
+        <!-- 情感方向 -->
+        <line
+          x1="170"
+          y1="300"
+          x2="590"
+          y2="40"
+          stroke="#27ae60"
+          stroke-width="1.6"
+        />
+        <foreignObject x="600" y="35" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #27ae60"
+          >
+            情感 (sentiment)
+          </div></foreignObject
+        >
 
-    <!-- 图例 -->
-    <rect x="40" y="55" width="160" height="45" rx="4" fill="#fff" fill-opacity="0.8" stroke="#E8ECF1"/>
-    <circle cx="55" cy="68" r="4" fill="#4A90D9"/>
-    <text x="65" y="72" font-size="9" fill="#2C3E50">男性词</text>
-    <circle cx="55" cy="88" r="4" fill="#27AE60"/>
-    <text x="65" y="92" font-size="9" fill="#2C3E50">女性词</text>
-    <line x1="120" y1="78" x2="150" y2="78" stroke="#E74C3C" stroke-width="2"/>
-    <text x="155" y="82" font-size="9" fill="#E74C3C">$\delta_i$ 差向量</text>
+        <!-- 标注 -->
+        <foreignObject x="60" y="312" width="640" height="25"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #2c3e50; text-align: center"
+          >
+            每个语义维度对应一条 1 维子空间——多概念近似正交，叠加成 token
+            嵌入的整体方向
+          </div></foreignObject
+        >
+      </svg>
 
-    <foreignObject x="150" y="295" width="360" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#5D6D7E;text-align:center;font-style:italic;">所有差向量 $\delta_i = \phi(\text{女}) - \phi(\text{男})$ 近似指向同一方向</div>
-    </foreignObject>
-  </svg>
-</div>
-<div class="svg-caption">图 7.7.3 — 概念子空间的提取：性别词对的差向量近似共线，定义了嵌入空间中的"性别方向"</div>
+      <!-- ===== 第4节 ===== -->
+      <h2>4. Token 嵌入的流形结构</h2>
 
-<p>概念子空间的存在意味着嵌入空间具有<strong>近似的直和分解</strong>结构。但这种分解并不精确——不同概念方向之间存在干扰（interference）。</p>
+      <p>
+        虽然嵌入向量住在 $\mathbb{R}^d$（$d$ 通常 768~12288），但 LLM
+        实际只用到其中很薄的一层"皮"——这恰是 Phase 14.04
+        所说的<strong>流形假设</strong>。
+      </p>
 
-<!-- ========== 5. 各向异性 ========== -->
-<h2 id="anisotropy">嵌入空间的各向异性问题</h2>
+      <ul>
+        <li>
+          <strong>能量集中</strong>：层归一化后，token 嵌入位于近似球面
+          $S^{d-1}$ 上；
+        </li>
+        <li>
+          <strong>低有效维数</strong
+          >：训练后嵌入的协方差矩阵特征值衰减极快，有效维数往往只有几十；
+        </li>
+        <li>
+          <strong>各向异性</strong>：Ethayarajh (2019) 发现 BERT/GPT
+          的嵌入有强烈"锥形"分布——所有 token 都偏向同一方向；
+        </li>
+        <li>
+          <strong>语义簇</strong>：去掉锥之后，token
+          按词性、领域、情感聚成离散簇。
+        </li>
+      </ul>
 
-<div class="math-block definition">
-  <div class="block-title">定义 7.7.4（各向异性）</div>
-  <p>如果嵌入向量 $\{\phi(w)\}$ 在 $\mathbb{R}^d$ 中的分布是<strong>各向异性</strong>（Anisotropic）的，意味着嵌入向量在某些方向上集中，而非均匀分布在球面上。定量地，如果随机选取两个词向量 $\phi(w_1), \phi(w_2)$，它们的余弦相似度 $\cos(\phi(w_1), \phi(w_2))$ 的期望值远大于 0，则分布是各向异性的。</p>
-</div>
+      <div class="math-block example">
+        <h4>嵌入的"圆锥"</h4>
+        <p>
+          GPT-2 中 99% 的 token 嵌入两两余弦相似度 $> 0.5$。把这 99%
+          的"共同方向"剥离后，剩下的"各向异性方向"才是真正承载语义差异的子空间。
+        </p>
+      </div>
 
-<p>Ethayarajh (2019) 发现现代语言模型（BERT, GPT-2, ELMo）的嵌入空间高度各向异性：大部分嵌入向量集中在高维空间的一个窄锥（Narrow Cone）中。</p>
+      <!-- ===== 第5节 ===== -->
+      <h2>5. 嵌入聚类：代数簇的不可约分支？</h2>
 
-<!-- SVG 4: 各向异性图示 -->
-<div class="svg-container">
-  <svg width="660" height="340" viewBox="0 0 660 340" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="650" height="330" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="330" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">嵌入空间的各向异性 (Anisotropy)</text>
+      <p>
+        在去锥化的嵌入空间中观察聚类，会发现它们不像"团块"，而更像<em>低维流形的拼接</em>。一个大胆的假设：
+      </p>
 
-    <!-- 左图：各向同性（理想） -->
-    <rect x="30" y="50" width="280" height="260" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="170" y="72" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">各向同性（理想情况）</text>
+      <div class="math-block theorem">
+        <h4>嵌入流形 = 不可约分支并</h4>
+        <p>
+          训练后的 token 嵌入支撑集 $\Sigma\subset S^{d-1}$ 近似为 $$ \Sigma
+          \;\approx\; \bigcup_{\alpha\in I} V_\alpha, $$ 其中每个 $V_\alpha$
+          是一个低维不可约簇——对应一个语义类别（动词、名词、地点、动物⋯）。簇的<em>交</em>对应歧义词（如
+          "bank" = 河岸 ∩ 银行）。
+        </p>
+      </div>
 
-    <!-- 圆 -->
-    <circle cx="170" cy="190" r="90" fill="none" stroke="#27AE60" stroke-width="1.5" stroke-dasharray="4,3"/>
-    <!-- 均匀分布的点 -->
-    <circle cx="260" cy="190" r="4" fill="#27AE60"/>
-    <circle cx="245" cy="140" r="4" fill="#27AE60"/>
-    <circle cx="210" cy="110" r="4" fill="#27AE60"/>
-    <circle cx="170" cy="100" r="4" fill="#27AE60"/>
-    <circle cx="130" cy="110" r="4" fill="#27AE60"/>
-    <circle cx="95" cy="140" r="4" fill="#27AE60"/>
-    <circle cx="80" cy="190" r="4" fill="#27AE60"/>
-    <circle cx="95" cy="240" r="4" fill="#27AE60"/>
-    <circle cx="130" cy="270" r="4" fill="#27AE60"/>
-    <circle cx="170" cy="280" r="4" fill="#27AE60"/>
-    <circle cx="210" cy="270" r="4" fill="#27AE60"/>
-    <circle cx="245" cy="240" r="4" fill="#27AE60"/>
-    <circle cx="230" cy="160" r="3" fill="#27AE60"/>
-    <circle cx="140" cy="135" r="3" fill="#27AE60"/>
-    <circle cx="120" cy="225" r="3" fill="#27AE60"/>
-    <circle cx="200" cy="255" r="3" fill="#27AE60"/>
+      <!-- SVG 3: 嵌入空间的低维投影可视化 -->
+      <h3>嵌入支撑集：分支并的低维投影</h3>
+      <svg
+        viewBox="0 0 760 360"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <rect x="0" y="0" width="760" height="360" fill="#fafbfd" rx="12" />
 
-    <foreignObject x="50" y="290" width="240" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#27AE60;text-align:center;">向量均匀分布在球面上</div>
-    </foreignObject>
+        <!-- 大球面（淡） -->
+        <ellipse
+          cx="380"
+          cy="180"
+          rx="280"
+          ry="140"
+          fill="rgba(74,144,217,0.05)"
+          stroke="#4a90d9"
+          stroke-width="1"
+          stroke-dasharray="3,3"
+        />
 
-    <!-- 右图：各向异性（实际） -->
-    <rect x="340" y="50" width="290" height="260" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="485" y="72" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">各向异性（实际情况）</text>
+        <!-- 分支1：动物 -->
+        <path
+          d="M 180,130 Q 240,110 290,140 Q 330,165 280,195 Q 220,210 180,130 Z"
+          fill="rgba(230,126,34,0.15)"
+          stroke="#e67e22"
+          stroke-width="1.6"
+        />
+        <foreignObject x="190" y="100" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e67e22"
+          >
+            动物 $\textcolor{e67e22}{V_{\text{animal}}}$
+          </div></foreignObject
+        >
+        <circle cx="210" cy="155" r="3" fill="#e67e22" />
+        <circle cx="240" cy="140" r="3" fill="#e67e22" />
+        <circle cx="265" cy="160" r="3" fill="#e67e22" />
+        <circle cx="240" cy="180" r="3" fill="#e67e22" />
+        <foreignObject x="200" y="148" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 9px; color: #e67e22"
+          >
+            cat
+          </div></foreignObject
+        >
+        <foreignObject x="245" y="125" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 9px; color: #e67e22"
+          >
+            dog
+          </div></foreignObject
+        >
 
-    <!-- 窄锥 -->
-    <path d="M 485,280 L 430,90 L 540,90 Z" fill="#FEF3E8" fill-opacity="0.5" stroke="#E67E22" stroke-width="1.5" stroke-dasharray="4,3"/>
-    <text x="485" y="85" text-anchor="middle" font-size="9" fill="#E67E22">窄锥</text>
+        <!-- 分支2：地点 -->
+        <path
+          d="M 410,90 Q 500,80 540,140 Q 530,180 470,170 Q 420,150 410,90 Z"
+          fill="rgba(142,68,173,0.15)"
+          stroke="#8e44ad"
+          stroke-width="1.6"
+        />
+        <foreignObject x="430" y="55" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #8e44ad"
+          >
+            地点 $\textcolor{8e44ad}{V_{\text{place}}}$
+          </div></foreignObject
+        >
+        <circle cx="445" cy="120" r="3" fill="#8e44ad" />
+        <circle cx="475" cy="105" r="3" fill="#8e44ad" />
+        <circle cx="500" cy="135" r="3" fill="#8e44ad" />
 
-    <!-- 集中分布的点 -->
-    <circle cx="470" cy="130" r="4" fill="#E74C3C"/>
-    <circle cx="490" cy="140" r="4" fill="#E74C3C"/>
-    <circle cx="480" cy="120" r="4" fill="#E74C3C"/>
-    <circle cx="460" cy="145" r="4" fill="#E74C3C"/>
-    <circle cx="500" cy="135" r="4" fill="#E74C3C"/>
-    <circle cx="475" cy="155" r="4" fill="#E74C3C"/>
-    <circle cx="495" cy="150" r="4" fill="#E74C3C"/>
-    <circle cx="465" cy="160" r="4" fill="#E74C3C"/>
-    <circle cx="505" cy="155" r="4" fill="#E74C3C"/>
-    <circle cx="485" cy="170" r="4" fill="#E74C3C"/>
-    <circle cx="470" cy="175" r="4" fill="#E74C3C"/>
-    <circle cx="500" cy="165" r="4" fill="#E74C3C"/>
-    <circle cx="488" cy="185" r="3" fill="#E74C3C"/>
-    <circle cx="478" cy="190" r="3" fill="#E74C3C"/>
-    <circle cx="498" cy="180" r="3" fill="#E74C3C"/>
-    <circle cx="462" cy="195" r="3" fill="#E74C3C"/>
+        <!-- 分支3：动词 -->
+        <path
+          d="M 200,230 Q 280,210 350,250 Q 380,280 320,300 Q 240,290 200,230 Z"
+          fill="rgba(39,174,96,0.15)"
+          stroke="#27ae60"
+          stroke-width="1.6"
+        />
+        <foreignObject x="220" y="313" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #27ae60"
+          >
+            动词 $\textcolor{27ae60}{V_{\text{verb}}}$
+          </div></foreignObject
+        >
+        <circle cx="240" cy="250" r="3" fill="#27ae60" />
+        <circle cx="280" cy="270" r="3" fill="#27ae60" />
+        <circle cx="320" cy="265" r="3" fill="#27ae60" />
 
-    <!-- 原点 -->
-    <circle cx="485" cy="280" r="3" fill="#2C3E50"/>
-    <text x="498" y="285" font-size="9" fill="#2C3E50">原点</text>
+        <!-- 分支4：金融 -->
+        <path
+          d="M 480,220 Q 560,210 600,260 Q 590,300 520,290 Q 470,275 480,220 Z"
+          fill="rgba(231,76,60,0.15)"
+          stroke="#e74c3c"
+          stroke-width="1.6"
+        />
+        <foreignObject x="500" y="313" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e74c3c"
+          >
+            金融 $\textcolor{e74c3c}{V_{\text{finance}}}$
+          </div></foreignObject
+        >
+        <circle cx="510" cy="250" r="3" fill="#e74c3c" />
+        <circle cx="550" cy="245" r="3" fill="#e74c3c" />
+        <circle cx="570" cy="275" r="3" fill="#e74c3c" />
 
-    <foreignObject x="360" y="290" width="255" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#E67E22;text-align:center;">向量集中在窄锥中，$\mathbb{E}[\cos\theta] \gg 0$</div>
-    </foreignObject>
-  </svg>
-</div>
-<div class="svg-caption">图 7.7.4 — 各向异性问题：理想的嵌入应均匀利用空间（左），但实际嵌入集中在窄锥中（右）</div>
+        <!-- 河流分支跟金融交点：bank -->
+        <circle
+          cx="490"
+          cy="225"
+          r="5"
+          fill="none"
+          stroke="#2c3e50"
+          stroke-width="2"
+        />
+        <foreignObject x="495" y="200" width="100" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #2c3e50"
+          >
+            "bank" 歧义点
+          </div></foreignObject
+        >
 
-<div class="math-block theorem">
-  <div class="block-title">观察 7.7.2（各向异性的后果）</div>
-  <p>各向异性导致以下问题：</p>
-  <ol>
-    <li><strong>表达能力浪费</strong>：$d$ 维空间的大部分方向未被利用，有效维度远小于 $d$</li>
-    <li><strong>余弦相似度失真</strong>：所有词对的相似度都偏高，难以区分真正相似与不相似的词</li>
-    <li><strong>频率偏差</strong>：高频词和低频词的嵌入往往位于不同的子空间中</li>
-  </ol>
-  <p>解决方法包括：后处理白化（Whitening）、各向同性正则化、或使用基于对比学习的训练目标（如 SimCSE）。</p>
-</div>
+        <!-- 球面标签 -->
+        <foreignObject x="610" y="160" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #4a90d9"
+          >
+            $\textcolor{4a90d9}{S^{d-1}}$ 嵌入支撑
+          </div></foreignObject
+        >
 
-<div class="math-block example">
-  <div class="block-title">例 7.7.2（白化变换）</div>
-  <p>设嵌入矩阵为 $E \in \mathbb{R}^{|\mathcal{V}| \times d}$，协方差矩阵为 $\Sigma = E^T E / |\mathcal{V}|$。白化变换 $W = \Sigma^{-1/2}$ 将嵌入变换为 $\tilde{E} = EW$，使得 $\tilde{E}$ 的协方差矩阵为单位矩阵，从而消除各向异性。</p>
-</div>
+        <foreignObject x="60" y="335" width="640" height="25"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #2c3e50; text-align: center"
+          >
+            不可约分支并 $\textcolor{2c3e50}{\Sigma=\bigcup_\alpha V_\alpha}$ —— 簇的交集对应歧义词
+          </div></foreignObject
+        >
+      </svg>
 
-<!-- ========== 6. 练习 ========== -->
-<h2 id="exercises">练习</h2>
+      <!-- ===== 第6节 ===== -->
+      <h2>6. 维度诅咒 vs. 代数簇维数</h2>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.7.1 <span class="badge basic">基础</span></div>
-  <p>设 $\phi(\text{King}) = (3, 5, 2)$，$\phi(\text{Man}) = (2, 3, 1)$，$\phi(\text{Woman}) = (2, 4, 3)$。计算 $\phi(\text{King}) - \phi(\text{Man}) + \phi(\text{Woman})$，并说明结果应当近似哪个词。</p>
-</div>
+      <p>
+        在 $\mathbb{R}^d$ 中均匀分布点的距离会几乎全部集中（"维度诅咒"）。但 LLM
+        嵌入并非均匀分布——它们集中在低维代数簇上。这正是嵌入空间能<em>逃出维度诅咒</em>的原因。
+      </p>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.7.2 <span class="badge advanced">进阶</span></div>
-  <p>给定嵌入向量集 $\{\phi(w_i)\}_{i=1}^N \subset \mathbb{R}^d$，定义各向异性度为 $\alpha = \mathbb{E}_{i \neq j}[\cos(\phi(w_i), \phi(w_j))]$。证明：如果所有嵌入向量相同，则 $\alpha = 1$；如果嵌入是均匀分布在单位球面上的，当 $d \to \infty$ 时 $\alpha \to 0$。</p>
-</div>
+      <div class="math-block theorem">
+        <h4>有效维数与 Krull 维数</h4>
+        <p>设嵌入分布支撑在簇 $X\subset\mathbb{R}^d$ 上，$\dim X=k\ll d$。</p>
+        <ul>
+          <li>
+            距离集中：$\mathbb{E}\|v_i-v_j\|^2$ 的方差随 $k$（而非 $d$）衰减；
+          </li>
+          <li>检索复杂度：近似最近邻只需 $\tilde O(k)$ 而非 $\tilde O(d)$；</li>
+          <li>
+            正则化：模型只能"看见"簇内方向，等价于<em>奇异结构提供的天然正则化</em>（详见
+            08 章 SLT）。
+          </li>
+        </ul>
+      </div>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.7.3 <span class="badge advanced">进阶</span></div>
-  <p>解释为什么概念子空间 $V_C$ 的提取方法（对差向量做 PCA）等价于寻找一个线性分类器的法向量。提示：考虑 Fisher 线性判别分析。</p>
-</div>
+      <div class="math-block example">
+        <h4>实证</h4>
+        <p>
+          GPT-J（$d = 4096$）的 token 嵌入主成分分析（PCA）结果：前 100 维解释
+          $\sim 90\%$ 的方差，前 500 维解释 $\sim 99\%$。换言之，"代数簇维数"
+          $k$ 大约为 100~500，远小于 $d = 4096$。
+        </p>
+      </div>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.7.4 <span class="badge challenge">挑战</span></div>
-  <p>设 $\mathcal{M} \subset \mathbb{R}^d$ 是一个 $m$ 维光滑嵌入流形。证明在每个点 $p \in \mathcal{M}$ 处，切空间 $T_p\mathcal{M}$ 是 $\mathbb{R}^d$ 的 $m$ 维线性子空间，因此对应 Grassmann 流形 $\mathrm{Gr}(m, d)$ 上的一个点。这给出了一个映射 $\mathcal{M} \to \mathrm{Gr}(m, d)$，称为 Gauss 映射。</p>
-</div>
+      <div class="math-block exercise">
+        <h4>练习</h4>
+        <ol>
+          <li>
+            给定四个词向量 $v_a,v_b,v_c,v_d$。证明：$v_a - v_b = v_c - v_d$
+            $\iff$ $\{v_a,v_b,v_c,v_d\}$ 构成一个仿射平行四边形。
+          </li>
+          <li>
+            设 $V_{\text{gender}}\perp
+            V_{\text{tense}}$。说明为什么"她过去走过"的词向量近似 $v_{\text{he}}
+            + \vec d_{\text{gender}} + \vec d_{\text{past}}$。
+          </li>
+          <li>
+            "bank" 同时属于 $V_{\text{place}}$ 与
+            $V_{\text{finance}}$，二者维数分别为 $k_1, k_2$。预期
+            $V_{\text{place}}\cap V_{\text{finance}}$
+            的维数？给出代数几何依据（提示：dim 公式 $\dim(V_1\cap V_2)\geq \dim
+            V_1+\dim V_2 - d$）。
+          </li>
+          <li>
+            思考：若把 token
+            嵌入改为<strong>单位长度</strong>，前述仿射子簇结构是否仍成立？$S^{d-1}$
+            上的"线性"应改为何种概念？（提示：测地线 / 大圆）
+          </li>
+        </ol>
+      </div>
+    </main>
 
-</main>
+    <aside class="connection-cards">
+      <h3>🔗 知识关联</h3>
+      <ul>
+        <li>
+          <strong>向后</strong>：本阶段 05 章把 token 嵌入解释为
+          $\mathbb{P}^{d-1}$ 中的方向；本章进一步给方向集合加上代数结构。
+        </li>
+        <li>
+          <strong>向前</strong>：07
+          章模型压缩将利用这里观察到的<em>低有效维数</em>，把权重投影到行列式簇。
+        </li>
+        <li>
+          <strong>横向</strong
+          >：阶段5（仿射簇）与阶段4（局部化）提供分支分解、奇异点等概念的严格定义。
+        </li>
+        <li>
+          <strong>论文</strong>：Mikolov et al. 2013；Bolukbasi et al.
+          2016；Ethayarajh 2019；Park-Choe-Veitch 2023 (<em
+            >The Linear Representation Hypothesis</em
+          >)。
+        </li>
+      </ul>
+    </aside>
 
-<div class="chapter-nav">
-  <a href="05_transformer_geometry.html">&larr; 7.6 Transformer 的几何理解</a>
-  <a href="07_compression_quantization.html">7.8 模型压缩的代数视角 &rarr;</a>
-</div>
-
-</div>
-</body>
+    <nav class="chapter-nav">
+      <a href="05_transformer_geometry.html"
+        ><small>上一章</small>Transformer 的几何理解</a
+      >
+      <a href="07_compression_quantization.html" class="next"
+        ><small>下一章</small>模型压缩的代数视角</a
+      >
+    </nav>
+  </body>
 </html>

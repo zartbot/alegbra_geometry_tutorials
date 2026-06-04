@@ -1,555 +1,1720 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>子群与陪集 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>子群与陪集 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段2: 抽象代数<span
+        class="breadcrumb__sep"
+        >›</span
+      >
+      群论<span class="breadcrumb__sep">›</span>子群与陪集
+    </nav>
 
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段2</a><span>›</span>子群与陪集
-</div>
+    <header>
+      <h1>子群与陪集（Subgroups &amp; Cosets）</h1>
+      <p class="chapter-meta">
+        阶段2 · 群论 · 第2章 | 预计学习时间: 3.5小时 | 难度: 🟡 进阶
+      </p>
+    </header>
 
-<h1>2.2 子群与陪集</h1>
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>群的定义与例子（本阶段 · 第1章）</li>
+        <li>等价关系与商集（阶段1 · 第12章）</li>
+      </ul>
+    </section>
 
-<div class="prerequisites">
-  <strong>前置知识：</strong>2.1 群的定义与例子
-</div>
+    <main>
+      <p>
+        有了"群"这块整体岩石，下一步要看它的<em>内部结构</em>：是否有更小的"群中之群"？这就是<strong>子群</strong>（Subgroup）。一旦有了子群
+        $H\leq G$，整个 $G$
+        就被自然地"切片"成大小相等的<strong>陪集</strong>（Coset），由此得到群论第一个真正深刻的结果——<strong
+          >Lagrange 定理</strong
+        >。当陪集本身能再做成群时（"正规子群"），我们就得到<strong>商群</strong>，这是同态、同构定理的舞台。
+      </p>
 
-<div class="toc">
-  <h4>本章目录</h4>
-  <ol></ol>
-</div>
+      <blockquote
+        style="
+          border-left: 3px solid var(--color-primary-light);
+          padding-left: 1em;
+          color: var(--color-text-light);
+          font-style: italic;
+          margin: 1em 0;
+        "
+      >
+        子群把群"放大镜"地看；陪集把群"切片"；正规子群让切片本身成为新群——这是抽象代数最美的循环。
+      </blockquote>
 
-<main>
+      <!-- ===== 第1节：子群 ===== -->
+      <h2>1. 子群的定义与判定</h2>
 
-<!-- ==================== 第一节 ==================== -->
-<h2>子群的定义</h2>
-
-<p>正如集合可以有子集，群也可以有"子群"——群中的一部分元素，在同样的运算下自己也构成一个群。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 2.2.1（子群 Subgroup）</div>
-  <p>设 $(G, \star)$ 是一个群。如果 $H \subseteq G$ 满足以下条件，则称 $(H, \star)$ 是 $G$ 的<strong>子群</strong>，记作 $H \leq G$：</p>
-  <ol>
-    <li><strong>非空：</strong>$H \neq \emptyset$（等价于 $e \in H$）。</li>
-    <li><strong>封闭性：</strong>对所有 $a, b \in H$，有 $a \star b \in H$。</li>
-    <li><strong>逆元封闭：</strong>对所有 $a \in H$，有 $a^{-1} \in H$。</li>
-  </ol>
-  <p>注意：结合律从 $G$ 继承，不需要单独验证。</p>
-</div>
-
-<p><strong>直觉理解：</strong>子群就是群中一个"自给自足"的子集——在这个子集内做运算，永远不会跑到子集外面去。</p>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 2.2.1（两步判定法）</div>
-  <p>$H \subseteq G$ 是 $G$ 的子群，当且仅当：</p>
-  <ol>
-    <li>$H \neq \emptyset$；</li>
-    <li>对所有 $a, b \in H$，有 $a \star b^{-1} \in H$。</li>
-  </ol>
-</div>
-
-<details><summary>展开证明</summary><div>
-  <p><strong>必要性：</strong>若 $H \leq G$，则 $H$ 非空，且对 $a, b \in H$，有 $b^{-1} \in H$（逆元封闭），从而 $a \star b^{-1} \in H$（运算封闭）。</p>
-  <p><strong>充分性：</strong>假设条件 1、2 成立。</p>
-  <ul>
-    <li>取 $a \in H$（$H$ 非空），令 $b = a$，则 $a \star a^{-1} = e \in H$。</li>
-    <li>对 $a \in H$，令 $a' = e, b' = a$，则 $e \star a^{-1} = a^{-1} \in H$（逆元封闭）。</li>
-    <li>对 $a, b \in H$，由上知 $b^{-1} \in H$，再用条件 2（令 $b'' = b^{-1}$）得 $a \star (b^{-1})^{-1} = a \star b \in H$（运算封闭）。</li>
-  </ul>
-  <p>$\blacksquare$</p>
-</div></details>
-
-<div class="math-block example">
-  <div class="block-title">例 2.2.1</div>
-  <p>每个群 $G$ 都至少有两个子群：</p>
-  <ul>
-    <li><strong>平凡子群</strong>（Trivial Subgroup）：$\{e\} \leq G$。</li>
-    <li><strong>自身</strong>：$G \leq G$。</li>
-  </ul>
-  <p>除了这两个之外的子群称为<strong>真子群</strong>（Proper Subgroup），记作 $H < G$。</p>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 2.2.2</div>
-  <p>$(\mathbb{Z}, +)$ 的子群恰好是 $n\mathbb{Z} = \{nk : k \in \mathbb{Z}\}$，即 $n$ 的所有整数倍组成的集合。</p>
-  <ul>
-    <li>$n = 0$：$\{0\}$（平凡子群）</li>
-    <li>$n = 1$：$\mathbb{Z}$（自身）</li>
-    <li>$n = 2$：$2\mathbb{Z} = \{\ldots, -4, -2, 0, 2, 4, \ldots\}$（偶数集）</li>
-    <li>$n = 3$：$3\mathbb{Z} = \{\ldots, -6, -3, 0, 3, 6, \ldots\}$（3 的倍数集）</li>
-  </ul>
-</div>
-
-
-<!-- ==================== 第二节 ==================== -->
-<h2>生成子群与循环群</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 2.2.2（生成子群 Generated Subgroup）</div>
-  <p>设 $g \in G$。由 $g$ 生成的子群定义为：</p>
-  $$\langle g \rangle = \{g^n : n \in \mathbb{Z}\} = \{\ldots, g^{-2}, g^{-1}, e, g, g^2, \ldots\}$$
-  <p>更一般地，对子集 $S \subseteq G$，由 $S$ 生成的子群 $\langle S \rangle$ 是包含 $S$ 的最小子群。</p>
-</div>
-
-<div class="math-block definition">
-  <div class="block-title">定义 2.2.3（循环群 Cyclic Group）</div>
-  <p>如果存在 $g \in G$ 使得 $G = \langle g \rangle$，则称 $G$ 为<strong>循环群</strong>，$g$ 称为 $G$ 的<strong>生成元</strong>（Generator）。</p>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 2.2.3</div>
-  <ul>
-    <li>$(\mathbb{Z}, +) = \langle 1 \rangle = \langle -1 \rangle$，是无限循环群。</li>
-    <li>$\mathbb{Z}/n\mathbb{Z} = \langle 1 \rangle$，是 $n$ 阶循环群。</li>
-    <li>$\mathbb{Z}/6\mathbb{Z}$ 的生成元有 $1$ 和 $5$（因为 $\gcd(1,6) = \gcd(5,6) = 1$）。</li>
-    <li>$D_3$ <strong>不是</strong>循环群（没有一个元素能生成所有 6 个元素）。</li>
-  </ul>
-</div>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 2.2.2（循环群的分类）</div>
-  <p>每个循环群要么同构于 $\mathbb{Z}$（无限情况），要么同构于 $\mathbb{Z}/n\mathbb{Z}$（有限情况，$n = |G|$）。</p>
-</div>
-
-<div class="svg-container">
-  <svg viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg" style="max-width:600px;">
-    <defs>
-      <marker id="arrowS" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <polygon points="0 0, 8 3, 0 6" fill="#2C3E50"/>
-      </marker>
-    </defs>
-    <text x="300" y="25" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">Z/4Z 的子群格（Subgroup Lattice）</text>
-
-    <!-- Z/4Z -->
-    <rect x="210" y="40" width="180" height="50" rx="10" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-    <foreignObject x="220" y="48" width="160" height="34">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$\mathbb{Z}/4\mathbb{Z} = \{0,1,2,3\}$</div>
-    </foreignObject>
-
-    <!-- {0,2} -->
-    <rect x="210" y="150" width="180" height="50" rx="10" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
-    <foreignObject x="220" y="158" width="160" height="34">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$\{0, 2\} \cong \mathbb{Z}/2\mathbb{Z}$</div>
-    </foreignObject>
-
-    <!-- {0} -->
-    <rect x="210" y="260" width="180" height="50" rx="10" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
-    <foreignObject x="220" y="268" width="160" height="34">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$\{0\}$</div>
-    </foreignObject>
-
-    <!-- 连接线 -->
-    <line x1="300" y1="90" x2="300" y2="150" stroke="#2C3E50" stroke-width="2"/>
-    <line x1="300" y1="200" x2="300" y2="260" stroke="#2C3E50" stroke-width="2"/>
-
-    <!-- 标注 -->
-    <text x="325" y="125" font-size="12" fill="#95A5A6">指标 2</text>
-    <text x="325" y="235" font-size="12" fill="#95A5A6">指标 2</text>
-
-    <!-- 生成元注释 -->
-    <rect x="420" y="105" width="160" height="110" rx="8" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
-    <text x="500" y="125" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">生成元</text>
-    <foreignObject x="430" y="130" width="140" height="80">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;line-height:1.6;">
-        <p>$\langle 1 \rangle = \mathbb{Z}/4\mathbb{Z}$</p>
-        <p>$\langle 3 \rangle = \mathbb{Z}/4\mathbb{Z}$</p>
-        <p>$\langle 2 \rangle = \{0, 2\}$</p>
-        <p>$\langle 0 \rangle = \{0\}$</p>
+      <div class="math-block definition">
+        <h4>子群（Subgroup）</h4>
+        <p>
+          设 $G$ 是群，$H\subseteq G$ 是非空子集。若 $H$ 在 $G$
+          的运算下<em>本身</em>构成群，则称 $H$ 是 $G$
+          的<strong>子群</strong>，记 $H\leq G$。若 $H\neq G$，记 $H\lt
+          G$，称<strong>真子群</strong>。
+        </p>
       </div>
-    </foreignObject>
-    <line x1="420" y1="160" x2="390" y2="160" stroke="#F39C12" stroke-width="1" stroke-dasharray="4,3"/>
 
-    <!-- 左侧注释 -->
-    <rect x="20" y="105" width="160" height="80" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-    <text x="100" y="125" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="bold">阶数</text>
-    <foreignObject x="30" y="130" width="140" height="50">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;line-height:1.6;">
-        <p>ord(1) = 4, ord(3) = 4</p>
-        <p>ord(2) = 2, ord(0) = 1</p>
+      <div class="math-block theorem">
+        <h4>子群判定定理（Subgroup Test）</h4>
+        <p>非空子集 $H\subseteq G$ 是子群 $\iff$</p>
+        <p>$$ \forall a, b\in H,\quad a b^{-1}\in H. $$</p>
+        <p>
+          这一条等式同时蕴含：封闭性（取 $b' = b^{-1}$ 后）、含单位元（取 $a=b$
+          得 $e\in H$）、含逆元（取 $a=e$ 得 $b^{-1}\in H$）。结合律自动从 $G$
+          继承。
+        </p>
       </div>
-    </foreignObject>
-    <line x1="180" y1="145" x2="210" y2="155" stroke="#8E44AD" stroke-width="1" stroke-dasharray="4,3"/>
-  </svg>
-  <p class="svg-caption">图1: $\mathbb{Z}/4\mathbb{Z}$ 的子群格——子群之间的包含关系形成格结构。向上表示更大的子群</p>
-</div>
 
-
-<!-- ==================== 第三节 ==================== -->
-<h2>陪集</h2>
-
-<p>子群把群分割成若干等大的"块"，这些块就是陪集。这是通往 Lagrange 定理的关键概念。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 2.2.4（陪集 Coset）</div>
-  <p>设 $H \leq G$，$g \in G$。</p>
-  <ul>
-    <li><strong>左陪集</strong>（Left Coset）：$gH = \{g \star h : h \in H\}$</li>
-    <li><strong>右陪集</strong>（Right Coset）：$Hg = \{h \star g : h \in H\}$</li>
-  </ul>
-  <p>不同左陪集的个数称为 $H$ 在 $G$ 中的<strong>指标</strong>（Index），记作 $[G:H]$。</p>
-</div>
-
-<p><strong>直觉理解：</strong>子群 $H$ 就像一个"模板"。每个陪集 $gH$ 都是这个模板的一个"平移副本"。所有陪集拼在一起，恰好无重叠地覆盖整个群。</p>
-
-<div class="math-block lemma">
-  <div class="block-title">引理 2.2.1（陪集的性质）</div>
-  <p>设 $H \leq G$，$a, b \in G$。以下各条等价：</p>
-  <ol>
-    <li>$aH = bH$</li>
-    <li>$a \in bH$</li>
-    <li>$b^{-1}a \in H$</li>
-  </ol>
-  <p>进一步，不同的左陪集构成 $G$ 的一个<strong>划分</strong>（Partition），且每个陪集的大小相同：$|gH| = |H|$。</p>
-</div>
-
-<div class="svg-container">
-  <svg viewBox="0 0 650 280" xmlns="http://www.w3.org/2000/svg" style="max-width:650px;">
-    <text x="325" y="25" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">陪集将群划分为等大的"条带"</text>
-
-    <!-- 整个群 G 的外框 -->
-    <rect x="30" y="40" width="590" height="200" rx="15" fill="white" stroke="#2C3E50" stroke-width="2"/>
-    <text x="625" y="145" font-size="16" fill="#2C3E50" font-weight="bold">G</text>
-
-    <!-- H = eH -->
-    <rect x="45" y="55" width="125" height="170" rx="10" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-    <foreignObject x="50" y="60" width="115" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#4A90D9;font-weight:bold;">$H = eH$</div>
-    </foreignObject>
-    <foreignObject x="55" y="90" width="105" height="120">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;line-height:1.8;">
-        $e$<br/>$h_1$<br/>$h_2$<br/>$\vdots$
+      <div class="math-block example">
+        <h4>例 1：标准子群</h4>
+        <ul>
+          <li>$\{e\}\leq G$（平凡子群） &nbsp;·&nbsp; $G\leq G$（自身）</li>
+          <li>
+            $n\mathbb{Z} = \{nk : k\in\mathbb{Z}\} \leq \mathbb{Z}$，例如
+            $2\mathbb{Z}$ = 偶数
+          </li>
+          <li>
+            $SL_n(\mathbb{R}) = \{A\in GL_n(\mathbb{R}) : \det A = 1\}\leq
+            GL_n(\mathbb{R})$（特殊线性群）
+          </li>
+          <li>$O(n) = \{A : A^\top A = I\}\leq GL_n(\mathbb{R})$（正交群）</li>
+          <li>$A_n \leq S_n$（交错群 = 偶置换；$|A_n| = n!/2$）</li>
+          <li>$\langle r\rangle = \{e, r, r^2\}\leq D_3$（旋转子群）</li>
+        </ul>
       </div>
-    </foreignObject>
 
-    <!-- g1H -->
-    <rect x="185" y="55" width="125" height="170" rx="10" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
-    <foreignObject x="190" y="60" width="115" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#E67E22;font-weight:bold;">$g_1 H$</div>
-    </foreignObject>
-    <foreignObject x="195" y="90" width="105" height="120">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;line-height:1.8;">
-        $g_1$<br/>$g_1 h_1$<br/>$g_1 h_2$<br/>$\vdots$
+      <div class="math-block definition">
+        <h4>由元素生成的子群</h4>
+        <p>
+          设 $S\subseteq G$。包含 $S$ 的<em>最小</em>子群称为 $S$
+          <strong>生成的子群</strong>，记 $\langle S\rangle$。当 $S=\{g\}$ 时：
+        </p>
+        <p>
+          $$ \langle g\rangle = \{g^n : n\in\mathbb{Z}\} = \{\dots, g^{-2},
+          g^{-1}, e, g, g^2, \dots\}. $$
+        </p>
+        <p>
+          $\langle g\rangle$ 是<strong>循环群</strong>，其阶等于元素 $g$ 的阶
+          $|g|$。
+        </p>
       </div>
-    </foreignObject>
 
-    <!-- g2H -->
-    <rect x="325" y="55" width="125" height="170" rx="10" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
-    <foreignObject x="330" y="60" width="115" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#27AE60;font-weight:bold;">$g_2 H$</div>
-    </foreignObject>
-    <foreignObject x="335" y="90" width="105" height="120">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;line-height:1.8;">
-        $g_2$<br/>$g_2 h_1$<br/>$g_2 h_2$<br/>$\vdots$
+      <!-- ===== 第2节：陪集 ===== -->
+      <h2>2. 陪集 —— 把群切片</h2>
+
+      <div class="math-block definition">
+        <h4>左陪集 / 右陪集（Left / Right Coset）</h4>
+        <p>设 $H\leq G$，$g\in G$。集合</p>
+        <p>$$ gH = \{gh : h\in H\},\qquad Hg = \{hg : h\in H\} $$</p>
+        <p>
+          分别称为 $g$ 关于 $H$
+          的<strong>左陪集</strong>与<strong>右陪集</strong>。
+        </p>
       </div>
-    </foreignObject>
 
-    <!-- ... -->
-    <rect x="465" y="55" width="125" height="170" rx="10" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
-    <text x="527" y="120" text-anchor="middle" font-size="30" fill="#8E44AD">...</text>
-    <foreignObject x="470" y="140" width="115" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#8E44AD;">每块大小 $= |H|$</div>
-    </foreignObject>
-
-    <!-- 标注 -->
-    <text x="325" y="260" text-anchor="middle" font-size="13" fill="#95A5A6">共 [G:H] 个陪集，每个大小 |H|，互不相交，并集为 G</text>
-  </svg>
-  <p class="svg-caption">图2: 陪集将群 $G$ 无缝划分为若干等大的"条带"，每条都与子群 $H$ 一样大</p>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 2.2.4</div>
-  <p>考虑 $G = \mathbb{Z}$，$H = 3\mathbb{Z} = \{\ldots, -6, -3, 0, 3, 6, \ldots\}$。左陪集有：</p>
-  <ul>
-    <li>$0 + 3\mathbb{Z} = 3\mathbb{Z} = \{\ldots, -6, -3, 0, 3, 6, \ldots\}$</li>
-    <li>$1 + 3\mathbb{Z} = \{\ldots, -5, -2, 1, 4, 7, \ldots\}$</li>
-    <li>$2 + 3\mathbb{Z} = \{\ldots, -4, -1, 2, 5, 8, \ldots\}$</li>
-  </ul>
-  <p>这三个陪集恰好将 $\mathbb{Z}$ 分成"被3除余数为 0, 1, 2"的三类。指标 $[\mathbb{Z} : 3\mathbb{Z}] = 3$。</p>
-</div>
-
-
-<!-- ==================== 第四节 ==================== -->
-<h2>Lagrange 定理</h2>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 2.2.3（Lagrange 定理）</div>
-  <p>设 $G$ 是有限群，$H \leq G$。则：</p>
-  $$|G| = |H| \cdot [G:H]$$
-  <p>特别地，$|H|$ 整除 $|G|$。</p>
-</div>
-
-<details><summary>展开证明</summary><div>
-  <p>由陪集的性质：</p>
-  <ol>
-    <li>不同的左陪集互不相交。</li>
-    <li>所有左陪集的并集等于 $G$。</li>
-    <li>每个左陪集的大小等于 $|H|$。</li>
-  </ol>
-  <p>设共有 $k = [G:H]$ 个不同的左陪集 $g_1 H, g_2 H, \ldots, g_k H$。则：</p>
-  $$|G| = |g_1 H| + |g_2 H| + \cdots + |g_k H| = k \cdot |H| = [G:H] \cdot |H|$$
-  <p>$\blacksquare$</p>
-</div></details>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 2.2.4（Lagrange 定理的推论）</div>
-  <ol>
-    <li><strong>元素阶整除群阶：</strong>对每个 $g \in G$，$\mathrm{ord}(g)$ 整除 $|G|$。</li>
-    <li><strong>幂次消除：</strong>对每个 $g \in G$，$g^{|G|} = e$。</li>
-    <li><strong>素数阶群是循环群：</strong>若 $|G| = p$（素数），则 $G \cong \mathbb{Z}/p\mathbb{Z}$。</li>
-  </ol>
-</div>
-
-<details><summary>展开证明</summary><div>
-  <p>1. 由 $\langle g \rangle \leq G$ 和 Lagrange 定理，$|\langle g \rangle| = \mathrm{ord}(g)$ 整除 $|G|$。</p>
-  <p>2. 设 $|G| = \mathrm{ord}(g) \cdot k$，则 $g^{|G|} = g^{\mathrm{ord}(g) \cdot k} = (g^{\mathrm{ord}(g)})^k = e^k = e$。</p>
-  <p>3. 若 $|G| = p$ 是素数，取 $g \neq e$，则 $\mathrm{ord}(g) \mid p$ 且 $\mathrm{ord}(g) > 1$，所以 $\mathrm{ord}(g) = p$，即 $G = \langle g \rangle \cong \mathbb{Z}/p\mathbb{Z}$。$\blacksquare$</p>
-</div></details>
-
-<div class="math-block example">
-  <div class="block-title">例 2.2.5</div>
-  <p>$|D_3| = 6$ 的因子有 $1, 2, 3, 6$。所以 $D_3$ 的子群只能有阶 $1, 2, 3, 6$：</p>
-  <ul>
-    <li>阶 1：$\{e\}$</li>
-    <li>阶 2：$\{e, s\}$, $\{e, sr\}$, $\{e, sr^2\}$（每个翻转生成一个 2 阶子群）</li>
-    <li>阶 3：$\{e, r, r^2\}$（旋转子群）</li>
-    <li>阶 6：$D_3$ 自身</li>
-  </ul>
-  <p>注意：不存在阶为 4 或 5 的子群，因为 4 和 5 不整除 6。</p>
-</div>
-
-
-<!-- ==================== 第五节 ==================== -->
-<h2>正规子群</h2>
-
-<p>并非所有子群都"表现良好"。正规子群是一类特别好的子群——它的左陪集和右陪集相同，这使得我们能在陪集上定义群运算。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 2.2.5（正规子群 Normal Subgroup）</div>
-  <p>设 $N \leq G$。如果对所有 $g \in G$，都有</p>
-  $$gN = Ng$$
-  <p>（即左陪集等于右陪集），则称 $N$ 为 $G$ 的<strong>正规子群</strong>，记作 $N \trianglelefteq G$。</p>
-  <p>等价条件：对所有 $g \in G$ 和 $n \in N$，有 $gng^{-1} \in N$。</p>
-</div>
-
-<div class="svg-container">
-  <svg viewBox="0 0 650 280" xmlns="http://www.w3.org/2000/svg" style="max-width:650px;">
-    <text x="325" y="25" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">正规子群 vs 非正规子群：左右陪集是否重合</text>
-
-    <!-- 正规子群（左） -->
-    <rect x="20" y="40" width="280" height="220" rx="12" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
-    <text x="160" y="65" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="bold">正规子群 N ◁ G</text>
-
-    <rect x="35" y="80" width="110" height="60" rx="8" fill="white" stroke="#27AE60" stroke-width="1.5"/>
-    <foreignObject x="40" y="85" width="100" height="22">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#27AE60;">左陪集 $gN$</div>
-    </foreignObject>
-    <foreignObject x="40" y="108" width="100" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:18px;color:#27AE60;">{ }</div>
-    </foreignObject>
-
-    <text x="160" y="115" text-anchor="middle" font-size="24" fill="#27AE60">=</text>
-
-    <rect x="175" y="80" width="110" height="60" rx="8" fill="white" stroke="#27AE60" stroke-width="1.5"/>
-    <foreignObject x="180" y="85" width="100" height="22">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#27AE60;">右陪集 $Ng$</div>
-    </foreignObject>
-    <foreignObject x="180" y="108" width="100" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:18px;color:#27AE60;">{ }</div>
-    </foreignObject>
-
-    <foreignObject x="40" y="155" width="240" height="90">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;line-height:1.6;">
-        <p>例：$\{e, r, r^2\} \trianglelefteq D_3$</p>
-        <p>$s\{e,r,r^2\} = \{s,sr,sr^2\}$</p>
-        <p>$\{e,r,r^2\}s = \{s,r^2 s,rs\} = \{s,sr,sr^2\}$ ✓</p>
+      <div class="math-block theorem">
+        <h4>陪集的基本性质</h4>
+        <ol>
+          <li>$g\in gH$（取 $h=e$）。</li>
+          <li>$g_1 H = g_2 H \iff g_1^{-1} g_2\in H$。</li>
+          <li>两个不同的左陪集<em>不相交</em>。</li>
+          <li>
+            所有左陪集大小相同：$|gH| = |H|$（因为映射 $h\mapsto gh$ 是双射）。
+          </li>
+          <li>
+            群 $G$ 是它<em>所有左陪集的不交并</em>：$G = \bigsqcup_i g_i H$。
+          </li>
+        </ol>
+        <p>
+          换言之：陪集 $\Leftrightarrow$ 等价关系 $g_1\sim g_2\iff
+          g_1^{-1}g_2\in H$ 的等价类（回顾阶段1·第12章）。
+        </p>
       </div>
-    </foreignObject>
 
-    <!-- 非正规子群（右） -->
-    <rect x="350" y="40" width="280" height="220" rx="12" fill="#FFE8E8" stroke="#E74C3C" stroke-width="2"/>
-    <text x="490" y="65" text-anchor="middle" font-size="14" fill="#E74C3C" font-weight="bold">非正规子群 H ≤ G</text>
+      <!-- ===== SVG 1：陪集分割图 Z/12Z ===== -->
+      <h3>图解 1：陪集分割 —— $\mathbb{Z}/12\mathbb{Z}$ 中 $H = \{0,4,8\}$</h3>
+      <svg
+        viewBox="0 0 760 420"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <foreignObject x="0" y="6" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            $\textcolor{5D6D7E}{G =
+            \mathbb{Z}/12\mathbb{Z}}$　·　$\textcolor{5D6D7E}{H =
+            \{0,4,8\}}$　·　$\textcolor{5D6D7E}{|G|=12,\ |H|=3,\ [G:H]=4}$
+          </div></foreignObject
+        >
 
-    <rect x="365" y="80" width="110" height="60" rx="8" fill="white" stroke="#E74C3C" stroke-width="1.5"/>
-    <foreignObject x="370" y="85" width="100" height="22">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#E74C3C;">左陪集 $gH$</div>
-    </foreignObject>
-    <foreignObject x="370" y="108" width="100" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:18px;color:#E74C3C;">{ }</div>
-    </foreignObject>
+        <!-- 大圆环：12个点 -->
+        <g transform="translate(200,210)">
+          <circle
+            cx="0"
+            cy="0"
+            r="130"
+            fill="none"
+            stroke="#E8ECF1"
+            stroke-width="1.4"
+            stroke-dasharray="4 4"
+          />
+          <!-- 12个节点，颜色按陪集分组 -->
+          <!-- H = {0,4,8} -->
+          <g>
+            <circle
+              cx="0"
+              cy="-130"
+              r="18"
+              fill="rgba(74,144,217,0.30)"
+              stroke="#3A7BC8"
+              stroke-width="1.6"
+            />
+            <foreignObject x="-12" y="-142" width="24" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #3a7bc8;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{3A7BC8}{0}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <circle
+              cx="113"
+              cy="-65"
+              r="18"
+              fill="rgba(231,126,34,0.28)"
+              stroke="#E67E22"
+              stroke-width="1.6"
+            />
+            <foreignObject x="101" y="-77" width="24" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #e67e22;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{E67E22}{1}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <circle
+              cx="113"
+              cy="65"
+              r="18"
+              fill="rgba(39,174,96,0.28)"
+              stroke="#27AE60"
+              stroke-width="1.6"
+            />
+            <foreignObject x="101" y="53" width="24" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #27ae60;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{27AE60}{2}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <circle
+              cx="0"
+              cy="130"
+              r="18"
+              fill="rgba(142,68,173,0.28)"
+              stroke="#8E44AD"
+              stroke-width="1.6"
+            />
+            <foreignObject x="-12" y="118" width="24" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #8e44ad;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{8E44AD}{3}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <circle
+              cx="-113"
+              cy="65"
+              r="18"
+              fill="rgba(74,144,217,0.30)"
+              stroke="#3A7BC8"
+              stroke-width="1.6"
+            />
+            <foreignObject x="-125" y="53" width="24" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #3a7bc8;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{3A7BC8}{4}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <circle
+              cx="-113"
+              cy="-65"
+              r="18"
+              fill="rgba(231,126,34,0.28)"
+              stroke="#E67E22"
+              stroke-width="1.6"
+            />
+            <foreignObject x="-125" y="-77" width="24" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #e67e22;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{E67E22}{5}$
+              </div></foreignObject
+            >
+          </g>
 
-    <text x="490" y="115" text-anchor="middle" font-size="24" fill="#E74C3C">≠</text>
+          <!-- 第二圈（保持 6,7,...,11） -->
+          <g>
+            <circle
+              cx="0"
+              cy="-90"
+              r="18"
+              fill="rgba(39,174,96,0.28)"
+              stroke="#27AE60"
+              stroke-width="1.6"
+            />
+            <foreignObject x="-12" y="-102" width="24" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #27ae60;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{27AE60}{6}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <circle
+              cx="78"
+              cy="-45"
+              r="18"
+              fill="rgba(142,68,173,0.28)"
+              stroke="#8E44AD"
+              stroke-width="1.6"
+            />
+            <foreignObject x="66" y="-57" width="24" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #8e44ad;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{8E44AD}{7}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <circle
+              cx="78"
+              cy="45"
+              r="18"
+              fill="rgba(74,144,217,0.30)"
+              stroke="#3A7BC8"
+              stroke-width="1.6"
+            />
+            <foreignObject x="66" y="33" width="24" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #3a7bc8;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{3A7BC8}{8}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <circle
+              cx="0"
+              cy="90"
+              r="18"
+              fill="rgba(231,126,34,0.28)"
+              stroke="#E67E22"
+              stroke-width="1.6"
+            />
+            <foreignObject x="-12" y="78" width="24" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #e67e22;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{E67E22}{9}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <circle
+              cx="-78"
+              cy="45"
+              r="18"
+              fill="rgba(39,174,96,0.28)"
+              stroke="#27AE60"
+              stroke-width="1.6"
+            />
+            <foreignObject x="-94" y="33" width="28" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 12px;
+                  color: #27ae60;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{27AE60}{10}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <circle
+              cx="-78"
+              cy="-45"
+              r="18"
+              fill="rgba(142,68,173,0.28)"
+              stroke="#8E44AD"
+              stroke-width="1.6"
+            />
+            <foreignObject x="-94" y="-57" width="28" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 12px;
+                  color: #8e44ad;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{8E44AD}{11}$
+              </div></foreignObject
+            >
+          </g>
+        </g>
 
-    <rect x="505" y="80" width="110" height="60" rx="8" fill="white" stroke="#E74C3C" stroke-width="1.5"/>
-    <foreignObject x="510" y="85" width="100" height="22">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#E74C3C;">右陪集 $Hg$</div>
-    </foreignObject>
-    <foreignObject x="510" y="108" width="100" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:18px;color:#E74C3C;">{ }</div>
-    </foreignObject>
+        <!-- 右侧图例：4个陪集 -->
+        <g transform="translate(440,80)">
+          <foreignObject x="0" y="0" width="280" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #5d6d7e;
+                font-weight: 600;
+                letter-spacing: 0.06em;
+              "
+            >
+              4 个左陪集（按颜色分组）
+            </div></foreignObject
+          >
 
-    <foreignObject x="370" y="155" width="240" height="90">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;line-height:1.6;">
-        <p>例：$H = \{e, s\} \leq D_3$</p>
-        <p>$rH = r\{e,s\} = \{r, rs\}$</p>
-        <p>$Hr = \{e,s\}r = \{r, sr\}$</p>
-        <p>$rs \neq sr$，所以 $rH \neq Hr$ ✗</p>
+          <g transform="translate(0,30)">
+            <rect
+              x="0"
+              y="0"
+              width="280"
+              height="44"
+              rx="8"
+              fill="rgba(74,144,217,0.10)"
+              stroke="#3A7BC8"
+              stroke-width="1.4"
+            />
+            <circle cx="22" cy="22" r="9" fill="#3A7BC8" />
+            <foreignObject x="42" y="6" width="240" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 13px; color: #3a7bc8; font-weight: 700"
+              >
+                $\textcolor{3A7BC8}{0+H = H}$
+              </div></foreignObject
+            >
+            <foreignObject x="42" y="22" width="240" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 11px; color: #5d6d7e"
+              >
+                $\textcolor{5D6D7E}{\{0, 4, 8\}}$
+              </div></foreignObject
+            >
+          </g>
+
+          <g transform="translate(0,82)">
+            <rect
+              x="0"
+              y="0"
+              width="280"
+              height="44"
+              rx="8"
+              fill="rgba(231,126,34,0.10)"
+              stroke="#E67E22"
+              stroke-width="1.4"
+            />
+            <circle cx="22" cy="22" r="9" fill="#E67E22" />
+            <foreignObject x="42" y="6" width="240" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 13px; color: #e67e22; font-weight: 700"
+              >
+                $\textcolor{E67E22}{1+H}$
+              </div></foreignObject
+            >
+            <foreignObject x="42" y="22" width="240" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 11px; color: #5d6d7e"
+              >
+                $\textcolor{5D6D7E}{\{1, 5, 9\}}$
+              </div></foreignObject
+            >
+          </g>
+
+          <g transform="translate(0,134)">
+            <rect
+              x="0"
+              y="0"
+              width="280"
+              height="44"
+              rx="8"
+              fill="rgba(39,174,96,0.10)"
+              stroke="#27AE60"
+              stroke-width="1.4"
+            />
+            <circle cx="22" cy="22" r="9" fill="#27AE60" />
+            <foreignObject x="42" y="6" width="240" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 13px; color: #27ae60; font-weight: 700"
+              >
+                $\textcolor{27AE60}{2+H}$
+              </div></foreignObject
+            >
+            <foreignObject x="42" y="22" width="240" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 11px; color: #5d6d7e"
+              >
+                $\textcolor{5D6D7E}{\{2, 6, 10\}}$
+              </div></foreignObject
+            >
+          </g>
+
+          <g transform="translate(0,186)">
+            <rect
+              x="0"
+              y="0"
+              width="280"
+              height="44"
+              rx="8"
+              fill="rgba(142,68,173,0.10)"
+              stroke="#8E44AD"
+              stroke-width="1.4"
+            />
+            <circle cx="22" cy="22" r="9" fill="#8E44AD" />
+            <foreignObject x="42" y="6" width="240" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 13px; color: #8e44ad; font-weight: 700"
+              >
+                $\textcolor{8E44AD}{3+H}$
+              </div></foreignObject
+            >
+            <foreignObject x="42" y="22" width="240" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 11px; color: #5d6d7e"
+              >
+                $\textcolor{5D6D7E}{\{3, 7, 11\}}$
+              </div></foreignObject
+            >
+          </g>
+
+          <foreignObject x="0" y="240" width="290" height="60"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #2c3e50;
+                line-height: 1.6;
+                text-align: center;
+              "
+            >
+              $\textcolor{2C3E50}{|G| = [G:H]\cdot |H|}$<br />$\textcolor{2C3E50}{12
+              = 4 \times 3}$ ✓
+            </div></foreignObject
+          >
+        </g>
+      </svg>
+
+      <!-- ===== 第3节：Lagrange ===== -->
+      <h2>3. Lagrange 定理</h2>
+
+      <div class="math-block theorem">
+        <h4>Lagrange 定理（Theorem of Lagrange）</h4>
+        <p>设 $G$ 是有限群，$H\leq G$。则</p>
+        <p>$$ |G| = [G:H]\cdot |H|. $$</p>
+        <p>
+          其中 $[G:H]$ = 左陪集的个数，称为 $H$ 在 $G$
+          中的<strong>指数</strong>（index）。
+        </p>
+        <p>
+          <strong>证明思路</strong>：$G$ 是 $[G:H]$
+          个左陪集的不交并，每个陪集都有 $|H|$ 个元素。$\square$
+        </p>
       </div>
-    </foreignObject>
-  </svg>
-  <p class="svg-caption">图3: 正规子群的左右陪集完全重合，非正规子群的左右陪集可能不同</p>
-</div>
 
-<div class="math-block example">
-  <div class="block-title">例 2.2.6</div>
-  <ul>
-    <li>阿贝尔群的<strong>每个</strong>子群都是正规子群（因为 $gH = Hg$ 总是成立）。</li>
-    <li>$D_3$ 中，$\{e, r, r^2\} \trianglelefteq D_3$，但 $\{e, s\}$ 不是正规子群。</li>
-    <li>$\{e\}$ 和 $G$ 总是 $G$ 的正规子群。</li>
-  </ul>
-</div>
-
-
-<!-- ==================== 第六节 ==================== -->
-<h2>商群</h2>
-
-<p>当 $N$ 是正规子群时，左右陪集相同，于是我们可以把"陪集"当作新的"元素"，在陪集之间定义群运算，得到一个全新的群——商群。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 2.2.6（商群 Quotient Group）</div>
-  <p>设 $N \trianglelefteq G$。定义陪集之间的运算为：</p>
-  $$(aN) \cdot (bN) = (ab)N$$
-  <p>则所有陪集的集合 $G/N = \{gN : g \in G\}$ 在此运算下构成群，称为 $G$ 关于 $N$ 的<strong>商群</strong>。</p>
-  <p>商群的单位元是 $eN = N$，$(gN)$ 的逆元是 $g^{-1}N$。</p>
-</div>
-
-<p><strong>直觉理解：</strong>商群把正规子群中的元素"看作一样的"——本质上是一种"粗粒化"操作。如果群是高清照片，商群就是打了马赛克的版本，每个陪集是一个像素块。</p>
-
-<div class="svg-container">
-  <svg viewBox="0 0 650 380" xmlns="http://www.w3.org/2000/svg" style="max-width:650px;">
-    <defs>
-      <marker id="arrowQ" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <polygon points="0 0, 8 3, 0 6" fill="#2C3E50"/>
-      </marker>
-    </defs>
-    <text x="325" y="25" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">商群的构造：Z → Z/3Z</text>
-
-    <!-- 整数轴 -->
-    <text x="325" y="55" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Z（整数）</text>
-    <line x1="20" y1="80" x2="630" y2="80" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrowQ)"/>
-
-    <!-- 整数点，颜色编码 -->
-    <circle cx="80" cy="80" r="12" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/><text x="80" y="84" text-anchor="middle" font-size="11" fill="#2C3E50">-3</text>
-    <circle cx="140" cy="80" r="12" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/><text x="140" y="84" text-anchor="middle" font-size="11" fill="#2C3E50">-2</text>
-    <circle cx="200" cy="80" r="12" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/><text x="200" y="84" text-anchor="middle" font-size="11" fill="#2C3E50">-1</text>
-    <circle cx="270" cy="80" r="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2.5"/><text x="270" y="85" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">0</text>
-    <circle cx="340" cy="80" r="12" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/><text x="340" y="84" text-anchor="middle" font-size="11" fill="#2C3E50">1</text>
-    <circle cx="400" cy="80" r="12" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/><text x="400" y="84" text-anchor="middle" font-size="11" fill="#2C3E50">2</text>
-    <circle cx="470" cy="80" r="12" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/><text x="470" y="84" text-anchor="middle" font-size="11" fill="#2C3E50">3</text>
-    <circle cx="530" cy="80" r="12" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/><text x="530" y="84" text-anchor="middle" font-size="11" fill="#2C3E50">4</text>
-    <circle cx="590" cy="80" r="12" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/><text x="590" y="84" text-anchor="middle" font-size="11" fill="#2C3E50">5</text>
-
-    <!-- 映射箭头 -->
-    <text x="325" y="135" text-anchor="middle" font-size="14" fill="#95A5A6">除以 3 取余数（模 3）</text>
-    <path d="M270,100 L270,170" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrowQ)" stroke-dasharray="6,3"/>
-    <path d="M340,100 L340,170" stroke="#E67E22" stroke-width="2" marker-end="url(#arrowQ)" stroke-dasharray="6,3"/>
-    <path d="M400,100 L400,170" stroke="#27AE60" stroke-width="2" marker-end="url(#arrowQ)" stroke-dasharray="6,3"/>
-
-    <!-- 商群 -->
-    <text x="325" y="195" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Z/3Z = {0+3Z, 1+3Z, 2+3Z}</text>
-
-    <!-- 三个陪集 -->
-    <rect x="60" y="210" width="160" height="80" rx="10" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-    <foreignObject x="65" y="215" width="150" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#4A90D9;font-weight:bold;">$\bar{0} = 0 + 3\mathbb{Z}$</div>
-    </foreignObject>
-    <text x="140" y="265" text-anchor="middle" font-size="12" fill="#2C3E50">...,-6,-3,0,3,6,...</text>
-
-    <rect x="245" y="210" width="160" height="80" rx="10" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
-    <foreignObject x="250" y="215" width="150" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#E67E22;font-weight:bold;">$\bar{1} = 1 + 3\mathbb{Z}$</div>
-    </foreignObject>
-    <text x="325" y="265" text-anchor="middle" font-size="12" fill="#2C3E50">...,-5,-2,1,4,7,...</text>
-
-    <rect x="430" y="210" width="160" height="80" rx="10" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
-    <foreignObject x="435" y="215" width="150" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#27AE60;font-weight:bold;">$\bar{2} = 2 + 3\mathbb{Z}$</div>
-    </foreignObject>
-    <text x="510" y="265" text-anchor="middle" font-size="12" fill="#2C3E50">...,-4,-1,2,5,8,...</text>
-
-    <!-- 运算示例 -->
-    <rect x="100" y="310" width="450" height="50" rx="10" fill="#FFF9E8" stroke="#F39C12" stroke-width="2"/>
-    <foreignObject x="110" y="315" width="430" height="40">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">
-        运算示例：$\bar{1} + \bar{2} = \overline{1+2} = \bar{3} = \bar{0}$（因为 $3 \equiv 0 \pmod{3}$）
+      <div class="math-block theorem">
+        <h4>三个直接推论</h4>
+        <ol>
+          <li><strong>子群阶整除群阶</strong>：$|H|\mid |G|$。</li>
+          <li>
+            <strong>元素阶整除群阶</strong>：$\mathrm{ord}(g)\mid |G|$（取 $H =
+            \langle g\rangle$）。
+          </li>
+          <li>
+            <strong>素数阶群必循环</strong>：若 $|G|=p$ 是素数，则 $G$
+            是循环群（任何非单位元 $g$ 的阶都是 $p$，故 $\langle g\rangle =
+            G$）。
+          </li>
+        </ol>
       </div>
-    </foreignObject>
-  </svg>
-  <p class="svg-caption">图4: 商群 $\mathbb{Z}/3\mathbb{Z}$ 的构造——相同颜色的整数被"粘合"成一个陪集元素</p>
-</div>
 
-<div class="math-block example">
-  <div class="block-title">例 2.2.7</div>
-  <p>$D_3 / \{e, r, r^2\}$ 是一个阶为 2 的商群：</p>
-  <ul>
-    <li>陪集 1：$\{e, r, r^2\}$（旋转操作）</li>
-    <li>陪集 2：$\{s, sr, sr^2\}$（翻转操作）</li>
-  </ul>
-  <p>运算表：旋转 $\times$ 旋转 = 旋转，翻转 $\times$ 翻转 = 旋转，旋转 $\times$ 翻转 = 翻转。</p>
-  <p>所以 $D_3/\{e,r,r^2\} \cong \mathbb{Z}/2\mathbb{Z}$。</p>
-</div>
+      <!-- ===== SVG 2：Lagrange 可视化 ===== -->
+      <h3>图解 2：Lagrange 定理可视化 —— "群被等分"</h3>
+      <svg
+        viewBox="0 0 760 280"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <foreignObject x="0" y="6" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            "群是子群的整数倍"——条形图视角
+          </div></foreignObject
+        >
 
+        <!-- 案例 1：|G|=12, |H|=3 -->
+        <g transform="translate(40,50)">
+          <foreignObject x="0" y="0" width="320" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #3a7bc8; font-weight: 600"
+            >
+              $\textcolor{3A7BC8}{|G|=12,\ |H|=3,\ [G:H]=4}$
+            </div></foreignObject
+          >
+          <g transform="translate(0,30)">
+            <rect
+              x="0"
+              y="0"
+              width="80"
+              height="40"
+              fill="rgba(74,144,217,0.30)"
+              stroke="#3A7BC8"
+              stroke-width="1.4"
+            />
+            <rect
+              x="80"
+              y="0"
+              width="80"
+              height="40"
+              fill="rgba(231,126,34,0.30)"
+              stroke="#E67E22"
+              stroke-width="1.4"
+            />
+            <rect
+              x="160"
+              y="0"
+              width="80"
+              height="40"
+              fill="rgba(39,174,96,0.30)"
+              stroke="#27AE60"
+              stroke-width="1.4"
+            />
+            <rect
+              x="240"
+              y="0"
+              width="80"
+              height="40"
+              fill="rgba(142,68,173,0.30)"
+              stroke="#8E44AD"
+              stroke-width="1.4"
+            />
+            <foreignObject x="20" y="8" width="40" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 12px;
+                  color: #3a7bc8;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{3A7BC8}{H}$
+              </div></foreignObject
+            >
+            <foreignObject x="100" y="8" width="40" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 12px;
+                  color: #e67e22;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{E67E22}{1H}$
+              </div></foreignObject
+            >
+            <foreignObject x="180" y="8" width="40" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 12px;
+                  color: #27ae60;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{27AE60}{2H}$
+              </div></foreignObject
+            >
+            <foreignObject x="260" y="8" width="40" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 12px;
+                  color: #8e44ad;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{8E44AD}{3H}$
+              </div></foreignObject
+            >
+          </g>
+          <foreignObject x="0" y="80" width="320" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #5d6d7e; text-align: center"
+            >
+              每段 = 3 个元素　·　共 4 段　·　$\textcolor{5D6D7E}{3\times 4 =
+              12}$
+            </div></foreignObject
+          >
+        </g>
 
-<!-- ==================== 练习 ==================== -->
-<h2>练习</h2>
+        <!-- 案例 2：|G|=12, |H|=4 -->
+        <g transform="translate(420,50)">
+          <foreignObject x="0" y="0" width="320" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #3a7bc8; font-weight: 600"
+            >
+              $\textcolor{3A7BC8}{|G|=12,\ |H|=4,\ [G:H]=3}$
+            </div></foreignObject
+          >
+          <g transform="translate(0,30)">
+            <rect
+              x="0"
+              y="0"
+              width="106"
+              height="40"
+              fill="rgba(74,144,217,0.30)"
+              stroke="#3A7BC8"
+              stroke-width="1.4"
+            />
+            <rect
+              x="106"
+              y="0"
+              width="106"
+              height="40"
+              fill="rgba(231,126,34,0.30)"
+              stroke="#E67E22"
+              stroke-width="1.4"
+            />
+            <rect
+              x="212"
+              y="0"
+              width="106"
+              height="40"
+              fill="rgba(39,174,96,0.30)"
+              stroke="#27AE60"
+              stroke-width="1.4"
+            />
+            <foreignObject x="33" y="8" width="40" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 12px;
+                  color: #3a7bc8;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{3A7BC8}{H}$
+              </div></foreignObject
+            >
+            <foreignObject x="139" y="8" width="40" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 12px;
+                  color: #e67e22;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{E67E22}{1H}$
+              </div></foreignObject
+            >
+            <foreignObject x="245" y="8" width="40" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 12px;
+                  color: #27ae60;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{27AE60}{2H}$
+              </div></foreignObject
+            >
+          </g>
+          <foreignObject x="0" y="80" width="320" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #5d6d7e; text-align: center"
+            >
+              每段 = 4 个元素　·　共 3 段　·　$\textcolor{5D6D7E}{4\times 3 =
+              12}$
+            </div></foreignObject
+          >
+        </g>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 2.2.1</div>
-  <p>找出 $\mathbb{Z}/12\mathbb{Z}$ 的所有子群，并画出子群格图。</p>
-  <p>（提示：$\mathbb{Z}/n\mathbb{Z}$ 的子群与 $n$ 的因子一一对应。）</p>
-</div>
+        <!-- 反例提示 -->
+        <g transform="translate(40,170)">
+          <rect
+            x="0"
+            y="0"
+            width="680"
+            height="80"
+            rx="10"
+            fill="rgba(231,76,60,0.06)"
+            stroke="#E74C3C"
+            stroke-width="1.2"
+            stroke-dasharray="4 3"
+          />
+          <foreignObject x="20" y="14" width="640" height="56"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #2c3e50; line-height: 1.7"
+            >
+              ⚠️ <strong>注意</strong>：Lagrange 是<em>必要</em>条件——若
+              $\textcolor{2C3E50}{|G|=12}$，则可能的子群阶<strong>只能</strong>是
+              $\textcolor{2C3E50}{1,2,3,4,6,12}$。但反过来：<em
+                >$\textcolor{2C3E50}{|G|}$ 的因子不一定有对应阶的子群存在</em
+              >（这个反向问题需要 Sylow 定理）。
+            </div></foreignObject
+          >
+        </g>
+      </svg>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 2.2.2</div>
-  <p>设 $G$ 是 20 阶群，$H$ 是 $G$ 的子群。$H$ 的阶可能是哪些值？$[G:H]$ 对应的可能值是什么？</p>
-</div>
+      <!-- ===== 第4节：正规子群与商群 ===== -->
+      <h2>4. 正规子群与商群</h2>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 2.2.3</div>
-  <p>证明：如果 $[G:H] = 2$（子群的指标为 2），则 $H \trianglelefteq G$。</p>
-  <p>（提示：只有两个陪集——$H$ 和 $G \setminus H$。）</p>
-</div>
+      <p>
+        陪集只是把群"切片"，但切片本身一般<em>不能</em>再做成群——因为左陪集与右陪集<em>不一定相等</em>。当它们相等时，神奇的事情就会发生。
+      </p>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 2.2.4</div>
-  <p>构造商群 $\mathbb{Z}/4\mathbb{Z}$ 的加法运算表（提示：只有 4 个元素 $\bar{0}, \bar{1}, \bar{2}, \bar{3}$）。验证它确实是一个群。</p>
-</div>
+      <div class="math-block definition">
+        <h4>正规子群（Normal Subgroup）</h4>
+        <p>
+          子群 $N\leq G$ 称为<strong>正规子群</strong>，记作 $N\trianglelefteq
+          G$，若满足下列等价条件之一：
+        </p>
+        <ol>
+          <li>$\forall g\in G,\ gN = Ng$（左右陪集相同）</li>
+          <li>$\forall g\in G,\ gNg^{-1}\subseteq N$（在共轭下封闭）</li>
+          <li>$\forall g\in G, n\in N,\ gng^{-1}\in N$</li>
+        </ol>
+        <p>
+          注意：阿贝尔群中，<em>每个</em>子群都是正规子群（左右陪集自动相等）。
+        </p>
+      </div>
 
+      <div class="math-block example">
+        <h4>例 2：典型的正规子群</h4>
+        <ul>
+          <li>$\{e\}\trianglelefteq G$，$G\trianglelefteq G$。</li>
+          <li>
+            $n\mathbb{Z}\trianglelefteq \mathbb{Z}$（$\mathbb{Z}$ 阿贝尔）。
+          </li>
+          <li>
+            $SL_n(\mathbb{R})\trianglelefteq GL_n(\mathbb{R})$（行列式为 $1$
+            的矩阵在共轭下保持行列式为 $1$）。
+          </li>
+          <li>$A_n\trianglelefteq S_n$（指数 $2$ 的子群必正规）。</li>
+          <li>
+            但 $\langle s\rangle = \{e, s\}$ <em>不是</em> $D_3$ 的正规子群。
+          </li>
+        </ul>
+      </div>
 
-<!-- ==================== 联系 ==================== -->
-<div class="side-note ag-link">
-  <p>群的商构造在代数几何中有深刻的几何对应。当代数群 $G$ 作用在代数簇 $X$ 上时，轨道空间 $X/G$ 就是一种"商"。<strong>几何不变量理论</strong>（Geometric Invariant Theory, GIT）由 David Mumford 发展，提供了严格构造这种商簇的方法。GIT 商不是简单地取轨道空间，而是需要剔除"不稳定"的点，只保留"半稳定"的轨道。</p>
-</div>
+      <div class="math-block theorem">
+        <h4>商群（Quotient Group）的构造</h4>
+        <p>
+          设 $N\trianglelefteq G$。在所有左陪集 $G/N = \{gN : g\in G\}$
+          上定义运算
+        </p>
+        <p>$$ (g_1 N)\cdot (g_2 N) := (g_1 g_2) N. $$</p>
+        <p>
+          正规性恰好保证此运算<em>良定义</em>（与代表元选取无关）。$G/N$
+          在此运算下是群，称为 $G$ 模 $N$ 的<strong>商群</strong>。
+        </p>
+        <ul>
+          <li>单位元：$eN = N$</li>
+          <li>$gN$ 的逆元：$g^{-1}N$</li>
+          <li>$|G/N| = [G:N] = |G|/|N|$（有限情形）</li>
+        </ul>
+      </div>
 
-<div class="side-note dl-link">
-  <p>深度学习中的<strong>权重共享</strong>（Weight Sharing）可以从商群的角度理解。例如，循环神经网络（RNN）在所有时间步共享权重，本质上是将时间平移群的作用"模掉"（取商），从而大幅减少参数量。</p>
-</div>
+      <div class="math-block example">
+        <h4>例 3：$\mathbb{Z}/n\mathbb{Z}$ 是商群</h4>
+        <p>
+          取 $G=\mathbb{Z}$，$N = n\mathbb{Z}$。陪集就是同余类 $[k] = k +
+          n\mathbb{Z}$。商群 $\mathbb{Z}/n\mathbb{Z}$ 上的加法 $[a]+[b]=[a+b]$
+          正是模 $n$ 加法——这是商群最朴素的实例，也是名称来源。
+        </p>
+      </div>
 
-</main>
+      <!-- ===== SVG 3：商群构造 ===== -->
+      <h3>图解 3：商映射 $\pi: G\to G/N$</h3>
+      <svg
+        viewBox="0 0 760 480"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="g01-arr"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#5D6D7E" />
+          </marker>
+        </defs>
+        <foreignObject x="0" y="6" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            $\textcolor{5D6D7E}{G = \mathbb{Z}/6\mathbb{Z},\ N = \{0,
+            3\}\trianglelefteq G,\ G/N \cong \mathbb{Z}/3\mathbb{Z}}$
+          </div></foreignObject
+        >
 
-<div class="chapter-nav">
-  <a href="00_groups_definition.html">&larr; 上一章: 群的定义与例子</a>
-  <a href="02_homomorphisms.html">下一章: 群同态 &rarr;</a>
-</div>
+        <!-- 上层：G中12元素 -->
+        <g>
+          <foreignObject x="40" y="40" width="60" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #3a7bc8; font-weight: 700"
+            >
+              $\textcolor{3A7BC8}{G}$
+            </div></foreignObject
+          >
+          <rect
+            x="100"
+            y="40"
+            width="620"
+            height="60"
+            rx="14"
+            fill="rgba(74,144,217,0.05)"
+            stroke="#3A7BC8"
+            stroke-width="1.4"
+          />
+          <!-- 6 元素，颜色按 N 陪集 -->
+          <g>
+            <circle
+              cx="170"
+              cy="70"
+              r="18"
+              fill="rgba(74,144,217,0.30)"
+              stroke="#3A7BC8"
+              stroke-width="1.4"
+            />
+            <foreignObject x="158" y="58" width="24" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #3a7bc8;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{3A7BC8}{0}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <circle
+              cx="240"
+              cy="70"
+              r="18"
+              fill="rgba(231,126,34,0.30)"
+              stroke="#E67E22"
+              stroke-width="1.4"
+            />
+            <foreignObject x="228" y="58" width="24" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #e67e22;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{E67E22}{1}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <circle
+              cx="310"
+              cy="70"
+              r="18"
+              fill="rgba(39,174,96,0.30)"
+              stroke="#27AE60"
+              stroke-width="1.4"
+            />
+            <foreignObject x="298" y="58" width="24" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #27ae60;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{27AE60}{2}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <circle
+              cx="380"
+              cy="70"
+              r="18"
+              fill="rgba(74,144,217,0.30)"
+              stroke="#3A7BC8"
+              stroke-width="1.4"
+            />
+            <foreignObject x="368" y="58" width="24" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #3a7bc8;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{3A7BC8}{3}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <circle
+              cx="450"
+              cy="70"
+              r="18"
+              fill="rgba(231,126,34,0.30)"
+              stroke="#E67E22"
+              stroke-width="1.4"
+            />
+            <foreignObject x="438" y="58" width="24" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #e67e22;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{E67E22}{4}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <circle
+              cx="520"
+              cy="70"
+              r="18"
+              fill="rgba(39,174,96,0.30)"
+              stroke="#27AE60"
+              stroke-width="1.4"
+            />
+            <foreignObject x="508" y="58" width="24" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #27ae60;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{27AE60}{5}$
+              </div></foreignObject
+            >
+          </g>
+        </g>
 
-</div>
-</body>
+        <!-- π 箭头 -->
+        <g>
+          <line
+            x1="170"
+            y1="100"
+            x2="170"
+            y2="220"
+            stroke="#5D6D7E"
+            stroke-width="1.2"
+            marker-end="url(#g01-arr)"
+          />
+          <line
+            x1="240"
+            y1="100"
+            x2="320"
+            y2="220"
+            stroke="#5D6D7E"
+            stroke-width="1.2"
+            marker-end="url(#g01-arr)"
+          />
+          <line
+            x1="310"
+            y1="100"
+            x2="470"
+            y2="220"
+            stroke="#5D6D7E"
+            stroke-width="1.2"
+            marker-end="url(#g01-arr)"
+          />
+          <line
+            x1="380"
+            y1="100"
+            x2="170"
+            y2="220"
+            stroke="#5D6D7E"
+            stroke-width="1.2"
+            stroke-dasharray="3 2"
+            marker-end="url(#g01-arr)"
+          />
+          <line
+            x1="450"
+            y1="100"
+            x2="320"
+            y2="220"
+            stroke="#5D6D7E"
+            stroke-width="1.2"
+            stroke-dasharray="3 2"
+            marker-end="url(#g01-arr)"
+          />
+          <line
+            x1="520"
+            y1="100"
+            x2="470"
+            y2="220"
+            stroke="#5D6D7E"
+            stroke-width="1.2"
+            stroke-dasharray="3 2"
+            marker-end="url(#g01-arr)"
+          />
+          <foreignObject x="600" y="140" width="100" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #5d6d7e; font-weight: 600"
+            >
+              $\textcolor{5D6D7E}{\pi:G\to G/N}$
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- 中层：商群 G/N -->
+        <g>
+          <foreignObject x="40" y="220" width="60" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #e67e22; font-weight: 700"
+            >
+              $\textcolor{E67E22}{G/N}$
+            </div></foreignObject
+          >
+          <rect
+            x="100"
+            y="220"
+            width="620"
+            height="60"
+            rx="14"
+            fill="rgba(231,126,34,0.06)"
+            stroke="#E67E22"
+            stroke-width="1.4"
+          />
+          <g>
+            <circle
+              cx="170"
+              cy="250"
+              r="22"
+              fill="rgba(74,144,217,0.30)"
+              stroke="#3A7BC8"
+              stroke-width="1.6"
+            />
+            <foreignObject x="145" y="238" width="50" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #3a7bc8;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{3A7BC8}{\{0,3\}}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <circle
+              cx="320"
+              cy="250"
+              r="22"
+              fill="rgba(231,126,34,0.30)"
+              stroke="#E67E22"
+              stroke-width="1.6"
+            />
+            <foreignObject x="295" y="238" width="50" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #e67e22;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{E67E22}{\{1,4\}}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <circle
+              cx="470"
+              cy="250"
+              r="22"
+              fill="rgba(39,174,96,0.30)"
+              stroke="#27AE60"
+              stroke-width="1.6"
+            />
+            <foreignObject x="445" y="238" width="50" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #27ae60;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{27AE60}{\{2,5\}}$
+              </div></foreignObject
+            >
+          </g>
+        </g>
+
+        <!-- 下层：商群乘法表 -->
+        <foreignObject x="0" y="296" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 12px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.04em;
+            "
+          >
+            $\textcolor{5D6D7E}{G/N}$ 上的加法表（$\textcolor{5D6D7E}{N}$
+            表示零元 $\textcolor{5D6D7E}{\{0,3\}}$）
+          </div></foreignObject
+        >
+        <g transform="translate(220,330)">
+          <rect
+            x="0"
+            y="0"
+            width="320"
+            height="120"
+            fill="#FAFBFD"
+            stroke="#E8ECF1"
+            stroke-width="1.2"
+          />
+          <line x1="80" y1="0" x2="80" y2="120" stroke="#E8ECF1" />
+          <line x1="160" y1="0" x2="160" y2="120" stroke="#E8ECF1" />
+          <line x1="240" y1="0" x2="240" y2="120" stroke="#E8ECF1" />
+          <line x1="0" y1="30" x2="320" y2="30" stroke="#E8ECF1" />
+          <line x1="0" y1="60" x2="320" y2="60" stroke="#E8ECF1" />
+          <line x1="0" y1="90" x2="320" y2="90" stroke="#E8ECF1" />
+
+          <foreignObject x="20" y="6" width="40" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #5d6d7e; text-align: center"
+            >
+              $\textcolor{5D6D7E}{+}$
+            </div></foreignObject
+          >
+          <foreignObject x="84" y="6" width="72" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #3a7bc8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{3A7BC8}{N}$
+            </div></foreignObject
+          >
+          <foreignObject x="164" y="6" width="72" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #e67e22;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{E67E22}{1+N}$
+            </div></foreignObject
+          >
+          <foreignObject x="244" y="6" width="72" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #27ae60;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{27AE60}{2+N}$
+            </div></foreignObject
+          >
+
+          <foreignObject x="4" y="36" width="72" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #3a7bc8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{3A7BC8}{N}$
+            </div></foreignObject
+          >
+          <foreignObject x="84" y="36" width="72" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #3a7bc8; text-align: center"
+            >
+              $\textcolor{3A7BC8}{N}$
+            </div></foreignObject
+          >
+          <foreignObject x="164" y="36" width="72" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #e67e22; text-align: center"
+            >
+              $\textcolor{E67E22}{1+N}$
+            </div></foreignObject
+          >
+          <foreignObject x="244" y="36" width="72" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #27ae60; text-align: center"
+            >
+              $\textcolor{27AE60}{2+N}$
+            </div></foreignObject
+          >
+
+          <foreignObject x="4" y="66" width="72" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #e67e22;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{E67E22}{1+N}$
+            </div></foreignObject
+          >
+          <foreignObject x="84" y="66" width="72" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #e67e22; text-align: center"
+            >
+              $\textcolor{E67E22}{1+N}$
+            </div></foreignObject
+          >
+          <foreignObject x="164" y="66" width="72" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #27ae60; text-align: center"
+            >
+              $\textcolor{27AE60}{2+N}$
+            </div></foreignObject
+          >
+          <foreignObject x="244" y="66" width="72" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #3a7bc8; text-align: center"
+            >
+              $\textcolor{3A7BC8}{N}$
+            </div></foreignObject
+          >
+
+          <foreignObject x="4" y="96" width="72" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #27ae60;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{27AE60}{2+N}$
+            </div></foreignObject
+          >
+          <foreignObject x="84" y="96" width="72" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #27ae60; text-align: center"
+            >
+              $\textcolor{27AE60}{2+N}$
+            </div></foreignObject
+          >
+          <foreignObject x="164" y="96" width="72" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #3a7bc8; text-align: center"
+            >
+              $\textcolor{3A7BC8}{N}$
+            </div></foreignObject
+          >
+          <foreignObject x="244" y="96" width="72" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #e67e22; text-align: center"
+            >
+              $\textcolor{E67E22}{1+N}$
+            </div></foreignObject
+          >
+        </g>
+      </svg>
+
+      <!-- ===== 第5节：时钟例子 ===== -->
+      <h2>5. 生活化实例：12 小时时钟 = $\mathbb{Z}/12\mathbb{Z}$</h2>
+
+      <p>当我们说"现在是 14 点"，写到表盘上是 $2$ 点——这就是商群。</p>
+
+      <div class="math-block example">
+        <h4>例 4：从时间到群论</h4>
+        <ul>
+          <li>$G = \mathbb{Z}$（一切整数小时数）</li>
+          <li>
+            $N = 12\mathbb{Z}$（12 小时一个周期；早上 8 点 + 24 小时 =
+            第二天早上 8 点）
+          </li>
+          <li>商群 $G/N = \mathbb{Z}/12\mathbb{Z}$ = 表盘上的 12 个数字</li>
+          <li>"$8 + 7 = 3$"（8 点 + 7 小时 = 下午 3 点）就是商群加法</li>
+        </ul>
+        <p>
+          类比：每周 = $\mathbb{Z}/7\mathbb{Z}$（"周三 + 5 天 = 周一"），每年 =
+          $\mathbb{Z}/12\mathbb{Z}$（月份）……
+        </p>
+      </div>
+
+      <p
+        style="
+          text-align: center;
+          margin: 1.5em 0;
+          color: var(--color-text-light);
+          font-style: italic;
+        "
+      >
+        "取模"这个看似低级的操作，背后正是商群的庄严结构。
+      </p>
+
+      <!-- ===== 练习 ===== -->
+      <h2>6. 练习</h2>
+
+      <div class="math-block exercise">
+        <h4>练习 1（子群判定）</h4>
+        <p>
+          设 $G$ 是群，$H_1, H_2\leq G$。证明 $H_1\cap H_2\leq G$，但 $H_1\cup
+          H_2$ 一般<em>不是</em>子群（什么时候是？）。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              交集：用判定定理直接验证。并集是子群 $\iff H_1\subseteq H_2$ 或
+              $H_2\subseteq H_1$（反例：$2\mathbb{Z}\cup 3\mathbb{Z}$ 中
+              $2+3=5\notin 2\mathbb{Z}\cup 3\mathbb{Z}$）。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 2（陪集分割）</h4>
+        <p>
+          列出 $S_3 = \{e, r, r^2, s, sr, sr^2\}$ 关于 $H = \langle s\rangle =
+          \{e, s\}$ 的所有左陪集与右陪集。它们相同吗？$H$ 是 $S_3$
+          的正规子群吗？
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              左陪集：$H = \{e, s\},\ rH = \{r, rs\},\ r^2 H = \{r^2, r^2 s\}$。
+            </p>
+            <p>
+              右陪集：$H = \{e, s\},\ Hr = \{r, sr\},\ Hr^2 = \{r^2, sr^2\}$。
+            </p>
+            <p>由于 $rH \neq Hr$（$rs\neq sr$），$H$ 不是正规子群。</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 3（Lagrange 应用）</h4>
+        <p>
+          证明：阶为 $p$（素数）的群必同构于 $\mathbb{Z}/p\mathbb{Z}$。阶为 $4$
+          的群有几种（同构意义下）？
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $|G|=p$：任意非单位元 $g$ 的阶整除 $p$，故为 $p$，$\langle
+              g\rangle = G$ 循环。
+            </p>
+            <p>
+              $|G|=4$：两种——$\mathbb{Z}/4\mathbb{Z}$（循环）、$\mathbb{Z}/2\mathbb{Z}\times\mathbb{Z}/2\mathbb{Z}$（Klein
+              四群）。后者每个非单位元阶都为 $2$。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 4（指数 $2$ 必正规）</h4>
+        <p>设 $H\leq G$ 且 $[G:H] = 2$。证明 $H\trianglelefteq G$。</p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              只有两个左陪集：$H$ 与 $G\setminus H$；同样只有两个右陪集：$H$ 与
+              $G\setminus H$。故 $gH = Hg$ 对所有 $g$ 成立。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 5（商群计算）</h4>
+        <p>
+          $\mathbb{Z}/6\mathbb{Z}$ 模其子群 $\{0,2,4\}$ 后是什么群？画出乘法表。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $N=\{0,2,4\}$，$G/N$ 有两个元素：$\{0,2,4\}$ 与
+              $\{1,3,5\}$，加法即 $\mathbb{Z}/2\mathbb{Z}$（"偶 + 偶 = 偶，奇 +
+              奇 = 偶"）。
+            </p>
+          </div>
+        </details>
+      </div>
+    </main>
+
+    <aside class="connection-cards">
+      <h3>与后续知识的联系</h3>
+      <div class="math-block theorem">
+        <h4>🔗 通往代数几何</h4>
+        <p>
+          商构造是代数几何的"母语"：<strong>商环</strong> $R/I$（环模理想）=
+          用代数方程"切"出零点；<strong>商簇</strong> $V/G$（簇模群作用）=
+          把对称等价的几何点视为同一点（如 $\mathbb{P}^n =
+          (\mathbb{A}^{n+1}\setminus\{0\})/\mathbb{G}_m$）；<strong
+            >除子类群</strong
+          >
+          $\mathrm{Cl}(X) =
+          \mathrm{Div}(X)/\mathrm{Princ}(X)$；<strong>函数域</strong>是局部化得到的"大商"。Lagrange
+          定理在算术几何中升级为<strong>群同态在簇上的纤维大小相同</strong>（fppf/étale
+          覆盖的一致性）。"陪集分割"是 fiber bundle 在群论上的影子。
+        </p>
+      </div>
+      <div class="math-block theorem">
+        <h4>🧠 通往深度学习</h4>
+        <p>
+          <strong>Mini-batch 训练</strong>：把数据集按陪集般"切片"成批次，每个
+          epoch 走完所有陪集——本质是 $\mathbb{Z}/N\mathbb{Z}$
+          上的循环遍历。<strong>哈希函数</strong>（HashMap、Bloom filter）=
+          把对象映到 $\mathbb{Z}/m\mathbb{Z}$
+          中，正是商映射；<strong>位置编码</strong>（Transformer 的
+          sinusoidal）使用周期函数，本质上把序列长度商掉某个频率。<strong>循环学习率</strong>（Cyclical
+          LR、Cosine Annealing）让 LR
+          在某个区间内"绕回"——商群的应用无处不在。聚类算法 K-means
+          输出的就是一组等价类，是数据集的商。
+        </p>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="00_groups_definition.html" class="prev">
+        <small>上一章</small>
+        ← 群的定义
+      </a>
+      <a href="../index.html" class="home">
+        <small>导航</small>
+        目录
+      </a>
+      <a href="02_homomorphisms.html" class="next">
+        <small>下一章</small>
+        群同态 →
+      </a>
+    </nav>
+  </body>
 </html>

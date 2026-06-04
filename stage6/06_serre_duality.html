@@ -1,390 +1,302 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Serre 对偶 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Serre 对偶 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a><span class="breadcrumb__sep">›</span>
+      阶段6: 现代代数几何<span class="breadcrumb__sep">›</span>
+      上同调<span class="breadcrumb__sep">›</span>
+      Serre 对偶
+    </nav>
 
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段6</a><span>›</span>Serre 对偶
-</div>
+    <header>
+      <h1>Serre 对偶</h1>
+      <p class="chapter-meta">阶段6 · 上同调 | 难度: 🔴 高阶</p>
+    </header>
 
-<h1>6.7 Serre 对偶</h1>
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>层上同调 $H^i(X, \mathcal{F})$（本阶段 05 章）</li>
+        <li>同调代数（Phase 8）——对偶空间、配对</li>
+        <li>微分形式的基本概念（Stage 1 多变量微积分）</li>
+      </ul>
+    </section>
 
-<div class="prerequisites">
-  <strong>前置知识：</strong><a href="05_sheaf_cohomology.html">6.6 层上同调</a>，凝聚层与线丛基础。
-</div>
+    <main>
+      <!-- ===== 导言 ===== -->
+      <p>
+        一面镜子把左手变成右手，把"上"变成"下"。<strong>Serre 对偶</strong>（Serre duality）是代数几何中最优美的"镜子"：它揭示了 $H^i$ 和 $H^{n-i}$ 之间隐藏的完美配对。就好比一栋 $n$ 层楼——第 $i$ 层的信息量和第 $n-i$ 层有精确的对偶关系，而这面"镜子"就是<strong>典范层</strong>（canonical sheaf）$\omega_X$。
+      </p>
 
-<div class="toc"><h4>本章目录</h4><ol>
-  <li><a href="#canonical-sheaf">典范层的定义</a></li>
-  <li><a href="#serre-duality">Serre 对偶定理</a></li>
-  <li><a href="#curves">曲线上的 Serre 对偶</a></li>
-  <li><a href="#genus">算术亏格与几何亏格</a></li>
-  <li><a href="#intuition">对偶的直觉解释</a></li>
-  <li><a href="#exercises">练习</a></li>
-</ol></div>
+      <!-- ===== 第1节 ===== -->
+      <h2>1. 典范层 $\omega_X$</h2>
 
-<main>
-
-<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
-  <strong>Serre 对偶是上同调理论中最优美的对称性。</strong>它揭示了一个深刻的事实：在光滑射影簇上，低阶上同调和高阶上同调之间存在一种完美的对偶关系，而连接两者的桥梁是一个内在的几何对象——<strong>典范层</strong>。Serre 对偶将上同调计算的难度减半，是 Riemann-Roch 定理的核心成分。
-</p>
-
-<!-- ========== 1. 典范层 ========== -->
-<h2 id="canonical-sheaf">典范层的定义</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 6.7.1（典范层 / Canonical Sheaf / Dualizing Sheaf）</div>
-  <p>设 $X$ 是 $k$ 上的 $n$ 维光滑射影簇。$X$ 的<strong>典范层</strong>（也称<strong>对偶层</strong>）$\omega_X$ 定义为微分形式层的最高外幂：</p>
-  $$\omega_X = \Omega^n_{X/k} = \bigwedge^n \Omega^1_{X/k}$$
-  <p>其中 $\Omega^1_{X/k}$ 是 Kahler 微分层（Sheaf of Kahler Differentials）。$\omega_X$ 是一个<strong>线丛</strong>（秩1的局部自由层），称为<strong>典范丛</strong>（Canonical Bundle）。</p>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 6.7.1（基本例子中的典范层）</div>
-  <ul>
-    <li><strong>射影空间：</strong>$\omega_{\mathbb{P}^n} = \mathcal{O}_{\mathbb{P}^n}(-n-1)$。例如 $\omega_{\mathbb{P}^1} = \mathcal{O}(-2)$，$\omega_{\mathbb{P}^2} = \mathcal{O}(-3)$。</li>
-    <li><strong>光滑超曲面：</strong>若 $X \subset \mathbb{P}^n$ 是 $d$ 次光滑超曲面，则由<strong>伴随公式</strong>（Adjunction Formula）：$\omega_X = \mathcal{O}_X(d - n - 1)$。</li>
-    <li><strong>椭圆曲线：</strong>$\mathbb{P}^2$ 中的三次曲线 $E$：$\omega_E = \mathcal{O}_E(3 - 2 - 1) = \mathcal{O}_E$。典范层是平凡线丛！这是椭圆曲线的特殊性质。</li>
-    <li><strong>亏格 $g$ 的光滑曲线 $C$：</strong>$\deg(\omega_C) = 2g - 2$。</li>
-  </ul>
-</div>
-
-<div class="svg-container">
-  <svg width="680" height="320" viewBox="0 0 680 320" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arr-sd" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
-    </defs>
-    <rect x="5" y="5" width="670" height="310" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="340" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">典范层的几何意义</text>
-
-    <!-- Left: differentials on a curve -->
-    <rect x="25" y="50" width="290" height="240" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.2"/>
-    <text x="170" y="72" text-anchor="middle" font-size="13" fill="#4A90D9" font-weight="bold">曲线 C 上的微分形式</text>
-
-    <!-- Curve -->
-    <path d="M 60 180 Q 100 120 170 140 Q 240 160 280 120" fill="none" stroke="#2C3E50" stroke-width="2.5"/>
-    <!-- Tangent vectors at points -->
-    <circle cx="100" cy="140" r="4" fill="#E74C3C"/>
-    <line x1="100" y1="140" x2="130" y2="125" stroke="#E74C3C" stroke-width="1.5" marker-end="url(#arr-sd)"/>
-    <text x="135" y="120" font-size="10" fill="#E74C3C">切向量</text>
-
-    <circle cx="200" cy="148" r="4" fill="#27AE60"/>
-    <line x1="200" y1="148" x2="230" y2="140" stroke="#27AE60" stroke-width="1.5" marker-end="url(#arr-sd)"/>
-    <text x="235" y="136" font-size="10" fill="#27AE60">切向量</text>
-
-    <!-- Cotangent explanation -->
-    <text x="50" y="210" font-size="11" fill="#2C3E50">Ω¹ = 余切层（切向量的对偶）</text>
-    <text x="50" y="230" font-size="11" fill="#2C3E50">ω_C = Ω¹ (曲线是1维的)</text>
-    <text x="50" y="255" font-size="11" fill="#8E44AD" font-weight="bold">截面 = 微分形式 f(t)dt</text>
-    <text x="50" y="275" font-size="11" fill="#2C3E50">零点和极点决定了 ω_C 的度数</text>
-
-    <!-- Right: canonical sheaf of P^n -->
-    <rect x="340" y="50" width="310" height="240" rx="6" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.2"/>
-    <text x="495" y="72" text-anchor="middle" font-size="13" fill="#8E44AD" font-weight="bold">射影空间的典范层</text>
-
-    <!-- P^1 -->
-    <rect x="360" y="90" width="270" height="40" rx="4" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="380" y="115" font-size="12" fill="#2C3E50" font-weight="bold">P¹:</text>
-    <text x="420" y="115" font-size="12" fill="#2C3E50">ω = O(-2)</text>
-    <text x="540" y="115" font-size="11" fill="#666">deg = -2 = 2(0)-2</text>
-
-    <!-- P^2 -->
-    <rect x="360" y="140" width="270" height="40" rx="4" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="380" y="165" font-size="12" fill="#2C3E50" font-weight="bold">P²:</text>
-    <text x="420" y="165" font-size="12" fill="#2C3E50">ω = O(-3)</text>
-    <text x="540" y="165" font-size="11" fill="#666">3次曲面 → ω = O(0)</text>
-
-    <!-- P^n general -->
-    <rect x="360" y="190" width="270" height="40" rx="4" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="380" y="215" font-size="12" fill="#2C3E50" font-weight="bold">Pⁿ:</text>
-    <text x="420" y="215" font-size="12" fill="#2C3E50">ω = O(-n-1)</text>
-    <text x="540" y="215" font-size="11" fill="#666">Euler 序列推出</text>
-
-    <!-- Adjunction -->
-    <rect x="360" y="245" width="270" height="35" rx="4" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="495" y="267" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">伴随公式: ω_X = ω_Y|_X ⊗ O(X)|_X</text>
-  </svg>
-  <p class="svg-caption">图1: 典范层的几何意义——微分形式层的最高外幂，在曲线上就是余切丛本身</p>
-</div>
-
-<!-- ========== 2. Serre 对偶定理 ========== -->
-<h2 id="serre-duality">Serre 对偶定理</h2>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 6.7.1（Serre 对偶 / Serre Duality）</div>
-  <p>设 $X$ 是 $k$ 上的 $n$ 维光滑射影簇，$\mathcal{F}$ 是 $X$ 上的局部自由层。则存在自然的 $k$-向量空间同构：</p>
-  $$H^i(X, \mathcal{F}) \cong H^{n-i}(X, \mathcal{F}^\vee \otimes \omega_X)^\vee$$
-  <p>其中 $\mathcal{F}^\vee = \mathcal{H}om(\mathcal{F}, \mathcal{O}_X)$ 是对偶层，$(-)^\vee$ 表示 $k$-向量空间的对偶。</p>
-  <p>特别地，取 $\mathcal{F} = \mathcal{O}_X$：</p>
-  $$H^i(X, \mathcal{O}_X) \cong H^{n-i}(X, \omega_X)^\vee$$
-  <p>对偶的核心是一个<strong>迹映射</strong>（Trace Map）：$\mathrm{tr}: H^n(X, \omega_X) \xrightarrow{\sim} k$，加上配对</p>
-  $$H^i(X, \mathcal{F}) \times H^{n-i}(X, \mathcal{F}^\vee \otimes \omega_X) \xrightarrow{\cup} H^n(X, \omega_X) \xrightarrow{\mathrm{tr}} k$$
-  <p>是完美配对（Perfect Pairing）。</p>
-</div>
-
-<div class="svg-container">
-  <svg width="700" height="340" viewBox="0 0 700 340" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arr-dual" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
-      <marker id="arr-dual-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#E74C3C"/></marker>
-    </defs>
-    <rect x="5" y="5" width="690" height="330" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="350" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Serre 对偶的"镜像"结构</text>
-
-    <!-- Left column: H^i -->
-    <text x="120" y="55" text-anchor="middle" font-size="13" fill="#4A90D9" font-weight="bold">H^i(X, F)</text>
-
-    <rect x="50" y="70" width="140" height="35" rx="5" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="120" y="92" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">H⁰(X, F)</text>
-
-    <rect x="50" y="120" width="140" height="35" rx="5" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
-    <text x="120" y="142" text-anchor="middle" font-size="13" fill="#F39C12" font-weight="bold">H¹(X, F)</text>
-
-    <text x="120" y="180" text-anchor="middle" font-size="16" fill="#999">⋮</text>
-
-    <rect x="50" y="195" width="140" height="35" rx="5" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="120" y="217" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">H^{n-1}(X, F)</text>
-
-    <rect x="50" y="245" width="140" height="35" rx="5" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-    <text x="120" y="267" text-anchor="middle" font-size="13" fill="#8E44AD" font-weight="bold">Hⁿ(X, F)</text>
-
-    <!-- Right column: H^{n-i} dual -->
-    <text x="530" y="55" text-anchor="middle" font-size="12" fill="#E74C3C" font-weight="bold">H^{n-i}(X, F∨⊗ω_X)∨</text>
-
-    <rect x="460" y="70" width="140" height="35" rx="5" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-    <text x="530" y="92" text-anchor="middle" font-size="12" fill="#8E44AD" font-weight="bold">Hⁿ(F∨⊗ω)∨</text>
-
-    <rect x="460" y="120" width="140" height="35" rx="5" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="530" y="142" text-anchor="middle" font-size="11" fill="#E67E22" font-weight="bold">H^{n-1}(F∨⊗ω)∨</text>
-
-    <text x="530" y="180" text-anchor="middle" font-size="16" fill="#999">⋮</text>
-
-    <rect x="460" y="195" width="140" height="35" rx="5" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
-    <text x="530" y="217" text-anchor="middle" font-size="12" fill="#F39C12" font-weight="bold">H¹(F∨⊗ω)∨</text>
-
-    <rect x="460" y="245" width="140" height="35" rx="5" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="530" y="267" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">H⁰(F∨⊗ω)∨</text>
-
-    <!-- Duality arrows -->
-    <line x1="195" y1="87" x2="455" y2="87" stroke="#E74C3C" stroke-width="2" marker-end="url(#arr-dual-red)"/>
-    <line x1="455" y1="87" x2="195" y2="87" stroke="#E74C3C" stroke-width="2" marker-end="url(#arr-dual-red)"/>
-    <text x="325" y="82" text-anchor="middle" font-size="14" fill="#E74C3C" font-weight="bold">≅</text>
-
-    <line x1="195" y1="137" x2="455" y2="137" stroke="#E74C3C" stroke-width="2"/>
-    <text x="325" y="132" text-anchor="middle" font-size="14" fill="#E74C3C" font-weight="bold">≅</text>
-
-    <line x1="195" y1="212" x2="455" y2="212" stroke="#E74C3C" stroke-width="2"/>
-    <text x="325" y="207" text-anchor="middle" font-size="14" fill="#E74C3C" font-weight="bold">≅</text>
-
-    <line x1="195" y1="262" x2="455" y2="262" stroke="#E74C3C" stroke-width="2"/>
-    <text x="325" y="257" text-anchor="middle" font-size="14" fill="#E74C3C" font-weight="bold">≅</text>
-
-    <!-- Mirror line -->
-    <line x1="325" y1="65" x2="325" y2="285" stroke="#E74C3C" stroke-width="1" stroke-dasharray="4,3"/>
-    <text x="325" y="310" text-anchor="middle" font-size="12" fill="#E74C3C" font-weight="bold">镜像轴 i ↔ n-i</text>
-    <text x="325" y="328" text-anchor="middle" font-size="11" fill="#666">对偶由典范层 ω_X 和迹映射 tr 实现</text>
-  </svg>
-  <p class="svg-caption">图2: Serre 对偶的"镜像"图示——$H^i$ 与 $H^{n-i}$ 通过典范层完美配对</p>
-</div>
-
-<!-- ========== 3. 曲线上的对偶 ========== -->
-<h2 id="curves">曲线上的 Serre 对偶</h2>
-
-<p>在曲线（$n = 1$）上，Serre 对偶特别简洁而有力。</p>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 6.7.2（曲线上的 Serre 对偶）</div>
-  <p>设 $C$ 是 $k$ 上的光滑射影曲线，$\mathcal{L}$ 是 $C$ 上的线丛。则：</p>
-  $$H^0(C, \mathcal{L}) \cong H^1(C, \mathcal{L}^\vee \otimes \omega_C)^\vee$$
-  $$H^1(C, \mathcal{L}) \cong H^0(C, \mathcal{L}^\vee \otimes \omega_C)^\vee$$
-  <p>特别地，取 $\mathcal{L} = \mathcal{O}_C$：</p>
-  $$\dim H^1(C, \mathcal{O}_C) = \dim H^0(C, \omega_C) = g$$
-  <p>其中 $g$ 是曲线 $C$ 的<strong>亏格</strong>（Genus）。</p>
-</div>
-
-<div class="svg-container">
-  <svg width="660" height="280" viewBox="0 0 660 280" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arr-cv" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
-    </defs>
-    <rect x="5" y="5" width="650" height="270" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="330" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">曲线上的 Serre 对偶简化</text>
-
-    <!-- Dimension 1 simplification -->
-    <rect x="25" y="50" width="290" height="90" rx="6" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="170" y="72" text-anchor="middle" font-size="12" fill="#F39C12" font-weight="bold">一般形式 (n 维)</text>
-    <foreignObject x="35" y="80" width="270" height="50">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#2C3E50">
-        H<sup>i</sup>(X, F) ≅ H<sup>n-i</sup>(X, F<sup>∨</sup>⊗ω<sub>X</sub>)<sup>∨</sup>
+      <div class="math-block definition">
+        <h4>典范层（Canonical Sheaf / Dualizing Sheaf）</h4>
+        <p>
+          设 $X$ 为 $n$ 维光滑射影簇。<strong>典范层</strong>定义为最高阶微分形式的层：
+          $$ \omega_X = \Omega^n_X = \bigwedge^n \Omega^1_X $$
+          其中 $\Omega^1_X$ 是 Kähler 微分形式层（cotangent sheaf）。
+        </p>
       </div>
-    </foreignObject>
 
-    <line x1="320" y1="95" x2="360" y2="95" stroke="#2C3E50" stroke-width="2" marker-end="url(#arr-cv)"/>
-    <text x="340" y="85" text-anchor="middle" font-size="11" fill="#666">n=1</text>
+      <p>
+        <strong>直觉</strong>：在曲线 $C$（$n=1$）上，$\omega_C = \Omega^1_C$ 就是"一次微分形式的层"——即形如 $f(z)\,dz$ 的对象。在曲面（$n=2$）上则是 $f(z_1, z_2)\,dz_1 \wedge dz_2$。
+      </p>
 
-    <rect x="365" y="50" width="270" height="90" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="500" y="72" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">曲线形式 (n = 1)</text>
-    <text x="500" y="97" text-anchor="middle" font-size="13" fill="#2C3E50">只有 H⁰ 和 H¹，互为对偶</text>
-    <text x="500" y="117" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">H⁰(C, L) ↔ H¹(C, L∨⊗ω)∨</text>
+      <div class="math-block example">
+        <h4>射影空间的典范层</h4>
+        <p>
+          $\omega_{\mathbb{P}^n} = \mathcal{O}_{\mathbb{P}^n}(-n-1)$。例如：
+        </p>
+        <ul>
+          <li>$\omega_{\mathbb{P}^1} = \mathcal{O}(-2)$</li>
+          <li>$\omega_{\mathbb{P}^2} = \mathcal{O}(-3)$</li>
+        </ul>
+      </div>
 
-    <!-- Special cases -->
-    <rect x="25" y="160" width="610" height="95" rx="6" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.2"/>
-    <text x="330" y="182" text-anchor="middle" font-size="12" fill="#8E44AD" font-weight="bold">特殊情形</text>
+      <!-- SVG 2: 典范层的几何意义 -->
+      <h3>典范层：微分形式在曲线上</h3>
+      <svg viewBox="0 0 700 260" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:700px;display:block;margin:1.5em auto;">
+        <rect x="0" y="0" width="700" height="260" fill="#fafbfd" rx="12"/>
 
-    <!-- L = O -->
-    <rect x="40" y="195" width="180" height="45" rx="4" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="130" y="212" text-anchor="middle" font-size="11" fill="#2C3E50" font-weight="bold">L = O_C:</text>
-    <text x="130" y="230" text-anchor="middle" font-size="11" fill="#2C3E50">dim H¹(O) = dim H⁰(ω) = g</text>
+        <!-- 曲线 -->
+        <path d="M 80,180 C 150,60 300,60 380,140 C 460,220 550,100 650,130" fill="none" stroke="#4a90d9" stroke-width="3"/>
+        <foreignObject x="640" y="105" width="50" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#4a90d9;font-weight:600;">$\textcolor{4a90d9}{C}$</div></foreignObject>
 
-    <!-- L = omega -->
-    <rect x="240" y="195" width="180" height="45" rx="4" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="330" y="212" text-anchor="middle" font-size="11" fill="#2C3E50" font-weight="bold">L = ω_C:</text>
-    <text x="330" y="230" text-anchor="middle" font-size="11" fill="#2C3E50">dim H⁰(ω) = g, dim H¹(ω) = 1</text>
+        <!-- 在曲线不同点标注微分形式 -->
+        <!-- 点1 -->
+        <circle cx="160" cy="108" r="4" fill="#e67e22"/>
+        <line x1="160" y1="108" x2="195" y2="85" stroke="#e67e22" stroke-width="1.5" marker-end="url(#arrOr2)"/>
+        <foreignObject x="185" y="60" width="100" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#e67e22;">$\textcolor{e67e22}{f_1(z)\,dz}$</div></foreignObject>
 
-    <!-- L = O(D) -->
-    <rect x="440" y="195" width="180" height="45" rx="4" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="530" y="212" text-anchor="middle" font-size="11" fill="#2C3E50" font-weight="bold">L = O(D):</text>
-    <text x="530" y="230" text-anchor="middle" font-size="11" fill="#2C3E50">ℓ(D) 与 ℓ(K-D) 互为对偶</text>
-  </svg>
-  <p class="svg-caption">图3: 曲线上 Serre 对偶的简化——$n=1$ 时只有两个上同调群，互为对偶</p>
-</div>
+        <!-- 点2 -->
+        <circle cx="320" cy="110" r="4" fill="#e67e22"/>
+        <line x1="320" y1="110" x2="355" y2="87" stroke="#e67e22" stroke-width="1.5" marker-end="url(#arrOr2)"/>
+        <foreignObject x="345" y="62" width="100" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#e67e22;">$\textcolor{e67e22}{f_2(z)\,dz}$</div></foreignObject>
 
-<div class="math-block example">
-  <div class="block-title">例 6.7.2（$\mathbb{P}^1$ 上的 Serre 对偶验证）</div>
-  <p>$\mathbb{P}^1$ 的亏格 $g = 0$，典范层 $\omega = \mathcal{O}(-2)$。对 $\mathcal{L} = \mathcal{O}(d)$：</p>
-  <ul>
-    <li>Serre 对偶：$H^0(\mathbb{P}^1, \mathcal{O}(d)) \cong H^1(\mathbb{P}^1, \mathcal{O}(-d) \otimes \mathcal{O}(-2))^\vee = H^1(\mathbb{P}^1, \mathcal{O}(-d-2))^\vee$</li>
-    <li>取 $d = 2$：$\dim H^0(\mathcal{O}(2)) = 3$。对偶预测 $\dim H^1(\mathcal{O}(-4)) = 3$。验证：$H^1(\mathcal{O}(-4))$ 的维数确实是 $|-4| - 1 = 3$。对偶成立!</li>
-    <li>取 $d = -1$：$\dim H^0(\mathcal{O}(-1)) = 0$。对偶预测 $\dim H^1(\mathcal{O}(-1)) = 0$。验证正确!</li>
-  </ul>
-</div>
+        <!-- 点3 -->
+        <circle cx="500" cy="158" r="4" fill="#e67e22"/>
+        <line x1="500" y1="158" x2="535" y2="135" stroke="#e67e22" stroke-width="1.5" marker-end="url(#arrOr2)"/>
+        <foreignObject x="525" y="110" width="100" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#e67e22;">$\textcolor{e67e22}{f_3(z)\,dz}$</div></foreignObject>
 
-<!-- ========== 4. 亏格 ========== -->
-<h2 id="genus">算术亏格与几何亏格</h2>
+        <!-- 标注 -->
+        <foreignObject x="200" y="215" width="350" height="35"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#5d6d7e;text-align:center;">$\textcolor{5d6d7e}{\omega_C = \Omega^1_C}$：每一点附着一个"微分方向"</div></foreignObject>
 
-<div class="math-block definition">
-  <div class="block-title">定义 6.7.2（几何亏格与算术亏格）</div>
-  <p>设 $X$ 是 $k$ 上的 $n$ 维光滑射影簇。</p>
-  <ul>
-    <li><strong>几何亏格</strong>（Geometric Genus）：$p_g(X) = \dim_k H^0(X, \omega_X) = \dim_k H^n(X, \mathcal{O}_X)$（由 Serre 对偶）</li>
-    <li><strong>算术亏格</strong>（Arithmetic Genus）：$p_a(X) = (-1)^n(\chi(\mathcal{O}_X) - 1)$，其中 $\chi(\mathcal{O}_X) = \sum_{i=0}^{n} (-1)^i \dim H^i(X, \mathcal{O}_X)$</li>
-  </ul>
-  <p>对于<strong>曲线</strong>（$n = 1$）：$p_a = p_g = g$（亏格），$\chi(\mathcal{O}_C) = 1 - g$。</p>
-</div>
+        <defs>
+          <marker id="arrOr2" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto"><path d="M0,0 L6,2.5 L0,5" fill="#e67e22"/></marker>
+        </defs>
+      </svg>
 
-<div class="svg-container">
-  <svg width="680" height="320" viewBox="0 0 680 320" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="670" height="310" rx="8" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
-    <text x="340" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">亏格的不同定义对比</text>
+      <!-- ===== 第2节 ===== -->
+      <h2>2. Serre 对偶定理</h2>
 
-    <!-- Genus 0: P^1 -->
-    <rect x="25" y="50" width="200" height="115" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.2"/>
-    <text x="125" y="72" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">g = 0 (球面/P¹)</text>
-    <!-- Sphere -->
-    <ellipse cx="125" cy="110" rx="35" ry="25" fill="none" stroke="#27AE60" stroke-width="2"/>
-    <text x="125" y="150" text-anchor="middle" font-size="11" fill="#2C3E50">H⁰(O) = k, H¹(O) = 0</text>
+      <div class="math-block theorem">
+        <h4>Serre 对偶（Serre Duality）</h4>
+        <p>
+          设 $X$ 为 $n$ 维光滑射影簇（over 代数闭域 $k$），$\mathcal{F}$ 为 $X$ 上的局部自由层。则存在自然同构：
+          $$ H^i(X, \mathcal{F}) \;\cong\; H^{n-i}(X, \mathcal{F}^{\vee} \otimes \omega_X)^{\ast} $$
+          其中 $\mathcal{F}^{\vee} = \mathcal{H}om(\mathcal{F}, \mathcal{O}_X)$ 为对偶层，$(-)^*$ 为 $k$-向量空间对偶。
+        </p>
+      </div>
 
-    <!-- Genus 1: Torus -->
-    <rect x="240" y="50" width="200" height="115" rx="6" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.2"/>
-    <text x="340" y="72" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">g = 1 (环面/椭圆曲线)</text>
-    <!-- Torus -->
-    <ellipse cx="340" cy="108" rx="45" ry="25" fill="none" stroke="#E67E22" stroke-width="2"/>
-    <ellipse cx="340" cy="108" rx="15" ry="10" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="340" y="150" text-anchor="middle" font-size="11" fill="#2C3E50">H⁰(O) = k, H¹(O) = k</text>
+      <p>
+        <strong>翻译</strong>：$H^i$ 的维数 = "对偶版本"的 $H^{n-i}$ 的维数。信息守恒，只是换了个角度看。
+      </p>
 
-    <!-- Genus 2 -->
-    <rect x="455" y="50" width="200" height="115" rx="6" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.2"/>
-    <text x="555" y="72" text-anchor="middle" font-size="13" fill="#8E44AD" font-weight="bold">g = 2 (双环面)</text>
-    <!-- Double torus -->
-    <ellipse cx="530" cy="108" rx="25" ry="18" fill="none" stroke="#8E44AD" stroke-width="2"/>
-    <ellipse cx="530" cy="108" rx="8" ry="6" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1"/>
-    <ellipse cx="580" cy="108" rx="25" ry="18" fill="none" stroke="#8E44AD" stroke-width="2"/>
-    <ellipse cx="580" cy="108" rx="8" ry="6" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1"/>
-    <text x="555" y="150" text-anchor="middle" font-size="11" fill="#2C3E50">H⁰(O) = k, H¹(O) = k²</text>
+      <!-- ===== 第3节 ===== -->
+      <h2>3. 曲线情况的简化</h2>
 
-    <!-- Comparison table -->
-    <rect x="25" y="180" width="630" height="120" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.2"/>
-    <text x="340" y="202" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">亏格的多种等价定义（光滑射影曲线 C）</text>
+      <p>
+        对光滑射影曲线 $C$（$n = 1$），Serre 对偶变得特别清晰：
+      </p>
 
-    <text x="45" y="225" font-size="11" fill="#2C3E50" font-weight="bold">拓扑:</text>
-    <text x="120" y="225" font-size="11" fill="#2C3E50">g = "环柄数" = ½ rank H₁(C(ℂ), ℤ)</text>
+      <div class="math-block theorem">
+        <h4>曲线上的 Serre 对偶</h4>
+        <p>
+          设 $\mathcal{L}$ 为曲线 $C$ 上的线丛，则：
+          $$ H^0(C, \mathcal{L}) \;\cong\; H^1(C, \mathcal{L}^{-1} \otimes \omega_C)^* $$
+          $$ H^1(C, \mathcal{L}) \;\cong\; H^0(C, \mathcal{L}^{-1} \otimes \omega_C)^* $$
+          特别地，$\dim H^0(C, \mathcal{L}) = \dim H^1(C, \mathcal{L}^{-1} \otimes \omega_C)$。
+        </p>
+      </div>
 
-    <text x="45" y="248" font-size="11" fill="#2C3E50" font-weight="bold">代数:</text>
-    <text x="120" y="248" font-size="11" fill="#2C3E50">g = dim H¹(C, O_C) = dim H⁰(C, ω_C)</text>
-    <text x="500" y="248" font-size="11" fill="#8E44AD">(Serre 对偶!)</text>
+      <div class="math-block example">
+        <h4>验证：$\mathbb{P}^1$ 上的对偶</h4>
+        <p>
+          取 $\mathcal{L} = \mathcal{O}(n)$，$\omega_{\mathbb{P}^1} = \mathcal{O}(-2)$，则：
+          $$ H^0(\mathbb{P}^1, \mathcal{O}(n)) \cong H^1(\mathbb{P}^1, \mathcal{O}(-n) \otimes \mathcal{O}(-2))^* = H^1(\mathbb{P}^1, \mathcal{O}(-n-2))^* $$
+          验证维数：$\dim H^0(\mathcal{O}(n)) = n+1$（$n \geq 0$），$\dim H^1(\mathcal{O}(-n-2)) = n+1$ ✓
+        </p>
+      </div>
 
-    <text x="45" y="271" font-size="11" fill="#2C3E50" font-weight="bold">算术:</text>
-    <text x="120" y="271" font-size="11" fill="#2C3E50">g = 1 - χ(O_C) = 1 - (dim H⁰ - dim H¹) = dim H¹</text>
+      <!-- ===== 第4节 ===== -->
+      <h2>4. 对偶的几何意义</h2>
 
-    <text x="45" y="291" font-size="11" fill="#2C3E50" font-weight="bold">典范:</text>
-    <text x="120" y="291" font-size="11" fill="#2C3E50">g = ½ deg(ω_C) + 1 = ½(2g-2) + 1</text>
-  </svg>
-  <p class="svg-caption">图4: 亏格的不同定义对比——拓扑的、代数的、算术的定义在光滑曲线上一致</p>
-</div>
+      <p>
+        Serre 对偶不仅是代数恒等式——它有深刻的几何含义：
+      </p>
 
-<!-- ========== 5. 对偶的直觉 ========== -->
-<h2 id="intuition">对偶的直觉解释</h2>
+      <ul>
+        <li><strong>配对</strong>：存在完美配对 $H^i(X, \mathcal{F}) \times H^{n-i}(X, \mathcal{F}^{\vee} \otimes \omega_X) \to H^n(X, \omega_X) \cong k$</li>
+        <li><strong>迹映射</strong>：$\mathrm{tr}: H^n(X, \omega_X) \xrightarrow{\sim} k$ 是"积分"的代数几何版本</li>
+        <li><strong>类比 Poincaré 对偶</strong>：拓扑中 $H^i(M) \cong H^{n-i}(M)^*$（紧定向流形），Serre 对偶是其代数几何翻版</li>
+      </ul>
 
-<p>Serre 对偶为什么成立？直觉上有几个层面的理解：</p>
+      <!-- SVG 1: 对偶定理的交换图 -->
+      <h3>Serre 对偶的结构</h3>
+      <svg viewBox="0 0 740 280" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:740px;display:block;margin:1.5em auto;">
+        <rect x="0" y="0" width="740" height="280" fill="#fafbfd" rx="12"/>
 
-<p><strong>Poincare 对偶的代数几何类比。</strong>在拓扑学中，$n$ 维紧致可定向流形 $M$ 上有 Poincare 对偶 $H^i(M, \mathbb{R}) \cong H^{n-i}(M, \mathbb{R})^\vee$，通过积分 $\int_M \alpha \wedge \beta$ 实现配对。Serre 对偶是这个定理在代数几何中的类比，其中"积分"被替换为迹映射 $\mathrm{tr}: H^n(X, \omega_X) \to k$，"楔积"被替换为层的张量积的配对。</p>
+        <!-- H^i(F) -->
+        <rect x="40" y="60" width="180" height="50" fill="#e8f4fd" rx="8" stroke="#4a90d9" stroke-width="1.5"/>
+        <foreignObject x="55" y="72" width="160" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#4a90d9;font-weight:600;text-align:center;">$\textcolor{4a90d9}{H^i(X, \mathcal{F})}$</div></foreignObject>
 
-<p><strong>残基（Residue）的视角。</strong>对于曲线 $C$，迹映射 $H^1(C, \omega_C) \to k$ 本质上是<strong>残基映射</strong>——将亚纯微分形式的所有残基求和。经典的残基定理 $\sum_{p \in C} \mathrm{Res}_p(\omega) = 0$ 正是这个迹映射良定义性的体现。</p>
+        <!-- H^{n-i}(F^v ⊗ ω) -->
+        <rect x="40" y="170" width="180" height="50" fill="#fef5e7" rx="8" stroke="#e67e22" stroke-width="1.5"/>
+        <foreignObject x="45" y="180" width="175" height="35"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#e67e22;font-weight:600;text-align:center;">$\textcolor{e67e22}{H^{n-i}(X, \mathcal{F}^{\vee}\!\otimes\!\omega_X)}$</div></foreignObject>
 
-<div class="side-note ag-link">
-  <strong>代数几何联系：Grothendieck 对偶</strong>
-  <p>Serre 对偶有一个深远的推广——<strong>Grothendieck 对偶</strong>（Grothendieck Duality），它用导出范畴和对偶化复形 $\omega_X^\bullet$ 来表述。对于光滑簇，$\omega_X^\bullet = \omega_X[n]$（集中在一个位置的复形），退化为经典的 Serre 对偶。对于奇异簇，Grothendieck 对偶仍然成立，但对偶化复形不再是单个层。这是代数几何中"正确"的对偶理论。</p>
-</div>
+        <!-- 配对箭头 -->
+        <path d="M 225,107 L 320,140" stroke="#8e44ad" stroke-width="2" marker-end="url(#arrPurp)"/>
+        <path d="M 225,173 L 320,140" stroke="#8e44ad" stroke-width="2" marker-end="url(#arrPurp)"/>
 
-<div class="side-note dl-link">
-  <strong>深度学习联系：对偶性与自编码器</strong>
-  <p>Serre 对偶中 $H^i$ 与 $H^{n-i}$ 之间的完美配对，在精神上类似于自编码器中编码器和解码器之间的对称性。在变分自编码器（VAE）中，编码器将数据映射到潜在空间的"低维表示"，解码器将其映射回来。配对的完美性类似于重建损失为零的理想情况。在信息论的视角下，这种对偶也与信息的压缩和恢复之间的对称性相关。</p>
-</div>
+        <!-- cup product -->
+        <foreignObject x="240" y="120" width="80" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#8e44ad;">$\textcolor{8e44ad}{\cup}$ 配对</div></foreignObject>
 
-<!-- ========== 6. 练习 ========== -->
-<h2 id="exercises">练习</h2>
+        <!-- H^n(ω_X) -->
+        <rect x="330" y="115" width="150" height="50" fill="#f5eef8" rx="8" stroke="#8e44ad" stroke-width="1.5"/>
+        <foreignObject x="340" y="127" width="135" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#8e44ad;font-weight:600;text-align:center;">$\textcolor{8e44ad}{H^n(X, \omega_X)}$</div></foreignObject>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 6.7.1</div>
-  <p>利用 Serre 对偶和 $\omega_{\mathbb{P}^n} = \mathcal{O}(-n-1)$，验证 $\dim H^n(\mathbb{P}^n, \mathcal{O}(-n-1)) = 1$（迹映射的目标空间是一维的）。</p>
-</div>
+        <!-- trace -->
+        <line x1="485" y1="140" x2="570" y2="140" stroke="#e74c3c" stroke-width="2" marker-end="url(#arrRedS)"/>
+        <foreignObject x="500" y="115" width="60" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#e74c3c;">$\textcolor{e74c3c}{\mathrm{tr}}$</div></foreignObject>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 6.7.2</div>
-  <p>设 $C$ 是亏格 $g = 2$ 的光滑射影曲线。利用 Serre 对偶计算 $\dim H^0(C, \omega_C)$ 和 $\dim H^1(C, \omega_C)$。</p>
-</div>
+        <!-- k -->
+        <rect x="580" y="120" width="80" height="40" fill="#fdf2f2" rx="8" stroke="#e74c3c" stroke-width="1.5"/>
+        <foreignObject x="595" y="128" width="50" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;color:#e74c3c;font-weight:600;text-align:center;">$\textcolor{e74c3c}{k}$</div></foreignObject>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 6.7.3</div>
-  <p>设 $X \subset \mathbb{P}^3$ 是4次光滑曲面。利用伴随公式计算 $\omega_X$，并求 $p_g(X) = \dim H^0(X, \omega_X)$。</p>
-</div>
+        <!-- 标注 -->
+        <foreignObject x="580" y="170" width="130" height="40"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#8b97a4;text-align:center;">迹映射<br/>（代数"积分"）</div></foreignObject>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 6.7.4</div>
-  <p>证明：若 $C$ 是亏格 $g$ 的光滑射影曲线，$\mathcal{L}$ 是 $C$ 上度数 $d > 2g - 2$ 的线丛，则 $H^1(C, \mathcal{L}) = 0$。（提示：利用 Serre 对偶，$H^1(C, \mathcal{L}) \cong H^0(C, \mathcal{L}^\vee \otimes \omega_C)^\vee$，而 $\mathcal{L}^\vee \otimes \omega_C$ 的度数为负。）</p>
-</div>
+        <!-- 对偶箭头 -->
+        <path d="M 130,113 L 130,167" stroke="#2c3e50" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrDark)"/>
+        <foreignObject x="135" y="130" width="50" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#2c3e50;">对偶</div></foreignObject>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 6.7.5</div>
-  <p>Serre 对偶给出 $H^0(C, \omega_C) \cong H^1(C, \mathcal{O}_C)^\vee$，维数都是 $g$。在 $g = 1$（椭圆曲线）的情形下，构造 $H^0(C, \omega_C)$ 的一个非零元素（即一个正则微分形式），并解释为什么椭圆曲线上存在一个"全局不为零"的微分形式。</p>
-</div>
+        <!-- 结论 -->
+        <foreignObject x="200" y="240" width="380" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#5d6d7e;text-align:center;">完美配对 → $\textcolor{5d6d7e}{H^i(\mathcal{F}) \cong H^{n-i}(\mathcal{F}^{\vee}\otimes\omega_X)^*}$</div></foreignObject>
 
-</main>
+        <defs>
+          <marker id="arrPurp" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5" fill="#8e44ad"/></marker>
+          <marker id="arrRedS" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5" fill="#e74c3c"/></marker>
+          <marker id="arrDark" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><path d="M0,0 L7,2.5 L0,5" fill="#2c3e50"/></marker>
+        </defs>
+      </svg>
 
-<div class="chapter-nav">
-  <a href="05_sheaf_cohomology.html">&larr; 上一章: 层上同调</a>
-  <a href="07_riemann_roch.html">下一章: Riemann-Roch 定理 &rarr;</a>
-</div>
+      <!-- SVG 3: H^i 与 H^{n-i} 的镜像配对 -->
+      <h3>镜像对称：$H^i$ 与 $H^{n-i}$</h3>
+      <svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:700px;display:block;margin:1.5em auto;">
+        <rect x="0" y="0" width="700" height="300" fill="#fafbfd" rx="12"/>
 
-</div>
-</body>
+        <!-- 镜面 -->
+        <line x1="350" y1="30" x2="350" y2="270" stroke="#8b97a4" stroke-width="2" stroke-dasharray="8,4"/>
+        <foreignObject x="320" y="5" width="60" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#8b97a4;text-align:center;">镜面</div></foreignObject>
+
+        <!-- 左侧：上同调群 -->
+        <rect x="60" y="50" width="120" height="35" fill="#e8f4fd" rx="6" stroke="#4a90d9" stroke-width="1.5"/>
+        <foreignObject x="70" y="55" width="100" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#4a90d9;font-weight:600;text-align:center;">$\textcolor{4a90d9}{H^0}$</div></foreignObject>
+
+        <rect x="60" y="100" width="120" height="35" fill="#e8f4fd" rx="6" stroke="#4a90d9" stroke-width="1.5"/>
+        <foreignObject x="70" y="105" width="100" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#4a90d9;font-weight:600;text-align:center;">$\textcolor{4a90d9}{H^1}$</div></foreignObject>
+
+        <rect x="60" y="150" width="120" height="35" fill="#e8f4fd" rx="6" stroke="#4a90d9" stroke-width="1.2" stroke-dasharray="4,2"/>
+        <foreignObject x="70" y="155" width="100" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#4a90d9;text-align:center;">$\textcolor{4a90d9}{\vdots}$</div></foreignObject>
+
+        <rect x="60" y="200" width="120" height="35" fill="#e8f4fd" rx="6" stroke="#4a90d9" stroke-width="1.5"/>
+        <foreignObject x="70" y="205" width="100" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#4a90d9;font-weight:600;text-align:center;">$\textcolor{4a90d9}{H^n}$</div></foreignObject>
+
+        <!-- 右侧：对偶 -->
+        <rect x="520" y="50" width="120" height="35" fill="#fef5e7" rx="6" stroke="#e67e22" stroke-width="1.5"/>
+        <foreignObject x="525" y="55" width="115" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#e67e22;font-weight:600;text-align:center;">$\textcolor{e67e22}{H^n(\cdots)^*}$</div></foreignObject>
+
+        <rect x="520" y="100" width="120" height="35" fill="#fef5e7" rx="6" stroke="#e67e22" stroke-width="1.5"/>
+        <foreignObject x="525" y="105" width="115" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#e67e22;font-weight:600;text-align:center;">$\textcolor{e67e22}{H^{n-1}(\cdots)^*}$</div></foreignObject>
+
+        <rect x="520" y="150" width="120" height="35" fill="#fef5e7" rx="6" stroke="#e67e22" stroke-width="1.2" stroke-dasharray="4,2"/>
+        <foreignObject x="530" y="155" width="100" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#e67e22;text-align:center;">$\textcolor{e67e22}{\vdots}$</div></foreignObject>
+
+        <rect x="520" y="200" width="120" height="35" fill="#fef5e7" rx="6" stroke="#e67e22" stroke-width="1.5"/>
+        <foreignObject x="525" y="205" width="115" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#e67e22;font-weight:600;text-align:center;">$\textcolor{e67e22}{H^0(\cdots)^*}$</div></foreignObject>
+
+        <!-- 对应线 -->
+        <line x1="185" y1="67" x2="515" y2="217" stroke="#8e44ad" stroke-width="1.5" opacity="0.6"/>
+        <line x1="185" y1="117" x2="515" y2="117" stroke="#8e44ad" stroke-width="1.5" opacity="0.6" stroke-dasharray="4,2"/>
+        <line x1="185" y1="217" x2="515" y2="67" stroke="#8e44ad" stroke-width="1.5" opacity="0.6"/>
+
+        <!-- 对称标注 -->
+        <foreignObject x="255" y="255" width="200" height="35"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#8e44ad;text-align:center;">紫线 = Serre 对偶配对<br/>$\textcolor{8e44ad}{\dim H^i = \dim H^{n-i}(\text{dual})}$</div></foreignObject>
+      </svg>
+
+      <!-- ===== 第5节 ===== -->
+      <h2>5. 应用：计算上同调维数</h2>
+
+      <p>
+        Serre 对偶的实用价值巨大——当 $H^i$ 难以直接计算时，往往 $H^{n-i}$ 的对偶版本更容易入手。
+      </p>
+
+      <div class="math-block example">
+        <h4>应用举例：曲线上的 $H^1$</h4>
+        <p>
+          要计算 $h^1(C, \mathcal{L})$（$\mathcal{L}$ 为线丛），可转而计算：
+          $$ h^1(C, \mathcal{L}) = h^0(C, \mathcal{L}^{-1} \otimes \omega_C) $$
+          后者是"全局截面数"——往往可通过具体构造得到。
+        </p>
+      </div>
+
+      <div class="math-block example">
+        <h4>亏格的两种计算</h4>
+        <p>
+          曲线 $C$ 的算术亏格 $g$ 可以等价定义为：
+          $$ g = \dim H^1(C, \mathcal{O}_C) = \dim H^0(C, \omega_C) $$
+          （由 Serre 对偶，取 $\mathcal{L} = \mathcal{O}_C$）。$H^0(C, \omega_C)$ 就是全局正则微分形式的空间。
+        </p>
+      </div>
+
+      <p>
+        <strong>生活化比喻</strong>：Serre 对偶就像照镜子——你不用转过身去就能看到自己背后的信息。$H^i$ 和 $H^{n-i}$ 互相是对方的"镜像"，而 $\omega_X$ 就是那面镜子本身。
+      </p>
+
+      <div class="math-block exercise">
+        <h4>练习</h4>
+        <ol>
+          <li>用 Serre 对偶验证 $h^1(\mathbb{P}^1, \mathcal{O}(n)) = h^0(\mathbb{P}^1, \mathcal{O}(-n-2))$，并对 $n = -3$ 具体计算。</li>
+          <li>设 $C$ 为亏格 $g = 2$ 的曲线。利用 $\deg \omega_C = 2g - 2 = 2$，计算 $h^0(C, \omega_C)$。</li>
+          <li>思考：为什么 Serre 对偶要求 $X$ 光滑？在奇异簇上，$\omega_X$ 的替代物是什么？（提示：对偶化层 $\omega_X^\bullet$）</li>
+        </ol>
+      </div>
+    </main>
+
+    <aside class="connection-cards">
+      <h3>🔗 知识关联</h3>
+      <ul>
+        <li><strong>向前</strong>：Riemann-Roch 定理将把 Serre 对偶与除子论结合为一个统一公式</li>
+        <li><strong>向后</strong>：上同调长正合列（本阶段 05 章）是使用 Serre 对偶的先决工具</li>
+        <li><strong>横向</strong>：Poincaré 对偶（拓扑）↔ Serre 对偶（代数几何）——思想同源</li>
+      </ul>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="05_sheaf_cohomology.html"><small>上一章</small>层上同调</a>
+      <a href="07_riemann_roch.html" class="next"><small>下一章</small>Riemann-Roch 定理</a>
+    </nav>
+  </body>
 </html>

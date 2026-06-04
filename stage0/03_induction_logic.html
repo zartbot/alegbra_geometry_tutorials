@@ -1,692 +1,1192 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>0.4 数学归纳法与集合逻辑 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>数学归纳法与集合逻辑 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">目录</a
+      ><span class="breadcrumb__sep">›</span> 阶段0: 高中数学巩固<span
+        class="breadcrumb__sep"
+        >›</span
+      >数学归纳法与集合逻辑
+    </nav>
 
-  <!-- 面包屑导航 -->
-  <div class="breadcrumb">
-    <a href="../index.html">首页</a> <span>/</span>
-    <a href="../index.html#chapters">阶段 0</a> <span>/</span>
-    0.4 数学归纳法与集合逻辑
-  </div>
+    <header>
+      <h1>数学归纳法与集合逻辑</h1>
+      <p class="chapter-meta">预计学习时间: 2.5小时 | 难度: 🟢 基础</p>
+    </header>
 
-  <h1>0.4 数学归纳法与集合逻辑</h1>
+    <section class="prerequisites">
+      <h3>前置知识</h3>
+      <p>需要掌握：初中集合概念（属于、包含）、基本逻辑推理（如果…那么…）。</p>
+    </section>
 
-  <!-- 目录 -->
-  <div class="toc">
-    <h4>本章目录</h4>
-    <ol></ol>
-  </div>
+    <main>
+      <!-- ====== 第1节 ====== -->
+      <h2>1. 集合的基本概念（Set）</h2>
 
-  <!-- 前置知识 -->
-  <div class="prerequisites">
-    <strong>前置知识：</strong>无。本章内容相对独立，是后续所有证明和抽象理论的基础工具。
-  </div>
-
-  <main>
-
-    <!-- ==================== Part I: 数学归纳法 ==================== -->
-    <h2 id="mathematical-induction">数学归纳法</h2>
-
-    <p>
-      数学归纳法（Mathematical Induction）是证明关于自然数命题的最强大工具。
-      它的思想极其简洁：如果一个命题对"第一个"成立，并且"每次成立都能推出下一个也成立"，
-      那么它就对所有自然数成立。
-    </p>
-
-    <div class="math-block definition">
-      <div class="block-title">定义 0.4.1（数学归纳法）</div>
       <p>
-        设 $P(n)$ 是关于自然数 $n$ 的命题。如果满足以下两个条件：
+        集合是数学最基础的"容器"——它是一堆<strong>确定的、互不相同的</strong>对象的整体。集合论是现代数学的地基，所有数学对象（数、函数、空间……）最终都建立在集合之上。
       </p>
-      <ol>
-        <li><strong>基础步</strong>（Base Case）：$P(1)$ 为真（或 $P(n_0)$ 对某个起始值 $n_0$ 为真）。</li>
-        <li><strong>归纳步</strong>（Inductive Step）：对任意 $k \ge 1$，$P(k) \implies P(k+1)$。</li>
-      </ol>
-      <p>
-        则 $P(n)$ 对所有 $n \ge 1$（或 $n \ge n_0$）成立。
-      </p>
-      <p>
-        在归纳步中，假设 $P(k)$ 成立被称为<strong>归纳假设</strong>（Inductive Hypothesis）。
-      </p>
-    </div>
 
-    <p>
-      <strong>直觉解释：</strong>数学归纳法就像推多米诺骨牌——只需要保证两件事：
-      第一块骨牌被推倒（基础步），每一块倒下的骨牌都能推倒下一块（归纳步）。
-      那么所有的骨牌都会倒下。
-    </p>
+      <div class="math-block definition">
+        <h4>集合（Set）与元素（Element）</h4>
+        <p>
+          集合 $A$ 是满足某种性质的对象的整体。若 $x$ 是 $A$ 的成员，写作 $x \in
+          A$；否则 $x \notin A$。
+        </p>
+        <p>表示方法：</p>
+        <ul>
+          <li>列举法：$A = \{1, 2, 3, 4, 5\}$</li>
+          <li>描述法：$A = \{x \in \mathbb{R} \mid x^2 < 4\} = (-2, 2)$</li>
+        </ul>
+      </div>
 
-    <!-- SVG 1: 多米诺骨牌示意图 -->
-    <div class="svg-container">
-      <svg viewBox="0 0 620 240" xmlns="http://www.w3.org/2000/svg" style="max-width:600px;">
+      <div class="math-block definition">
+        <h4>子集与相等</h4>
+        <p>
+          $A \subseteq B$（$A$ 是 $B$ 的子集）：若 $x \in A \Rightarrow x \in
+          B$。
+        </p>
+        <p>$A = B$：若 $A \subseteq B$ 且 $B \subseteq A$。</p>
+        <p>$A \subsetneq B$（真子集）：$A \subseteq B$ 且 $A \neq B$。</p>
+      </div>
+
+      <!-- ====== 第2节 ====== -->
+      <h2>2. 集合运算（Set Operations）</h2>
+
+      <div class="math-block definition">
+        <h4>基本集合运算</h4>
+        <ul>
+          <li>
+            <strong>并集</strong>（Union）：$A \cup B = \{x \mid x \in A \text{
+            或 } x \in B\}$
+          </li>
+          <li>
+            <strong>交集</strong>（Intersection）：$A \cap B = \{x \mid x \in A
+            \text{ 且 } x \in B\}$
+          </li>
+          <li>
+            <strong>补集</strong>（Complement）：$A^c = \{x \in U \mid x \notin
+            A\}$（$U$ 为全集）
+          </li>
+          <li>
+            <strong>差集</strong>（Difference）：$A \setminus B = \{x \mid x \in
+            A \text{ 且 } x \notin B\}$
+          </li>
+          <li>
+            <strong>笛卡尔积</strong>（Cartesian Product）：$A \times B = \{(a,
+            b) \mid a \in A, b \in B\}$
+          </li>
+        </ul>
+      </div>
+
+      <!-- SVG 1: Venn图 -->
+      <h3>图解：集合运算的 Venn 图</h3>
+      <svg
+        viewBox="0 0 720 240"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 720px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <!-- A∪B -->
+        <g transform="translate(0,0)">
+          <rect
+            x="10"
+            y="10"
+            width="220"
+            height="220"
+            rx="8"
+            fill="var(--color-bg-secondary)"
+            stroke="var(--color-border)"
+            stroke-width="1"
+          />
+          <circle
+            cx="95"
+            cy="120"
+            r="60"
+            fill="rgba(74,144,217,0.3)"
+            stroke="var(--color-primary)"
+            stroke-width="1.5"
+          />
+          <circle
+            cx="145"
+            cy="120"
+            r="60"
+            fill="rgba(230,126,34,0.3)"
+            stroke="var(--color-theorem)"
+            stroke-width="1.5"
+          />
+          <foreignObject x="60" y="95" width="40" height="25"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--color-primary);
+              "
+            >
+              $\textcolor{2e5c8a}{A}$
+            </div></foreignObject
+          >
+          <foreignObject x="160" y="95" width="40" height="25"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--color-theorem);
+              "
+            >
+              $\textcolor{a85a1c}{B}$
+            </div></foreignObject
+          >
+          <foreignObject x="60" y="195" width="120" height="30"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                font-weight: 600;
+                color: var(--color-text);
+                text-align: center;
+              "
+            >
+              $\textcolor{0b1b2d}{A \cup B}$
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- A∩B -->
+        <g transform="translate(250,0)">
+          <rect
+            x="10"
+            y="10"
+            width="220"
+            height="220"
+            rx="8"
+            fill="var(--color-bg-secondary)"
+            stroke="var(--color-border)"
+            stroke-width="1"
+          />
+          <circle
+            cx="95"
+            cy="120"
+            r="60"
+            fill="none"
+            stroke="var(--color-primary)"
+            stroke-width="1.5"
+          />
+          <circle
+            cx="145"
+            cy="120"
+            r="60"
+            fill="none"
+            stroke="var(--color-theorem)"
+            stroke-width="1.5"
+          />
+          <!-- 交集区域高亮：用clipPath近似 -->
+          <clipPath id="clipA"><circle cx="95" cy="120" r="60" /></clipPath>
+          <circle
+            cx="145"
+            cy="120"
+            r="60"
+            fill="rgba(39,174,96,0.35)"
+            clip-path="url(#clipA)"
+          />
+          <foreignObject x="60" y="95" width="40" height="25"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--color-primary);
+              "
+            >
+              $\textcolor{2e5c8a}{A}$
+            </div></foreignObject
+          >
+          <foreignObject x="160" y="95" width="40" height="25"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--color-theorem);
+              "
+            >
+              $\textcolor{a85a1c}{B}$
+            </div></foreignObject
+          >
+          <foreignObject x="60" y="195" width="120" height="30"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                font-weight: 600;
+                color: var(--color-text);
+                text-align: center;
+              "
+            >
+              $\textcolor{0b1b2d}{A \cap B}$
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- A\B -->
+        <g transform="translate(500,0)">
+          <rect
+            x="10"
+            y="10"
+            width="220"
+            height="220"
+            rx="8"
+            fill="var(--color-bg-secondary)"
+            stroke="var(--color-border)"
+            stroke-width="1"
+          />
+          <circle
+            cx="95"
+            cy="120"
+            r="60"
+            fill="rgba(142,68,173,0.25)"
+            stroke="var(--color-primary)"
+            stroke-width="1.5"
+          />
+          <circle
+            cx="145"
+            cy="120"
+            r="60"
+            fill="var(--color-bg-secondary)"
+            stroke="var(--color-theorem)"
+            stroke-width="1.5"
+          />
+          <!-- 去掉交集区域 -->
+          <clipPath id="clipB2"><circle cx="145" cy="120" r="60" /></clipPath>
+          <circle
+            cx="95"
+            cy="120"
+            r="60"
+            fill="var(--color-bg-secondary)"
+            clip-path="url(#clipB2)"
+          />
+          <circle
+            cx="95"
+            cy="120"
+            r="60"
+            fill="none"
+            stroke="var(--color-primary)"
+            stroke-width="1.5"
+          />
+          <foreignObject x="50" y="95" width="40" height="25"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--color-primary);
+              "
+            >
+              $\textcolor{2e5c8a}{A}$
+            </div></foreignObject
+          >
+          <foreignObject x="160" y="95" width="40" height="25"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--color-theorem);
+              "
+            >
+              $\textcolor{a85a1c}{B}$
+            </div></foreignObject
+          >
+          <foreignObject x="55" y="195" width="130" height="30"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                font-weight: 600;
+                color: var(--color-text);
+                text-align: center;
+              "
+            >
+              $\textcolor{0b1b2d}{A \setminus B}$
+            </div></foreignObject
+          >
+        </g>
+      </svg>
+
+      <div class="math-block example">
+        <h4>例 1：集合运算</h4>
+        <p>设 $A = \{1, 2, 3, 4, 5\}$, $B = \{3, 4, 5, 6, 7\}$：</p>
+        <ul>
+          <li>$A \cup B = \{1, 2, 3, 4, 5, 6, 7\}$</li>
+          <li>$A \cap B = \{3, 4, 5\}$</li>
+          <li>$A \setminus B = \{1, 2\}$</li>
+        </ul>
+      </div>
+
+      <div class="math-block definition">
+        <h4>笛卡尔积（Cartesian Product）</h4>
+        <p>$A \times B$ 是所有有序对 $(a, b)$ 的集合。例如：</p>
+        <p>$\{1, 2\} \times \{a, b\} = \{(1,a), (1,b), (2,a), (2,b)\}$</p>
+        <p>
+          <em>直觉：</em>坐标平面 $\mathbb{R}^2 = \mathbb{R} \times \mathbb{R}$
+          就是实数集与自身的笛卡尔积！
+        </p>
+      </div>
+
+      <!-- ====== 第3节 ====== -->
+      <h2>3. 命题逻辑（Propositional Logic）</h2>
+
+      <p>
+        数学证明的骨架是逻辑。理解"充分条件"和"必要条件"的区别，对读懂定理陈述至关重要。
+      </p>
+
+      <div class="math-block definition">
+        <h4>条件关系</h4>
+        <ul>
+          <li>
+            <strong>$P \Rightarrow Q$</strong>（$P$ 是 $Q$
+            的<strong>充分条件</strong>，$Q$ 是 $P$
+            的<strong>必要条件</strong>）：若 $P$ 成立则 $Q$ 一定成立
+          </li>
+          <li>
+            <strong>$P \Leftarrow Q$</strong>（$P$ 是 $Q$ 的必要条件）：$Q$
+            成立则 $P$ 一定成立
+          </li>
+          <li>
+            <strong>$P \Leftrightarrow Q$</strong>（$P$ 与 $Q$
+            <strong>充要</strong>）：$P$ 成立当且仅当 $Q$ 成立
+          </li>
+        </ul>
+      </div>
+
+      <!-- SVG 3: 逻辑关系图 -->
+      <h3>图解：逻辑蕴含与集合包含</h3>
+      <svg
+        viewBox="0 0 650 220"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 650px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <!-- P⇒Q: P是Q的子集 -->
+        <g transform="translate(0,0)">
+          <rect
+            x="10"
+            y="10"
+            width="200"
+            height="200"
+            rx="8"
+            fill="var(--color-bg-secondary)"
+            stroke="var(--color-border)"
+            stroke-width="1"
+          />
+          <circle
+            cx="110"
+            cy="110"
+            r="70"
+            fill="rgba(230,126,34,0.12)"
+            stroke="var(--color-theorem)"
+            stroke-width="1.5"
+          />
+          <circle
+            cx="110"
+            cy="110"
+            r="38"
+            fill="rgba(74,144,217,0.2)"
+            stroke="var(--color-primary)"
+            stroke-width="1.5"
+          />
+          <foreignObject x="90" y="95" width="40" height="30"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--color-primary);
+                text-align: center;
+              "
+            >
+              $\textcolor{2e5c8a}{P}$
+            </div></foreignObject
+          >
+          <foreignObject x="125" y="52" width="40" height="30"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--color-theorem);
+              "
+            >
+              $\textcolor{a85a1c}{Q}$
+            </div></foreignObject
+          >
+          <foreignObject x="30" y="182" width="160" height="25"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: var(--color-text);
+                text-align: center;
+              "
+            >
+              $\textcolor{0b1b2d}{P \Rightarrow Q}$（$\textcolor{0b1b2d}{P
+              \subseteq Q}$）
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- P⇐Q: Q是P的子集 -->
+        <g transform="translate(225,0)">
+          <rect
+            x="10"
+            y="10"
+            width="200"
+            height="200"
+            rx="8"
+            fill="var(--color-bg-secondary)"
+            stroke="var(--color-border)"
+            stroke-width="1"
+          />
+          <circle
+            cx="110"
+            cy="110"
+            r="70"
+            fill="rgba(74,144,217,0.12)"
+            stroke="var(--color-primary)"
+            stroke-width="1.5"
+          />
+          <circle
+            cx="110"
+            cy="110"
+            r="38"
+            fill="rgba(230,126,34,0.2)"
+            stroke="var(--color-theorem)"
+            stroke-width="1.5"
+          />
+          <foreignObject x="90" y="95" width="40" height="30"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--color-theorem);
+                text-align: center;
+              "
+            >
+              $\textcolor{a85a1c}{Q}$
+            </div></foreignObject
+          >
+          <foreignObject x="125" y="52" width="40" height="30"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--color-primary);
+              "
+            >
+              $\textcolor{2e5c8a}{P}$
+            </div></foreignObject
+          >
+          <foreignObject x="30" y="182" width="160" height="25"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: var(--color-text);
+                text-align: center;
+              "
+            >
+              $\textcolor{0b1b2d}{P \Leftarrow Q}$（$\textcolor{0b1b2d}{Q
+              \subseteq P}$）
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- P⇔Q: 相等 -->
+        <g transform="translate(450,0)">
+          <rect
+            x="10"
+            y="10"
+            width="200"
+            height="200"
+            rx="8"
+            fill="var(--color-bg-secondary)"
+            stroke="var(--color-border)"
+            stroke-width="1"
+          />
+          <circle
+            cx="110"
+            cy="110"
+            r="55"
+            fill="rgba(39,174,96,0.2)"
+            stroke="var(--color-lemma)"
+            stroke-width="2.5"
+          />
+          <foreignObject x="80" y="95" width="70" height="30"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--color-lemma);
+                text-align: center;
+              "
+            >
+              $\textcolor{557b62}{P = Q}$
+            </div></foreignObject
+          >
+          <foreignObject x="25" y="182" width="170" height="25"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: var(--color-text);
+                text-align: center;
+              "
+            >
+              $\textcolor{0b1b2d}{P \Leftrightarrow Q}$（$\textcolor{0b1b2d}{P =
+              Q}$）
+            </div></foreignObject
+          >
+        </g>
+      </svg>
+
+      <div class="math-block example">
+        <h4>例 2：充分与必要</h4>
+        <ul>
+          <li>
+            "$x = 2$" 是 "$x^2 = 4$" 的<strong>充分非必要</strong>条件（因为
+            $x=-2$ 也满足）
+          </li>
+          <li>"$x^2 = 4$" 是 "$x = 2$" 的<strong>必要非充分</strong>条件</li>
+          <li>
+            "$x > 0$ 且 $x^2 = 4$" 与 "$x = 2$" 是<strong>充要</strong>条件
+          </li>
+        </ul>
+      </div>
+
+      <!-- ====== 第4节 ====== -->
+      <h2>4. 数学归纳法（Mathematical Induction）</h2>
+
+      <p>
+        想象一排无穷长的多米诺骨牌。要证明"每一张都会倒下"，你只需要两步：(1)
+        推倒第一张；(2) 证明"如果第 $k$ 张倒了，第 $k+1$ 张必然也倒"。
+      </p>
+
+      <div class="math-block definition">
+        <h4>数学归纳法原理</h4>
+        <p>要证明命题 $P(n)$ 对所有正整数 $n \geq n_0$ 成立：</p>
+        <ol>
+          <li><strong>基础步（Base Case）</strong>：验证 $P(n_0)$ 成立</li>
+          <li>
+            <strong>归纳步（Inductive Step）</strong>：假设 $P(k)$
+            成立（归纳假设），证明 $P(k+1)$ 也成立
+          </li>
+        </ol>
+        <p>则 $P(n)$ 对所有 $n \geq n_0$ 成立。</p>
+      </div>
+
+      <!-- SVG 2: 多米诺骨牌 -->
+      <h3>图解：数学归纳法的"多米诺骨牌"直觉</h3>
+      <svg
+        viewBox="0 0 680 200"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 680px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
         <defs>
-          <marker id="arrowDom" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-            <path d="M0,0 L8,3 L0,6" fill="#4A90D9"/>
+          <marker
+            id="inductarrow"
+            markerWidth="8"
+            markerHeight="6"
+            refX="7"
+            refY="3"
+            orient="auto"
+          >
+            <path d="M0,0 L8,3 L0,6 Z" fill="var(--color-lemma)" />
           </marker>
         </defs>
-
         <!-- 地面线 -->
-        <line x1="20" y1="180" x2="600" y2="180" stroke="#95A5A6" stroke-width="1.5"/>
+        <line
+          x1="20"
+          y1="160"
+          x2="660"
+          y2="160"
+          stroke="var(--color-border-strong)"
+          stroke-width="1.5"
+        />
 
-        <!-- 手指推 -->
-        <path d="M30,60 Q40,70 50,78" fill="none" stroke="#E74C3C" stroke-width="2.5" marker-end="url(#arrowDom)"/>
-        <text x="15" y="55" font-size="12" fill="#E74C3C" font-weight="700">推!</text>
+        <!-- 已倒骨牌 n=1（倾斜） -->
+        <rect
+          x="45"
+          y="105"
+          width="12"
+          height="55"
+          rx="2"
+          fill="var(--color-lemma)"
+          stroke="var(--color-lemma)"
+          stroke-width="1"
+          transform="rotate(-55, 51, 160)"
+        />
+        <foreignObject x="30" y="165" width="45" height="25"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: var(--color-lemma);
+              text-align: center;
+              font-weight: 600;
+            "
+          >
+            $\textcolor{557b62}{n=1}$
+          </div></foreignObject
+        >
 
-        <!-- 第一块（倾斜中，被推倒） -->
-        <rect x="55" y="75" width="18" height="100" rx="3" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2" transform="rotate(20, 64, 175)"/>
-        <foreignObject x="47" y="190" width="40" height="25">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#4A90D9;font-weight:700;">$P(1)$</div>
-        </foreignObject>
+        <!-- 倒下中的骨牌 n=2（略倾斜） -->
+        <rect
+          x="105"
+          y="103"
+          width="12"
+          height="55"
+          rx="2"
+          fill="var(--color-primary)"
+          stroke="var(--color-primary)"
+          stroke-width="1"
+          transform="rotate(-30, 111, 160)"
+        />
+        <foreignObject x="93" y="165" width="38" height="25"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: var(--color-primary);
+              text-align: center;
+            "
+          >
+            $\textcolor{2e5c8a}{n=2}$
+          </div></foreignObject
+        >
 
-        <!-- 第二块（开始倾斜） -->
-        <rect x="125" y="78" width="18" height="100" rx="3" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2" transform="rotate(12, 134, 178)"/>
-        <foreignObject x="117" y="190" width="40" height="25">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#4A90D9;">$P(2)$</div>
-        </foreignObject>
-
-        <!-- 第三块（微微倾斜） -->
-        <rect x="195" y="78" width="18" height="100" rx="3" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2" transform="rotate(5, 204, 178)"/>
-        <foreignObject x="187" y="190" width="40" height="25">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#4A90D9;">$P(3)$</div>
-        </foreignObject>
-
-        <!-- 第四块（竖直） -->
-        <rect x="265" y="78" width="18" height="100" rx="3" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-        <foreignObject x="257" y="190" width="40" height="25">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#4A90D9;">$P(4)$</div>
-        </foreignObject>
+        <!-- 正在倒的骨牌 n=3 -->
+        <rect
+          x="165"
+          y="100"
+          width="12"
+          height="58"
+          rx="2"
+          fill="var(--color-primary)"
+          stroke="var(--color-primary)"
+          stroke-width="1"
+          transform="rotate(-15, 171, 158)"
+        />
+        <foreignObject x="153" y="165" width="38" height="25"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: var(--color-primary);
+              text-align: center;
+            "
+          >
+            $\textcolor{2e5c8a}{n=3}$
+          </div></foreignObject
+        >
 
         <!-- 省略号 -->
-        <text x="330" y="140" font-size="24" fill="#95A5A6">...</text>
+        <foreignObject x="210" y="130" width="40" height="30"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 18px;
+              color: var(--color-text-muted);
+              text-align: center;
+            "
+          >
+            …
+          </div></foreignObject
+        >
 
-        <!-- P(k) -->
-        <rect x="380" y="78" width="18" height="100" rx="3" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
-        <foreignObject x="367" y="190" width="50" height="25">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#E67E22;font-weight:700;">$P(k)$</div>
-        </foreignObject>
+        <!-- 竖立的骨牌 n=k -->
+        <rect
+          x="270"
+          y="98"
+          width="14"
+          height="60"
+          rx="2"
+          fill="var(--color-theorem)"
+          stroke="var(--color-theorem)"
+          stroke-width="1.5"
+        />
+        <foreignObject x="255" y="165" width="48" height="25"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 12px;
+              color: var(--color-theorem);
+              text-align: center;
+              font-weight: 600;
+            "
+          >
+            $\textcolor{a85a1c}{n=k}$
+          </div></foreignObject
+        >
 
-        <!-- 推力箭头 -->
-        <path d="M400,120 Q420,115 430,118" fill="none" stroke="#E67E22" stroke-width="2" marker-end="url(#arrowDom)"/>
+        <!-- 归纳箭头 -->
+        <path
+          d="M 295 90 C 320 70, 340 70, 360 90"
+          fill="none"
+          stroke="var(--color-lemma)"
+          stroke-width="2"
+          marker-end="url(#inductarrow)"
+        />
+        <foreignObject x="295" y="50" width="100" height="35"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: var(--color-lemma);
+              text-align: center;
+              line-height: 1.3;
+            "
+          >
+            $\textcolor{557b62}{P(k) \Rightarrow P(k+1)}$
+          </div></foreignObject
+        >
 
-        <!-- P(k+1) -->
-        <rect x="440" y="78" width="18" height="100" rx="3" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
-        <foreignObject x="420" y="190" width="60" height="25">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#27AE60;font-weight:700;">$P(k\!+\!1)$</div>
-        </foreignObject>
+        <!-- 骨牌 n=k+1 -->
+        <rect
+          x="360"
+          y="98"
+          width="14"
+          height="60"
+          rx="2"
+          fill="var(--color-theorem)"
+          stroke="var(--color-theorem)"
+          stroke-width="1.5"
+        />
+        <foreignObject x="340" y="165" width="60" height="25"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 12px;
+              color: var(--color-theorem);
+              text-align: center;
+              font-weight: 600;
+            "
+          >
+            $\textcolor{a85a1c}{n=k+1}$
+          </div></foreignObject
+        >
 
-        <!-- 更多 -->
-        <text x="500" y="140" font-size="24" fill="#95A5A6">...</text>
-        <rect x="550" y="78" width="18" height="100" rx="3" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
+        <!-- 后续骨牌 -->
+        <rect
+          x="420"
+          y="98"
+          width="14"
+          height="60"
+          rx="2"
+          fill="var(--color-text-muted)"
+          stroke="var(--color-text-muted)"
+          stroke-width="1"
+        />
+        <rect
+          x="470"
+          y="98"
+          width="14"
+          height="60"
+          rx="2"
+          fill="var(--color-text-muted)"
+          stroke="var(--color-text-muted)"
+          stroke-width="1"
+        />
+        <rect
+          x="520"
+          y="98"
+          width="14"
+          height="60"
+          rx="2"
+          fill="var(--color-text-muted)"
+          stroke="var(--color-text-muted)"
+          stroke-width="1"
+        />
+        <foreignObject x="555" y="115" width="40" height="30"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 18px;
+              color: var(--color-text-muted);
+              text-align: center;
+            "
+          >
+            …
+          </div></foreignObject
+        >
+        <foreignObject x="580" y="115" width="50" height="30"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 14px; color: var(--color-text-muted)"
+          >
+            $\textcolor{6a7585}{\infty}$
+          </div></foreignObject
+        >
 
-        <!-- 标注 -->
-        <rect x="80" y="220" width="180" height="20" rx="4" fill="#E8F0FE"/>
-        <text x="170" y="235" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="600">基础步: 推倒第一块</text>
-
-        <rect x="350" y="220" width="200" height="20" rx="4" fill="#FEF3E8"/>
-        <text x="450" y="235" text-anchor="middle" font-size="11" fill="#E67E22" font-weight="600">归纳步: P(k) → P(k+1)</text>
+        <!-- Base Case 标注 -->
+        <foreignObject x="20" y="10" width="120" height="40"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 12px;
+              color: var(--color-lemma);
+              font-weight: 600;
+              line-height: 1.4;
+            "
+          >
+            Base Case ✓<br /><span style="font-size: 11px; font-weight: 400"
+              >第一张已推倒</span
+            >
+          </div></foreignObject
+        >
       </svg>
-    </div>
-    <p class="svg-caption">图 0.4.1：数学归纳法的多米诺骨牌直觉——基础步推倒第一块，归纳步保证链式传递</p>
 
-    <div class="math-block example">
-      <div class="block-title">例 0.4.1</div>
-      <p>证明：对所有 $n \ge 1$，$1 + 2 + 3 + \cdots + n = \frac{n(n+1)}{2}$。</p>
-      <p><strong>证明：</strong></p>
-      <p><em>基础步：</em>$n = 1$ 时，左边 $= 1$，右边 $= \frac{1 \times 2}{2} = 1$。成立。$\checkmark$</p>
-      <p><em>归纳步：</em>假设对 $n = k$ 成立，即 $1 + 2 + \cdots + k = \frac{k(k+1)}{2}$。
-        则对 $n = k + 1$：</p>
-      $$1 + 2 + \cdots + k + (k+1) = \frac{k(k+1)}{2} + (k+1) = \frac{k(k+1) + 2(k+1)}{2} = \frac{(k+1)(k+2)}{2}$$
-      <p>这正是 $n = k+1$ 时公式的形式。归纳步成立。$\checkmark$</p>
-      <p>由数学归纳法，命题对所有 $n \ge 1$ 成立。$\square$</p>
-    </div>
+      <div class="math-block example">
+        <h4>例 3：用归纳法证明</h4>
+        <p>
+          <strong>命题</strong>：对所有 $n \geq 1$，$1 + 2 + 3 + \cdots + n =
+          \frac{n(n+1)}{2}$
+        </p>
+        <p><strong>证明</strong>：</p>
+        <p>
+          <em>基础步</em>：$n = 1$ 时，左边 $= 1$，右边 $= \frac{1 \cdot 2}{2} =
+          1$ ✓
+        </p>
+        <p>
+          <em>归纳步</em>：假设 $P(k)$ 成立，即 $1 + 2 + \cdots + k =
+          \frac{k(k+1)}{2}$。
+        </p>
+        <p>
+          则 $1 + 2 + \cdots + k + (k+1) = \frac{k(k+1)}{2} + (k+1) =
+          \frac{(k+1)(k+2)}{2}$
+        </p>
+        <p>这正是 $P(k+1)$。$\square$</p>
+      </div>
 
-    <!-- ==================== 2. 强归纳法 ==================== -->
-    <h2 id="strong-induction">强归纳法</h2>
+      <!-- ====== 第5节 ====== -->
+      <h2>5. 等价关系与商集（预告）</h2>
 
-    <div class="math-block definition">
-      <div class="block-title">定义 0.4.2（强归纳法 / 完全归纳法）</div>
       <p>
-        <strong>强归纳法</strong>（Strong Induction / Complete Induction）
-        与普通归纳法的区别在于归纳假设更强：
+        在后续学习中，"等价关系"会反复出现：模运算（$a \equiv b
+        \pmod{n}$）、同构关系、同伦关系……它们的本质都是"把相似的东西视为同一个"。
       </p>
-      <ol>
-        <li><strong>基础步：</strong>$P(1)$ 为真。</li>
-        <li><strong>归纳步：</strong>对任意 $k \ge 1$，若 $P(1), P(2), \ldots, P(k)$ <strong>全部</strong>为真，则 $P(k+1)$ 为真。</li>
-      </ol>
+
+      <div class="math-block definition">
+        <h4>等价关系（Equivalence Relation）</h4>
+        <p>集合 $A$ 上的关系 $\sim$ 称为等价关系，若它满足：</p>
+        <ul>
+          <li><strong>自反性</strong>：$a \sim a$（每个元素与自身等价）</li>
+          <li><strong>对称性</strong>：$a \sim b \Rightarrow b \sim a$</li>
+          <li>
+            <strong>传递性</strong>：$a \sim b$ 且 $b \sim c \Rightarrow a \sim
+            c$
+          </li>
+        </ul>
+        <p>
+          等价关系将 $A$
+          分成若干不相交的<strong>等价类</strong>，所有等价类的集合称为<strong
+            >商集</strong
+          >
+          $A / {\sim}$。
+        </p>
+      </div>
+
+      <div class="math-block example">
+        <h4>例 4：模3的等价关系</h4>
+        <p>
+          在整数集上定义 $a \sim b \Leftrightarrow 3 \mid (a - b)$（即 $a \equiv
+          b \pmod{3}$）。
+        </p>
+        <p>
+          等价类：$[0] = \{\ldots, -3, 0, 3, 6, \ldots\}$，$[1] = \{\ldots, -2,
+          1, 4, 7, \ldots\}$，$[2] = \{\ldots, -1, 2, 5, 8, \ldots\}$
+        </p>
+        <p>
+          商集 $\mathbb{Z}/3\mathbb{Z} = \{[0], [1], [2]\}$ — 这就是模3剩余类！
+        </p>
+      </div>
+
+      <!-- 生活化实例 -->
+      <h2>生活实例：折纸 = 指数增长与归纳法</h2>
+
       <p>
-        即在证明 $P(k+1)$ 时，可以使用 $P(1)$ 到 $P(k)$ 的<strong>所有</strong>结论，
-        而不仅仅是 $P(k)$。
+        一张纸厚 $0.1$ mm，每对折一次厚度翻倍：$0.1 \times 2^n$ mm。对折 42
+        次就能从地球到达月球（$\approx 4.4 \times 10^8$ mm = 44万
+        km）！这里"每次加倍"正是归纳步的体现。
       </p>
-    </div>
 
-    <p>
-      <strong>直觉：</strong>强归纳法相当于说：如果每一块多米诺骨牌在它<strong>前面所有骨牌都倒下</strong>时
-      一定会倒下（而不仅仅是"前一块倒下时"），那么所有骨牌都会倒下。
-      强归纳法与普通归纳法在逻辑上是等价的，但在某些问题中更方便使用。
-    </p>
-
-    <div class="math-block example">
-      <div class="block-title">例 0.4.2</div>
-      <p>证明：每个大于 1 的自然数都可以写成素数的乘积。</p>
-      <p><strong>证明（使用强归纳法）：</strong></p>
-      <p><em>基础步：</em>$n = 2$ 是素数，它本身就是"一个素数的乘积"。$\checkmark$</p>
-      <p><em>归纳步：</em>设对所有 $2 \le m \le k$，$m$ 都可以写成素数乘积。考虑 $k + 1$：</p>
-      <ul>
-        <li>若 $k + 1$ 是素数，则它本身就是素数乘积。</li>
-        <li>若 $k + 1$ 不是素数，则 $k + 1 = a \cdot b$，其中 $2 \le a, b \le k$。
-          由归纳假设，$a$ 和 $b$ 各自可以写成素数乘积，因此 $k + 1 = a \cdot b$ 也可以。</li>
-      </ul>
-      <p>由强归纳法，命题对所有 $n \ge 2$ 成立。$\square$</p>
-    </div>
-
-    <div class="math-block exercise">
-      <div class="block-title">练习 0.4.1</div>
-      <p>用数学归纳法证明：对所有 $n \ge 1$，$1^2 + 2^2 + \cdots + n^2 = \frac{n(n+1)(2n+1)}{6}$。</p>
-      <details>
-        <summary>展开提示</summary>
-        <div>
-          <p>基础步 $n=1$：$1 = \frac{1 \cdot 2 \cdot 3}{6} = 1$。$\checkmark$</p>
-          <p>归纳步：假设公式对 $k$ 成立。对 $k+1$：</p>
-          $$\sum_{i=1}^{k+1} i^2 = \frac{k(k+1)(2k+1)}{6} + (k+1)^2 = \frac{(k+1)[k(2k+1) + 6(k+1)]}{6} = \frac{(k+1)(k+2)(2k+3)}{6}$$
-        </div>
-      </details>
-    </div>
-
-    <div class="math-block exercise">
-      <div class="block-title">练习 0.4.2</div>
-      <p>用强归纳法证明：任何面额 $\ge 8$ 的邮资都可以用 3 分和 5 分邮票拼出。</p>
-      <details>
-        <summary>展开提示</summary>
-        <div>
-          <p>基础步：$8 = 3 + 5$，$9 = 3+3+3$，$10 = 5+5$。</p>
-          <p>归纳步：设对所有 $8 \le m \le k$（$k \ge 10$）都成立。则 $k+1 = (k-2) + 3$。
-            由 $k - 2 \ge 8$，归纳假设保证 $k-2$ 可以拼出，加上一张 3 分即可。</p>
-        </div>
-      </details>
-    </div>
-
-    <!-- ==================== Part II: 命题逻辑 ==================== -->
-    <h2 id="propositional-logic">命题逻辑</h2>
-
-    <p>
-      命题逻辑（Propositional Logic）是数学推理的语言。在学习高等数学之前，
-      我们必须清楚逻辑联结词和推理规则。
-    </p>
-
-    <div class="math-block definition">
-      <div class="block-title">定义 0.4.3（命题与逻辑联结词）</div>
-      <p>
-        <strong>命题</strong>（Proposition）是一个可以判断真假的陈述句。
-        设 $P$、$Q$ 是命题，基本<strong>逻辑联结词</strong>（Logical Connectives）为：
-      </p>
-      <table>
-        <tr><th>联结词</th><th>符号</th><th>读法</th><th>含义</th></tr>
-        <tr><td>非（Negation）</td><td>$\neg P$</td><td>"非 $P$"</td><td>$P$ 为假时为真</td></tr>
-        <tr><td>与（Conjunction）</td><td>$P \land Q$</td><td>"$P$ 且 $Q$"</td><td>两者都真时为真</td></tr>
-        <tr><td>或（Disjunction）</td><td>$P \lor Q$</td><td>"$P$ 或 $Q$"</td><td>至少一个为真时为真</td></tr>
-        <tr><td>蕴含（Implication）</td><td>$P \Rightarrow Q$</td><td>"若 $P$ 则 $Q$"</td><td>$P$ 真 $Q$ 假时为假，其余为真</td></tr>
-        <tr><td>等价（Equivalence）</td><td>$P \Leftrightarrow Q$</td><td>"$P$ 当且仅当 $Q$"</td><td>$P$ 和 $Q$ 同真同假时为真</td></tr>
-      </table>
-    </div>
-
-    <p>
-      <strong>蕴含的真值表需要特别注意：</strong>"若 $P$ 则 $Q$" 在 $P$ 为假时<strong>总是为真</strong>。
-      这看起来反直觉，但它是数学中唯一合理的约定。例如"若 $1 = 2$，则月球是方的"在数学上是<strong>真命题</strong>——
-      因为前提本身就是假的。
-    </p>
-
-    <!-- SVG 2: 逻辑关系图 -->
-    <div class="svg-container">
-      <svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg" style="max-width:580px;">
+      <!-- SVG: 指数增长曲线 -->
+      <svg
+        viewBox="0 0 460 250"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 460px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
         <defs>
-          <marker id="arrowLog" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-            <path d="M0,0 L8,3 L0,6" fill="#4A90D9"/>
+          <marker
+            id="axarr3"
+            markerWidth="8"
+            markerHeight="6"
+            refX="7"
+            refY="3"
+            orient="auto"
+          >
+            <path d="M0,0 L8,3 L0,6 Z" fill="#2C3E50" />
           </marker>
         </defs>
+        <!-- 坐标轴 -->
+        <line
+          x1="50"
+          y1="210"
+          x2="430"
+          y2="210"
+          stroke="#2C3E50"
+          stroke-width="1.2"
+          marker-end="url(#axarr3)"
+        />
+        <line
+          x1="50"
+          y1="230"
+          x2="50"
+          y2="20"
+          stroke="#2C3E50"
+          stroke-width="1.2"
+          marker-end="url(#axarr3)"
+        />
+        <foreignObject x="405" y="215" width="50" height="25"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #2c3e50"
+          >
+            折叠次数
+          </div></foreignObject
+        >
+        <foreignObject x="55" y="15" width="50" height="25"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #2c3e50"
+          >
+            厚度
+          </div></foreignObject
+        >
 
-        <!-- 蕴含的真值表 -->
-        <text x="160" y="25" text-anchor="middle" font-size="15" font-weight="700" fill="#2C3E50">蕴含 $P \Rightarrow Q$ 的真值表</text>
+        <!-- 指数曲线 2^n，压缩显示 -->
+        <!-- n=0:1, n=1:2, n=2:4, n=3:8, n=4:16, n=5:32, n=6:64, n=7:128 -->
+        <!-- 缩放：x每单位=45px, y对数缩放 -->
+        <polyline
+          points="50,205 95,200 140,195 185,185 230,165 275,130 320,75 365,30"
+          fill="none"
+          stroke="var(--color-exercise)"
+          stroke-width="2.5"
+          stroke-linejoin="round"
+        />
 
-        <rect x="60" y="40" width="200" height="180" rx="0" fill="none" stroke="#E8ECF1" stroke-width="1"/>
-        <!-- 表头 -->
-        <rect x="60" y="40" width="70" height="35" fill="#E8F0FE" stroke="#E8ECF1"/>
-        <foreignObject x="60" y="42" width="70" height="35">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;line-height:35px;font-weight:600;">$P$</div>
-        </foreignObject>
-        <rect x="130" y="40" width="70" height="35" fill="#E8F0FE" stroke="#E8ECF1"/>
-        <foreignObject x="130" y="42" width="70" height="35">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;line-height:35px;font-weight:600;">$Q$</div>
-        </foreignObject>
-        <rect x="200" y="40" width="60" height="35" fill="#FEF3E8" stroke="#E8ECF1"/>
-        <foreignObject x="200" y="42" width="60" height="35">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;line-height:35px;font-weight:700;">$P \!\Rightarrow\! Q$</div>
-        </foreignObject>
-
-        <!-- 行1: T T -> T -->
-        <rect x="60" y="75" width="70" height="35" fill="none" stroke="#E8ECF1"/>
-        <text x="95" y="98" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="600">T</text>
-        <rect x="130" y="75" width="70" height="35" fill="none" stroke="#E8ECF1"/>
-        <text x="165" y="98" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="600">T</text>
-        <rect x="200" y="75" width="60" height="35" fill="none" stroke="#E8ECF1"/>
-        <text x="230" y="98" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="700">T</text>
-
-        <!-- 行2: T F -> F（唯一为假的情况！） -->
-        <rect x="60" y="110" width="70" height="35" fill="#FDE8E8" stroke="#E8ECF1"/>
-        <text x="95" y="133" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="600">T</text>
-        <rect x="130" y="110" width="70" height="35" fill="#FDE8E8" stroke="#E8ECF1"/>
-        <text x="165" y="133" text-anchor="middle" font-size="14" fill="#E74C3C" font-weight="600">F</text>
-        <rect x="200" y="110" width="60" height="35" fill="#FDE8E8" stroke="#E8ECF1"/>
-        <text x="230" y="133" text-anchor="middle" font-size="14" fill="#E74C3C" font-weight="700">F</text>
-
-        <!-- 行3: F T -> T -->
-        <rect x="60" y="145" width="70" height="35" fill="none" stroke="#E8ECF1"/>
-        <text x="95" y="168" text-anchor="middle" font-size="14" fill="#E74C3C" font-weight="600">F</text>
-        <rect x="130" y="145" width="70" height="35" fill="none" stroke="#E8ECF1"/>
-        <text x="165" y="168" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="600">T</text>
-        <rect x="200" y="145" width="60" height="35" fill="none" stroke="#E8ECF1"/>
-        <text x="230" y="168" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="700">T</text>
-
-        <!-- 行4: F F -> T -->
-        <rect x="60" y="180" width="70" height="35" fill="none" stroke="#E8ECF1"/>
-        <text x="95" y="203" text-anchor="middle" font-size="14" fill="#E74C3C" font-weight="600">F</text>
-        <rect x="130" y="180" width="70" height="35" fill="none" stroke="#E8ECF1"/>
-        <text x="165" y="203" text-anchor="middle" font-size="14" fill="#E74C3C" font-weight="600">F</text>
-        <rect x="200" y="180" width="60" height="35" fill="none" stroke="#E8ECF1"/>
-        <text x="230" y="203" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="700">T</text>
+        <!-- 数据点 -->
+        <circle cx="50" cy="205" r="4" fill="var(--color-primary)" />
+        <circle cx="95" cy="200" r="4" fill="var(--color-primary)" />
+        <circle cx="140" cy="195" r="4" fill="var(--color-primary)" />
+        <circle cx="185" cy="185" r="4" fill="var(--color-primary)" />
+        <circle cx="230" cy="165" r="4" fill="var(--color-primary)" />
+        <circle cx="275" cy="130" r="4" fill="var(--color-primary)" />
+        <circle cx="320" cy="75" r="4" fill="var(--color-primary)" />
+        <circle cx="365" cy="30" r="4" fill="var(--color-exercise)" />
 
         <!-- 标注 -->
-        <line x1="265" y1="127" x2="320" y2="127" stroke="#E74C3C" stroke-width="1.5" marker-end="url(#arrowLog)"/>
-        <text x="330" y="132" font-size="12" fill="#E74C3C" font-weight="600">唯一为假的情况!</text>
+        <foreignObject x="380" y="30" width="100" height="40"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: var(--color-exercise);
+              line-height: 1.3;
+            "
+          >
+            $\textcolor{9c4d4d}{n=7}$<br />128层！
+          </div></foreignObject
+        >
+        <foreignObject x="50" y="215" width="30" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: var(--color-text-muted)"
+          >
+            0
+          </div></foreignObject
+        >
+        <foreignObject x="180" y="215" width="30" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: var(--color-text-muted)"
+          >
+            3
+          </div></foreignObject
+        >
+        <foreignObject x="315" y="215" width="30" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: var(--color-text-muted)"
+          >
+            6
+          </div></foreignObject
+        >
 
-        <!-- 右侧: 条件关系图 -->
-        <text x="470" y="25" text-anchor="middle" font-size="15" font-weight="700" fill="#2C3E50">条件关系</text>
-
-        <rect x="400" y="55" width="140" height="40" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-        <foreignObject x="400" y="58" width="140" height="38">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;line-height:38px;">$P \Rightarrow Q$ 原命题</div>
-        </foreignObject>
-
-        <rect x="400" y="115" width="140" height="40" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-        <foreignObject x="400" y="118" width="140" height="38">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;line-height:38px;">$Q \Rightarrow P$ 逆命题</div>
-        </foreignObject>
-
-        <rect x="400" y="175" width="140" height="40" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-        <foreignObject x="400" y="178" width="140" height="38">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;line-height:38px;">$\neg Q \Rightarrow \neg P$ 逆否</div>
-        </foreignObject>
-
-        <rect x="400" y="235" width="140" height="40" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-        <foreignObject x="400" y="238" width="140" height="38">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;line-height:38px;">$\neg P \Rightarrow \neg Q$ 否命题</div>
-        </foreignObject>
-
-        <!-- 等价标记 -->
-        <text x="555" y="90" font-size="18" fill="#4A90D9" font-weight="700">&#x21D4;</text>
-        <line x1="550" y1="80" x2="550" y2="200" stroke="#4A90D9" stroke-width="1.5" stroke-dasharray="4,3"/>
-        <text x="565" y="145" font-size="11" fill="#4A90D9">等价</text>
-
-        <text x="555" y="228" font-size="18" fill="#E67E22" font-weight="700">&#x21D4;</text>
-        <line x1="550" y1="140" x2="550" y2="260" stroke="#E67E22" stroke-width="1.5" stroke-dasharray="4,3"/>
-        <text x="565" y="240" font-size="11" fill="#E67E22">等价</text>
+        <!-- 公式 -->
+        <foreignObject x="120" y="55" width="150" height="35"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: var(--color-exercise);
+              font-weight: 500;
+            "
+          >
+            $\textcolor{9c4d4d}{\text{厚度} = 0.1 \times 2^n}$
+          </div></foreignObject
+        >
       </svg>
-    </div>
-    <p class="svg-caption">图 0.4.2：蕴含的真值表与四种命题关系（原命题与逆否命题等价）</p>
 
-    <!-- ==================== 3. 充分条件与必要条件 ==================== -->
-    <h2 id="conditions">充分条件、必要条件与充要条件</h2>
+      <!-- ====== 练习 ====== -->
+      <h2>练习</h2>
 
-    <div class="math-block definition">
-      <div class="block-title">定义 0.4.4（充分/必要/充要条件）</div>
-      <p>设 $P$ 和 $Q$ 是命题：</p>
-      <ul>
-        <li>若 $P \Rightarrow Q$，称 $P$ 是 $Q$ 的<strong>充分条件</strong>（Sufficient Condition），
-          $Q$ 是 $P$ 的<strong>必要条件</strong>（Necessary Condition）。</li>
-        <li>若 $P \Leftrightarrow Q$（即 $P \Rightarrow Q$ 且 $Q \Rightarrow P$），称 $P$ 是 $Q$ 的
-          <strong>充要条件</strong>（Necessary and Sufficient Condition），也称 $P$ 与 $Q$ 等价。</li>
-      </ul>
-    </div>
-
-    <div class="math-block example">
-      <div class="block-title">例 0.4.3</div>
-      <p>判断以下条件关系：</p>
-      <ol>
-        <li>"$x = 2$" 是 "$x^2 = 4$" 的 <strong>充分不必要</strong>条件。
-          （$x = 2 \Rightarrow x^2 = 4$，但 $x^2 = 4 \not\Rightarrow x = 2$，因为还可能 $x = -2$。）</li>
-        <li>"$x^2 + y^2 = 0$" 是 "$x = 0$ 且 $y = 0$" 的 <strong>充要</strong>条件（在实数域中）。</li>
-        <li>"$f$ 是双射" 是 "$f$ 有反函数" 的 <strong>充要</strong>条件。</li>
-      </ol>
-    </div>
-
-    <div class="math-block theorem">
-      <div class="block-title">定理 0.4.1（逆否命题等价）</div>
-      <p>命题 $P \Rightarrow Q$ 与其逆否命题 $\neg Q \Rightarrow \neg P$ 等价。</p>
-      <p>这在证明中非常有用：当直接证明 $P \Rightarrow Q$ 困难时，可以改为证明其逆否命题。</p>
-    </div>
-
-    <div class="side-note dl-link">
-      逻辑门（AND、OR、NOT）是早期人工智能和神经网络的历史起源。
-      1943 年 McCulloch 和 Pitts 提出的人工神经元模型就是为了实现逻辑运算。
-      Minsky 和 Papert 在 1969 年证明了单层感知器无法实现 XOR 逻辑门，
-      直接导致了第一次"AI 寒冬"。多层网络（深度学习）正是为了突破这个限制而发展起来的。
-    </div>
-
-    <!-- ==================== Part III: 集合运算 ==================== -->
-    <h2 id="set-operations">集合运算</h2>
-
-    <p>
-      集合（Set）是数学中最基础的概念。一个集合就是满足某些条件的对象的全体。
-      集合运算是构建新数学对象的基本手段。
-    </p>
-
-    <div class="math-block definition">
-      <div class="block-title">定义 0.4.5（集合运算）</div>
-      <p>设 $A$ 和 $B$ 是全集 $U$ 的子集：</p>
-      <ul>
-        <li><strong>并集</strong>（Union）：$A \cup B = \{x \mid x \in A \;\text{或}\; x \in B\}$</li>
-        <li><strong>交集</strong>（Intersection）：$A \cap B = \{x \mid x \in A \;\text{且}\; x \in B\}$</li>
-        <li><strong>补集</strong>（Complement）：$A^c = \overline{A} = \{x \in U \mid x \notin A\}$</li>
-        <li><strong>差集</strong>（Difference）：$A \setminus B = \{x \mid x \in A \;\text{且}\; x \notin B\} = A \cap B^c$</li>
-        <li><strong>对称差</strong>（Symmetric Difference）：$A \triangle B = (A \setminus B) \cup (B \setminus A)$</li>
-      </ul>
-    </div>
-
-    <!-- SVG 3: Venn 图 -->
-    <div class="svg-container">
-      <svg viewBox="0 0 680 360" xmlns="http://www.w3.org/2000/svg" style="max-width:660px;">
-        <!-- === 并集 A ∪ B === -->
-        <text x="110" y="25" text-anchor="middle" font-size="14" font-weight="700" fill="#4A90D9">$A \cup B$（并集）</text>
-        <!-- 填充整个区域 -->
-        <circle cx="85" cy="120" r="55" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-        <circle cx="135" cy="120" r="55" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-        <text x="65" y="125" text-anchor="middle" font-size="14" fill="#2C3E50">A</text>
-        <text x="155" y="125" text-anchor="middle" font-size="14" fill="#2C3E50">B</text>
-
-        <!-- === 交集 A ∩ B === -->
-        <text x="340" y="25" text-anchor="middle" font-size="14" font-weight="700" fill="#E67E22">$A \cap B$（交集）</text>
-        <circle cx="315" cy="120" r="55" fill="none" stroke="#95A5A6" stroke-width="1.5"/>
-        <circle cx="365" cy="120" r="55" fill="none" stroke="#95A5A6" stroke-width="1.5"/>
-        <!-- 用 clipPath 模拟交集区域着色 -->
-        <defs>
-          <clipPath id="clipB1">
-            <circle cx="365" cy="120" r="55"/>
-          </clipPath>
-        </defs>
-        <circle cx="315" cy="120" r="55" fill="#FEF3E8" clip-path="url(#clipB1)"/>
-        <text x="295" y="125" text-anchor="middle" font-size="14" fill="#2C3E50">A</text>
-        <text x="385" y="125" text-anchor="middle" font-size="14" fill="#2C3E50">B</text>
-
-        <!-- === 补集 A^c === -->
-        <text x="570" y="25" text-anchor="middle" font-size="14" font-weight="700" fill="#27AE60">$A^c$（补集）</text>
-        <rect x="500" y="55" width="140" height="130" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-        <circle cx="570" cy="120" r="45" fill="#FFFFFF" stroke="#95A5A6" stroke-width="1.5"/>
-        <text x="570" y="125" text-anchor="middle" font-size="14" fill="#95A5A6">A</text>
-        <text x="525" y="80" font-size="12" fill="#27AE60" font-weight="600">U</text>
-
-        <!-- === 差集 A \ B === -->
-        <text x="110" y="220" text-anchor="middle" font-size="14" font-weight="700" fill="#8E44AD">$A \setminus B$（差集）</text>
-        <defs>
-          <clipPath id="clipNotB2">
-            <rect x="20" y="230" width="200" height="130"/>
-            <!-- 需要排除 B 的区域 -->
-          </clipPath>
-          <clipPath id="clipB2">
-            <circle cx="135" cy="300" r="55"/>
-          </clipPath>
-          <mask id="maskDiff">
-            <rect x="0" y="200" width="220" height="200" fill="white"/>
-            <circle cx="135" cy="300" r="55" fill="black"/>
-          </mask>
-        </defs>
-        <circle cx="135" cy="300" r="55" fill="none" stroke="#95A5A6" stroke-width="1.5"/>
-        <circle cx="85" cy="300" r="55" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2" mask="url(#maskDiff)"/>
-        <circle cx="85" cy="300" r="55" fill="none" stroke="#8E44AD" stroke-width="2"/>
-        <text x="60" y="305" text-anchor="middle" font-size="14" fill="#2C3E50">A</text>
-        <text x="160" y="305" text-anchor="middle" font-size="14" fill="#2C3E50">B</text>
-
-        <!-- === 笛卡尔积 A × B === -->
-        <text x="430" y="220" text-anchor="middle" font-size="14" font-weight="700" fill="#E74C3C">$A \times B$（笛卡尔积）</text>
-
-        <!-- A = {1,2}, B = {a,b} -->
-        <rect x="340" y="240" width="180" height="110" rx="8" fill="#FFF9E8" stroke="#E74C3C" stroke-width="1.5"/>
-
-        <text x="370" y="265" font-size="12" fill="#2C3E50" font-weight="600">A = {1, 2}</text>
-        <text x="370" y="285" font-size="12" fill="#2C3E50" font-weight="600">B = {a, b}</text>
-
-        <text x="370" y="310" font-size="12" fill="#E74C3C">A × B = {</text>
-        <text x="390" y="328" font-size="12" fill="#E74C3C">(1,a), (1,b), (2,a), (2,b)</text>
-        <text x="370" y="345" font-size="12" fill="#E74C3C">}</text>
-      </svg>
-    </div>
-    <p class="svg-caption">图 0.4.3：集合运算的 Venn 图可视化——并集、交集、补集、差集与笛卡尔积</p>
-
-    <!-- ==================== 4. 笛卡尔积 ==================== -->
-    <h2 id="cartesian-product">笛卡尔积</h2>
-
-    <div class="math-block definition">
-      <div class="block-title">定义 0.4.6（笛卡尔积）</div>
-      <p>
-        集合 $A$ 和 $B$ 的<strong>笛卡尔积</strong>（Cartesian Product）定义为：
-      </p>
-      $$A \times B = \{(a, b) \mid a \in A,\; b \in B\}$$
-      <p>即所有有序对 $(a, b)$ 的集合，其中 $a$ 取遍 $A$，$b$ 取遍 $B$。</p>
-      <p>更一般地，$n$ 个集合的笛卡尔积：
-        $A_1 \times A_2 \times \cdots \times A_n = \{(a_1, a_2, \ldots, a_n) \mid a_i \in A_i\}$。</p>
-    </div>
-
-    <div class="math-block example">
-      <div class="block-title">例 0.4.4</div>
-      <ul>
-        <li>$\mathbb{R} \times \mathbb{R} = \mathbb{R}^2$ — 这正是平面直角坐标系中的所有点！</li>
-        <li>$\mathbb{R} \times \mathbb{R} \times \mathbb{R} = \mathbb{R}^3$ — 三维空间中的所有点。</li>
-        <li>$\{0, 1\} \times \{0, 1\} = \{(0,0), (0,1), (1,0), (1,1)\}$ — 共 4 个元素。</li>
-      </ul>
-      <p>回顾 0.1 节：函数 $f: A \to B$ 的图 $\Gamma_f$ 就是 $A \times B$ 的一个子集。</p>
-    </div>
-
-    <!-- ==================== 5. De Morgan 定律 ==================== -->
-    <h2 id="de-morgan">De Morgan 定律</h2>
-
-    <div class="math-block theorem">
-      <div class="block-title">定理 0.4.2（De Morgan 定律）</div>
-      <p>设 $A$, $B$ 是全集 $U$ 的子集，则：</p>
-      $$\overline{A \cup B} = \overline{A} \cap \overline{B}$$
-      $$\overline{A \cap B} = \overline{A} \cup \overline{B}$$
-      <p>用逻辑联结词表示：</p>
-      $$\neg(P \lor Q) \Leftrightarrow (\neg P) \land (\neg Q)$$
-      $$\neg(P \land Q) \Leftrightarrow (\neg P) \lor (\neg Q)$$
-      <p>即"非（或）= 且（非）"，"非（且）= 或（非）"。</p>
-    </div>
-
-    <details>
-      <summary>展开证明</summary>
-      <div>
-        <p>证明第一个等式：$\overline{A \cup B} = \overline{A} \cap \overline{B}$。</p>
-        <p>$x \in \overline{A \cup B}$
-          $\iff x \notin A \cup B$
-          $\iff x \notin A \;\text{且}\; x \notin B$
-          $\iff x \in \overline{A} \;\text{且}\; x \in \overline{B}$
-          $\iff x \in \overline{A} \cap \overline{B}$。$\square$</p>
+      <div class="math-block exercise">
+        <h4>练习 1：集合运算</h4>
+        <p>
+          设 $U = \{1,2,3,4,5,6,7,8\}$, $A = \{1,3,5,7\}$, $B =
+          \{2,3,5,8\}$。求：
+        </p>
+        <ol>
+          <li>$A \cup B$</li>
+          <li>$A \cap B$</li>
+          <li>$(A \cup B)^c$</li>
+          <li>$A \setminus B$</li>
+        </ol>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              (1) $\{1,2,3,5,7,8\}$; (2) $\{3,5\}$; (3) $\{4,6\}$; (4)
+              $\{1,7\}$。
+            </p>
+          </div>
+        </details>
       </div>
-    </details>
 
-    <div class="side-note ag-link">
-      集合运算是理解代数几何中仿射簇运算的基础。设 $I$ 和 $J$ 是多项式环中的理想，
-      $V(I)$ 和 $V(J)$ 是对应的仿射簇（零点集），则有对偶关系：
-      $$V(I \cap J) = V(I) \cup V(J), \qquad V(I + J) = V(I) \cap V(J)$$
-      注意运算"反转"了！交集的零点集是并集，和的零点集是交集。
-      这种代数与几何之间的对偶翻译，是代数几何最深刻的主题之一。
-    </div>
+      <div class="math-block exercise">
+        <h4>练习 2：数学归纳法</h4>
+        <p>
+          用数学归纳法证明：对所有 $n \geq 1$，$1^2 + 2^2 + \cdots + n^2 =
+          \frac{n(n+1)(2n+1)}{6}$。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              基础步：$n=1$，左边=1，右边=$\frac{1 \cdot 2 \cdot 3}{6} = 1$ ✓
+            </p>
+            <p>
+              归纳步：假设对 $k$ 成立，则 $\sum_{i=1}^{k+1} i^2 =
+              \frac{k(k+1)(2k+1)}{6} + (k+1)^2 = \frac{(k+1)(k+2)(2k+3)}{6}$。
+            </p>
+          </div>
+        </details>
+      </div>
 
-    <!-- ==================== 6. 量词 ==================== -->
-    <h2 id="quantifiers">量词</h2>
+      <div class="math-block exercise">
+        <h4>练习 3：判断逻辑关系</h4>
+        <p>判断下列各对条件的关系（充分/必要/充要/无关）：</p>
+        <ol>
+          <li>$P$: "$x > 2$" 与 $Q$: "$x^2 > 4$"</li>
+          <li>$P$: "四边形是正方形" 与 $Q$: "四边形是矩形"</li>
+          <li>$P$: "$ab = 0$" 与 $Q$: "$a = 0$"</li>
+        </ol>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              (1) $P$ 是 $Q$ 的充分非必要条件（$x=-3$ 时 $Q$ 成立但 $P$
+              不成立）；(2) $P$ 是 $Q$ 的充分非必要条件；(3) $Q$ 是 $P$
+              的充分非必要条件。
+            </p>
+          </div>
+        </details>
+      </div>
+    </main>
 
-    <div class="math-block definition">
-      <div class="block-title">定义 0.4.7（量词）</div>
-      <p>数学中有两个基本<strong>量词</strong>（Quantifiers）：</p>
-      <ul>
-        <li><strong>全称量词</strong>（Universal Quantifier）：$\forall$，读作"对所有"。
-          $\forall\, x \in A,\; P(x)$ 表示"$A$ 中的每个 $x$ 都满足 $P(x)$"。</li>
-        <li><strong>存在量词</strong>（Existential Quantifier）：$\exists$，读作"存在"。
-          $\exists\, x \in A,\; P(x)$ 表示"$A$ 中至少存在一个 $x$ 满足 $P(x)$"。</li>
-      </ul>
-      <p><strong>量词的否定：</strong></p>
-      $$\neg(\forall\, x,\; P(x)) \Leftrightarrow \exists\, x,\; \neg P(x)$$
-      $$\neg(\exists\, x,\; P(x)) \Leftrightarrow \forall\, x,\; \neg P(x)$$
-    </div>
+    <aside class="connection-cards">
+      <h3>与后续知识的联系</h3>
+      <div class="math-block theorem">
+        <h4>🔗 通往抽象代数（Phase 4-5）</h4>
+        <p>
+          等价关系和商集是构造新代数结构的核心工具：<strong>商群</strong>
+          $G/N$、<strong>商环</strong> $R/I$、<strong>商空间</strong> $V/W$
+          都基于等价关系。"把满足某种关系的元素视为同一个"是代数学最强大的构造方法。
+        </p>
+      </div>
+      <div class="math-block theorem">
+        <h4>🔗 通往拓扑学（Phase 6）</h4>
+        <p>
+          集合运算（并、交、补）是拓扑空间公理的基础。开集族对有限交和任意并封闭——这正是集合运算的核心性质在几何中的体现。
+        </p>
+      </div>
+    </aside>
 
-    <div class="math-block example">
-      <div class="block-title">例 0.4.5</div>
-      <p>写出以下命题的否定：</p>
-      <ol>
-        <li>"所有偶数都是合数" $\to$ "存在某个偶数不是合数"（确实！$2$ 是偶数但是素数）。</li>
-        <li>"存在实数 $x$ 使得 $x^2 < 0$" $\to$ "对所有实数 $x$，$x^2 \ge 0$"（正确！）。</li>
-        <li>"$\forall\, \varepsilon > 0,\; \exists\, N,\; \forall\, n > N,\; |a_n - L| < \varepsilon$"
-          的否定是 "$\exists\, \varepsilon > 0,\; \forall\, N,\; \exists\, n > N,\; |a_n - L| \ge \varepsilon$"。</li>
-      </ol>
-      <p>第 3 个正是"数列 $a_n$ 收敛到 $L$"的否定——即"$a_n$ 不收敛到 $L$"。</p>
-    </div>
+    <nav class="chapter-nav">
+      <a href="02_analytic_geometry.html" class="prev">
+        <small>上一章</small>
+        ← 解析几何
+      </a>
+      <a href="../stage1/00_vectors_matrices.html" class="next">
+        <small>下一章</small>
+        向量与矩阵 →
+      </a>
+    </nav>
 
-    <!-- ==================== 7. 练习 ==================== -->
-    <h2 id="exercises">练习</h2>
-
-    <div class="math-block exercise">
-      <div class="block-title">练习 0.4.3</div>
-      <p>用数学归纳法证明：$\forall\, n \ge 1$，$\sum_{k=1}^{n} k^3 = \left(\frac{n(n+1)}{2}\right)^2$。</p>
-      <details>
-        <summary>展开提示</summary>
-        <div>
-          <p>基础步 $n=1$：$1^3 = 1 = \left(\frac{1 \cdot 2}{2}\right)^2 = 1$。$\checkmark$</p>
-          <p>归纳步：假设对 $k$ 成立。则对 $k+1$：</p>
-          $$\sum_{i=1}^{k+1} i^3 = \left(\frac{k(k+1)}{2}\right)^2 + (k+1)^3$$
-          $$= (k+1)^2 \left(\frac{k^2}{4} + (k+1)\right) = (k+1)^2 \cdot \frac{k^2 + 4k + 4}{4} = (k+1)^2 \cdot \frac{(k+2)^2}{4}$$
-          $$= \left(\frac{(k+1)(k+2)}{2}\right)^2$$
-        </div>
-      </details>
-    </div>
-
-    <div class="math-block exercise">
-      <div class="block-title">练习 0.4.4</div>
-      <p>设 $A$, $B$, $C$ 是集合。证明分配律：</p>
-      <ol>
-        <li>$A \cap (B \cup C) = (A \cap B) \cup (A \cap C)$</li>
-        <li>$A \cup (B \cap C) = (A \cup B) \cap (A \cup C)$</li>
-      </ol>
-      <details>
-        <summary>展开提示</summary>
-        <div>
-          <p>1. $x \in A \cap (B \cup C)$
-            $\iff x \in A \;\text{且}\; (x \in B \;\text{或}\; x \in C)$
-            $\iff (x \in A \;\text{且}\; x \in B) \;\text{或}\; (x \in A \;\text{且}\; x \in C)$
-            $\iff x \in (A \cap B) \cup (A \cap C)$。</p>
-          <p>第二步使用了逻辑中的分配律：$P \land (Q \lor R) \Leftrightarrow (P \land Q) \lor (P \land R)$。</p>
-        </div>
-      </details>
-    </div>
-
-    <div class="math-block exercise">
-      <div class="block-title">练习 0.4.5</div>
-      <p>判断以下各对条件之间的关系（充分/必要/充要/既不充分也不必要）：</p>
-      <ol>
-        <li>$P$："$x > 2$"，$Q$："$x^2 > 4$"</li>
-        <li>$P$："$ab = 0$"，$Q$："$a = 0$"</li>
-        <li>$P$："$f$ 是单射且满射"，$Q$："$f$ 存在反函数"</li>
-      </ol>
-      <details>
-        <summary>展开提示</summary>
-        <div>
-          <p>1. $P \Rightarrow Q$（充分），但 $Q \not\Rightarrow P$（$x=-3$ 满足 $Q$ 不满足 $P$）。$P$ 是 $Q$ 的充分不必要条件。</p>
-          <p>2. $Q \Rightarrow P$（必要），但 $P \not\Rightarrow Q$（$b=0, a=1$ 满足 $P$ 不满足 $Q$）。$P$ 是 $Q$ 的必要不充分条件。</p>
-          <p>3. $P \Leftrightarrow Q$。充要条件（定理 0.1.2）。</p>
-        </div>
-      </details>
-    </div>
-
-    <div class="math-block exercise">
-      <div class="block-title">练习 0.4.6</div>
-      <p>写出以下命题的否定，并判断原命题和否定命题的真假：</p>
-      <ol>
-        <li>"对所有素数 $p$，$p$ 是奇数。"</li>
-        <li>"存在无理数 $x, y$，使得 $x^y$ 是有理数。"</li>
-      </ol>
-      <details>
-        <summary>展开提示</summary>
-        <div>
-          <p>1. 否定："存在某个素数 $p$，$p$ 是偶数。"原命题为假（$p = 2$），否定为真。</p>
-          <p>2. 否定："对所有无理数 $x, y$，$x^y$ 都是无理数。"
-            原命题为真（经典例子：取 $x = \sqrt{2}^{\sqrt{2}}$，$y = \sqrt{2}$），否定为假。</p>
-        </div>
-      </details>
-    </div>
-
-    <!-- ==================== 总结 ==================== -->
-    <h2 id="summary">本章小结</h2>
-
-    <table>
-      <tr><th>概念</th><th>核心内容</th><th>作用</th></tr>
-      <tr>
-        <td>数学归纳法</td>
-        <td>基础步 + 归纳步</td>
-        <td>证明关于所有自然数的命题</td>
-      </tr>
-      <tr>
-        <td>强归纳法</td>
-        <td>可使用 $P(1), \ldots, P(k)$ 全部</td>
-        <td>某些问题中更方便</td>
-      </tr>
-      <tr>
-        <td>逻辑联结词</td>
-        <td>$\neg, \land, \lor, \Rightarrow, \Leftrightarrow$</td>
-        <td>精确表达数学命题</td>
-      </tr>
-      <tr>
-        <td>条件关系</td>
-        <td>充分、必要、充要</td>
-        <td>理清定理的逻辑结构</td>
-      </tr>
-      <tr>
-        <td>集合运算</td>
-        <td>$\cup, \cap, {}^c, \setminus, \times$</td>
-        <td>构建和操作数学对象</td>
-      </tr>
-      <tr>
-        <td>De Morgan 定律</td>
-        <td>$\overline{A \cup B} = \overline{A} \cap \overline{B}$</td>
-        <td>否定的分配</td>
-      </tr>
-      <tr>
-        <td>量词</td>
-        <td>$\forall$（全称），$\exists$（存在）</td>
-        <td>精确表达"所有"和"存在"</td>
-      </tr>
-    </table>
-
-    <p>
-      本章介绍的工具——归纳法、逻辑和集合——是整个数学大厦的"基础设施"。
-      它们本身并不涉及具体的数学对象（函数、多项式、曲线等），
-      而是提供了<strong>思考和证明</strong>的框架。从下一阶段开始，
-      我们将在这个框架上构建线性代数、微积分和抽象代数的理论。
-    </p>
-
-  </main>
-
-  <!-- 章节导航 -->
-  <div class="chapter-nav">
-    <a href="02_analytic_geometry.html">← 上一章</a>
-    <a href="../stage1/00_vectors_matrices.html">下一章 →</a>
-  </div>
-
-</div>
-</body>
+    <footer>
+      <a href="../index.html">返回目录</a>
+    </footer>
+  </body>
 </html>

@@ -1,368 +1,1278 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>1.4 线性映射 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>线性映射 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段1: 大学数学基础<span
+        class="breadcrumb__sep"
+        >›</span
+      >
+      线性代数<span class="breadcrumb__sep">›</span>线性映射
+    </nav>
 
-  <div class="breadcrumb">
-    <a href="../index.html">首页</a><span>›</span><a href="#">阶段1</a><span>›</span>1.4 线性映射
-  </div>
+    <header>
+      <h1>线性映射（Linear Maps）</h1>
+      <p class="chapter-meta">
+        阶段1 · 线性代数 · 第4章 | 预计学习时间: 3小时 | 难度: 🟢 基础
+      </p>
+    </header>
 
-  <h1>1.4 线性映射</h1>
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>向量、矩阵与矩阵乘法（第1章）</li>
+        <li>线性方程组与高斯消元（第2章）</li>
+        <li>向量空间、子空间、基与维数（第3章）</li>
+      </ul>
+    </section>
 
-  <div class="toc"><h4>本章目录</h4><ol></ol></div>
+    <main>
+      <p>
+        如果说<strong>向量空间</strong>是"舞台"，那么<strong>线性映射</strong>就是"舞台上的演员"——它们把一个向量空间"搬运"到另一个向量空间，并且保持加法与数乘的结构。可以这样理解：
+      </p>
+      <blockquote
+        style="
+          border-left: 3px solid var(--color-primary-light);
+          padding-left: 1em;
+          color: var(--color-text-light);
+          font-style: italic;
+        "
+      >
+        线性映射 = 把空间整体"拉伸、旋转、压缩、投影"，但不弯曲、不撕裂。
+      </blockquote>
+      <p>
+        这一章我们要回答四个核心问题：什么样的"搬运"算线性？怎样用矩阵描述它？映射会丢掉哪些信息（核），又能到达哪里（像）？以及最深刻的——<strong>秩-零度定理</strong>把这两者通过维度联系了起来。
+      </p>
 
-  <div class="prerequisites">
-    <strong>前置知识：</strong><a href="02_vector_spaces.html">1.3 向量空间</a> — 基与维数、线性无关、子空间
-  </div>
+      <!-- ====== 第1节：定义 ====== -->
+      <h2>1. 线性映射的定义</h2>
 
-  <main>
+      <div class="math-block definition">
+        <h4>线性映射（Linear Map / Linear Transformation）</h4>
+        <p>
+          设 $V$、$W$ 是同一个域 $k$（如 $\mathbb{R}$ 或
+          $\mathbb{C}$）上的向量空间。一个映射 $T: V \to W$
+          称为<strong>线性映射</strong>，若对任意 $u, v \in V$ 与任意 $\alpha,
+          \beta \in k$ 都有：
+        </p>
+        <p>$$T(\alpha u + \beta v) = \alpha\, T(u) + \beta\, T(v)$$</p>
+        <p>等价地，$T$ 满足以下两条性质：</p>
+        <ol>
+          <li>(加法性) $T(u+v) = T(u) + T(v)$</li>
+          <li>(齐次性) $T(\alpha v) = \alpha T(v)$</li>
+        </ol>
+        <p>
+          当 $V = W$ 时，$T$ 也称为 $V$ 上的<strong>线性算子</strong>（linear
+          operator）。
+        </p>
+      </div>
 
-  <!-- ========== 1. 线性映射的定义 ========== -->
-  <h2 id="definition">线性映射的定义</h2>
+      <p>直觉上，线性映射有两条"红线"必须坚守：</p>
+      <ul>
+        <li>
+          <strong>原点不动</strong>：$T(0) = T(0\cdot v) = 0\cdot T(v) =
+          0$。任何把原点搬走的"映射"都不是线性的。
+        </li>
+        <li>
+          <strong>保持网格</strong>：把 $V$ 中等间距的网格送到 $W$
+          中（可能歪斜的）等间距网格——网格仍然平直、仍然平行、仍然等距。
+        </li>
+      </ul>
 
-  <p>在上一章中，我们定义了向量空间这一"舞台"。现在要问：两个向量空间之间，什么样的映射才是"好的"、保持向量空间结构的映射？</p>
+      <div class="math-block example">
+        <h4>例 1：哪些是线性映射？</h4>
+        <ul>
+          <li>
+            $T: \mathbb{R}^2 \to \mathbb{R}^2$，$T(x,y) = (2x+y, x-3y)$ ✅ 线性
+          </li>
+          <li>$T: \mathbb{R} \to \mathbb{R}$，$T(x) = 5x$ ✅ 线性（数乘）</li>
+          <li>
+            $T: \mathbb{R} \to \mathbb{R}$，$T(x) = x + 1$ ❌
+            <strong>不是</strong>线性（$T(0)=1\ne 0$，是仿射映射）
+          </li>
+          <li>
+            $T: \mathbb{R} \to \mathbb{R}$，$T(x) = x^2$ ❌
+            不是线性（$T(2x)=4T(x)\ne 2T(x)$）
+          </li>
+          <li>
+            导数 $D: \mathcal{P}_n \to \mathcal{P}_{n-1}$，$D(p) = p'$ ✅
+            线性（$(\alpha p+\beta q)'=\alpha p'+\beta q'$）
+          </li>
+          <li>积分 $I: C[0,1] \to \mathbb{R}$，$I(f) = \int_0^1 f$ ✅ 线性</li>
+        </ul>
+      </div>
 
-  <div class="math-block definition">
-    <div class="block-title">定义 1.4.1（线性映射）</div>
-    <p>设 $V, W$ 是域 $F$ 上的向量空间。映射 $T: V \to W$ 称为<strong>线性映射</strong>（linear map / linear transformation），如果对所有 $u, v \in V$ 和 $a, b \in F$：</p>
-    $$T(au + bv) = aT(u) + bT(v)$$
-    <p>等价地，$T$ 同时满足：</p>
-    <ul>
-      <li><strong>保加法</strong>：$T(u + v) = T(u) + T(v)$</li>
-      <li><strong>保数乘</strong>：$T(cv) = cT(v)$</li>
-    </ul>
-  </div>
+      <div class="math-block example">
+        <h4>例 2：四种典型几何线性映射 ($\mathbb{R}^2 \to \mathbb{R}^2$)</h4>
+        <ul>
+          <li>
+            <strong>缩放</strong>：$T(v) = c\,v$，矩阵
+            $\begin{pmatrix}c&0\\0&c\end{pmatrix}$
+          </li>
+          <li>
+            <strong>旋转</strong>（$\theta$ 弧度）：矩阵
+            $\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}$
+          </li>
+          <li>
+            <strong>剪切</strong
+            >（shear，水平方向）：$\begin{pmatrix}1&k\\0&1\end{pmatrix}$
+          </li>
+          <li>
+            <strong>投影到 $x$ 轴</strong
+            >：$\begin{pmatrix}1&0\\0&0\end{pmatrix}$
+          </li>
+        </ul>
+      </div>
 
-  <p><strong>直觉：</strong>线性映射"尊重"向量空间的结构——不扭曲加法，不扭曲缩放。几何上看，线性映射将直线映为直线（或点），将平行线映为平行线，将原点固定不动。</p>
+      <!-- ====== 第2节：矩阵表示 ====== -->
+      <h2>2. 线性映射的矩阵表示</h2>
 
-  <div class="math-block example">
-    <div class="block-title">例 1.4.1（线性映射的例子）</div>
-    <ol>
-      <li><strong>矩阵乘法</strong>：对任何 $m \times n$ 矩阵 $A$，映射 $T_A: \mathbb{R}^n \to \mathbb{R}^m$，$T_A(\mathbf{x}) = A\mathbf{x}$ 是线性映射。</li>
-      <li><strong>微分算子</strong>：$D: C^1(\mathbb{R}) \to C^0(\mathbb{R})$，$D(f) = f'$。线性性来自 $(af+bg)' = af' + bg'$。</li>
-      <li><strong>积分算子</strong>：$I: C[0,1] \to \mathbb{R}$，$I(f) = \int_0^1 f(x)\,dx$。这是线性映射。</li>
-      <li><strong>投影</strong>：$P: \mathbb{R}^3 \to \mathbb{R}^2$，$P(x,y,z) = (x,y)$（丢弃第三个分量）。</li>
-    </ol>
-  </div>
+      <p>
+        这是线性代数最重要的"翻译"：<strong>选定基之后，线性映射 ↔ 矩阵</strong
+        >。这条对应关系把"抽象的几何变换"变成"可以计算的数表"。
+      </p>
 
-  <div class="math-block example">
-    <div class="block-title">例 1.4.2（不是线性映射）</div>
-    <ol>
-      <li>$f(x) = x + 1$（平移不保原点：$f(0) = 1 \neq 0$）</li>
-      <li>$f(x) = x^2$（$f(2+3) = 25 \neq f(2) + f(3) = 13$）</li>
-      <li>$f(\mathbf{x}) = \|\mathbf{x}\|$（范数不保加法：三角不等式一般取严格不等号）</li>
-    </ol>
-  </div>
+      <div class="math-block theorem">
+        <h4>线性映射 ↔ 矩阵</h4>
+        <p>
+          设 $V$ 有基 $\mathcal{B} = \{v_1, \ldots, v_n\}$，$W$ 有基
+          $\mathcal{C} = \{w_1, \ldots, w_m\}$。任意线性映射 $T: V \to W$
+          由它在基向量上的取值唯一决定，记 $T(v_j) = \sum_{i=1}^m a_{ij}\,
+          w_i$，则矩阵
+        </p>
+        <p>
+          $$[T]_{\mathcal{C}\leftarrow\mathcal{B}} = \begin{pmatrix} a_{11} &
+          a_{12} & \cdots & a_{1n} \\ a_{21} & a_{22} & \cdots & a_{2n} \\
+          \vdots & & \ddots & \vdots \\ a_{m1} & a_{m2} & \cdots & a_{mn}
+          \end{pmatrix} \in M_{m\times n}(k)$$
+        </p>
+        <p>
+          是 $T$ 在所选基下的<strong>矩阵表示</strong>。第 $j$ 列就是 $T(v_j)$
+          在基 $\mathcal{C}$ 下的坐标。
+        </p>
+        <p>
+          反之，给定一个 $m\times n$ 矩阵 $A$，映射 $x \mapsto Ax$ 就是
+          $\mathbb{R}^n \to \mathbb{R}^m$ 的一个线性映射。
+        </p>
+      </div>
 
-  <div class="math-block exercise">
-    <div class="block-title">练习 1.4.1</div>
-    <p>判断以下映射是否为线性映射，并证明你的结论：</p>
-    <ol>
-      <li>$T: \mathbb{R}^2 \to \mathbb{R}^2$，$T(x,y) = (2x+y, x-3y)$</li>
-      <li>$T: \mathbb{R}^2 \to \mathbb{R}$，$T(x,y) = xy$</li>
-    </ol>
-    <details><summary>展开答案</summary><div>
-      <ol>
-        <li><strong>是</strong>。$T(a(x_1,y_1)+b(x_2,y_2)) = T(ax_1+bx_2, ay_1+by_2) = (2(ax_1+bx_2)+(ay_1+by_2), (ax_1+bx_2)-3(ay_1+by_2)) = a(2x_1+y_1, x_1-3y_1)+b(2x_2+y_2, x_2-3y_2) = aT(x_1,y_1)+bT(x_2,y_2)$。</li>
-        <li><strong>不是</strong>。反例：$T(1,1) = 1$，$T(2,2) = 4 \neq 2T(1,1) = 2$。</li>
-      </ol>
-    </div></details>
-  </div>
+      <div class="math-block example">
+        <h4>例 3：写出旋转 $90°$ 的矩阵</h4>
+        <p>取标准基 $e_1 = (1,0)$、$e_2 = (0,1)$，逆时针旋转 $90°$：</p>
+        <p>
+          $$T(e_1) = (0,1) = 0\cdot e_1 + 1\cdot e_2,\quad T(e_2) = (-1,0) =
+          -1\cdot e_1 + 0\cdot e_2$$
+        </p>
+        <p>把这两个像写成矩阵的列：</p>
+        <p>$$[T] = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$$</p>
+      </div>
 
-  <!-- ========== 2. 核与像 ========== -->
-  <h2 id="kernel-image">核与像</h2>
+      <div class="math-block example">
+        <h4>例 4：导数算子的矩阵</h4>
+        <p>
+          取 $\mathcal{P}_3$ 的基 $\{1, x, x^2, x^3\}$、$\mathcal{P}_2$ 的基
+          $\{1, x, x^2\}$。导数
+          $D(1)=0$、$D(x)=1$、$D(x^2)=2x$、$D(x^3)=3x^2$，因此
+        </p>
+        <p>
+          $$[D] = \begin{pmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & 2 & 0 \\ 0 & 0 & 0 &
+          3 \end{pmatrix}$$
+        </p>
+        <p>原本"很抽象"的求导，现在是一次普通的矩阵-向量乘法。</p>
+      </div>
 
-  <div class="math-block definition">
-    <div class="block-title">定义 1.4.2（核 / 零空间）</div>
-    <p>线性映射 $T: V \to W$ 的<strong>核</strong>（kernel）是</p>
-    $$\ker T = \{v \in V : T(v) = \mathbf{0}_W\}$$
-    <p>即所有被映射到零向量的元素。$\ker T$ 是 $V$ 的子空间。</p>
-  </div>
+      <!-- ====== 第3节：核与像 + SVG 1 ====== -->
+      <h2>3. 核（Kernel）与像（Image）</h2>
 
-  <div class="math-block definition">
-    <div class="block-title">定义 1.4.3（像 / 值域）</div>
-    <p>线性映射 $T: V \to W$ 的<strong>像</strong>（image）是</p>
-    $$\mathrm{im}\, T = \{T(v) : v \in V\} = \{w \in W : \exists\, v \in V,\, T(v) = w\}$$
-    <p>即 $T$ 的值域。$\mathrm{im}\, T$ 是 $W$ 的子空间。</p>
-  </div>
+      <p>
+        线性映射不一定是一一对应：可能多个输入被压缩到同一个输出（"信息丢失"），也可能输出空间里有些向量永远到不了（"够不到"）。这两件事分别由<strong>核</strong>和<strong>像</strong>刻画。
+      </p>
 
-  <p><strong>直觉：</strong></p>
-  <ul>
-    <li><strong>核</strong>衡量 $T$ 的"信息损失"——核越大，越多不同的输入被映到同一个输出</li>
-    <li><strong>像</strong>衡量 $T$ 的"覆盖范围"——像越大，$T$ 能到达 $W$ 中越多的位置</li>
-    <li>$T$ 是单射 $\Leftrightarrow$ $\ker T = \{\mathbf{0}\}$</li>
-    <li>$T$ 是满射 $\Leftrightarrow$ $\mathrm{im}\, T = W$</li>
-  </ul>
+      <div class="math-block definition">
+        <h4>核与像</h4>
+        <p>设 $T: V \to W$ 是线性映射。</p>
+        <ul>
+          <li>
+            <strong>核</strong>（kernel，亦称零空间 null space）： $$\ker(T) =
+            \{ v \in V : T(v) = 0 \} \subseteq V$$
+            <em>即被映到零的所有向量。</em>
+          </li>
+          <li>
+            <strong>像</strong>（image，亦称值域 range）： $$\mathrm{Im}(T) = \{
+            T(v) : v \in V \} \subseteq W$$
+            <em>即 $T$ 实际能"打到"的所有点。</em>
+          </li>
+        </ul>
+      </div>
 
-  <!-- SVG 1: 线性映射将平行四边形映为平行四边形 -->
-  <div class="svg-container">
-    <svg viewBox="0 0 560 240" xmlns="http://www.w3.org/2000/svg" style="max-width:560px;">
-      <defs>
-        <marker id="arrLM" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#2C3E50"/>
-        </marker>
-      </defs>
-      <rect x="0" y="0" width="560" height="240" fill="#FFFFFF" rx="8"/>
+      <div class="math-block theorem">
+        <h4>核与像都是子空间</h4>
+        <p>
+          $\ker(T)$ 是 $V$ 的子空间；$\mathrm{Im}(T)$ 是 $W$
+          的子空间。证明只需验证零向量在内、对加法与数乘封闭——这些都直接来自 $T$
+          的线性性。
+        </p>
+      </div>
 
-      <!-- 左：原始平行四边形 -->
-      <g transform="translate(40,30)">
-        <text x="70" y="0" text-anchor="middle" font-size="14" font-weight="600" fill="#2C3E50">域 $V$</text>
-        <!-- 坐标轴 -->
-        <line x1="0" y1="170" x2="160" y2="170" stroke="#95A5A6" stroke-width="0.8"/>
-        <line x1="0" y1="170" x2="0" y2="10" stroke="#95A5A6" stroke-width="0.8"/>
-        <!-- 平行四边形 -->
-        <polygon points="0,170 80,170 120,90 40,90" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-        <!-- 向量标注 -->
-        <line x1="0" y1="170" x2="75" y2="170" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrLM)"/>
-        <line x1="0" y1="170" x2="37" y2="93" stroke="#E67E22" stroke-width="2" marker-end="url(#arrLM)"/>
-        <foreignObject x="60" y="172" width="30" height="20">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#4A90D9;font-weight:bold;">$\mathbf{u}$</div>
-        </foreignObject>
-        <foreignObject x="5" y="110" width="30" height="20">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#E67E22;font-weight:bold;">$\mathbf{v}$</div>
-        </foreignObject>
-      </g>
+      <p>直觉上：</p>
+      <ul>
+        <li>
+          <strong>核越大 ⇒ 信息丢失越多 ⇒ 像越小</strong
+          >（这就是下一节的秩-零度定理）；
+        </li>
+        <li>
+          $T$ 是<strong>单射</strong> ⟺ $\ker(T)=\{0\}$；$T$ 是<strong
+            >满射</strong
+          >
+          ⟺ $\mathrm{Im}(T) = W$。
+        </li>
+      </ul>
 
-      <!-- 箭头 T -->
-      <g transform="translate(220,100)">
-        <line x1="0" y1="0" x2="90" y2="0" stroke="#E74C3C" stroke-width="2.5" marker-end="url(#arrLM)"/>
-        <foreignObject x="25" y="-25" width="50" height="25">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;color:#E74C3C;font-weight:bold;">$T$</div>
-        </foreignObject>
-      </g>
+      <!-- SVG 1：核与像图示 -->
+      <h3>图解 1：核与像</h3>
+      <svg
+        viewBox="0 0 720 380"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 720px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="lm-arr1"
+            markerWidth="10"
+            markerHeight="8"
+            refX="9"
+            refY="4"
+            orient="auto"
+          >
+            <path d="M0,0 L10,4 L0,8 Z" fill="#3A7BC8" />
+          </marker>
+          <pattern
+            id="lm-shadeKer"
+            patternUnits="userSpaceOnUse"
+            width="6"
+            height="6"
+            patternTransform="rotate(45)"
+          >
+            <line
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="6"
+              stroke="#E74C3C"
+              stroke-width="1.4"
+              opacity="0.55"
+            />
+          </pattern>
+          <pattern
+            id="lm-shadeIm"
+            patternUnits="userSpaceOnUse"
+            width="6"
+            height="6"
+            patternTransform="rotate(-45)"
+          >
+            <line
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="6"
+              stroke="#27AE60"
+              stroke-width="1.4"
+              opacity="0.55"
+            />
+          </pattern>
+        </defs>
 
-      <!-- 右：变换后的平行四边形 -->
-      <g transform="translate(340,30)">
-        <text x="90" y="0" text-anchor="middle" font-size="14" font-weight="600" fill="#2C3E50">陪域 $W$</text>
-        <line x1="0" y1="170" x2="180" y2="170" stroke="#95A5A6" stroke-width="0.8"/>
-        <line x1="0" y1="170" x2="0" y2="10" stroke="#95A5A6" stroke-width="0.8"/>
-        <!-- 变换后的平行四边形（不同形状但仍是平行四边形） -->
-        <polygon points="0,170 120,150 150,70 30,90" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
-        <line x1="0" y1="170" x2="115" y2="153" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrLM)"/>
-        <line x1="0" y1="170" x2="27" y2="93" stroke="#E67E22" stroke-width="2" marker-end="url(#arrLM)"/>
-        <foreignObject x="85" y="155" width="60" height="20">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#4A90D9;font-weight:bold;">$T(\mathbf{u})$</div>
-        </foreignObject>
-        <foreignObject x="5" y="108" width="60" height="20">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E67E22;font-weight:bold;">$T(\mathbf{v})$</div>
-        </foreignObject>
-      </g>
-    </svg>
-  </div>
-  <p class="svg-caption">图1: 线性映射保持"平行四边形"结构 —— 由 $\mathbf{u}, \mathbf{v}$ 张成的平行四边形被映射为由 $T(\mathbf{u}), T(\mathbf{v})$ 张成的平行四边形</p>
+        <!-- 左椭圆 V -->
+        <ellipse
+          cx="170"
+          cy="200"
+          rx="140"
+          ry="130"
+          fill="var(--color-bg-tint)"
+          stroke="var(--color-border-strong)"
+          stroke-width="1.5"
+        />
+        <foreignObject x="50" y="40" width="60" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 18px; color: #2c3e50; font-weight: 600"
+          >
+            $\textcolor{2c3e50}{V}$
+          </div></foreignObject
+        >
 
-  <!-- SVG 2: 核与像的示意图 -->
-  <div class="svg-container">
-    <svg viewBox="0 0 520 280" xmlns="http://www.w3.org/2000/svg" style="max-width:520px;">
-      <defs>
-        <marker id="arrK" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#E74C3C"/>
-        </marker>
-      </defs>
-      <rect x="0" y="0" width="520" height="280" fill="#FFFFFF" rx="8"/>
+        <!-- 核区域 -->
+        <ellipse
+          cx="140"
+          cy="220"
+          rx="70"
+          ry="46"
+          fill="url(#lm-shadeKer)"
+          stroke="var(--color-exercise)"
+          stroke-width="2"
+        />
+        <foreignObject x="85" y="216" width="80" height="30"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 14px; color: #c0392b; font-weight: 600"
+          >
+            $\textcolor{c0392b}{\ker(T)}$
+          </div></foreignObject
+        >
 
-      <!-- V (域) -->
-      <ellipse cx="140" cy="140" rx="120" ry="110" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-      <text x="140" y="25" text-anchor="middle" font-size="16" font-weight="600" fill="#4A90D9">$V$</text>
+        <!-- V 中几个向量点 -->
+        <circle cx="120" cy="210" r="3" fill="#2C3E50" />
+        <circle cx="155" cy="235" r="3" fill="#2C3E50" />
+        <circle cx="170" cy="215" r="3" fill="#2C3E50" />
+        <circle cx="220" cy="160" r="3" fill="#2C3E50" />
+        <circle cx="240" cy="240" r="3" fill="#2C3E50" />
+        <circle cx="100" cy="140" r="3" fill="#2C3E50" />
 
-      <!-- ker T inside V -->
-      <ellipse cx="110" cy="160" rx="50" ry="60" fill="#FDE8E8" stroke="#E74C3C" stroke-width="1.5" opacity="0.7"/>
-      <foreignObject x="80" y="145" width="60" height="25">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#E74C3C;font-weight:bold;">$\ker T$</div>
-      </foreignObject>
+        <!-- V 中零向量（特殊星标） -->
+        <circle
+          cx="140"
+          cy="220"
+          r="6"
+          fill="#fff"
+          stroke="#C0392B"
+          stroke-width="2"
+        />
+        <foreignObject x="137" y="225" width="40" height="24"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #c0392b"
+          >
+            $\textcolor{c0392b}{0_V}$
+          </div></foreignObject
+        >
 
-      <!-- W (陪域) -->
-      <ellipse cx="390" cy="140" rx="110" ry="110" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
-      <text x="390" y="25" text-anchor="middle" font-size="16" font-weight="600" fill="#E67E22">$W$</text>
+        <!-- 右椭圆 W -->
+        <ellipse
+          cx="560"
+          cy="200"
+          rx="140"
+          ry="130"
+          fill="var(--color-bg-tint)"
+          stroke="var(--color-border-strong)"
+          stroke-width="1.5"
+        />
+        <foreignObject x="640" y="40" width="60" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 18px; color: #2c3e50; font-weight: 600"
+          >
+            $\textcolor{2c3e50}{W}$
+          </div></foreignObject
+        >
 
-      <!-- im T inside W -->
-      <ellipse cx="380" cy="140" rx="60" ry="70" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5" opacity="0.7"/>
-      <foreignObject x="352" y="125" width="60" height="25">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#27AE60;font-weight:bold;">$\mathrm{im}\,T$</div>
-      </foreignObject>
+        <!-- 像区域 -->
+        <ellipse
+          cx="540"
+          cy="200"
+          rx="80"
+          ry="55"
+          fill="url(#lm-shadeIm)"
+          stroke="var(--color-lemma)"
+          stroke-width="2"
+        />
+        <foreignObject x="560" y="190" width="90" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 14px; color: #1e7e34; font-weight: 600"
+          >
+            $\textcolor{1e7e34}{\mathrm{Im}(T)}$
+          </div></foreignObject
+        >
 
-      <!-- T 的映射箭头 -->
-      <!-- 从 V 到 im T -->
-      <path d="M200,80 Q280,30 340,80" fill="none" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrK)"/>
-      <foreignObject x="240" y="30" width="40" height="25">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;color:#2C3E50;font-weight:bold;">$T$</div>
-      </foreignObject>
+        <!-- W 中零向量 -->
+        <circle
+          cx="540"
+          cy="200"
+          r="6"
+          fill="#fff"
+          stroke="#C0392B"
+          stroke-width="2"
+        />
+        <foreignObject x="544" y="200" width="40" height="24"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #c0392b"
+          >
+            $\textcolor{c0392b}{0_W}$
+          </div></foreignObject
+        >
 
-      <!-- 从 ker T 到 0 -->
-      <path d="M150,130 Q250,110 370,130" fill="none" stroke="#E74C3C" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrK)"/>
+        <!-- W 中其它 Im 点 -->
+        <circle cx="510" cy="180" r="3" fill="#2C3E50" />
+        <circle cx="575" cy="185" r="3" fill="#2C3E50" />
+        <circle cx="565" cy="225" r="3" fill="#2C3E50" />
+        <!-- W 中 Im 之外的点 -->
+        <circle cx="640" cy="140" r="3" fill="#8B97A4" />
+        <circle cx="480" cy="280" r="3" fill="#8B97A4" />
 
-      <!-- 0 in W -->
-      <circle cx="380" cy="140" r="4" fill="#E74C3C"/>
-      <foreignObject x="385" y="135" width="30" height="20">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E74C3C;font-weight:bold;">$\mathbf{0}$</div>
-      </foreignObject>
+        <!-- 主箭头 T -->
+        <path
+          d="M 320,200 C 330,190 350,170 420,200"
+          fill="none"
+          stroke="#3A7BC8"
+          stroke-width="2.2"
+          marker-end="url(#lm-arr1)"
+        />
+        <foreignObject x="350" y="158" width="40" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 16px; color: #3a7bc8; font-weight: 600"
+          >
+            $\textcolor{3a7bc8}{T}$
+          </div></foreignObject
+        >
 
-      <!-- 底部说明 -->
-      <foreignObject x="30" y="255" width="460" height="25">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#5D6D7E;">
-          $\ker T$ 中的所有元素都映射到 $\mathbf{0}$；$\mathrm{im}\,T$ 是 $T$ 实际"到达"的部分
+        <!-- 几条具体映射线：核中的点都打到 0_W -->
+        <path
+          d="M 120,210 Q 320,260 540,200"
+          fill="none"
+          stroke="#E74C3C"
+          stroke-width="1.2"
+          stroke-dasharray="4 3"
+          opacity="0.7"
+        />
+        <path
+          d="M 155,235 Q 350,300 540,200"
+          fill="none"
+          stroke="#E74C3C"
+          stroke-width="1.2"
+          stroke-dasharray="4 3"
+          opacity="0.7"
+        />
+        <path
+          d="M 170,215 Q 350,290 540,200"
+          fill="none"
+          stroke="#E74C3C"
+          stroke-width="1.2"
+          stroke-dasharray="4 3"
+          opacity="0.7"
+        />
+        <!-- 非核点映射到 Im 内 -->
+        <path
+          d="M 220,160 Q 380,130 510,180"
+          fill="none"
+          stroke="#27AE60"
+          stroke-width="1.2"
+          stroke-dasharray="4 3"
+          opacity="0.7"
+        />
+        <path
+          d="M 100,140 Q 320,80 575,185"
+          fill="none"
+          stroke="#27AE60"
+          stroke-width="1.2"
+          stroke-dasharray="4 3"
+          opacity="0.7"
+        />
+        <path
+          d="M 240,240 Q 400,310 565,225"
+          fill="none"
+          stroke="#27AE60"
+          stroke-width="1.2"
+          stroke-dasharray="4 3"
+          opacity="0.7"
+        />
+
+        <!-- 底部说明 -->
+        <foreignObject x="40" y="345" width="640" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #5d6d7e; text-align: center"
+          >
+            红色虚线：核中所有元素都被压扁到 $\textcolor{c0392b}{0_W}$ ｜
+            绿色虚线：非核元素打到 $\textcolor{1e7e34}{\mathrm{Im}(T)}$ 内 ｜
+            灰点：$\textcolor{5d6d7e}{W}$ 中 $\textcolor{5d6d7e}{T}$
+            够不到的位置
+          </div></foreignObject
+        >
+      </svg>
+
+      <p style="font-size: 0.92rem; color: var(--color-text-light)">
+        注意核越大（红色阴影区域越大），就有越多的向量被"挤压"到一点，能区分的输出就越少——这正是下面秩-零度定理的几何动机。
+      </p>
+
+      <!-- ====== 第4节：秩-零度定理 + SVG 2 ====== -->
+      <h2>4. 秩-零度定理（Rank–Nullity Theorem）</h2>
+
+      <p>这是线性代数最具几何美感的定理之一：维度可以"做加法"。</p>
+
+      <div class="math-block theorem">
+        <h4>秩-零度定理</h4>
+        <p>设 $V$ 是有限维向量空间，$T: V \to W$ 是线性映射。则：</p>
+        <p>
+          $$\dim V \;=\; \underbrace{\dim \ker(T)}_{\text{零度 nullity}} \;+\;
+          \underbrace{\dim \mathrm{Im}(T)}_{\text{秩 rank}}$$
+        </p>
+        <p>
+          记 $\mathrm{rank}(T) = \dim \mathrm{Im}(T)$、$\mathrm{nullity}(T) =
+          \dim \ker(T)$，则 $\dim V = \mathrm{rank}(T) + \mathrm{nullity}(T)$。
+        </p>
+      </div>
+
+      <details data-remember="rank-nullity-proof">
+        <summary>📐 证明思路（点击展开）</summary>
+        <div class="details-body">
+          <p>
+            取 $\ker(T)$ 的一组基 $\{u_1, \ldots, u_k\}$，把它扩充为 $V$ 的基
+            $\{u_1, \ldots, u_k, w_1, \ldots, w_r\}$，其中 $k+r = \dim V$。
+          </p>
+          <p>断言：$\{T(w_1), \ldots, T(w_r)\}$ 是 $\mathrm{Im}(T)$ 的基。</p>
+          <ul>
+            <li>
+              <em>张成</em>：任意 $T(v) = T(\sum a_i u_i + \sum b_j w_j) = \sum
+              b_j T(w_j)$（核中部分被打到零）。
+            </li>
+            <li>
+              <em>线性无关</em>：若 $\sum c_j T(w_j) = 0$，则 $T(\sum c_j
+              w_j)=0$，所以 $\sum c_j w_j \in \ker(T)$，可写成 $u_i$ 的组合；由
+              $\{u_i, w_j\}$ 线性无关推出 $c_j$ 全为 $0$。
+            </li>
+          </ul>
+          <p>
+            因此 $\dim \mathrm{Im}(T) = r$，加上 $\dim \ker(T) = k$ 即得 $\dim V
+            = k + r$。 $\blacksquare$
+          </p>
         </div>
-      </foreignObject>
-    </svg>
-  </div>
-  <p class="svg-caption">图2: 核与像的示意图 —— $\ker T \subseteq V$ 映射到零向量，$\mathrm{im}\,T \subseteq W$ 是 $T$ 的值域</p>
+      </details>
 
-  <div class="math-block example">
-    <div class="block-title">例 1.4.3</div>
-    <p>设 $T: \mathbb{R}^3 \to \mathbb{R}^2$，$T(x,y,z) = (x+y, y+z)$。求 $\ker T$ 和 $\mathrm{im}\, T$。</p>
-    <p><strong>解：</strong></p>
-    <p>$\ker T$：令 $T(x,y,z) = (0,0)$，得 $\begin{cases}x+y=0\\y+z=0\end{cases}$，即 $x=-y, z=-y$。令 $y=t$：</p>
-    $$\ker T = \left\{t\begin{pmatrix}-1\\1\\-1\end{pmatrix} : t \in \mathbb{R}\right\}$$
-    <p>$\ker T$ 是 $\mathbb{R}^3$ 中过原点的一条直线，$\dim\ker T = 1$。</p>
-    <p>$\mathrm{im}\, T$：$T$ 的矩阵为 $A = \begin{pmatrix}1&1&0\\0&1&1\end{pmatrix}$，行化简后两行都非零，$\mathrm{rank}(A) = 2$。</p>
-    <p>所以 $\mathrm{im}\, T = \mathbb{R}^2$，$\dim\mathrm{im}\, T = 2$。</p>
-    <p>注意：$\dim\ker T + \dim\mathrm{im}\, T = 1 + 2 = 3 = \dim\mathbb{R}^3$。这不是巧合！</p>
-  </div>
+      <!-- SVG 2：秩-零度定理可视化 -->
+      <h3>图解 2：维度的"分账"</h3>
+      <svg
+        viewBox="0 0 720 320"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 720px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="lm-arr2"
+            markerWidth="10"
+            markerHeight="8"
+            refX="9"
+            refY="4"
+            orient="auto"
+          >
+            <path d="M0,0 L10,4 L0,8 Z" fill="#3A7BC8" />
+          </marker>
+        </defs>
 
-  <!-- ========== 3. 秩-零度定理 ========== -->
-  <h2 id="rank-nullity">秩-零度定理</h2>
+        <!-- V 长条 -->
+        <foreignObject x="60" y="20" width="120" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 16px; color: #2c3e50; font-weight: 600"
+          >
+            $\textcolor{2c3e50}{V}$（总维度 $\textcolor{2c3e50}{n}$）
+          </div></foreignObject
+        >
+        <rect
+          x="60"
+          y="60"
+          width="600"
+          height="80"
+          rx="6"
+          fill="var(--color-bg-tint)"
+          stroke="var(--color-border-strong)"
+          stroke-width="1.5"
+        />
 
-  <div class="math-block theorem">
-    <div class="block-title">定理 1.4.1（秩-零度定理 / Rank-Nullity Theorem）</div>
-    <p>设 $V$ 是有限维向量空间，$T: V \to W$ 是线性映射，则</p>
-    $$\dim V = \dim\ker T + \dim\mathrm{im}\, T$$
-    <p>其中 $\dim\ker T$ 称为<strong>零度</strong>（nullity），$\dim\mathrm{im}\, T$ 称为<strong>秩</strong>（rank）。</p>
-  </div>
+        <!-- 核部分（左） -->
+        <rect
+          x="60"
+          y="60"
+          width="220"
+          height="80"
+          rx="6"
+          fill="rgba(231, 76, 60, 0.18)"
+          stroke="#E74C3C"
+          stroke-width="2"
+        />
+        <foreignObject x="105" y="78" width="160" height="30"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 15px;
+              color: #c0392b;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            $\textcolor{c0392b}{\ker(T)}$
+          </div></foreignObject
+        >
+        <foreignObject x="105" y="106" width="160" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #c0392b; text-align: center"
+          >
+            零度 = $\textcolor{c0392b}{k}$
+          </div></foreignObject
+        >
 
-  <details><summary>展开证明</summary><div>
-    <p>设 $\dim\ker T = k$，取 $\ker T$ 的一组基 $\{u_1, \ldots, u_k\}$。将其扩充为 $V$ 的基 $\{u_1, \ldots, u_k, v_1, \ldots, v_r\}$（$k+r = \dim V$）。</p>
-    <p><strong>断言</strong>：$\{T(v_1), \ldots, T(v_r)\}$ 是 $\mathrm{im}\, T$ 的一组基。</p>
-    <p><em>生成性</em>：对任意 $w \in \mathrm{im}\, T$，存在 $v = a_1u_1 + \cdots + a_ku_k + b_1v_1 + \cdots + b_rv_r$ 使 $T(v) = w$。</p>
-    $$w = T(v) = \sum a_i \underbrace{T(u_i)}_{=\mathbf{0}} + \sum b_j T(v_j) = \sum b_j T(v_j)$$
-    <p>故 $T(v_1), \ldots, T(v_r)$ 生成 $\mathrm{im}\, T$。</p>
-    <p><em>线性无关</em>：设 $\sum c_j T(v_j) = \mathbf{0}$，即 $T(\sum c_j v_j) = \mathbf{0}$，所以 $\sum c_j v_j \in \ker T$。存在标量 $d_i$ 使 $\sum c_j v_j = \sum d_i u_i$，即 $\sum d_i u_i - \sum c_j v_j = \mathbf{0}$。由 $\{u_1,\ldots,u_k,v_1,\ldots,v_r\}$ 线性无关，得 $d_i = 0, c_j = 0$。</p>
-    <p>故 $\dim\mathrm{im}\, T = r$，$\dim V = k + r = \dim\ker T + \dim\mathrm{im}\, T$。 $\square$</p>
-  </div></details>
+        <!-- 余空间（右）-->
+        <rect
+          x="280"
+          y="60"
+          width="380"
+          height="80"
+          rx="6"
+          fill="rgba(39, 174, 96, 0.15)"
+          stroke="#27AE60"
+          stroke-width="2"
+        />
+        <foreignObject x="320" y="78" width="300" height="30"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 15px;
+              color: #1e7e34;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            余空间（complement of $\textcolor{1e7e34}{\ker}$）
+          </div></foreignObject
+        >
+        <foreignObject x="320" y="106" width="300" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #1e7e34; text-align: center"
+          >
+            维度 = $\textcolor{1e7e34}{n - k = r}$
+          </div></foreignObject
+        >
 
-  <!-- SVG 3: 秩-零度定理可视化 -->
-  <div class="svg-container">
-    <svg viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg" style="max-width:500px;">
-      <rect x="0" y="0" width="500" height="200" fill="#FFFFFF" rx="8"/>
+        <!-- 同构箭头 -->
+        <path
+          d="M 570,150 Q 570,240 570,255"
+          fill="none"
+          stroke="#3A7BC8"
+          stroke-width="2"
+          marker-end="url(#lm-arr2)"
+          stroke-dasharray="6 4"
+        />
+        <foreignObject x="578" y="200" width="120" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #3a7bc8"
+          >
+            $\textcolor{3a7bc8}{\cong}$ (双射)
+          </div></foreignObject
+        >
 
-      <!-- dim V 总条 -->
-      <rect x="30" y="40" width="440" height="50" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2" rx="8"/>
-      <foreignObject x="180" y="15" width="140" height="25">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:15px;font-weight:bold;color:#4A90D9;">$\dim V = n$</div>
-      </foreignObject>
+        <!-- Im 长条 -->
+        <foreignObject x="280" y="240" width="240" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 16px; color: #2c3e50; font-weight: 600"
+          >
+            $\textcolor{2c3e50}{\mathrm{Im}(T) \subseteq W}$
+          </div></foreignObject
+        >
+        <rect
+          x="280"
+          y="270"
+          width="380"
+          height="40"
+          rx="6"
+          fill="rgba(39, 174, 96, 0.25)"
+          stroke="#27AE60"
+          stroke-width="2"
+        />
+        <foreignObject x="320" y="278" width="300" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #1e7e34;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            秩 = $\textcolor{1e7e34}{r = \dim \mathrm{Im}(T)}$
+          </div></foreignObject
+        >
 
-      <!-- 分割线 -->
-      <line x1="200" y1="40" x2="200" y2="90" stroke="#2C3E50" stroke-width="2"/>
+        <!-- 公式 -->
+        <foreignObject x="40" y="170" width="640" height="38"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 15px; color: #2c3e50; text-align: center"
+          >
+            $\textcolor{2c3e50}{\dim V \;=\;
+            \underbrace{\dim\ker(T)}_{\text{零度}}\;+\;\underbrace{\dim\mathrm{Im}(T)}_{\text{秩}}}$
+          </div></foreignObject
+        >
+      </svg>
 
-      <!-- ker 部分 -->
-      <rect x="30" y="40" width="170" height="50" fill="#FDE8E8" stroke="#E74C3C" stroke-width="1.5" rx="8" opacity="0.7"/>
-      <foreignObject x="50" y="50" width="140" height="30">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;font-weight:bold;color:#E74C3C;">$\dim\ker T = k$</div>
-      </foreignObject>
-      <text x="115" y="80" text-anchor="middle" font-size="11" fill="#95A5A6">零度 (nullity)</text>
+      <div class="math-block example">
+        <h4>例 5：投影到 $x$ 轴</h4>
+        <p>$T:\mathbb{R}^2 \to \mathbb{R}^2$，$T(x,y) = (x,0)$。</p>
+        <ul>
+          <li>$\ker(T) = \{(0,y) : y\in\mathbb{R}\}$（$y$ 轴），零度 = 1</li>
+          <li>
+            $\mathrm{Im}(T) = \{(x,0) : x\in\mathbb{R}\}$（$x$ 轴），秩 = 1
+          </li>
+          <li>验证：$\dim \mathbb{R}^2 = 2 = 1 + 1$ ✓</li>
+        </ul>
+      </div>
 
-      <!-- im 部分 -->
-      <rect x="200" y="40" width="270" height="50" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5" rx="8" opacity="0.7"/>
-      <foreignObject x="250" y="50" width="170" height="30">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;font-weight:bold;color:#27AE60;">$\dim\mathrm{im}\,T = r$</div>
-      </foreignObject>
-      <text x="335" y="80" text-anchor="middle" font-size="11" fill="#95A5A6">秩 (rank)</text>
+      <div class="math-block example">
+        <h4>例 6：导数算子</h4>
+        <p>
+          $D: \mathcal{P}_3 \to \mathcal{P}_3$，$D(p) = p'$。$\dim \mathcal{P}_3
+          = 4$。
+        </p>
+        <ul>
+          <li>$\ker(D) =$ 常数多项式，维度 = 1</li>
+          <li>$\mathrm{Im}(D) = \mathcal{P}_2$，维度 = 3</li>
+          <li>$4 = 1 + 3$ ✓</li>
+        </ul>
+      </div>
 
-      <!-- 等式 -->
-      <foreignObject x="100" y="110" width="300" height="40">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:18px;font-weight:bold;color:#2C3E50;">
-          $n = k + r$
-        </div>
-      </foreignObject>
+      <!-- ====== 第5节：变换的几何 + SVG 3 ====== -->
+      <h2>5. 变换的几何效果</h2>
 
-      <!-- 说明 -->
-      <foreignObject x="50" y="155" width="400" height="35">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#5D6D7E;">
-          域的维数 = "损失的维数" + "保留的维数"
-        </div>
-      </foreignObject>
-    </svg>
-  </div>
-  <p class="svg-caption">图3: 秩-零度定理的可视化 —— 域的维数等于核的维数（损失）加像的维数（保留）</p>
+      <p>
+        把 $\mathbb{R}^2$ 中所有长度为 1
+        的向量画出来，得到一个<strong>单位圆</strong>。线性映射会把这个圆变成一个<strong>椭圆</strong>（甚至退化成线段）。椭圆的两条半轴长度叫做<strong>奇异值</strong>（singular
+        values）——它们正是 $T$ 在不同方向上的"拉伸倍率"。
+      </p>
 
-  <!-- ========== 4. 线性映射与矩阵的对应 ========== -->
-  <h2 id="matrix-correspondence">线性映射与矩阵的对应</h2>
+      <h3>图解 3：变换前后对比</h3>
+      <svg
+        viewBox="0 0 760 380"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="lm-axarr"
+            markerWidth="8"
+            markerHeight="6"
+            refX="7"
+            refY="3"
+            orient="auto"
+          >
+            <path d="M0,0 L8,3 L0,6 Z" fill="#2C3E50" />
+          </marker>
+          <marker
+            id="lm-vec1"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#3A7BC8" />
+          </marker>
+          <marker
+            id="lm-vec2"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#E67E22" />
+          </marker>
+          <marker
+            id="lm-vec3"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#E74C3C" />
+          </marker>
+        </defs>
 
-  <div class="math-block theorem">
-    <div class="block-title">定理 1.4.2（线性映射与矩阵的同构）</div>
-    <p>设 $\dim V = n$，$\dim W = m$，选定 $V$ 的基 $\mathcal{B}$ 和 $W$ 的基 $\mathcal{C}$。则存在一一对应：</p>
-    $$\{\text{线性映射 } T: V \to W\} \longleftrightarrow \{m \times n \text{ 矩阵}\}$$
-    <p>$T$ 的<strong>表示矩阵</strong>（representation matrix）$[T]_\mathcal{B}^\mathcal{C}$ 的第 $j$ 列是 $T(e_j)$ 在基 $\mathcal{C}$ 下的坐标，其中 $e_j$ 是 $\mathcal{B}$ 的第 $j$ 个基向量。</p>
-  </div>
+        <!-- 左图：原始 -->
+        <foreignObject x="40" y="14" width="320" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 15px;
+              color: #2c3e50;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            变换前 $\textcolor{2c3e50}{\mathbb{R}^2}$
+          </div></foreignObject
+        >
+        <!-- 网格 -->
+        <g stroke="#E8ECF1" stroke-width="1">
+          <line x1="40" y1="80" x2="340" y2="80" />
+          <line x1="40" y1="130" x2="340" y2="130" />
+          <line x1="40" y1="230" x2="340" y2="230" />
+          <line x1="40" y1="280" x2="340" y2="280" />
+          <line x1="90" y1="50" x2="90" y2="320" />
+          <line x1="140" y1="50" x2="140" y2="320" />
+          <line x1="240" y1="50" x2="240" y2="320" />
+          <line x1="290" y1="50" x2="290" y2="320" />
+        </g>
+        <!-- 坐标轴：原点(190,180) -->
+        <line
+          x1="40"
+          y1="180"
+          x2="340"
+          y2="180"
+          stroke="#2C3E50"
+          stroke-width="1.4"
+          marker-end="url(#lm-axarr)"
+        />
+        <line
+          x1="190"
+          y1="320"
+          x2="190"
+          y2="50"
+          stroke="#2C3E50"
+          stroke-width="1.4"
+          marker-end="url(#lm-axarr)"
+        />
 
-  <p><strong>核心思想：</strong>抽象的线性映射在选定基之后变成了具体的矩阵。不同的基给出不同的矩阵——它们通过基变换联系起来：</p>
-  $$[T]_{\mathcal{B}'}^{\mathcal{C}'} = Q^{-1} [T]_\mathcal{B}^\mathcal{C} P$$
-  <p>其中 $P$ 是 $V$ 中从 $\mathcal{B}'$ 到 $\mathcal{B}$ 的基变换矩阵，$Q$ 是 $W$ 中从 $\mathcal{C}'$ 到 $\mathcal{C}$ 的基变换矩阵。</p>
+        <!-- 单位圆（半径50） -->
+        <circle
+          cx="190"
+          cy="180"
+          r="50"
+          fill="rgba(74,144,217,0.10)"
+          stroke="#3A7BC8"
+          stroke-width="1.8"
+        />
 
-  <div class="math-block example">
-    <div class="block-title">例 1.4.4</div>
-    <p>定义 $T: \mathbb{R}^2 \to \mathbb{R}^3$，$T(x,y) = (x+y, 2x, y)$。在标准基下，$T$ 的表示矩阵为：</p>
-    $$A = \begin{pmatrix}1 & 1\\2 & 0\\0 & 1\end{pmatrix}$$
-    <p>因为 $T(\mathbf{e}_1) = T(1,0) = (1,2,0)^T$（第1列），$T(\mathbf{e}_2) = T(0,1) = (1,0,1)^T$（第2列）。</p>
-    <p>$\mathrm{rank}(A) = 2$，$\ker T = \{\mathbf{0}\}$（$T$ 是单射），$\mathrm{im}\, T$ 是 $\mathbb{R}^3$ 中的一个2维平面。</p>
-  </div>
+        <!-- 三个向量 v1=(1,0), v2=(0,1), v3=(-1,1)（核方向） -->
+        <line
+          x1="190"
+          y1="180"
+          x2="240"
+          y2="180"
+          stroke="#3A7BC8"
+          stroke-width="2.5"
+          marker-end="url(#lm-vec1)"
+        />
+        <foreignObject x="244" y="166" width="50" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #3a7bc8; font-weight: 600"
+          >
+            $\textcolor{3a7bc8}{v_1}$
+          </div></foreignObject
+        >
 
-  <!-- ========== 5. 同构映射 ========== -->
-  <h2 id="isomorphism">同构映射</h2>
+        <line
+          x1="190"
+          y1="180"
+          x2="190"
+          y2="130"
+          stroke="#E67E22"
+          stroke-width="2.5"
+          marker-end="url(#lm-vec2)"
+        />
+        <foreignObject x="195" y="105" width="50" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #e67e22; font-weight: 600"
+          >
+            $\textcolor{e67e22}{v_2}$
+          </div></foreignObject
+        >
 
-  <div class="math-block definition">
-    <div class="block-title">定义 1.4.4（同构）</div>
-    <p>线性映射 $T: V \to W$ 若是<strong>双射</strong>（既单射又满射），则称 $T$ 为<strong>同构映射</strong>（isomorphism），称 $V$ 与 $W$ 是<strong>同构的</strong>（isomorphic），记为 $V \cong W$。</p>
-  </div>
+        <line
+          x1="190"
+          y1="180"
+          x2="155"
+          y2="145"
+          stroke="#E74C3C"
+          stroke-width="2.5"
+          stroke-dasharray="5 3"
+          marker-end="url(#lm-vec3)"
+        />
+        <foreignObject x="120" y="120" width="80" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #e74c3c; font-weight: 600"
+          >
+            $\textcolor{e74c3c}{v_3}$ (核方向)
+          </div></foreignObject
+        >
 
-  <div class="math-block theorem">
-    <div class="block-title">定理 1.4.3（同构的判定）</div>
-    <p>有限维向量空间 $V \cong W$ 当且仅当 $\dim V = \dim W$。特别地，每个 $n$ 维实向量空间都同构于 $\mathbb{R}^n$。</p>
-  </div>
+        <!-- 中间箭头 -->
+        <path
+          d="M 360,180 L 420,180"
+          fill="none"
+          stroke="#3A7BC8"
+          stroke-width="2.4"
+          marker-end="url(#lm-arr1)"
+        />
+        <foreignObject x="365" y="148" width="60" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #3a7bc8;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            $\textcolor{3a7bc8}{T}$
+          </div></foreignObject
+        >
+        <foreignObject x="325" y="195" width="140" height="60"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #094a90; text-align: center"
+          >
+            $\textcolor{094a90}{A=\begin{pmatrix}2&amp;1\\1&amp;\tfrac{1}{2}\end{pmatrix}}$（秩
+            1）
+          </div></foreignObject
+        >
 
-  <p><strong>直觉：</strong>同构意味着两个空间在线性代数的意义下"本质相同"——维数完全决定了有限维向量空间的结构。这就是为什么我们通常只研究 $\mathbb{R}^n$ 就够了。</p>
+        <!-- 右图：变换后 -->
+        <foreignObject x="430" y="14" width="320" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 15px;
+              color: #2c3e50;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            变换后 $\textcolor{2c3e50}{\mathbb{R}^2}$
+          </div></foreignObject
+        >
+        <!-- 网格 -->
+        <g stroke="#E8ECF1" stroke-width="1">
+          <line x1="430" y1="80" x2="730" y2="80" />
+          <line x1="430" y1="130" x2="730" y2="130" />
+          <line x1="430" y1="230" x2="730" y2="230" />
+          <line x1="430" y1="280" x2="730" y2="280" />
+          <line x1="480" y1="50" x2="480" y2="320" />
+          <line x1="530" y1="50" x2="530" y2="320" />
+          <line x1="630" y1="50" x2="630" y2="320" />
+          <line x1="680" y1="50" x2="680" y2="320" />
+        </g>
+        <!-- 坐标轴：原点(580,180) -->
+        <line
+          x1="430"
+          y1="180"
+          x2="730"
+          y2="180"
+          stroke="#2C3E50"
+          stroke-width="1.4"
+          marker-end="url(#lm-axarr)"
+        />
+        <line
+          x1="580"
+          y1="320"
+          x2="580"
+          y2="50"
+          stroke="#2C3E50"
+          stroke-width="1.4"
+          marker-end="url(#lm-axarr)"
+        />
 
-  <div class="math-block exercise">
-    <div class="block-title">练习 1.4.2</div>
-    <p>设 $T: \mathbb{R}^4 \to \mathbb{R}^3$ 是线性映射，且 $\mathrm{rank}(T) = 2$。</p>
-    <ol>
-      <li>求 $\dim\ker T$。</li>
-      <li>$T$ 是否可能是单射？是否可能是满射？</li>
-      <li>如果 $\mathbf{b} \in \mathrm{im}\, T$，则 $T(\mathbf{x}) = \mathbf{b}$ 有多少个解？</li>
-    </ol>
-    <details><summary>展开答案</summary><div>
-      <ol>
-        <li>由秩-零度定理：$\dim\ker T = \dim\mathbb{R}^4 - \mathrm{rank}(T) = 4 - 2 = 2$。</li>
-        <li>不能是单射（$\ker T \neq \{\mathbf{0}\}$）。不能是满射（$\mathrm{im}\, T$ 是 $\mathbb{R}^3$ 的2维子空间，不等于 $\mathbb{R}^3$）。</li>
-        <li>解集为 $\mathbf{x}_p + \ker T$，是一个 2 维仿射子空间，即<strong>无穷多个</strong>解。</li>
-      </ol>
-    </div></details>
-  </div>
+        <!-- 退化"椭圆"（秩 1）：实际上单位圆被压成线段；这里用极扁椭圆表现 -->
+        <ellipse
+          cx="580"
+          cy="180"
+          rx="100"
+          ry="6"
+          fill="rgba(74,144,217,0.18)"
+          stroke="#3A7BC8"
+          stroke-width="1.8"
+          transform="rotate(26.6 580 180)"
+        />
 
-  <div class="side-note ag-link">
-    在代数几何中，代数簇（algebraic variety）之间的<strong>态射</strong>（morphism）在切空间上诱导<strong>线性映射</strong>。例如，曲线 $C$ 上一点 $p$ 的切空间 $T_pC$ 是一个向量空间，态射 $\varphi: C \to D$ 在 $p$ 处的<strong>微分</strong> $d\varphi_p: T_pC \to T_{\varphi(p)}D$ 就是一个线性映射。通过研究这个线性映射（它的秩和核），我们可以判断态射在该点附近的局部行为——是否光滑、是否有奇点。
-  </div>
+        <!-- v1 像：T(v1) = (2,1) → (580+100, 180-50) -->
+        <line
+          x1="580"
+          y1="180"
+          x2="680"
+          y2="130"
+          stroke="#3A7BC8"
+          stroke-width="2.5"
+          marker-end="url(#lm-vec1)"
+        />
+        <foreignObject x="685" y="118" width="60" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #3a7bc8; font-weight: 600"
+          >
+            $\textcolor{3a7bc8}{T(v_1)}$
+          </div></foreignObject
+        >
 
-  <div class="side-note dl-link">
-    在深度学习中，每一层神经网络（不含激活函数时）就是一个线性映射 $\mathbf{x} \mapsto W\mathbf{x}$。激活函数（如 ReLU、Sigmoid）引入<strong>非线性</strong>，使网络能够逼近任意函数。如果去掉所有激活函数，多层线性映射的复合 $W_L \cdots W_2 W_1$ 仍然只是一个线性映射——深度就没有意义了。因此，<strong>非线性是深度学习力量的源泉</strong>。
-  </div>
+        <!-- v2 像：T(v2) = (1, 0.5) → (580+50, 180-25) -->
+        <line
+          x1="580"
+          y1="180"
+          x2="630"
+          y2="155"
+          stroke="#E67E22"
+          stroke-width="2.5"
+          marker-end="url(#lm-vec2)"
+        />
+        <foreignObject x="540" y="125" width="80" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #e67e22; font-weight: 600"
+          >
+            $\textcolor{e67e22}{T(v_2)}$
+          </div></foreignObject
+        >
 
-  </main>
+        <!-- v3 像：T(v3)=(-1,-0.5)+T(0,1)? 让 v3=(1,-2) 是核方向：A(1,-2)=(0,0) -->
+        <!-- 改为画一个"压缩到原点"的标记 -->
+        <circle cx="580" cy="180" r="6" fill="#E74C3C" />
+        <foreignObject x="540" y="190" width="120" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #e74c3c; font-weight: 600"
+          >
+            $\textcolor{e74c3c}{T(v_3) = 0}$
+          </div></foreignObject
+        >
 
-  <div class="chapter-nav">
-    <a href="02_vector_spaces.html">← 上一章: 1.3 向量空间</a>
-    <a href="04_eigenvalues.html">下一章: 1.5 特征值与对角化 →</a>
-  </div>
+        <!-- 底部说明 -->
+        <foreignObject x="40" y="340" width="690" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #5d6d7e; text-align: center"
+          >
+            单位圆被映射成<strong>椭圆</strong>（一般情况）；当
+            $\textcolor{5d6d7e}{A}$ 不满秩时退化成<strong>线段</strong>，核方向
+            $\textcolor{5d6d7e}{v_3}$ 被压扁到原点。
+          </div></foreignObject
+        >
+      </svg>
 
-</div>
-</body>
+      <!-- ====== 第6节：同构 ====== -->
+      <h2>6. 同构（Isomorphism）</h2>
+
+      <div class="math-block definition">
+        <h4>同构</h4>
+        <p>
+          线性映射 $T: V \to W$ 称为<strong>同构</strong>，若 $T$
+          既是单射又是满射（即可逆）。此时记 $V \cong W$。
+        </p>
+      </div>
+
+      <div class="math-block theorem">
+        <h4>有限维空间的同构定理</h4>
+        <p>
+          设 $V$、$W$ 为有限维向量空间。则 $V \cong W \iff \dim V = \dim W$。
+        </p>
+        <p>
+          特别地，<strong>每个 $n$ 维 $k$-向量空间都同构于 $k^n$</strong
+          >——这就是为什么我们可以"放心地用坐标做计算"。
+        </p>
+      </div>
+
+      <p>
+        这是一条非常深刻的定理：从向量空间的"骨架"——维度——已经能完全决定它的代数结构。后面学张量、表示论时这个思想会反复出现。
+      </p>
+
+      <div class="math-block example">
+        <h4>例 7：意外的同构</h4>
+        <ul>
+          <li>$\mathcal{P}_n \cong \mathbb{R}^{n+1}$（多项式 ↔ 系数向量）</li>
+          <li>$M_{2\times 2}(\mathbb{R}) \cong \mathbb{R}^4$（矩阵展平）</li>
+          <li>$\mathbb{C} \cong \mathbb{R}^2$（作为 $\mathbb{R}$-向量空间）</li>
+        </ul>
+      </div>
+
+      <!-- ====== 第7节：复合与逆 ====== -->
+      <h2>7. 线性映射的复合与逆</h2>
+
+      <div class="math-block theorem">
+        <h4>复合映射</h4>
+        <p>
+          若 $T: U \to V$、$S: V \to W$ 都是线性映射，则它们的复合 $S\circ T: U
+          \to W$ 也是线性映射。在矩阵层面：
+        </p>
+        <p>$$[S \circ T] = [S]\,[T]$$</p>
+        <p>
+          <strong>这正是矩阵乘法的几何意义</strong>——矩阵乘法被定义成"先做
+          $T$、再做 $S$"的复合。
+        </p>
+      </div>
+
+      <div class="math-block theorem">
+        <h4>逆映射</h4>
+        <p>
+          $T: V \to W$ 是同构当且仅当存在线性映射 $T^{-1}: W \to V$ 使
+          $T^{-1}\circ T = \mathrm{id}_V$、$T\circ T^{-1} =
+          \mathrm{id}_W$。在矩阵层面就是矩阵 $A$ 可逆 ⟺ $\det A \ne 0$ ⟺
+          矩阵的列线性无关。
+        </p>
+      </div>
+
+      <div class="math-block example">
+        <h4>例 8：旋转的逆是反向旋转</h4>
+        <p>旋转 $\theta$ 的矩阵 $R_\theta$ 的逆是 $R_{-\theta}$。直接计算：</p>
+        <p>
+          $$R_\theta R_{-\theta} =
+          \begin{pmatrix}\cos\theta&amp;-\sin\theta\\\sin\theta&amp;\cos\theta\end{pmatrix}\begin{pmatrix}\cos\theta&amp;\sin\theta\\-\sin\theta&amp;\cos\theta\end{pmatrix}
+          = I$$
+        </p>
+      </div>
+
+      <!-- ====== 练习 ====== -->
+      <h2>8. 练习</h2>
+
+      <div class="math-block exercise">
+        <h4>练习 1（核与像）</h4>
+        <p>
+          设 $T: \mathbb{R}^3 \to \mathbb{R}^2$ 由 $T(x,y,z) = (x+y, y+z)$
+          给出。求 $\ker(T)$ 与 $\mathrm{Im}(T)$ 的基与维度，并验证秩-零度定理。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              核：解 $x+y=0$、$y+z=0$，得
+              $\ker(T)=\mathrm{span}\{(1,-1,1)\}$，零度 = 1。
+            </p>
+            <p>
+              像：$T(\mathbb{R}^3)$ 由 $(1,0)$、$(1,1)$、$(0,1)$
+              张成，前两个已线性无关，所以 $\mathrm{Im}(T)=\mathbb{R}^2$，秩 =
+              2。
+            </p>
+            <p>$\dim\mathbb{R}^3 = 3 = 1+2$。 ✓</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 2（矩阵表示）</h4>
+        <p>
+          在 $\mathcal{P}_2$ 上定义 $T(p)(x) = x\,p'(x)$。取基
+          $\{1,x,x^2\}$，写出 $T$ 的矩阵。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $T(1)=0$、$T(x)=x$、$T(x^2)=2x^2$。所以矩阵是
+              $\mathrm{diag}(0,1,2)$。注意：这意味着 $0,1,2$ 是 $T$
+              的特征值——这正是下一章的预告。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 3（同构）</h4>
+        <p>
+          构造一个具体的同构 $\Phi: \mathcal{P}_2 \to
+          \mathbb{R}^3$，并验证它是线性同构。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $\Phi(a_0+a_1 x+a_2 x^2) =
+              (a_0,a_1,a_2)$。线性、单射、满射均直接验证。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 4（剪切的几何）</h4>
+        <p>
+          设 $A=\begin{pmatrix}1&amp;2\\0&amp;1\end{pmatrix}$。$A$
+          的核是什么？$A$ 把单位正方形 $[0,1]^2$ 映成什么图形？面积如何变化？
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $\ker(A)=\{0\}$（$\det A = 1\ne 0$）；单位正方形被映成顶点
+              $(0,0),(1,0),(3,1),(2,1)$ 的平行四边形；面积仍为 1（$|\det
+              A|=1$）——这就是几何上"剪切保持面积"。
+            </p>
+          </div>
+        </details>
+      </div>
+    </main>
+
+    <aside class="connection-cards">
+      <h3>与后续知识的联系</h3>
+      <div class="math-block theorem">
+        <h4>🔗 通往代数几何</h4>
+        <p>
+          代数簇之间的<strong>正则映射</strong>（regular
+          morphism）在每一个光滑点的<strong>切空间</strong>上诱导一个线性映射，称为<em>切映射</em>（differential
+          / tangent
+          map）。研究切映射的核与像，就是在研究态射的局部结构（淹没、浸入、双有理等概念）。可以这样直观理解：线性映射是"态射在无穷小尺度下的样子"。
+        </p>
+      </div>
+      <div class="math-block theorem">
+        <h4>🧠 通往深度学习</h4>
+        <p>
+          神经网络的每一层 = <strong>线性映射 + 非线性激活</strong>，即 $h_{l+1}
+          = \sigma(W_l h_l + b_l)$。多层堆叠就是把若干线性映射 $W_l$
+          复合起来——若没有非线性，无论叠多少层都坍缩成单个线性映射（这正是同构定理！）。这就是非线性激活函数不可省略的根本原因。
+        </p>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="02_vector_spaces.html" class="prev">
+        <small>上一章</small>
+        ← 向量空间
+      </a>
+      <a href="../index.html" class="home">
+        <small>导航</small>
+        目录
+      </a>
+      <a href="04_eigenvalues.html" class="next">
+        <small>下一章</small>
+        特征值与对角化 →
+      </a>
+    </nav>
+  </body>
 </html>

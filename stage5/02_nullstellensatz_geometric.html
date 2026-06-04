@@ -1,482 +1,624 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hilbert 零点定理的几何版 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
-
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段5</a><span>›</span>Hilbert 零点定理的几何版
-</div>
-
-<h1>5.3 Hilbert 零点定理的几何版</h1>
-
-<div class="prerequisites">
-  <strong>前置知识：</strong><a href="00_affine_varieties.html">5.1 仿射簇与 Zariski 拓扑</a>，<a href="01_coordinate_ring.html">5.2 坐标环</a>，<a href="../stage4/04_nullstellensatz.html">4.5 Hilbert 零点定理</a>。
-</div>
-
-<div class="toc"><h4>本章目录</h4><ol>
-  <li><a href="#galois-connection">$V$ 与 $I$ 的 Galois 连接</a></li>
-  <li><a href="#nullstellensatz-recap">零点定理回顾</a></li>
-  <li><a href="#dictionary">完整代数-几何字典</a></li>
-  <li><a href="#operations">簇的运算与理想运算</a></li>
-  <li><a href="#round-trip">从理想到簇再回来</a></li>
-  <li><a href="#exercises">练习</a></li>
-</ol></div>
-
-<main>
-
-<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
-  <strong>本章是整个仿射代数几何的枢纽。</strong>Hilbert 零点定理在阶段 4 中从代数角度叙述。现在我们从几何的视角重新审视它，将其翻译为代数集与理想之间的完美对应字典。这张字典将贯穿整个代数几何的学习。
-</p>
-
-<!-- ========== 1. Galois 连接 ========== -->
-<h2 id="galois-connection">$V$ 与 $I$ 的 Galois 连接</h2>
-
-<p>回忆我们定义了两个运算：</p>
-<ul>
-  <li>$V: \{\text{理想}\} \to \{\text{代数集}\}$，$I \mapsto V(I) = \{a \in \mathbb{A}^n \mid f(a) = 0, \forall f \in I\}$</li>
-  <li>$I: \{\text{子集}\} \to \{\text{理想}\}$，$W \mapsto I(W) = \{f \mid f(a) = 0, \forall a \in W\}$</li>
-</ul>
-
-<p>这两个运算构成一个<strong>Galois 连接</strong>（Galois Connection）——一种反变的伴随关系。</p>
-
-<div class="math-block lemma">
-  <div class="block-title">引理 5.3.1（Galois 连接的基本性质）</div>
-  <ol>
-    <li>$I_1 \subseteq I_2 \implies V(I_1) \supseteq V(I_2)$（$V$ 反序）</li>
-    <li>$W_1 \subseteq W_2 \implies I(W_1) \supseteq I(W_2)$（$I$ 反序）</li>
-    <li>$W \subseteq V(I(W))$（对所有 $W \subseteq \mathbb{A}^n$）</li>
-    <li>$I \subseteq I(V(I))$（对所有理想 $I$）</li>
-    <li>$V(I(V(I))) = V(I)$（三次 "往返" 回到原处）</li>
-    <li>$I(V(I(W))) = I(W)$（三次 "往返" 回到原处）</li>
-  </ol>
-</div>
-
-<!-- SVG 2: V 和 I 的反变对应图 -->
-<div class="svg-container">
-  <svg width="700" height="400" viewBox="0 0 700 400" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arrow-gi1" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <polygon points="0,0 8,3 0,6" fill="#4A90D9"/>
-      </marker>
-      <marker id="arrow-gi2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <polygon points="0,0 8,3 0,6" fill="#E67E22"/>
-      </marker>
-    </defs>
-    <rect x="0" y="0" width="700" height="400" rx="12" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
-    <text x="350" y="25" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">V 与 I 的反变对应: 理想格 ⟷ 簇格</text>
-
-    <!-- Left: Ideal lattice (inverted: larger ideals on top) -->
-    <rect x="30" y="45" width="270" height="330" rx="10" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="165" y="70" text-anchor="middle" font-size="13" fill="#4A90D9" font-weight="bold">理想格 (升序: ⊂)</text>
-
-    <!-- Ideals: bottom to top = (0) -> (y-x^2) -> (x,y) -> k[x,y] -->
-    <ellipse cx="165" cy="340" rx="40" ry="16" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="165" y="345" text-anchor="middle" font-size="11" fill="#2C3E50">(0)</text>
-
-    <ellipse cx="100" cy="265" rx="50" ry="16" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="100" y="270" text-anchor="middle" font-size="11" fill="#2C3E50">(y - x²)</text>
-
-    <ellipse cx="220" cy="265" rx="40" ry="16" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="220" y="270" text-anchor="middle" font-size="11" fill="#2C3E50">(xy)</text>
-
-    <ellipse cx="80" cy="180" rx="35" ry="16" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="80" y="185" text-anchor="middle" font-size="11" fill="#2C3E50">(x, y)</text>
-
-    <ellipse cx="185" cy="180" rx="35" ry="16" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="185" y="185" text-anchor="middle" font-size="11" fill="#2C3E50">(x)</text>
-
-    <ellipse cx="255" cy="180" rx="30" ry="16" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="255" y="185" text-anchor="middle" font-size="11" fill="#2C3E50">(y)</text>
-
-    <ellipse cx="165" cy="105" rx="50" ry="16" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="165" y="110" text-anchor="middle" font-size="11" fill="#2C3E50">k[x,y]</text>
-
-    <!-- Lines in lattice -->
-    <line x1="165" y1="324" x2="100" y2="281" stroke="#4A90D9" stroke-width="1"/>
-    <line x1="165" y1="324" x2="220" y2="281" stroke="#4A90D9" stroke-width="1"/>
-    <line x1="100" y1="249" x2="80" y2="196" stroke="#4A90D9" stroke-width="1"/>
-    <line x1="220" y1="249" x2="185" y2="196" stroke="#4A90D9" stroke-width="1"/>
-    <line x1="220" y1="249" x2="255" y2="196" stroke="#4A90D9" stroke-width="1"/>
-    <line x1="80" y1="164" x2="165" y2="121" stroke="#4A90D9" stroke-width="1"/>
-    <line x1="185" y1="164" x2="165" y2="121" stroke="#4A90D9" stroke-width="1"/>
-    <line x1="255" y1="164" x2="165" y2="121" stroke="#4A90D9" stroke-width="1"/>
-
-    <!-- Right: Variety lattice (inverted: larger varieties at bottom) -->
-    <rect x="410" y="45" width="260" height="330" rx="10" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="540" y="70" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">簇格 (降序: ⊃)</text>
-
-    <!-- Varieties: top to bottom = empty -> point -> curve -> A^2 -->
-    <ellipse cx="540" cy="105" rx="25" ry="16" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="540" y="110" text-anchor="middle" font-size="11" fill="#2C3E50">∅</text>
-
-    <ellipse cx="460" cy="180" rx="40" ry="16" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="460" y="185" text-anchor="middle" font-size="11" fill="#2C3E50">{(0,0)}</text>
-
-    <ellipse cx="560" cy="180" rx="35" ry="16" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="560" y="185" text-anchor="middle" font-size="11" fill="#2C3E50">V(x)</text>
-
-    <ellipse cx="630" cy="180" rx="30" ry="16" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="630" y="185" text-anchor="middle" font-size="11" fill="#2C3E50">V(y)</text>
-
-    <ellipse cx="470" cy="265" rx="55" ry="16" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="470" y="270" text-anchor="middle" font-size="11" fill="#2C3E50">V(y-x²)</text>
-
-    <ellipse cx="600" cy="265" rx="40" ry="16" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="600" y="270" text-anchor="middle" font-size="11" fill="#2C3E50">V(xy)</text>
-
-    <ellipse cx="540" cy="340" rx="25" ry="16" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="540" y="345" text-anchor="middle" font-size="11" fill="#2C3E50">A²</text>
-
-    <!-- Lines -->
-    <line x1="540" y1="121" x2="460" y2="164" stroke="#27AE60" stroke-width="1"/>
-    <line x1="540" y1="121" x2="560" y2="164" stroke="#27AE60" stroke-width="1"/>
-    <line x1="540" y1="121" x2="630" y2="164" stroke="#27AE60" stroke-width="1"/>
-    <line x1="460" y1="196" x2="470" y2="249" stroke="#27AE60" stroke-width="1"/>
-    <line x1="560" y1="196" x2="600" y2="249" stroke="#27AE60" stroke-width="1"/>
-    <line x1="630" y1="196" x2="600" y2="249" stroke="#27AE60" stroke-width="1"/>
-    <line x1="470" y1="281" x2="540" y2="324" stroke="#27AE60" stroke-width="1"/>
-    <line x1="600" y1="281" x2="540" y2="324" stroke="#27AE60" stroke-width="1"/>
-
-    <!-- Crossing arrows V and I -->
-    <path d="M 305,150 Q 350,120 405,150" fill="none" stroke="#4A90D9" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-gi1)"/>
-    <text x="355" y="120" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">V</text>
-
-    <path d="M 405,250 Q 350,280 305,250" fill="none" stroke="#E67E22" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-gi2)"/>
-    <text x="355" y="280" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">I</text>
-
-    <text x="355" y="200" text-anchor="middle" font-size="11" fill="#E74C3C" font-weight="bold">反序!</text>
-  </svg>
-</div>
-<div class="svg-caption">图 5.3.1 — 理想格与簇格的对偶关系。$V$ 和 $I$ 反转包含方向：理想越大，对应的簇越小。</div>
-
-<!-- ========== 2. 零点定理回顾 ========== -->
-<h2 id="nullstellensatz-recap">零点定理回顾</h2>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 5.3.2（Hilbert Nullstellensatz — 强形式）</div>
-  <p>设 $k$ 是代数封闭域，$I \subseteq k[x_1, \ldots, x_n]$ 是理想。则</p>
-  $$I(V(I)) = \sqrt{I}$$
-  <p>其中 $\sqrt{I} = \{f \mid f^m \in I \text{ 对某个 } m \geq 1\}$ 是 $I$ 的<strong>根理想</strong>（Radical）。</p>
-</div>
-
-<p>零点定理的几何含义是：<strong>如果一个多项式在 $V(I)$ 上恒为零，那么它的某个幂次属于 $I$</strong>。反过来说，$V$ 和 $I$ 的复合不是恒等的——中间会"损失"幂零信息——但恰好在根理想上建立了双射。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 5.3.3（根理想 / 激进理想）</div>
-  <p>理想 $I$ 称为<strong>根理想</strong>（Radical Ideal），如果 $\sqrt{I} = I$，即 $f^m \in I \implies f \in I$。</p>
-  <p>等价地，$k[x_1,\ldots,x_n]/I$ 没有非零幂零元（是约化环）。</p>
-</div>
-
-<div class="math-block theorem">
-  <div class="block-title">推论 5.3.4</div>
-  <p>$V$ 和 $I$ 建立了以下双射：</p>
-  $$\{\text{仿射代数集} \subseteq \mathbb{A}^n\} \xleftrightarrow{1:1} \{\text{根理想} \subseteq k[x_1,\ldots,x_n]\}$$
-  <p>$V \mapsto I(V)$, $I \mapsto V(I)$, 且这两个映射互逆（在根理想的范围内）。</p>
-</div>
-
-<!-- ========== 3. 完整字典 ========== -->
-<h2 id="dictionary">完整代数-几何字典</h2>
-
-<p>现在我们可以写出代数与几何之间的完整对应关系。这张"字典"是仿射代数几何的核心参考。</p>
-
-<!-- SVG 1: 完整代数-几何字典 (核心 SVG) -->
-<div class="svg-container">
-  <svg width="750" height="560" viewBox="0 0 750 560" xmlns="http://www.w3.org/2000/svg">
-    <rect x="0" y="0" width="750" height="560" rx="12" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
-    <text x="375" y="30" text-anchor="middle" font-size="18" fill="#2C3E50" font-weight="bold">代数-几何字典 (Algebra-Geometry Dictionary)</text>
-    <text x="375" y="50" text-anchor="middle" font-size="12" fill="#95A5A6">k 代数封闭, R = k[x₁,...,xₙ]</text>
-
-    <!-- Headers -->
-    <rect x="20" y="65" width="340" height="35" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="190" y="88" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="bold">几何 (Geometry)</text>
-
-    <rect x="390" y="65" width="340" height="35" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="560" y="88" text-anchor="middle" font-size="14" fill="#4A90D9" font-weight="bold">代数 (Algebra)</text>
-
-    <!-- Row separator lines and entries -->
-    <!-- Row 1 -->
-    <line x1="20" y1="110" x2="730" y2="110" stroke="#E8ECF1" stroke-width="1"/>
-    <rect x="20" y="112" width="340" height="36" rx="0" fill="#E8FEF0" opacity="0.3"/>
-    <text x="190" y="135" text-anchor="middle" font-size="12" fill="#2C3E50">仿射空间 A^n</text>
-    <text x="370" y="135" text-anchor="middle" font-size="14" fill="#E74C3C">⟷</text>
-    <text x="560" y="135" text-anchor="middle" font-size="12" fill="#2C3E50">多项式环 k[x₁,...,xₙ]</text>
-
-    <!-- Row 2 -->
-    <line x1="20" y1="150" x2="730" y2="150" stroke="#E8ECF1" stroke-width="0.5"/>
-    <text x="190" y="173" text-anchor="middle" font-size="12" fill="#2C3E50">代数集 V ⊂ A^n</text>
-    <text x="370" y="173" text-anchor="middle" font-size="14" fill="#E74C3C">⟷</text>
-    <text x="560" y="173" text-anchor="middle" font-size="12" fill="#2C3E50">根理想 I = √I ⊂ R</text>
-
-    <!-- Row 3 -->
-    <line x1="20" y1="190" x2="730" y2="190" stroke="#E8ECF1" stroke-width="0.5"/>
-    <rect x="20" y="192" width="340" height="36" rx="0" fill="#E8FEF0" opacity="0.3"/>
-    <text x="190" y="215" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">不可约簇 (仿射簇)</text>
-    <text x="370" y="215" text-anchor="middle" font-size="14" fill="#E74C3C">⟷</text>
-    <text x="560" y="215" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">素理想 𝔭 ⊂ R</text>
-
-    <!-- Row 4 -->
-    <line x1="20" y1="230" x2="730" y2="230" stroke="#E8ECF1" stroke-width="0.5"/>
-    <text x="190" y="253" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">点 p ∈ A^n</text>
-    <text x="370" y="253" text-anchor="middle" font-size="14" fill="#E74C3C">⟷</text>
-    <text x="560" y="253" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">极大理想 𝔪ₚ = (x₁-a₁,...,xₙ-aₙ)</text>
-
-    <!-- Row 5 -->
-    <line x1="20" y1="270" x2="730" y2="270" stroke="#E8ECF1" stroke-width="0.5"/>
-    <rect x="20" y="272" width="340" height="36" rx="0" fill="#E8FEF0" opacity="0.3"/>
-    <text x="190" y="295" text-anchor="middle" font-size="12" fill="#2C3E50">V₁ ∪ V₂ (并集)</text>
-    <text x="370" y="295" text-anchor="middle" font-size="14" fill="#E74C3C">⟷</text>
-    <text x="560" y="295" text-anchor="middle" font-size="12" fill="#2C3E50">I₁ ∩ I₂ (理想的交)</text>
-
-    <!-- Row 6 -->
-    <line x1="20" y1="310" x2="730" y2="310" stroke="#E8ECF1" stroke-width="0.5"/>
-    <text x="190" y="333" text-anchor="middle" font-size="12" fill="#2C3E50">V₁ ∩ V₂ (交集)</text>
-    <text x="370" y="333" text-anchor="middle" font-size="14" fill="#E74C3C">⟷</text>
-    <text x="560" y="333" text-anchor="middle" font-size="12" fill="#2C3E50">√(I₁ + I₂) (理想的和的根)</text>
-
-    <!-- Row 7 -->
-    <line x1="20" y1="350" x2="730" y2="350" stroke="#E8ECF1" stroke-width="0.5"/>
-    <rect x="20" y="352" width="340" height="36" rx="0" fill="#E8FEF0" opacity="0.3"/>
-    <text x="190" y="375" text-anchor="middle" font-size="12" fill="#2C3E50">V₁ ⊂ V₂ (包含)</text>
-    <text x="370" y="375" text-anchor="middle" font-size="14" fill="#E74C3C">⟷</text>
-    <text x="560" y="375" text-anchor="middle" font-size="12" fill="#2C3E50">I₂ ⊂ I₁ (反向包含!)</text>
-
-    <!-- Row 8 -->
-    <line x1="20" y1="390" x2="730" y2="390" stroke="#E8ECF1" stroke-width="0.5"/>
-    <text x="190" y="413" text-anchor="middle" font-size="12" fill="#2C3E50">V 上的正则函数</text>
-    <text x="370" y="413" text-anchor="middle" font-size="14" fill="#E74C3C">⟷</text>
-    <text x="560" y="413" text-anchor="middle" font-size="12" fill="#2C3E50">坐标环 k[V] = R/I(V)</text>
-
-    <!-- Row 9 -->
-    <line x1="20" y1="430" x2="730" y2="430" stroke="#E8ECF1" stroke-width="0.5"/>
-    <rect x="20" y="432" width="340" height="36" rx="0" fill="#E8FEF0" opacity="0.3"/>
-    <text x="190" y="455" text-anchor="middle" font-size="12" fill="#2C3E50">dim V (簇的维数)</text>
-    <text x="370" y="455" text-anchor="middle" font-size="14" fill="#E74C3C">⟷</text>
-    <text x="560" y="455" text-anchor="middle" font-size="12" fill="#2C3E50">Krull dim k[V] (Krull 维数)</text>
-
-    <!-- Row 10 -->
-    <line x1="20" y1="470" x2="730" y2="470" stroke="#E8ECF1" stroke-width="0.5"/>
-    <text x="190" y="493" text-anchor="middle" font-size="12" fill="#2C3E50">V₁ ≅ V₂ (同构)</text>
-    <text x="370" y="493" text-anchor="middle" font-size="14" fill="#E74C3C">⟷</text>
-    <text x="560" y="493" text-anchor="middle" font-size="12" fill="#2C3E50">k[V₁] ≅ k[V₂] (k-代数同构)</text>
-
-    <!-- Bottom note -->
-    <rect x="20" y="515" width="710" height="35" rx="6" fill="#FFF9E8" stroke="#F0E4C8" stroke-width="1"/>
-    <text x="375" y="537" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">核心原则: 簇越大 ⟺ 理想越小 | 几何运算 ⟺ 理想运算 (方向反转!)</text>
-  </svg>
-</div>
-<div class="svg-caption">图 5.3.2 — 代数-几何完整字典。这是仿射代数几何的核心参考表。</div>
-
-<!-- ========== 4. 簇运算与理想运算 ========== -->
-<h2 id="operations">簇的运算与理想运算</h2>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 5.3.5（运算对应）</div>
-  <p>设 $I, J$ 是 $k[x_1,\ldots,x_n]$ 的理想。则：</p>
-  <ol>
-    <li><strong>并集 ↔ 交集:</strong> $V(I) \cup V(J) = V(I \cap J) = V(IJ)$</li>
-    <li><strong>交集 ↔ 和:</strong> $V(I) \cap V(J) = V(I + J)$</li>
-    <li><strong>包含 ↔ 反向包含:</strong> $V(I) \supseteq V(J) \Leftrightarrow \sqrt{I} \subseteq \sqrt{J}$</li>
-  </ol>
-</div>
-
-<!-- SVG 3: 簇运算图解 -->
-<div class="svg-container">
-  <svg width="700" height="450" viewBox="0 0 700 450" xmlns="http://www.w3.org/2000/svg">
-    <rect x="0" y="0" width="700" height="450" rx="12" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
-    <text x="350" y="28" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">簇的运算图解</text>
-
-    <!-- Top row: Union -->
-    <text x="30" y="60" font-size="13" fill="#E67E22" font-weight="bold">并集: V(x) ∪ V(y) = V(xy)</text>
-
-    <!-- V(x): y-axis -->
-    <rect x="30" y="75" width="150" height="150" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <line x1="105" y1="80" x2="105" y2="220" stroke="#4A90D9" stroke-width="3"/>
-    <text x="105" y="235" text-anchor="middle" font-size="11" fill="#4A90D9">V(x) = y 轴</text>
-
-    <text x="195" y="155" text-anchor="middle" font-size="18" fill="#2C3E50">∪</text>
-
-    <!-- V(y): x-axis -->
-    <rect x="210" y="75" width="150" height="150" rx="6" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <line x1="215" y1="150" x2="355" y2="150" stroke="#E67E22" stroke-width="3"/>
-    <text x="285" y="235" text-anchor="middle" font-size="11" fill="#E67E22">V(y) = x 轴</text>
-
-    <text x="375" y="155" text-anchor="middle" font-size="18" fill="#2C3E50">=</text>
-
-    <!-- V(xy): both axes -->
-    <rect x="390" y="75" width="150" height="150" rx="6" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1"/>
-    <line x1="465" y1="80" x2="465" y2="220" stroke="#4A90D9" stroke-width="3"/>
-    <line x1="395" y1="150" x2="535" y2="150" stroke="#E67E22" stroke-width="3"/>
-    <circle cx="465" cy="150" r="4" fill="#2C3E50"/>
-    <text x="465" y="235" text-anchor="middle" font-size="11" fill="#8E44AD">V(xy) = 两轴之并</text>
-
-    <!-- Algebra note -->
-    <rect x="560" y="100" width="120" height="60" rx="6" fill="#FFF9E8" stroke="#F0E4C8" stroke-width="1"/>
-    <text x="620" y="122" text-anchor="middle" font-size="11" fill="#2C3E50">代数侧:</text>
-    <text x="620" y="142" text-anchor="middle" font-size="11" fill="#E67E22">(x) ∩ (y) = (xy)</text>
-
-    <!-- Bottom row: Intersection -->
-    <text x="30" y="275" font-size="13" fill="#27AE60" font-weight="bold">交集: V(x) ∩ V(y - x²) = V(x, y - x²)</text>
-
-    <!-- V(x): y-axis -->
-    <rect x="30" y="290" width="150" height="150" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <line x1="105" y1="295" x2="105" y2="435" stroke="#4A90D9" stroke-width="3"/>
-    <!-- Parabola lightly -->
-    <path d="M 50,435 Q 75,390 90,365 Q 100,350 105,340 Q 110,350 120,365 Q 135,390 160,435"
-          fill="none" stroke="#27AE60" stroke-width="2" opacity="0.4"/>
-    <text x="105" y="445" text-anchor="middle" font-size="10" fill="#4A90D9">V(x) 与 V(y-x²)</text>
-
-    <text x="195" y="370" text-anchor="middle" font-size="18" fill="#2C3E50">∩</text>
-
-    <!-- V(y-x^2): parabola -->
-    <rect x="210" y="290" width="150" height="150" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <path d="M 230,435 Q 255,390 270,365 Q 280,350 285,340 Q 290,350 300,365 Q 315,390 340,435"
-          fill="none" stroke="#27AE60" stroke-width="3"/>
-    <text x="285" y="445" text-anchor="middle" font-size="11" fill="#27AE60">V(y - x²)</text>
-
-    <text x="375" y="370" text-anchor="middle" font-size="18" fill="#2C3E50">=</text>
-
-    <!-- Result: just the origin -->
-    <rect x="390" y="290" width="150" height="150" rx="6" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1"/>
-    <circle cx="465" cy="370" r="6" fill="#E74C3C" stroke="#2C3E50" stroke-width="1.5"/>
-    <text x="465" y="395" text-anchor="middle" font-size="11" fill="#E74C3C">{(0,0)}</text>
-    <text x="465" y="445" text-anchor="middle" font-size="10" fill="#8E44AD">唯一交点: 原点</text>
-
-    <!-- Algebra note -->
-    <rect x="560" y="330" width="120" height="60" rx="6" fill="#FFF9E8" stroke="#F0E4C8" stroke-width="1"/>
-    <text x="620" y="352" text-anchor="middle" font-size="11" fill="#2C3E50">代数侧:</text>
-    <text x="620" y="372" text-anchor="middle" font-size="11" fill="#27AE60">(x) + (y-x²) = (x,y)</text>
-  </svg>
-</div>
-<div class="svg-caption">图 5.3.3 — 簇的并对应理想的交，簇的交对应理想的和</div>
-
-<!-- ========== 5. 往返过程 ========== -->
-<h2 id="round-trip">从理想到簇再回来</h2>
-
-<p>一个自然的问题是：从理想 $I$ 出发，先取零点集 $V(I)$，再取消灭理想 $I(V(I))$，我们回到了什么？</p>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 5.3.6（往返定理）</div>
-  <p>设 $k$ 代数封闭。</p>
-  <ol>
-    <li>对任意理想 $I$：$I(V(I)) = \sqrt{I}$（Nullstellensatz）。</li>
-    <li>对任意代数集 $W$：$V(I(W)) = W$（$W$ 已经是闭集）。</li>
-  </ol>
-  <p>因此，"往返一圈" $I \xrightarrow{V} V(I) \xrightarrow{I} I(V(I)) = \sqrt{I}$ 相当于取根理想。</p>
-</div>
-
-<!-- SVG 4: 往返过程 -->
-<div class="svg-container">
-  <svg width="700" height="320" viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arrow-rt1" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <polygon points="0,0 8,3 0,6" fill="#4A90D9"/>
-      </marker>
-      <marker id="arrow-rt2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <polygon points="0,0 8,3 0,6" fill="#E67E22"/>
-      </marker>
-      <marker id="arrow-rt3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <polygon points="0,0 8,3 0,6" fill="#27AE60"/>
-      </marker>
-    </defs>
-    <rect x="0" y="0" width="700" height="320" rx="12" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
-    <text x="350" y="28" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">理想 → 簇 → 理想 的往返过程</text>
-
-    <!-- Example: I = (x^2) -->
-    <text x="30" y="60" font-size="12" fill="#95A5A6">例: I = (x²) ⊂ k[x,y]</text>
-
-    <!-- Step 1: Ideal -->
-    <rect x="30" y="80" width="150" height="80" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-    <text x="105" y="108" text-anchor="middle" font-size="13" fill="#4A90D9" font-weight="bold">理想 I</text>
-    <text x="105" y="135" text-anchor="middle" font-size="14" fill="#2C3E50">(x²)</text>
-    <text x="105" y="152" text-anchor="middle" font-size="10" fill="#95A5A6">含幂零信息</text>
-
-    <!-- Arrow: V -->
-    <line x1="185" y1="120" x2="258" y2="120" stroke="#4A90D9" stroke-width="2.5" marker-end="url(#arrow-rt1)"/>
-    <text x="222" y="110" text-anchor="middle" font-size="13" fill="#4A90D9" font-weight="bold">V(·)</text>
-
-    <!-- Step 2: Variety -->
-    <rect x="265" y="80" width="160" height="80" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
-    <text x="345" y="108" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">簇 V(I)</text>
-    <text x="345" y="135" text-anchor="middle" font-size="14" fill="#2C3E50">V(x²) = V(x)</text>
-    <text x="345" y="152" text-anchor="middle" font-size="10" fill="#95A5A6">y 轴 (幂零信息丢失!)</text>
-
-    <!-- Arrow: I -->
-    <line x1="430" y1="120" x2="508" y2="120" stroke="#E67E22" stroke-width="2.5" marker-end="url(#arrow-rt2)"/>
-    <text x="470" y="110" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">I(·)</text>
-
-    <!-- Step 3: Radical -->
-    <rect x="515" y="80" width="160" height="80" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
-    <text x="595" y="108" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">根理想 √I</text>
-    <text x="595" y="135" text-anchor="middle" font-size="14" fill="#2C3E50">I(V(x²)) = (x)</text>
-    <text x="595" y="152" text-anchor="middle" font-size="10" fill="#95A5A6">= √(x²) = (x)</text>
-
-    <!-- Bottom: summary -->
-    <rect x="30" y="190" width="645" height="50" rx="8" fill="#FFF9E8" stroke="#F0E4C8" stroke-width="1"/>
-    <text x="352" y="210" text-anchor="middle" font-size="12" fill="#2C3E50">(x²) ≠ (x), 但 V(x²) = V(x)。往返一圈: (x²) → V(x) → (x) = √(x²)</text>
-    <text x="352" y="230" text-anchor="middle" font-size="12" fill="#E74C3C" font-weight="bold">几何看不到"重数"信息! 这正是概形理论要解决的问题。</text>
-
-    <!-- Forward-looking note -->
-    <rect x="30" y="255" width="645" height="50" rx="8" fill="#F0E8FE" stroke="#D0C8E8" stroke-width="1"/>
-    <text x="352" y="275" text-anchor="middle" font-size="12" fill="#8E44AD">在概形 (Scheme) 理论中, V(x²) 被视为 "双重 y 轴" — 比 V(x) 更厚!</text>
-    <text x="352" y="295" text-anchor="middle" font-size="11" fill="#8E44AD">概形允许结构层含幂零元, 从而保留了 (x²) 与 (x) 的区别。</text>
-  </svg>
-</div>
-<div class="svg-caption">图 5.3.4 — 理想 $\to$ 簇 $\to$ 理想的往返过程。非根理想的"幂零信息"在经过几何后被抹去。</div>
-
-<div class="side-note ag-link">
-  这正是 Grothendieck 引入概形（Scheme）的动机之一。在经典代数几何中，$V(x^2)$ 和 $V(x)$ 是同一个集合。但在概形理论中，$\text{Spec}(k[x,y]/(x^2))$ 是一个带有"幂零厚度"的几何对象，它记住了"$x = 0$ 的重数为 2"这个信息。
-</div>
-
-<!-- ========== 6. 练习 ========== -->
-<h2 id="exercises">练习</h2>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 5.3.1</div>
-  <p>计算以下理想的根理想，并描述对应的代数集：</p>
-  <ol>
-    <li>$(x^2, y^3) \subseteq k[x,y]$</li>
-    <li>$(x^2 - y^2) \subseteq k[x,y]$</li>
-    <li>$(x^2 y, xy^2) \subseteq k[x,y]$</li>
-  </ol>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 5.3.2</div>
-  <p>设 $V = V(y - x^2)$, $W = V(y - x)$。计算 $V \cap W$，并找到对应的理想 $I(V \cap W)$。</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 5.3.3</div>
-  <p>证明：对 $\mathbb{A}^1$ 上的两个理想 $(f)$ 和 $(g)$（$f, g \in k[x]$），$V(f) \cup V(g) = V(\gcd(f,g))$（为什么这里是 $\gcd$ 而不是乘积？）</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 5.3.4 <span class="badge advanced">进阶</span></div>
-  <p>给出一个例子说明 $V(I+J) \neq V(I) \cap V(J)$ 在不取根理想时可能在理想层面不对应（即 $I(V(I+J))$ 可能严格包含 $I + J$）。</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 5.3.5 <span class="badge challenge">挑战</span></div>
-  <p>设 $k$ <strong>不是</strong>代数封闭的（如 $k = \mathbb{R}$）。给出反例说明 $I(V(I)) \neq \sqrt{I}$。这为什么不矛盾？</p>
-</div>
-
-</main>
-
-<div class="chapter-nav">
-  <a href="01_coordinate_ring.html">← 5.2 坐标环</a>
-  <a href="03_morphisms.html">5.4 簇的态射 →</a>
-</div>
-
-</div>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hilbert 零点定理（几何版）— 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script defer src="../assets/common.js"></script>
+    <style>
+      .connection-cards { margin: 36px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .connection-card { padding: 18px 20px; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-bg-tint); }
+      .connection-card h4 { margin: 0 0 6px; font-size: 1rem; color: var(--color-text); }
+      .connection-card.ag-connection { border-left: 4px solid var(--color-theorem); }
+      .connection-card.dl-connection { border-left: 4px solid var(--color-example); }
+      @media (max-width: 768px) { .connection-cards { grid-template-columns: 1fr; } }
+      blockquote.life-quote { border-left: 3px solid var(--color-primary-light); padding: 6px 16px; margin: 1em 0; color: var(--color-text-light); font-style: italic; background: rgba(74,144,217,0.04); }
+      .ag-dict-card { border: 1px solid var(--color-border); border-radius: var(--radius-md); background: linear-gradient(135deg, rgba(74,144,217,0.04), rgba(39,174,96,0.04)); padding: 14px 16px; margin: 22px 0; font-size: 0.88rem; }
+      .ag-dict-card h4 { margin: 0 0 8px; font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-text-muted); font-weight: 500; }
+      .ag-dict-card table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+      .ag-dict-card td { padding: 4px 8px; border-bottom: 1px dashed var(--color-border); vertical-align: top; }
+      .ag-dict-card td:first-child { color: var(--color-primary-dark); width: 50%; }
+      .ag-dict-card td:last-child { color: #1d7a45; }
+      .ag-dict-card tr:last-child td { border-bottom: none; }
+    </style>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a><span class="breadcrumb__sep">›</span>
+      阶段5: 古典代数几何 — 仿射理论<span class="breadcrumb__sep">›</span>
+      Hilbert 零点定理（几何版）
+    </nav>
+
+    <header>
+      <h1>Hilbert 零点定理 · 几何版</h1>
+      <p class="chapter-meta">阶段5 · 仿射代数几何 · 第3章 | 预计学习时间: 4 小时 | 难度: 🔴 高阶</p>
+    </header>
+
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>Nullstellensatz 代数版（阶段4 第04章）</li>
+        <li>仿射簇与 Zariski 拓扑（本阶段第00章）</li>
+        <li>坐标环（本阶段第01章）</li>
+        <li>素理想 / 极大理想 / 根理想</li>
+      </ul>
+    </section>
+
+    <main>
+      <p>
+        在阶段4第04章我们见过 Hilbert 零点定理的<em>代数表述</em>：$I(V(J)) = \sqrt{J}$。这一章我们换一副眼镜，从<strong>纯几何</strong>的视角重新审视这条定理——它告诉我们一件惊人的事：<em>仿射簇</em>与<em>它的坐标环（或它的素谱）</em>在范畴层面上完全等同。这是整个代数几何的<strong>第一原理</strong>。
+      </p>
+
+      <blockquote class="life-quote">
+        Nullstellensatz 不只是一条定理，它是一份<em>身份证明</em>：仿射簇与有限生成既约 $k$-代数互为另一面。
+      </blockquote>
+
+      <aside class="ag-dict-card">
+        <h4>🗝 代数 ↔ 几何 字典（本章核心）</h4>
+        <table>
+          <tr><td>极大理想 $\mathfrak{m} \subset k[X]$</td><td>$X$ 上一点 $p$</td></tr>
+          <tr><td>素理想 $\mathfrak{p} \subset k[X]$</td><td>$X$ 的不可约子簇</td></tr>
+          <tr><td>根理想 $I = \sqrt{I}$</td><td>$X$ 的子代数集（Zariski 闭）</td></tr>
+          <tr><td>$k[X]/\mathfrak{p}$（整环）</td><td>子簇 $V(\mathfrak{p})$ 的坐标环</td></tr>
+        </table>
+      </aside>
+
+      <!-- ===== 第1节：Galois 连接回顾 ===== -->
+      <h2>1. $V$ 与 $I$ 的 Galois 连接</h2>
+
+      <p>
+        $V(\cdot)$ 与 $I(\cdot)$ 在两个偏序集之间架起桥梁：
+      </p>
+      <div class="math-block theorem">
+        <h4>Galois 连接（伴随）</h4>
+        <p>
+          设 $k$ 任意域。考虑两个偏序集（按"包含"排序）：
+        </p>
+        <ul>
+          <li>$\mathcal{I}$ = $k[x_1,\ldots,x_n]$ 的<em>所有</em>理想；</li>
+          <li>$\mathcal{S}$ = $\mathbb{A}^n_k$ 的<em>所有</em>子集。</li>
+        </ul>
+        <p>
+          则 $V: \mathcal{I} \to \mathcal{S}^{op}$ 与 $I: \mathcal{S}^{op} \to \mathcal{I}$ 构成一对<strong>反序 Galois 连接</strong>：
+          $$ J \subseteq I(X) \iff X \subseteq V(J). $$
+        </p>
+        <p>
+          其闭包算子分别为 $J \mapsto I(V(J))$ 与 $X \mapsto V(I(X))$，二者的"不动点"分别是<strong>根理想</strong>和<strong>代数集</strong>。
+        </p>
+      </div>
+
+      <!-- ===== 第2节：几何版 Nullstellensatz ===== -->
+      <h2>2. 几何版 Nullstellensatz：等价范畴</h2>
+
+      <div class="math-block theorem">
+        <h4>仿射代数集 ↔ 既约 $k$-代数（$k$ 代数闭）</h4>
+        <p>下列范畴的等价（反变）成立：</p>
+        <p style="text-align:center">
+          $$ \{\text{仿射代数集 / k}\} \;\overset{\sim}{\longleftrightarrow}\; \{\text{有限生成、既约 $k$-代数}\}^{op} $$
+        </p>
+        <p>对象层面：$X \leftrightarrow k[X]$。</p>
+        <p>箭头层面：正则映射 $\varphi: X \to Y$ 唯一对应 $k$-代数同态 $\varphi^*: k[Y] \to k[X]$。</p>
+      </div>
+
+      <div class="math-block theorem">
+        <h4>限制到不可约的情形</h4>
+        <p>下列等价（反变）成立：</p>
+        <p style="text-align:center">
+          $$ \{\text{仿射簇 / k}\} \;\overset{\sim}{\longleftrightarrow}\; \{\text{有限生成 $k$-代数 + 整环}\}^{op}. $$
+        </p>
+        <p>这把"不可约"翻译为"整环（domain）"。</p>
+      </div>
+
+      <p>
+        这两条定理是 Nullstellensatz 的<em>范畴论概括</em>：原本只是"理想 ↔ 闭集"的对偶，现在升格为整个范畴的等价——<strong>仿射代数几何 = 有限生成既约代数学</strong>。
+      </p>
+
+      <!-- ===== SVG 1：完整代数↔几何字典（更几何化） ===== -->
+      <h3>图解 1：完整的代数 ↔ 几何字典（几何化版本）</h3>
+      <svg viewBox="0 0 780 720" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:780px; display:block; margin:1.5em auto; background:linear-gradient(135deg,rgba(74,144,217,0.02),rgba(39,174,96,0.02)); border:2px solid #3A7BC8; border-radius:14px;">
+        <defs>
+          <marker id="ng1-arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 Z" fill="#C0392B"/>
+          </marker>
+          <marker id="ng1-arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3A7BC8"/>
+          </marker>
+          <pattern id="ng1-grid" width="14" height="14" patternUnits="userSpaceOnUse">
+            <path d="M 14 0 L 0 0 0 14" fill="none" stroke="rgba(74,144,217,0.06)" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+
+        <foreignObject x="0" y="10" width="780" height="36">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;color:#1e5fa8;font-weight:700;text-align:center;letter-spacing:0.05em">代数 ⟷ 几何 字典</div>
+        </foreignObject>
+        <foreignObject x="0" y="38" width="780" height="22">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11.5px;color:#5d6d7e;text-align:center;font-style:italic">$\textcolor{5d6d7e}{k}$ 代数闭 · 仿射情形 · 与每行附带几何示意</div>
+        </foreignObject>
+
+        <!-- Header -->
+        <rect x="20" y="70" width="240" height="34" rx="6" fill="rgba(74,144,217,0.12)" stroke="#3A7BC8" stroke-width="1.4"/>
+        <foreignObject x="20" y="74" width="240" height="28">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#1e5fa8;font-weight:700;text-align:center">代数对象</div>
+        </foreignObject>
+        <rect x="280" y="70" width="220" height="34" rx="6" fill="rgba(192,57,43,0.10)" stroke="#C0392B" stroke-width="1.4"/>
+        <foreignObject x="280" y="74" width="220" height="28">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#a02d22;font-weight:700;text-align:center">字典条目</div>
+        </foreignObject>
+        <rect x="520" y="70" width="240" height="34" rx="6" fill="rgba(39,174,96,0.12)" stroke="#27AE60" stroke-width="1.4"/>
+        <foreignObject x="520" y="74" width="240" height="28">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#1d7a45;font-weight:700;text-align:center">几何对象（带图）</div>
+        </foreignObject>
+
+        <!-- Row 1: 多项式环 ↔ 仿射空间 -->
+        <rect x="20" y="115" width="240" height="80" rx="6" fill="rgba(74,144,217,0.06)" stroke="#3A7BC8" stroke-width="1"/>
+        <foreignObject x="26" y="125" width="228" height="62">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#1e5fa8;text-align:center;line-height:1.5">
+            $\textcolor{1e5fa8}{k[x_1,\ldots,x_n]}$<br/>
+            <span style="font-size:10.5px;color:#5d6d7e">"全部多项式"</span>
+          </div>
+        </foreignObject>
+        <foreignObject x="280" y="142" width="220" height="30">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#a02d22;font-weight:700;text-align:center">$\textcolor{a02d22}{\overset{V}{\rightleftarrows}}$</div>
+        </foreignObject>
+        <rect x="520" y="115" width="240" height="80" rx="6" fill="rgba(39,174,96,0.06)" stroke="#27AE60" stroke-width="1"/>
+        <g transform="translate(540,123)">
+          <rect x="0" y="0" width="200" height="64" fill="url(#ng1-grid)" rx="4"/>
+          <line x1="10" y1="32" x2="190" y2="32" stroke="#8b97a4" stroke-width="0.6"/>
+          <line x1="100" y1="6" x2="100" y2="58" stroke="#8b97a4" stroke-width="0.6"/>
+          <foreignObject x="0" y="-2" width="200" height="20">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#1d7a45;text-align:center">$\textcolor{1d7a45}{\mathbb{A}^2}$（整个平面）</div>
+          </foreignObject>
+        </g>
+
+        <!-- Row 2: 根理想 ↔ 代数集 -->
+        <rect x="20" y="205" width="240" height="80" rx="6" fill="rgba(74,144,217,0.10)" stroke="#3A7BC8" stroke-width="1.4"/>
+        <foreignObject x="26" y="215" width="228" height="62">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#1e5fa8;text-align:center;line-height:1.5;font-weight:600">
+            根理想 $\textcolor{1e5fa8}{I = \sqrt{I}}$<br/>
+            <span style="font-size:10.5px;color:#5d6d7e;font-weight:400">如 $\textcolor{1e5fa8}{(xy)}$</span>
+          </div>
+        </foreignObject>
+        <foreignObject x="280" y="232" width="220" height="30">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#a02d22;font-weight:700;text-align:center">1 : 1</div>
+        </foreignObject>
+        <rect x="520" y="205" width="240" height="80" rx="6" fill="rgba(39,174,96,0.10)" stroke="#27AE60" stroke-width="1.4"/>
+        <g transform="translate(540,213)">
+          <rect x="0" y="0" width="200" height="64" fill="url(#ng1-grid)" rx="4"/>
+          <!-- 两轴 -->
+          <line x1="10" y1="32" x2="190" y2="32" stroke="#27AE60" stroke-width="2.4"/>
+          <line x1="100" y1="6" x2="100" y2="58" stroke="#27AE60" stroke-width="2.4"/>
+          <foreignObject x="0" y="-2" width="200" height="20">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#1d7a45;text-align:center">$\textcolor{1d7a45}{V(xy)}$ = 两轴并</div>
+          </foreignObject>
+        </g>
+
+        <!-- Row 3: 素理想 ↔ 不可约簇 -->
+        <rect x="20" y="295" width="240" height="80" rx="6" fill="rgba(74,144,217,0.06)" stroke="#3A7BC8" stroke-width="1"/>
+        <foreignObject x="26" y="305" width="228" height="62">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#1e5fa8;text-align:center;line-height:1.5">
+            素理想 $\textcolor{1e5fa8}{\mathfrak{p}}$<br/>
+            <span style="font-size:10.5px;color:#5d6d7e">如 $\textcolor{1e5fa8}{(y-x^2)}$</span>
+          </div>
+        </foreignObject>
+        <foreignObject x="280" y="322" width="220" height="30">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#a02d22;font-weight:700;text-align:center">1 : 1</div>
+        </foreignObject>
+        <rect x="520" y="295" width="240" height="80" rx="6" fill="rgba(39,174,96,0.06)" stroke="#27AE60" stroke-width="1"/>
+        <g transform="translate(540,303)">
+          <rect x="0" y="0" width="200" height="64" fill="url(#ng1-grid)" rx="4"/>
+          <line x1="10" y1="58" x2="190" y2="58" stroke="#8b97a4" stroke-width="0.6"/>
+          <line x1="100" y1="6" x2="100" y2="60" stroke="#8b97a4" stroke-width="0.6"/>
+          <path d="M 30 6 Q 100 96 170 6" fill="none" stroke="#1a8cff" stroke-width="2"/>
+          <foreignObject x="0" y="-2" width="200" height="20">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#1d7a45;text-align:center">$\textcolor{1d7a45}{V(y-x^2)}$ 抛物线（不可约）</div>
+          </foreignObject>
+        </g>
+
+        <!-- Row 4: 极大理想 ↔ 点 -->
+        <rect x="20" y="385" width="240" height="80" rx="6" fill="rgba(231,126,34,0.10)" stroke="#E67E22" stroke-width="1.6"/>
+        <foreignObject x="26" y="395" width="228" height="62">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#b85c10;text-align:center;line-height:1.5;font-weight:700">
+            极大理想 $\textcolor{b85c10}{\mathfrak{m}_p = (x_1-a_1,\ldots,x_n-a_n)}$<br/>
+            <span style="font-size:10.5px;color:#5d6d7e;font-weight:400">如 $\textcolor{b85c10}{(x-1, y-2)}$</span>
+          </div>
+        </foreignObject>
+        <foreignObject x="280" y="412" width="220" height="30">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#b85c10;font-weight:700;text-align:center">弱 Nullstellensatz</div>
+        </foreignObject>
+        <rect x="520" y="385" width="240" height="80" rx="6" fill="rgba(231,126,34,0.10)" stroke="#E67E22" stroke-width="1.6"/>
+        <g transform="translate(540,393)">
+          <rect x="0" y="0" width="200" height="64" fill="url(#ng1-grid)" rx="4"/>
+          <line x1="10" y1="40" x2="190" y2="40" stroke="#8b97a4" stroke-width="0.6"/>
+          <line x1="80" y1="6" x2="80" y2="60" stroke="#8b97a4" stroke-width="0.6"/>
+          <circle cx="130" cy="22" r="5" fill="#E67E22" stroke="#fff" stroke-width="1.2"/>
+          <foreignObject x="0" y="-2" width="200" height="20">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#b85c10;text-align:center">点 $\textcolor{b85c10}{(1, 2) \in \mathbb{A}^2}$</div>
+          </foreignObject>
+        </g>
+
+        <!-- Row 5: 包含关系（反序） -->
+        <rect x="20" y="475" width="240" height="56" rx="6" fill="rgba(192,57,43,0.06)" stroke="#C0392B" stroke-width="1"/>
+        <foreignObject x="26" y="485" width="228" height="40">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#a02d22;text-align:center;line-height:1.5">
+            $\textcolor{a02d22}{I_1 \subseteq I_2}$（更大的理想）
+          </div>
+        </foreignObject>
+        <foreignObject x="280" y="490" width="220" height="30">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;color:#a02d22;font-weight:700;text-align:center">⇌ 反序 ⇌</div>
+        </foreignObject>
+        <rect x="520" y="475" width="240" height="56" rx="6" fill="rgba(192,57,43,0.06)" stroke="#C0392B" stroke-width="1"/>
+        <foreignObject x="526" y="485" width="228" height="40">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#a02d22;text-align:center;line-height:1.5">
+            $\textcolor{a02d22}{V(I_1) \supseteq V(I_2)}$（更小的零点集）
+          </div>
+        </foreignObject>
+
+        <!-- Row 6: 商环 ↔ 子簇 -->
+        <rect x="20" y="541" width="240" height="56" rx="6" fill="rgba(74,144,217,0.06)" stroke="#3A7BC8" stroke-width="1"/>
+        <foreignObject x="26" y="551" width="228" height="40">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#1e5fa8;text-align:center;line-height:1.5">
+            商环 $\textcolor{1e5fa8}{k[X]/J}$
+          </div>
+        </foreignObject>
+        <foreignObject x="280" y="552" width="220" height="30">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#a02d22;font-weight:700;text-align:center">闭嵌入</div>
+        </foreignObject>
+        <rect x="520" y="541" width="240" height="56" rx="6" fill="rgba(39,174,96,0.06)" stroke="#27AE60" stroke-width="1"/>
+        <foreignObject x="526" y="551" width="228" height="40">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#1d7a45;text-align:center;line-height:1.5">
+            子簇 $\textcolor{1d7a45}{V(J) \hookrightarrow X}$
+          </div>
+        </foreignObject>
+
+        <!-- Row 7: 张量积 ↔ 笛卡儿积 -->
+        <rect x="20" y="607" width="240" height="56" rx="6" fill="rgba(74,144,217,0.06)" stroke="#3A7BC8" stroke-width="1"/>
+        <foreignObject x="26" y="617" width="228" height="40">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#1e5fa8;text-align:center;line-height:1.5">
+            张量积 $\textcolor{1e5fa8}{k[X] \otimes_k k[Y]}$
+          </div>
+        </foreignObject>
+        <foreignObject x="280" y="618" width="220" height="30">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#a02d22;font-weight:700;text-align:center">积簇</div>
+        </foreignObject>
+        <rect x="520" y="607" width="240" height="56" rx="6" fill="rgba(39,174,96,0.06)" stroke="#27AE60" stroke-width="1"/>
+        <foreignObject x="526" y="617" width="228" height="40">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#1d7a45;text-align:center;line-height:1.5">
+            笛卡儿积 $\textcolor{1d7a45}{X \times Y}$
+          </div>
+        </foreignObject>
+
+        <!-- 底部注释 -->
+        <foreignObject x="30" y="675" width="720" height="36">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11.5px;color:#6b3d8a;text-align:center;line-height:1.6;font-style:italic">
+            一句话总结：仿射代数几何 = 把"代数运算"翻译成"几何操作"的双语词典——商环对应子簇、张量积对应笛卡儿积、局部化对应开子集……
+          </div>
+        </foreignObject>
+      </svg>
+
+      <!-- ===== 第3节：极大理想 ↔ 点 ===== -->
+      <h2>3. 极大理想 ↔ 点 — 第一条精确字典条目</h2>
+
+      <div class="math-block theorem">
+        <h4>最关键的字典条目（弱 Nullstellensatz 几何版）</h4>
+        <p>设 $X \subseteq \mathbb{A}^n_k$ 是仿射代数集，$k$ 代数闭。则
+        $$ \text{$X$ 的点} \;\overset{1:1}{\longleftrightarrow}\; \text{$k[X]$ 的极大理想}, $$
+        通过 $p \mapsto \mathfrak{m}_p = \{f \in k[X]: f(p) = 0\}$。</p>
+        <p>反过来：每个极大理想 $\mathfrak{m}$ 给出商域 $k[X]/\mathfrak{m} \cong k$，对应一个"求值映射"$\mathrm{ev}: k[X] \to k$，即一个点。</p>
+      </div>
+
+      <!-- ===== SVG 2：极大理想 = 点 直观图 ===== -->
+      <h3>图解 2：极大理想就是"在点 $p$ 处消失的所有函数"</h3>
+      <svg viewBox="0 0 780 420" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:780px; display:block; margin:1.5em auto;">
+        <defs>
+          <pattern id="ng2-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(74,144,217,0.07)" stroke-width="0.6"/>
+          </pattern>
+          <radialGradient id="ng2-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#E67E22" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#E67E22" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <foreignObject x="0" y="6" width="780" height="22">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#5d6d7e;text-align:center">点 $\textcolor{5d6d7e}{p}$ 上聚拢着<em>所有在该处消失的多项式</em>，它们组成极大理想 $\textcolor{5d6d7e}{\mathfrak{m}_p}$</div>
+        </foreignObject>
+
+        <!-- 左：簇 -->
+        <g transform="translate(30,40)">
+          <rect x="0" y="0" width="340" height="320" fill="url(#ng2-grid)" stroke="#3A7BC8" stroke-width="1.2" rx="6"/>
+          <foreignObject x="0" y="6" width="340" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#1e5fa8;font-weight:700;text-align:center">$\textcolor{1e5fa8}{\mathbb{A}^2_{\mathbb{C}}}$（仿射平面）</div>
+          </foreignObject>
+          <line x1="20" y1="270" x2="320" y2="270" stroke="#8b97a4" stroke-width="0.8"/>
+          <line x1="170" y1="40" x2="170" y2="290" stroke="#8b97a4" stroke-width="0.8"/>
+          <!-- 几条曲线在p=（1,2）处穿过（即 220,170） -->
+          <circle cx="220" cy="170" r="50" fill="url(#ng2-glow)"/>
+          <path d="M 50 290 Q 220 50 320 220" fill="none" stroke="#27AE60" stroke-width="1.6" opacity="0.85"/>
+          <path d="M 30 200 L 320 130" stroke="#8E44AD" stroke-width="1.6" opacity="0.85"/>
+          <circle cx="220" cy="170" r="58" fill="none" stroke="#E67E22" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.7"/>
+          <circle cx="220" cy="170" r="6" fill="#E67E22" stroke="#fff" stroke-width="1.6"/>
+          <foreignObject x="226" y="146" width="100" height="20">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#b85c10;font-weight:700">$\textcolor{b85c10}{p = (1, 2)}$</div>
+          </foreignObject>
+          <foreignObject x="60" y="60" width="200" height="20">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#1d7a45">$\textcolor{1d7a45}{f_1 = (y-2)^2 + (x-1)}$</div>
+          </foreignObject>
+          <foreignObject x="40" y="200" width="180" height="20">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#6b3d8a">$\textcolor{6b3d8a}{f_2 = y - 2x}$</div>
+          </foreignObject>
+        </g>
+
+        <!-- 右：极大理想（一束多项式） -->
+        <g transform="translate(420,40)">
+          <rect x="0" y="0" width="330" height="320" rx="10" fill="rgba(231,126,34,0.05)" stroke="#E67E22" stroke-width="1.6"/>
+          <foreignObject x="0" y="10" width="330" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#b85c10;font-weight:700;text-align:center">极大理想 $\textcolor{b85c10}{\mathfrak{m}_p = (x-1,\, y-2)}$</div>
+          </foreignObject>
+          <foreignObject x="20" y="40" width="290" height="20">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#5d6d7e;text-align:center;font-style:italic">{ 在点 $\textcolor{5d6d7e}{p}$ 处消失的多项式 }</div>
+          </foreignObject>
+          <!-- 列出几个生成元/元素 -->
+          <rect x="20" y="70" width="290" height="36" rx="6" fill="rgba(74,144,217,0.08)" stroke="#3A7BC8" stroke-width="1"/>
+          <foreignObject x="20" y="76" width="290" height="28">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11.5px;color:#1e5fa8;text-align:center">$\textcolor{1e5fa8}{x - 1 \in \mathfrak{m}_p}$（在 $\textcolor{1e5fa8}{x=1}$ 时为 0）</div>
+          </foreignObject>
+          <rect x="20" y="116" width="290" height="36" rx="6" fill="rgba(74,144,217,0.08)" stroke="#3A7BC8" stroke-width="1"/>
+          <foreignObject x="20" y="122" width="290" height="28">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11.5px;color:#1e5fa8;text-align:center">$\textcolor{1e5fa8}{y - 2 \in \mathfrak{m}_p}$（在 $\textcolor{1e5fa8}{y=2}$ 时为 0）</div>
+          </foreignObject>
+          <rect x="20" y="162" width="290" height="36" rx="6" fill="rgba(39,174,96,0.08)" stroke="#27AE60" stroke-width="1"/>
+          <foreignObject x="20" y="168" width="290" height="28">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11.5px;color:#1d7a45;text-align:center">$\textcolor{1d7a45}{(y-2)^2 + (x-1) \in \mathfrak{m}_p}$</div>
+          </foreignObject>
+          <rect x="20" y="208" width="290" height="36" rx="6" fill="rgba(142,68,173,0.08)" stroke="#8E44AD" stroke-width="1"/>
+          <foreignObject x="20" y="214" width="290" height="28">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11.5px;color:#6b3d8a;text-align:center">$\textcolor{6b3d8a}{y - 2x \in \mathfrak{m}_p}$（$\textcolor{6b3d8a}{2 - 2\cdot 1 = 0}$ ✓）</div>
+          </foreignObject>
+          <foreignObject x="20" y="256" width="290" height="56">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#a02d22;text-align:center;line-height:1.6;font-style:italic">
+              ⋮（无穷多）<br/>
+              所有满足 $\textcolor{a02d22}{f(1,2)=0}$ 的多项式都属于此理想<br/>
+              商环 $\textcolor{a02d22}{k[x,y]/\mathfrak{m}_p \cong \mathbb{C}}$
+            </div>
+          </foreignObject>
+        </g>
+
+        <foreignObject x="30" y="380" width="720" height="32">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11.5px;color:#6b3d8a;text-align:center;line-height:1.6;font-style:italic">
+            "把点 $\textcolor{6b3d8a}{p}$ 装进一个理想里" — 这就是从几何到代数的精确翻译；反过来，给定理想就能反推出点
+          </div>
+        </foreignObject>
+      </svg>
+
+      <!-- ===== 第4节：根理想的几何 ===== -->
+      <h2>4. 根理想的几何意义：消除"重数"</h2>
+
+      <div class="math-block theorem">
+        <h4>强 Nullstellensatz 的几何重述</h4>
+        <p>对于 $X \subseteq \mathbb{A}^n_k$ 中的理想 $J \subseteq k[X]$：
+        $$ I_X(V_X(J)) = \sqrt{J}. $$
+        即：取 $J$ 的零点子集，再取该子集的理想 = 取 $J$ 的根理想。</p>
+      </div>
+
+      <p>
+        几何理解：$\sqrt{J}$ 是"<em>遗忘了重数</em>"的 $J$。例如 $J = (x^2)$ 的零点是 $\{0\}$（一个点），但点是"<strong>带重数 2</strong>"的（"双重根"）。$\sqrt{J} = (x)$ 把这个重数信息丢掉了——只留下"光秃秃的零点集"。
+      </p>
+
+      <!-- ===== SVG 3：根理想几何意义 ===== -->
+      <h3>图解 3：根理想 = "无重数版本"——古典代数几何看不见重数</h3>
+      <svg viewBox="0 0 780 360" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:780px; display:block; margin:1.5em auto;">
+        <defs>
+          <marker id="ng3-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3A7BC8"/>
+          </marker>
+        </defs>
+
+        <foreignObject x="0" y="6" width="780" height="22">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#5d6d7e;text-align:center">$\textcolor{5d6d7e}{V(x^2) = V(x) = \{0\}}$ — 几何看不出重数；$\textcolor{5d6d7e}{\sqrt{(x^2)}=(x)}$ — 代数把重数擦除</div>
+        </foreignObject>
+
+        <!-- 左：J = (x²) -->
+        <g transform="translate(30,50)">
+          <rect x="0" y="0" width="220" height="240" rx="10" fill="rgba(74,144,217,0.06)" stroke="#3A7BC8" stroke-width="1.4"/>
+          <foreignObject x="0" y="8" width="220" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#1e5fa8;font-weight:700;text-align:center">$\textcolor{1e5fa8}{J = (x^2) \subset k[x]}$</div>
+          </foreignObject>
+          <!-- 数轴 -->
+          <line x1="20" y1="180" x2="200" y2="180" stroke="#8b97a4" stroke-width="1"/>
+          <line x1="110" y1="170" x2="110" y2="190" stroke="#8b97a4" stroke-width="1"/>
+          <!-- 重数：双圆 -->
+          <circle cx="110" cy="180" r="16" fill="rgba(231,126,34,0.20)" stroke="#E67E22" stroke-width="1.4" stroke-dasharray="3 2"/>
+          <circle cx="110" cy="180" r="9" fill="rgba(231,126,34,0.45)" stroke="#E67E22" stroke-width="1.6"/>
+          <circle cx="110" cy="180" r="3.5" fill="#C0392B"/>
+          <foreignObject x="40" y="50" width="160" height="80">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#1e5fa8;text-align:center;line-height:1.7">
+              代数信息：<br/>
+              $\textcolor{1e5fa8}{x^2}$ 在 $\textcolor{1e5fa8}{0}$ 处<em>双重</em>消失<br/>
+              <span style="font-size:10px;color:#5d6d7e">"双重根" / 重数 2</span>
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- 中：箭头：取 V -->
+        <g transform="translate(260,140)">
+          <line x1="0" y1="20" x2="80" y2="20" stroke="#3A7BC8" stroke-width="2" marker-end="url(#ng3-arr)"/>
+          <foreignObject x="-10" y="-2" width="100" height="20">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11.5px;color:#1e5fa8;font-weight:700;text-align:center">$\textcolor{1e5fa8}{V(\cdot)}$</div>
+          </foreignObject>
+          <foreignObject x="-10" y="36" width="100" height="32">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#5d6d7e;text-align:center">几何：<br/>看不见重数</div>
+          </foreignObject>
+        </g>
+
+        <!-- 中央：单点 {0} -->
+        <g transform="translate(360,50)">
+          <rect x="0" y="0" width="180" height="240" rx="10" fill="rgba(39,174,96,0.06)" stroke="#27AE60" stroke-width="1.4"/>
+          <foreignObject x="0" y="8" width="180" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#1d7a45;font-weight:700;text-align:center">$\textcolor{1d7a45}{V(J) = \{0\}}$</div>
+          </foreignObject>
+          <line x1="20" y1="180" x2="160" y2="180" stroke="#8b97a4" stroke-width="1"/>
+          <line x1="90" y1="170" x2="90" y2="190" stroke="#8b97a4" stroke-width="1"/>
+          <circle cx="90" cy="180" r="6" fill="#27AE60" stroke="#fff" stroke-width="1.5"/>
+          <foreignObject x="20" y="50" width="140" height="80">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#1d7a45;text-align:center;line-height:1.7">
+              几何对象：<br/>
+              <em>单纯一个点</em><br/>
+              <span style="font-size:10px;color:#5d6d7e">"重数信息丢失"</span>
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- 中：箭头：取 I -->
+        <g transform="translate(550,140)">
+          <line x1="0" y1="20" x2="80" y2="20" stroke="#3A7BC8" stroke-width="2" marker-end="url(#ng3-arr)"/>
+          <foreignObject x="-10" y="-2" width="100" height="20">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11.5px;color:#1e5fa8;font-weight:700;text-align:center">$\textcolor{1e5fa8}{I(\cdot)}$</div>
+          </foreignObject>
+        </g>
+
+        <!-- 右：√J = (x) -->
+        <g transform="translate(640,50)">
+          <rect x="0" y="0" width="120" height="240" rx="10" fill="rgba(142,68,173,0.06)" stroke="#8E44AD" stroke-width="1.4"/>
+          <foreignObject x="0" y="8" width="120" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#6b3d8a;font-weight:700;text-align:center">$\textcolor{6b3d8a}{\sqrt{J} = (x)}$</div>
+          </foreignObject>
+          <foreignObject x="10" y="50" width="100" height="120">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#6b3d8a;text-align:center;line-height:1.7">
+              代数对象：<br/>
+              单根 $\textcolor{6b3d8a}{(x)}$<br/>
+              <span style="font-size:10px;color:#5d6d7e">"擦掉重数后的代数信息"</span>
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- 注释 -->
+        <foreignObject x="30" y="310" width="720" height="40">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11.5px;color:#a02d22;text-align:center;line-height:1.6;font-style:italic">
+            古典代数几何只看代数集（=根理想），<strong>看不见重数</strong>；概形（scheme）会把 $\textcolor{a02d22}{(x^2)}$ 与 $\textcolor{a02d22}{(x)}$ 视为<em>不同的对象</em>，重新引入重数信息。
+          </div>
+        </foreignObject>
+      </svg>
+
+      <!-- ===== 第5节：素理想 ↔ 不可约子簇 ===== -->
+      <h2>5. 素理想 ↔ 不可约子簇</h2>
+
+      <div class="math-block theorem">
+        <h4>素谱 $\mathrm{Spec}$ 与不可约簇</h4>
+        <p>设 $X$ 是仿射代数集，$k$ 代数闭。则
+        $$ \{X \text{ 的不可约闭子集}\} \;\overset{1:1}{\longleftrightarrow}\; \{k[X] \text{ 的素理想}\}. $$
+        通过 $Z \mapsto I(Z)$ 与 $\mathfrak{p} \mapsto V(\mathfrak{p})$。</p>
+      </div>
+
+      <p>
+        把这点和"极大理想 ↔ 点"结合，便得到完整的多层结构图：
+      </p>
+      <ul>
+        <li>$\mathfrak{m}$ 极大 → 点（最小不可约子簇）；</li>
+        <li>$\mathfrak{p}$ 素 + 高度 1 → 余维 1 的不可约子簇（如曲面里的曲线）；</li>
+        <li>$\mathfrak{p} = (0)$ → 整个 $X$（最大不可约子簇）。</li>
+      </ul>
+      <p>
+        这就是 Grothendieck 后来定义 $\mathrm{Spec}(R)$ 时把<strong>所有</strong>素理想都视为点的动机——经典代数几何只看极大理想（"闭点"），但还藏着一群<em>泛型点</em>（generic points）等待发掘。
+      </p>
+
+      <!-- ===== 第6节：应用 ===== -->
+      <h2>6. 应用：维数、Krull 维数</h2>
+
+      <div class="math-block definition">
+        <h4>Krull 维数（Krull Dimension）</h4>
+        <p>环 $R$ 的 Krull 维数是其素理想链
+        $$ \mathfrak{p}_0 \subsetneq \mathfrak{p}_1 \subsetneq \cdots \subsetneq \mathfrak{p}_d $$
+        的最大长度 $d$。</p>
+      </div>
+
+      <p>
+        通过 Nullstellensatz：$\dim X = \dim k[X]$。例如 $\dim \mathbb{A}^n = n$，$\dim$ 抛物线 $= 1$，$\dim$ 单点 $= 0$。<strong>素理想链长度 = 不可约子簇链长度</strong>——这是<em>代数 = 几何</em>的又一例。维数细节将在本阶段第04章展开。
+      </p>
+
+      <!-- ===== 第7节：生活类比 ===== -->
+      <h2>7. 生活实例：地图与地名册</h2>
+      <p>把仿射簇 $X$ 想象成一座<strong>城市</strong>：</p>
+      <ul>
+        <li>$X$ 的<em>每个点</em> = 城市里的一个地点；</li>
+        <li>$k[X]$ 的<em>每个极大理想</em> = 地名册里的一个条目（"在 X 路 Y 号"的全部描述）；</li>
+        <li>极大理想 ↔ 点 = 地图与地名册一一对应；</li>
+        <li>素理想 ↔ 街区 = 不只是单一地点，而是某个完整、不可分割的区域；</li>
+        <li>根理想 ↔ "无重复的地址条目" = 不重复登记同一地点；</li>
+        <li>包含反转：地址描述越精确（理想越大）→ 对应区域越小。</li>
+      </ul>
+
+      <!-- ===== 练习 ===== -->
+      <h2>8. 练习</h2>
+
+      <div class="math-block exercise">
+        <h4>练习 1（极大理想 ↔ 点）</h4>
+        <p>设 $X = V(y - x^2) \subset \mathbb{A}^2_{\mathbb{C}}$。点 $(2, 4) \in X$ 对应的极大理想 $\mathfrak{m} \subset k[X]$ 是什么？写出在 $k[X] = k[x,y]/(y-x^2)$ 里它的两个生成元。</p>
+        <details><summary>提示</summary>
+          <div class="details-body"><p>$\mathfrak{m} = (\bar{x}-2,\ \bar{y}-4) = (\bar{x}-2)$（因为 $\bar{y}-4 = \bar{x}^2 - 4 = (\bar{x}-2)(\bar{x}+2) \in (\bar{x}-2)$）。所以 $\mathfrak{m}$ 实际由 $\bar{x}-2$ 一个元素生成——"曲线上一点的理想是主理想"。</p></div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 2（Galois 连接验证）</h4>
+        <p>验证 $V(I(X)) = \overline{X}$（Zariski 闭包）。这是 Galois 连接的"闭包公式"。</p>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 3（具体翻译）</h4>
+        <p>把以下几何对象翻译成 $\mathbb{C}[x,y,z]$ 中的（根）理想：</p>
+        <ol>
+          <li>$z$-轴；</li>
+          <li>原点 $\{0\}$；</li>
+          <li>圆柱面 $V(x^2+y^2-1)$；</li>
+          <li>圆柱面与 $z$-轴的并。</li>
+        </ol>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 4（实数为何不行？）</h4>
+        <p>在 $\mathbb{R}[x]$ 中，$(x^2+1)$ 是极大理想（$\mathbb{R}[x]/(x^2+1) \cong \mathbb{C}$ 是域），但它不对应 $\mathbb{R}$ 里的<em>任何</em>点。这违反"极大理想 ↔ 点"——为什么？答：$\mathbb{R}$ 不是代数闭！这正是 Nullstellensatz 必须代数闭的原因。</p>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 5（深度学习联想）</h4>
+        <p>
+          一个网络在参数空间上"完美拟合训练集" 形成一个代数集 $X = V(\text{训练损失})$。它通常<em>可约</em>（含多个分支）—对应不同的"等价的最优解"。Nullstellensatz 视角下：每个分支是一个不可约子簇，对应一个素理想。SGD "随机选择"一个分支登陆——可否用素理想链描述训练动力学？
+        </p>
+      </div>
+    </main>
+
+    <aside class="connection-cards">
+      <div class="connection-card ag-connection">
+        <h4>🔗 核心代数几何概念</h4>
+        <p>
+          几何版 Nullstellensatz 是<strong>从 Hilbert 到 Grothendieck 的桥梁</strong>。我们看到：极大理想 = 闭点、素理想 = 不可约子簇、根理想 = 无重数代数集。<strong>Grothendieck 的革命</strong>：把"<em>所有</em>素理想"都当点（$\mathrm{Spec}(R)$），并恢复重数信息（不再要求"既约"）。这就是<strong>仿射概形</strong> $\mathrm{Spec}(k[x_1,\ldots,x_n]/I)$，整个现代代数几何的基底——而本章字典是它的"经典极限"。
+        </p>
+      </div>
+      <div class="connection-card dl-connection">
+        <h4>🧠 与深度学习的联系</h4>
+        <p>
+          损失景观（loss landscape）的<strong>临界集</strong>是参数空间中的代数集；其不可约分量 = 不同类型的"模式"（modes）。<strong>双下降（double descent）现象</strong>：当模型容量穿越某个相变点，临界集的 Krull 维数突然改变——参数空间的"几何复杂度"在数学上可由 Nullstellensatz 字典精确刻画。<strong>稀疏 / 张量分解</strong>：低秩张量构成了一个仿射簇（如 secant variety），其素理想结构决定了可识别性（identifiability）。
+        </p>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="01_coordinate_ring.html" class="prev">
+        <small>上一章</small>
+        ← 坐标环
+      </a>
+      <a href="../index.html" class="home">
+        <small>导航</small>
+        目录
+      </a>
+      <a href="03_morphisms.html" class="next">
+        <small>下一章</small>
+        簇的态射 →
+      </a>
+    </nav>
+  </body>
 </html>

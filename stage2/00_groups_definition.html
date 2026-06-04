@@ -1,671 +1,2025 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>群的定义与例子 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>群的定义与例子 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段2: 抽象代数<span
+        class="breadcrumb__sep"
+        >›</span
+      >
+      群论<span class="breadcrumb__sep">›</span>群的定义与例子
+    </nav>
 
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段2</a><span>›</span>群的定义与例子
-</div>
+    <header>
+      <h1>群的定义与例子（Definition &amp; Examples of Groups）</h1>
+      <p class="chapter-meta">
+        阶段2 · 群论 · 第1章 | 预计学习时间: 3小时 | 难度: 🟡 进阶
+      </p>
+    </header>
 
-<h1>2.1 群的定义与例子</h1>
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>集合论基础（阶段1 · 第12章）</li>
+        <li>映射与复合（阶段0 · 第0章）</li>
+        <li>矩阵运算（阶段1 · 第1章）</li>
+      </ul>
+    </section>
 
-<div class="prerequisites">
-  <strong>前置知识：</strong>阶段1（集合论基础、映射与函数）
-</div>
+    <main>
+      <p>
+        从这里开始，我们正式踏入<strong>抽象代数</strong>的世界。"抽象"二字常令人却步，但它的核心思想极其朴素：<em>把不同事物中相同的"运算结构"抽离出来，单独研究。</em>整数加法、矩阵乘法、魔方旋转、化学分子的对称——它们看似毫不相干，却共享同一种结构。这种结构叫做<strong>群</strong>（Group）。
+      </p>
 
-<div class="toc">
-  <h4>本章目录</h4>
-  <ol></ol>
-</div>
+      <blockquote
+        style="
+          border-left: 3px solid var(--color-primary-light);
+          padding-left: 1em;
+          color: var(--color-text-light);
+          font-style: italic;
+          margin: 1em 0;
+        "
+      >
+        "群"是数学家从一切"对称"中抽出的最小骨架——只要有运算、有恒等、有逆，就可以做群论。
+      </blockquote>
 
-<main>
+      <!-- ===== 第1节：群的公理化定义 ===== -->
+      <h2>1. 群的公理化定义</h2>
 
-<!-- ==================== 第一节 ==================== -->
-<h2>二元运算</h2>
-
-<p>在高中数学中，我们熟悉加法和乘法——它们接受两个数，返回一个数。群论的第一步，就是把这种"两个输入、一个输出"的操作抽象出来。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 2.1.1（二元运算 Binary Operation）</div>
-  <p>设 $S$ 是一个非空集合。<strong>二元运算</strong>是一个映射</p>
-  $$\star : S \times S \to S, \quad (a, b) \mapsto a \star b$$
-  <p>即：对 $S$ 中任意两个元素 $a, b$，运算 $\star$ 都给出 $S$ 中的一个元素 $a \star b$。</p>
-  <p>注意：映射的定义要求 $a \star b$ <strong>一定</strong>属于 $S$，这个性质叫做<strong>封闭性（Closure）</strong>。</p>
-</div>
-
-<p><strong>直觉理解：</strong>二元运算就像一台"两个输入槽的机器"——你放进两个集合中的元素，它吐出一个仍在集合中的元素。</p>
-
-<div class="math-block example">
-  <div class="block-title">例 2.1.1</div>
-  <p>以下是一些二元运算的例子：</p>
-  <ul>
-    <li>$(\mathbb{Z}, +)$：整数上的加法。$3 + 5 = 8 \in \mathbb{Z}$。 ✓</li>
-    <li>$(\mathbb{Z}, \times)$：整数上的乘法。$3 \times 5 = 15 \in \mathbb{Z}$。 ✓</li>
-    <li>$(\mathbb{N}, -)$：自然数上的减法。$3 - 5 = -2 \notin \mathbb{N}$。 ✗ 不封闭！</li>
-  </ul>
-</div>
-
-<div class="svg-container">
-  <svg viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg" style="max-width:600px;">
-    <!-- 集合框 -->
-    <rect x="30" y="20" width="540" height="240" rx="20" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-    <text x="300" y="55" text-anchor="middle" font-size="18" fill="#2C3E50" font-weight="bold">集合 S</text>
-    <!-- 元素 a -->
-    <circle cx="120" cy="140" r="35" fill="#FEF3E8" stroke="#2C3E50" stroke-width="2"/>
-    <foreignObject x="95" y="122" width="50" height="36">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:18px;">$a$</div>
-    </foreignObject>
-    <!-- 元素 b -->
-    <circle cx="240" cy="140" r="35" fill="#FEF3E8" stroke="#2C3E50" stroke-width="2"/>
-    <foreignObject x="215" y="122" width="50" height="36">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:18px;">$b$</div>
-    </foreignObject>
-    <!-- 运算符号 -->
-    <rect x="330" y="110" width="80" height="60" rx="10" fill="#F0E8FE" stroke="#2C3E50" stroke-width="2"/>
-    <foreignObject x="330" y="118" width="80" height="44">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:20px;">$\star$</div>
-    </foreignObject>
-    <!-- 结果 a*b -->
-    <circle cx="490" cy="140" r="35" fill="#E8FEF0" stroke="#2C3E50" stroke-width="2"/>
-    <foreignObject x="455" y="122" width="70" height="36">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;">$a \star b$</div>
-    </foreignObject>
-    <!-- 箭头 a -> 运算 -->
-    <defs>
-      <marker id="arrowhead1" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
-        <polygon points="0 0, 10 3.5, 0 7" fill="#2C3E50"/>
-      </marker>
-    </defs>
-    <line x1="155" y1="130" x2="325" y2="130" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrowhead1)"/>
-    <line x1="275" y1="150" x2="325" y2="150" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrowhead1)"/>
-    <line x1="410" y1="140" x2="450" y2="140" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrowhead1)"/>
-    <!-- 封闭性标注 -->
-    <text x="490" y="200" text-anchor="middle" font-size="13" fill="#4A90D9">结果仍在 S 中</text>
-    <path d="M490,185 L490,178" stroke="#4A90D9" stroke-width="1.5" marker-end="url(#arrowhead1)"/>
-  </svg>
-  <p class="svg-caption">图1: 二元运算的封闭性——两个元素经过运算，结果仍留在集合内</p>
-</div>
-
-
-<!-- ==================== 第二节 ==================== -->
-<h2>群的四条公理</h2>
-
-<p>现在我们给出群的正式定义。群是抽象代数中最基本的结构之一，它捕捉了"对称性"的数学本质。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 2.1.2（群 Group）</div>
-  <p>一个<strong>群</strong>是一个有序对 $(G, \star)$，其中 $G$ 是一个非空集合，$\star$ 是 $G$ 上的二元运算，满足以下四条公理：</p>
-  <ol>
-    <li><strong>封闭性（Closure）：</strong>对所有 $a, b \in G$，有 $a \star b \in G$。</li>
-    <li><strong>结合律（Associativity）：</strong>对所有 $a, b, c \in G$，有 $(a \star b) \star c = a \star (b \star c)$。</li>
-    <li><strong>单位元（Identity）：</strong>存在元素 $e \in G$，使得对所有 $a \in G$，有 $e \star a = a \star e = a$。</li>
-    <li><strong>逆元（Inverse）：</strong>对每个 $a \in G$，存在元素 $a^{-1} \in G$，使得 $a \star a^{-1} = a^{-1} \star a = e$。</li>
-  </ol>
-</div>
-
-<p><strong>直觉理解：</strong>群公理抓住了"可逆操作"的本质：</p>
-<ul>
-  <li><strong>封闭性</strong>——两个操作连续执行，结果仍然是一个合法操作；</li>
-  <li><strong>结合律</strong>——三个操作的执行顺序不影响最终结果（注意：不是交换律！）；</li>
-  <li><strong>单位元</strong>——"什么都不做"也是一种操作；</li>
-  <li><strong>逆元</strong>——每个操作都能"撤销"。</li>
-</ul>
-
-<div class="svg-container">
-  <svg viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg" style="max-width:700px;">
-    <defs>
-      <marker id="arrowG" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
-        <polygon points="0 0, 10 3.5, 0 7" fill="#2C3E50"/>
-      </marker>
-    </defs>
-    <!-- 封闭性 -->
-    <rect x="10" y="10" width="160" height="160" rx="12" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-    <text x="90" y="35" text-anchor="middle" font-size="14" fill="#4A90D9" font-weight="bold">封闭性</text>
-    <ellipse cx="90" cy="105" rx="55" ry="50" fill="white" stroke="#2C3E50" stroke-width="1.5"/>
-    <text x="90" y="80" text-anchor="middle" font-size="12" fill="#2C3E50">G</text>
-    <foreignObject x="50" y="88" width="30" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$a$</div>
-    </foreignObject>
-    <foreignObject x="95" y="88" width="30" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$b$</div>
-    </foreignObject>
-    <foreignObject x="60" y="118" width="60" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#4A90D9;">$a\star b$</div>
-    </foreignObject>
-    <path d="M80,110 Q75,125 85,130" stroke="#4A90D9" stroke-width="1.5" fill="none" marker-end="url(#arrowG)"/>
-
-    <!-- 结合律 -->
-    <rect x="185" y="10" width="160" height="160" rx="12" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
-    <text x="265" y="35" text-anchor="middle" font-size="14" fill="#E67E22" font-weight="bold">结合律</text>
-    <foreignObject x="195" y="55" width="140" height="35">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$(a\star b)\star c$</div>
-    </foreignObject>
-    <text x="265" y="100" text-anchor="middle" font-size="22" fill="#E67E22">=</text>
-    <foreignObject x="195" y="105" width="140" height="35">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$a\star(b\star c)$</div>
-    </foreignObject>
-    <text x="265" y="155" text-anchor="middle" font-size="11" fill="#95A5A6">括号可以任意移动</text>
-
-    <!-- 单位元 -->
-    <rect x="360" y="10" width="160" height="160" rx="12" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
-    <text x="440" y="35" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="bold">单位元</text>
-    <foreignObject x="380" y="55" width="120" height="30">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$e \star a = a$</div>
-    </foreignObject>
-    <foreignObject x="380" y="90" width="120" height="30">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$a \star e = a$</div>
-    </foreignObject>
-    <text x="440" y="145" text-anchor="middle" font-size="11" fill="#95A5A6">"什么都不做"</text>
-
-    <!-- 逆元 -->
-    <rect x="535" y="10" width="160" height="160" rx="12" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
-    <text x="615" y="35" text-anchor="middle" font-size="14" fill="#8E44AD" font-weight="bold">逆元</text>
-    <foreignObject x="548" y="55" width="135" height="30">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$a \star a^{-1} = e$</div>
-    </foreignObject>
-    <foreignObject x="548" y="90" width="135" height="30">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$a^{-1} \star a = e$</div>
-    </foreignObject>
-    <text x="615" y="145" text-anchor="middle" font-size="11" fill="#95A5A6">"操作可以撤销"</text>
-
-    <!-- 底部总结 -->
-    <rect x="100" y="200" width="500" height="50" rx="10" fill="#FFF9E8" stroke="#F39C12" stroke-width="2"/>
-    <text x="350" y="230" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">满足以上四条公理的 (G, ★) 就是一个群！</text>
-
-    <!-- 补充：非公理 -->
-    <rect x="100" y="270" width="500" height="70" rx="10" fill="white" stroke="#95A5A6" stroke-width="1.5" stroke-dasharray="6,3"/>
-    <text x="350" y="295" text-anchor="middle" font-size="13" fill="#95A5A6">注意：交换律 $a \star b = b \star a$ 不是群的公理！</text>
-    <foreignObject x="150" y="300" width="400" height="30">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#95A5A6;">满足交换律的群称为<strong>阿贝尔群</strong>（Abelian Group）</div>
-    </foreignObject>
-  </svg>
-  <p class="svg-caption">图2: 群的四条公理图示</p>
-</div>
-
-
-<!-- ==================== 第三节 ==================== -->
-<h2>阿贝尔群</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 2.1.3（阿贝尔群 Abelian Group）</div>
-  <p>如果群 $(G, \star)$ 还满足<strong>交换律</strong>：</p>
-  $$a \star b = b \star a, \quad \forall\, a, b \in G$$
-  <p>则称 $(G, \star)$ 为<strong>阿贝尔群</strong>（交换群）。名称来自挪威数学家 Niels Henrik Abel。</p>
-</div>
-
-<p><strong>直觉理解：</strong>阿贝尔群中操作的先后顺序无关紧要。加法是交换的（$3+5=5+3$），但矩阵乘法通常不是。</p>
-
-<div class="math-block example">
-  <div class="block-title">例 2.1.2</div>
-  <ul>
-    <li>$(\mathbb{Z}, +)$ 是阿贝尔群：$a + b = b + a$。</li>
-    <li>$GL_2(\mathbb{R})$（$2\times 2$ 可逆矩阵群）<strong>不是</strong>阿贝尔群：一般 $AB \neq BA$。</li>
-  </ul>
-</div>
-
-
-<!-- ==================== 第四节 ==================== -->
-<h2>群的常见例子</h2>
-
-<h3>整数加法群</h3>
-
-<div class="math-block example">
-  <div class="block-title">例 2.1.3（整数加法群）</div>
-  <p>$(\mathbb{Z}, +)$ 是一个群：</p>
-  <ul>
-    <li><strong>封闭性：</strong>两个整数的和还是整数。</li>
-    <li><strong>结合律：</strong>$(a+b)+c = a+(b+c)$。</li>
-    <li><strong>单位元：</strong>$e = 0$，因为 $0 + a = a + 0 = a$。</li>
-    <li><strong>逆元：</strong>$a$ 的逆元是 $-a$，因为 $a + (-a) = 0$。</li>
-  </ul>
-  <p>由于 $a + b = b + a$，这还是一个阿贝尔群。</p>
-</div>
-
-<h3>非零有理数乘法群</h3>
-
-<div class="math-block example">
-  <div class="block-title">例 2.1.4（非零有理数乘法群）</div>
-  <p>$(\mathbb{Q}^*, \times)$ 是一个群，其中 $\mathbb{Q}^* = \mathbb{Q} \setminus \{0\}$：</p>
-  <ul>
-    <li><strong>封闭性：</strong>两个非零有理数的乘积还是非零有理数。</li>
-    <li><strong>结合律：</strong>乘法满足结合律。</li>
-    <li><strong>单位元：</strong>$e = 1$。</li>
-    <li><strong>逆元：</strong>$a$ 的逆元是 $1/a$（$a \neq 0$ 保证 $1/a$ 存在）。</li>
-  </ul>
-  <p><strong>为什么排除 0？</strong>因为 $0$ 没有乘法逆元（$1/0$ 无意义），不满足第四条公理。</p>
-</div>
-
-<h3>模 n 整数群</h3>
-
-<div class="math-block definition">
-  <div class="block-title">定义 2.1.4（模 n 整数群）</div>
-  <p>设 $n$ 为正整数，<strong>模 $n$ 整数群</strong>定义为：</p>
-  $$\mathbb{Z}/n\mathbb{Z} = \{0, 1, 2, \ldots, n-1\}$$
-  <p>运算为模 $n$ 加法：$a + b \pmod{n}$。</p>
-  <p>例如，在 $\mathbb{Z}/6\mathbb{Z}$ 中：$4 + 5 = 9 \equiv 3 \pmod{6}$。</p>
-</div>
-
-<div class="svg-container">
-  <svg viewBox="0 0 520 340" xmlns="http://www.w3.org/2000/svg" style="max-width:520px;">
-    <!-- 标题 -->
-    <text x="260" y="25" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">Z/6Z 加法运算表</text>
-    <!-- 表头背景 -->
-    <rect x="30" y="40" width="60" height="40" fill="#4A90D9" rx="4"/>
-    <text x="60" y="65" text-anchor="middle" font-size="14" fill="white" font-weight="bold">+</text>
-    <!-- 列头 -->
-    <rect x="90" y="40" width="60" height="40" fill="#4A90D9" rx="0"/><text x="120" y="65" text-anchor="middle" font-size="14" fill="white" font-weight="bold">0</text>
-    <rect x="150" y="40" width="60" height="40" fill="#4A90D9"/><text x="180" y="65" text-anchor="middle" font-size="14" fill="white" font-weight="bold">1</text>
-    <rect x="210" y="40" width="60" height="40" fill="#4A90D9"/><text x="240" y="65" text-anchor="middle" font-size="14" fill="white" font-weight="bold">2</text>
-    <rect x="270" y="40" width="60" height="40" fill="#4A90D9"/><text x="300" y="65" text-anchor="middle" font-size="14" fill="white" font-weight="bold">3</text>
-    <rect x="330" y="40" width="60" height="40" fill="#4A90D9"/><text x="360" y="65" text-anchor="middle" font-size="14" fill="white" font-weight="bold">4</text>
-    <rect x="390" y="40" width="60" height="40" fill="#4A90D9"/><text x="420" y="65" text-anchor="middle" font-size="14" fill="white" font-weight="bold">5</text>
-    <!-- 行头 + 数据行 -->
-    <!-- 行 0 -->
-    <rect x="30" y="80" width="60" height="40" fill="#4A90D9"/><text x="60" y="105" text-anchor="middle" font-size="14" fill="white" font-weight="bold">0</text>
-    <rect x="90" y="80" width="60" height="40" fill="#E8F0FE" stroke="#ddd" stroke-width="0.5"/><text x="120" y="105" text-anchor="middle" font-size="14" fill="#2C3E50">0</text>
-    <rect x="150" y="80" width="60" height="40" fill="#FEF3E8" stroke="#ddd" stroke-width="0.5"/><text x="180" y="105" text-anchor="middle" font-size="14" fill="#2C3E50">1</text>
-    <rect x="210" y="80" width="60" height="40" fill="#E8FEF0" stroke="#ddd" stroke-width="0.5"/><text x="240" y="105" text-anchor="middle" font-size="14" fill="#2C3E50">2</text>
-    <rect x="270" y="80" width="60" height="40" fill="#F0E8FE" stroke="#ddd" stroke-width="0.5"/><text x="300" y="105" text-anchor="middle" font-size="14" fill="#2C3E50">3</text>
-    <rect x="330" y="80" width="60" height="40" fill="#FFF9E8" stroke="#ddd" stroke-width="0.5"/><text x="360" y="105" text-anchor="middle" font-size="14" fill="#2C3E50">4</text>
-    <rect x="390" y="80" width="60" height="40" fill="#FFE8E8" stroke="#ddd" stroke-width="0.5"/><text x="420" y="105" text-anchor="middle" font-size="14" fill="#2C3E50">5</text>
-    <!-- 行 1 -->
-    <rect x="30" y="120" width="60" height="40" fill="#4A90D9"/><text x="60" y="145" text-anchor="middle" font-size="14" fill="white" font-weight="bold">1</text>
-    <rect x="90" y="120" width="60" height="40" fill="#FEF3E8" stroke="#ddd" stroke-width="0.5"/><text x="120" y="145" text-anchor="middle" font-size="14" fill="#2C3E50">1</text>
-    <rect x="150" y="120" width="60" height="40" fill="#E8FEF0" stroke="#ddd" stroke-width="0.5"/><text x="180" y="145" text-anchor="middle" font-size="14" fill="#2C3E50">2</text>
-    <rect x="210" y="120" width="60" height="40" fill="#F0E8FE" stroke="#ddd" stroke-width="0.5"/><text x="240" y="145" text-anchor="middle" font-size="14" fill="#2C3E50">3</text>
-    <rect x="270" y="120" width="60" height="40" fill="#FFF9E8" stroke="#ddd" stroke-width="0.5"/><text x="300" y="145" text-anchor="middle" font-size="14" fill="#2C3E50">4</text>
-    <rect x="330" y="120" width="60" height="40" fill="#FFE8E8" stroke="#ddd" stroke-width="0.5"/><text x="360" y="145" text-anchor="middle" font-size="14" fill="#2C3E50">5</text>
-    <rect x="390" y="120" width="60" height="40" fill="#E8F0FE" stroke="#ddd" stroke-width="0.5"/><text x="420" y="145" text-anchor="middle" font-size="14" fill="#2C3E50">0</text>
-    <!-- 行 2 -->
-    <rect x="30" y="160" width="60" height="40" fill="#4A90D9"/><text x="60" y="185" text-anchor="middle" font-size="14" fill="white" font-weight="bold">2</text>
-    <rect x="90" y="160" width="60" height="40" fill="#E8FEF0" stroke="#ddd" stroke-width="0.5"/><text x="120" y="185" text-anchor="middle" font-size="14" fill="#2C3E50">2</text>
-    <rect x="150" y="160" width="60" height="40" fill="#F0E8FE" stroke="#ddd" stroke-width="0.5"/><text x="180" y="185" text-anchor="middle" font-size="14" fill="#2C3E50">3</text>
-    <rect x="210" y="160" width="60" height="40" fill="#FFF9E8" stroke="#ddd" stroke-width="0.5"/><text x="240" y="185" text-anchor="middle" font-size="14" fill="#2C3E50">4</text>
-    <rect x="270" y="160" width="60" height="40" fill="#FFE8E8" stroke="#ddd" stroke-width="0.5"/><text x="300" y="185" text-anchor="middle" font-size="14" fill="#2C3E50">5</text>
-    <rect x="330" y="160" width="60" height="40" fill="#E8F0FE" stroke="#ddd" stroke-width="0.5"/><text x="360" y="185" text-anchor="middle" font-size="14" fill="#2C3E50">0</text>
-    <rect x="390" y="160" width="60" height="40" fill="#FEF3E8" stroke="#ddd" stroke-width="0.5"/><text x="420" y="185" text-anchor="middle" font-size="14" fill="#2C3E50">1</text>
-    <!-- 行 3 -->
-    <rect x="30" y="200" width="60" height="40" fill="#4A90D9"/><text x="60" y="225" text-anchor="middle" font-size="14" fill="white" font-weight="bold">3</text>
-    <rect x="90" y="200" width="60" height="40" fill="#F0E8FE" stroke="#ddd" stroke-width="0.5"/><text x="120" y="225" text-anchor="middle" font-size="14" fill="#2C3E50">3</text>
-    <rect x="150" y="200" width="60" height="40" fill="#FFF9E8" stroke="#ddd" stroke-width="0.5"/><text x="180" y="225" text-anchor="middle" font-size="14" fill="#2C3E50">4</text>
-    <rect x="210" y="200" width="60" height="40" fill="#FFE8E8" stroke="#ddd" stroke-width="0.5"/><text x="240" y="225" text-anchor="middle" font-size="14" fill="#2C3E50">5</text>
-    <rect x="270" y="200" width="60" height="40" fill="#E8F0FE" stroke="#ddd" stroke-width="0.5"/><text x="300" y="225" text-anchor="middle" font-size="14" fill="#2C3E50">0</text>
-    <rect x="330" y="200" width="60" height="40" fill="#FEF3E8" stroke="#ddd" stroke-width="0.5"/><text x="360" y="225" text-anchor="middle" font-size="14" fill="#2C3E50">1</text>
-    <rect x="390" y="200" width="60" height="40" fill="#E8FEF0" stroke="#ddd" stroke-width="0.5"/><text x="420" y="225" text-anchor="middle" font-size="14" fill="#2C3E50">2</text>
-    <!-- 行 4 -->
-    <rect x="30" y="240" width="60" height="40" fill="#4A90D9"/><text x="60" y="265" text-anchor="middle" font-size="14" fill="white" font-weight="bold">4</text>
-    <rect x="90" y="240" width="60" height="40" fill="#FFF9E8" stroke="#ddd" stroke-width="0.5"/><text x="120" y="265" text-anchor="middle" font-size="14" fill="#2C3E50">4</text>
-    <rect x="150" y="240" width="60" height="40" fill="#FFE8E8" stroke="#ddd" stroke-width="0.5"/><text x="180" y="265" text-anchor="middle" font-size="14" fill="#2C3E50">5</text>
-    <rect x="210" y="240" width="60" height="40" fill="#E8F0FE" stroke="#ddd" stroke-width="0.5"/><text x="240" y="265" text-anchor="middle" font-size="14" fill="#2C3E50">0</text>
-    <rect x="270" y="240" width="60" height="40" fill="#FEF3E8" stroke="#ddd" stroke-width="0.5"/><text x="300" y="265" text-anchor="middle" font-size="14" fill="#2C3E50">1</text>
-    <rect x="330" y="240" width="60" height="40" fill="#E8FEF0" stroke="#ddd" stroke-width="0.5"/><text x="360" y="265" text-anchor="middle" font-size="14" fill="#2C3E50">2</text>
-    <rect x="390" y="240" width="60" height="40" fill="#F0E8FE" stroke="#ddd" stroke-width="0.5"/><text x="420" y="265" text-anchor="middle" font-size="14" fill="#2C3E50">3</text>
-    <!-- 行 5 -->
-    <rect x="30" y="280" width="60" height="40" fill="#4A90D9"/><text x="60" y="305" text-anchor="middle" font-size="14" fill="white" font-weight="bold">5</text>
-    <rect x="90" y="280" width="60" height="40" fill="#FFE8E8" stroke="#ddd" stroke-width="0.5"/><text x="120" y="305" text-anchor="middle" font-size="14" fill="#2C3E50">5</text>
-    <rect x="150" y="280" width="60" height="40" fill="#E8F0FE" stroke="#ddd" stroke-width="0.5"/><text x="180" y="305" text-anchor="middle" font-size="14" fill="#2C3E50">0</text>
-    <rect x="210" y="280" width="60" height="40" fill="#FEF3E8" stroke="#ddd" stroke-width="0.5"/><text x="240" y="305" text-anchor="middle" font-size="14" fill="#2C3E50">1</text>
-    <rect x="270" y="280" width="60" height="40" fill="#E8FEF0" stroke="#ddd" stroke-width="0.5"/><text x="300" y="305" text-anchor="middle" font-size="14" fill="#2C3E50">2</text>
-    <rect x="330" y="280" width="60" height="40" fill="#F0E8FE" stroke="#ddd" stroke-width="0.5"/><text x="360" y="305" text-anchor="middle" font-size="14" fill="#2C3E50">3</text>
-    <rect x="390" y="280" width="60" height="40" fill="#FFF9E8" stroke="#ddd" stroke-width="0.5"/><text x="420" y="305" text-anchor="middle" font-size="14" fill="#2C3E50">4</text>
-  </svg>
-  <p class="svg-caption">图3: $\mathbb{Z}/6\mathbb{Z}$ 的加法运算表——颜色编码使得模式更清晰。注意每行每列恰好包含 $\{0,1,2,3,4,5\}$ 各一次（拉丁方性质）</p>
-</div>
-
-<h3>一般线性群</h3>
-
-<div class="math-block definition">
-  <div class="block-title">定义 2.1.5（一般线性群 General Linear Group）</div>
-  <p>$n$ 阶<strong>一般线性群</strong>定义为：</p>
-  $$GL_n(\mathbb{R}) = \{A \in M_{n \times n}(\mathbb{R}) : \det(A) \neq 0\}$$
-  <p>即所有 $n \times n$ 可逆实矩阵的集合，运算为矩阵乘法。</p>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 2.1.5（$GL_2(\mathbb{R})$ 的验证）</div>
-  <p>验证 $(GL_2(\mathbb{R}), \times)$ 是群：</p>
-  <ul>
-    <li><strong>封闭性：</strong>$\det(AB) = \det(A)\det(B) \neq 0$，所以 $AB$ 仍然可逆。</li>
-    <li><strong>结合律：</strong>矩阵乘法满足结合律。</li>
-    <li><strong>单位元：</strong>$E = I_2 = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$。</li>
-    <li><strong>逆元：</strong>可逆矩阵 $A$ 的逆矩阵 $A^{-1}$ 存在且仍可逆。</li>
-  </ul>
-  <p>当 $n \geq 2$ 时，$GL_n(\mathbb{R})$ <strong>不是</strong>阿贝尔群。</p>
-</div>
-
-<div class="svg-container">
-  <svg viewBox="0 0 650 300" xmlns="http://www.w3.org/2000/svg" style="max-width:650px;">
-    <defs>
-      <marker id="arrowM" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <polygon points="0 0, 8 3, 0 6" fill="#4A90D9"/>
-      </marker>
-    </defs>
-    <!-- 原始向量空间 -->
-    <text x="130" y="20" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">原始空间</text>
-    <!-- 坐标轴 -->
-    <line x1="40" y1="240" x2="220" y2="240" stroke="#95A5A6" stroke-width="1.5"/>
-    <line x1="40" y1="240" x2="40" y2="40" stroke="#95A5A6" stroke-width="1.5"/>
-    <!-- 原始正方形 -->
-    <polygon points="40,240 140,240 140,140 40,140" fill="#E8F0FE" fill-opacity="0.5" stroke="#4A90D9" stroke-width="2"/>
-    <!-- 基向量 e1 -->
-    <line x1="40" y1="240" x2="140" y2="240" stroke="#E74C3C" stroke-width="3" marker-end="url(#arrowM)"/>
-    <foreignObject x="135" y="245" width="30" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#E74C3C;">$e_1$</div>
-    </foreignObject>
-    <!-- 基向量 e2 -->
-    <line x1="40" y1="240" x2="40" y2="140" stroke="#27AE60" stroke-width="3" marker-end="url(#arrowM)"/>
-    <foreignObject x="10" y="128" width="30" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#27AE60;">$e_2$</div>
-    </foreignObject>
-
-    <!-- 矩阵 A -->
-    <rect x="260" y="100" width="130" height="90" rx="10" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
-    <foreignObject x="270" y="110" width="110" height="70">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">
-        $A = \begin{pmatrix} 2 & 1 \\ 0 & 1 \end{pmatrix}$
+      <div class="math-block definition">
+        <h4>群（Group）</h4>
+        <p>
+          设 $G$ 是一个非空集合，$\star: G\times G\to G$
+          是其上的一个二元运算。若满足下列四条公理，则称 $(G,\star)$
+          是一个<strong>群</strong>：
+        </p>
+        <ol>
+          <li>
+            <strong>封闭性（Closure）</strong>：$\forall a, b\in G,\ a\star b\in
+            G$。
+          </li>
+          <li>
+            <strong>结合律（Associativity）</strong>：$\forall a,b,c\in G,\
+            (a\star b)\star c = a\star(b\star c)$。
+          </li>
+          <li>
+            <strong>单位元（Identity）</strong>：$\exists e\in G$ 使 $\forall
+            a\in G,\ e\star a = a\star e = a$。
+          </li>
+          <li>
+            <strong>逆元（Inverse）</strong>：$\forall a\in G,\ \exists
+            a^{-1}\in G$ 使 $a\star a^{-1} = a^{-1}\star a = e$。
+          </li>
+        </ol>
+        <p>
+          单位元是<em>唯一</em>的，每个元素的逆元也是<em>唯一</em>的（练习 1）。
+        </p>
       </div>
-    </foreignObject>
-    <text x="325" y="210" text-anchor="middle" font-size="12" fill="#E67E22">det(A) = 2 ≠ 0</text>
-    <text x="325" y="228" text-anchor="middle" font-size="12" fill="#E67E22">∴ A ∈ GL₂(R)</text>
 
-    <!-- 箭头 -->
-    <path d="M230,170 Q280,140 290,150" stroke="#E67E22" stroke-width="2" fill="none" marker-end="url(#arrowM)"/>
-    <path d="M360,150 Q380,140 420,170" stroke="#E67E22" stroke-width="2" fill="none" marker-end="url(#arrowM)"/>
-
-    <!-- 变换后空间 -->
-    <text x="530" y="20" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">变换后空间</text>
-    <line x1="430" y1="240" x2="640" y2="240" stroke="#95A5A6" stroke-width="1.5"/>
-    <line x1="430" y1="240" x2="430" y2="40" stroke="#95A5A6" stroke-width="1.5"/>
-    <!-- 变换后平行四边形 -->
-    <polygon points="430,240 630,240 530,140 430,140" fill="#F0E8FE" fill-opacity="0.5" stroke="#8E44AD" stroke-width="2"/>
-    <!-- 变换后 e1 -> (2,0) -->
-    <line x1="430" y1="240" x2="630" y2="240" stroke="#E74C3C" stroke-width="3" marker-end="url(#arrowM)"/>
-    <foreignObject x="618" y="245" width="40" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E74C3C;">$Ae_1$</div>
-    </foreignObject>
-    <!-- 变换后 e2 -> (1,1) -->
-    <line x1="430" y1="240" x2="530" y2="140" stroke="#27AE60" stroke-width="3" marker-end="url(#arrowM)"/>
-    <foreignObject x="530" y="125" width="40" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#27AE60;">$Ae_2$</div>
-    </foreignObject>
-  </svg>
-  <p class="svg-caption">图4: $GL_2(\mathbb{R})$ 中的矩阵将平面上的正方形变换为平行四边形。行列式非零保证变换可逆</p>
-</div>
-
-<h3>二面体群</h3>
-
-<div class="math-block definition">
-  <div class="block-title">定义 2.1.6（二面体群 Dihedral Group）</div>
-  <p><strong>二面体群</strong> $D_n$ 是正 $n$ 边形的所有对称操作（保持形状不变的变换）组成的群，包含：</p>
-  <ul>
-    <li>$n$ 个旋转：$r^0 = e, r, r^2, \ldots, r^{n-1}$，其中 $r$ 是逆时针旋转 $360°/n$；</li>
-    <li>$n$ 个翻转（反射）：$s, sr, sr^2, \ldots, sr^{n-1}$，其中 $s$ 是某条对称轴的反射。</li>
-  </ul>
-  <p>群的阶为 $|D_n| = 2n$。关键关系式：$r^n = e$，$s^2 = e$，$srs = r^{-1}$。</p>
-</div>
-
-<div class="svg-container">
-  <svg viewBox="0 0 700 480" xmlns="http://www.w3.org/2000/svg" style="max-width:700px;">
-    <defs>
-      <marker id="arrowD" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <polygon points="0 0, 8 3, 0 6" fill="#2C3E50"/>
-      </marker>
-      <marker id="arrowBlue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <polygon points="0 0, 8 3, 0 6" fill="#4A90D9"/>
-      </marker>
-    </defs>
-    <text x="350" y="25" text-anchor="middle" font-size="18" fill="#2C3E50" font-weight="bold">D₃: 正三角形的 6 个对称操作</text>
-
-    <!-- 旋转操作 -->
-    <text x="175" y="55" text-anchor="middle" font-size="15" fill="#4A90D9" font-weight="bold">旋转</text>
-
-    <!-- e = r^0: 不动 -->
-    <g transform="translate(60, 70)">
-      <polygon points="50,10 10,80 90,80" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-      <circle cx="50" cy="10" r="8" fill="#E74C3C"/><text x="50" y="14" text-anchor="middle" font-size="10" fill="white">1</text>
-      <circle cx="10" cy="80" r="8" fill="#27AE60"/><text x="10" y="84" text-anchor="middle" font-size="10" fill="white">2</text>
-      <circle cx="90" cy="80" r="8" fill="#F39C12"/><text x="90" y="84" text-anchor="middle" font-size="10" fill="white">3</text>
-      <foreignObject x="15" y="88" width="70" height="25">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#4A90D9;font-weight:bold;">$e$（不动）</div>
-      </foreignObject>
-    </g>
-
-    <!-- r: 旋转120° -->
-    <g transform="translate(195, 70)">
-      <polygon points="50,10 10,80 90,80" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-      <circle cx="50" cy="10" r="8" fill="#27AE60"/><text x="50" y="14" text-anchor="middle" font-size="10" fill="white">2</text>
-      <circle cx="10" cy="80" r="8" fill="#F39C12"/><text x="10" y="84" text-anchor="middle" font-size="10" fill="white">3</text>
-      <circle cx="90" cy="80" r="8" fill="#E74C3C"/><text x="90" y="84" text-anchor="middle" font-size="10" fill="white">1</text>
-      <!-- 旋转箭头 -->
-      <path d="M50,42 A12,12 0 1,1 60,48" fill="none" stroke="#4A90D9" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
-      <foreignObject x="8" y="88" width="80" height="25">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#4A90D9;font-weight:bold;">$r$（120°）</div>
-      </foreignObject>
-    </g>
-
-    <!-- r^2: 旋转240° -->
-    <g transform="translate(330, 70)">
-      <polygon points="50,10 10,80 90,80" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-      <circle cx="50" cy="10" r="8" fill="#F39C12"/><text x="50" y="14" text-anchor="middle" font-size="10" fill="white">3</text>
-      <circle cx="10" cy="80" r="8" fill="#E74C3C"/><text x="10" y="84" text-anchor="middle" font-size="10" fill="white">1</text>
-      <circle cx="90" cy="80" r="8" fill="#27AE60"/><text x="90" y="84" text-anchor="middle" font-size="10" fill="white">2</text>
-      <path d="M50,42 A12,12 0 1,1 60,48" fill="none" stroke="#4A90D9" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
-      <foreignObject x="5" y="88" width="90" height="25">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#4A90D9;font-weight:bold;">$r^2$（240°）</div>
-      </foreignObject>
-    </g>
-
-    <!-- 翻转操作 -->
-    <text x="175" y="215" text-anchor="middle" font-size="15" fill="#8E44AD" font-weight="bold">翻转（反射）</text>
-
-    <!-- s: 关于顶点1的轴翻转 -->
-    <g transform="translate(60, 230)">
-      <polygon points="50,10 10,80 90,80" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
-      <circle cx="50" cy="10" r="8" fill="#E74C3C"/><text x="50" y="14" text-anchor="middle" font-size="10" fill="white">1</text>
-      <circle cx="10" cy="80" r="8" fill="#F39C12"/><text x="10" y="84" text-anchor="middle" font-size="10" fill="white">3</text>
-      <circle cx="90" cy="80" r="8" fill="#27AE60"/><text x="90" y="84" text-anchor="middle" font-size="10" fill="white">2</text>
-      <!-- 对称轴 -->
-      <line x1="50" y1="0" x2="50" y2="90" stroke="#8E44AD" stroke-width="1.5" stroke-dasharray="4,3"/>
-      <foreignObject x="10" y="88" width="80" height="25">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#8E44AD;font-weight:bold;">$s$</div>
-      </foreignObject>
-    </g>
-
-    <!-- sr: -->
-    <g transform="translate(195, 230)">
-      <polygon points="50,10 10,80 90,80" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
-      <circle cx="50" cy="10" r="8" fill="#F39C12"/><text x="50" y="14" text-anchor="middle" font-size="10" fill="white">3</text>
-      <circle cx="10" cy="80" r="8" fill="#27AE60"/><text x="10" y="84" text-anchor="middle" font-size="10" fill="white">2</text>
-      <circle cx="90" cy="80" r="8" fill="#E74C3C"/><text x="90" y="84" text-anchor="middle" font-size="10" fill="white">1</text>
-      <line x1="10" y1="80" x2="70" y2="30" stroke="#8E44AD" stroke-width="1.5" stroke-dasharray="4,3"/>
-      <foreignObject x="10" y="88" width="80" height="25">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#8E44AD;font-weight:bold;">$sr$</div>
-      </foreignObject>
-    </g>
-
-    <!-- sr^2: -->
-    <g transform="translate(330, 230)">
-      <polygon points="50,10 10,80 90,80" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
-      <circle cx="50" cy="10" r="8" fill="#27AE60"/><text x="50" y="14" text-anchor="middle" font-size="10" fill="white">2</text>
-      <circle cx="10" cy="80" r="8" fill="#E74C3C"/><text x="10" y="84" text-anchor="middle" font-size="10" fill="white">1</text>
-      <circle cx="90" cy="80" r="8" fill="#F39C12"/><text x="90" y="84" text-anchor="middle" font-size="10" fill="white">3</text>
-      <line x1="90" y1="80" x2="30" y2="30" stroke="#8E44AD" stroke-width="1.5" stroke-dasharray="4,3"/>
-      <foreignObject x="10" y="88" width="80" height="25">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#8E44AD;font-weight:bold;">$sr^2$</div>
-      </foreignObject>
-    </g>
-
-    <!-- 关系 -->
-    <rect x="460" y="70" width="220" height="170" rx="10" fill="#FFF9E8" stroke="#F39C12" stroke-width="2"/>
-    <text x="570" y="95" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">D₃ 的关键关系</text>
-    <foreignObject x="470" y="100" width="200" height="130">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:1.8;">
-        <p>$r^3 = e$</p>
-        <p>$s^2 = e$</p>
-        <p>$srs = r^{-1} = r^2$</p>
-        <p>$|D_3| = 6$</p>
+      <div class="math-block definition">
+        <h4>阿贝尔群（Abelian Group / Commutative Group）</h4>
+        <p>
+          若群 $(G,\star)$ 还满足<strong>交换律</strong>：$\forall a,b\in G,\
+          a\star b = b\star a$，则称 $G$
+          为<strong>阿贝尔群</strong>（以挪威数学家 Niels Abel 命名）。
+        </p>
+        <p>
+          注意：交换律<em>不是</em>群的公理，多数有趣的群（如
+          $S_n$、$GL_n$、$D_n$）都<em>不</em>是阿贝尔的。
+        </p>
       </div>
-    </foreignObject>
 
-    <!-- 底部总结 -->
-    <rect x="60" y="390" width="580" height="70" rx="10" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
-    <foreignObject x="70" y="395" width="560" height="60">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;line-height:1.6;">
-        <p><strong>注意：</strong>$D_3$ 不是阿贝尔群！例如 $rs \neq sr$。</p>
-        <p>$D_3$ 同构于 $S_3$（3个元素的对称群），它是最小的非交换群。</p>
+      <!-- ===== SVG 1：群公理四象限 ===== -->
+      <h3>图解 1：群公理的四象限直觉</h3>
+      <svg
+        viewBox="0 0 760 460"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="g00-arr"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3A7BC8" />
+          </marker>
+        </defs>
+
+        <!-- 四象限分隔线 -->
+        <line
+          x1="380"
+          y1="20"
+          x2="380"
+          y2="440"
+          stroke="#E8ECF1"
+          stroke-width="1.4"
+          stroke-dasharray="6 4"
+        />
+        <line
+          x1="20"
+          y1="230"
+          x2="740"
+          y2="230"
+          stroke="#E8ECF1"
+          stroke-width="1.4"
+          stroke-dasharray="6 4"
+        />
+
+        <!-- 象限 1：封闭性 -->
+        <g>
+          <foreignObject x="40" y="32" width="320" height="28">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #3a7bc8;
+                font-weight: 600;
+                letter-spacing: 0.04em;
+              "
+            >
+              ① 封闭性 · CLOSURE
+            </div>
+          </foreignObject>
+          <ellipse
+            cx="200"
+            cy="140"
+            rx="140"
+            ry="68"
+            fill="rgba(74,144,217,0.07)"
+            stroke="#3A7BC8"
+            stroke-width="1.4"
+          />
+          <foreignObject x="40" y="180" width="40" height="28"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 13px; color: #3a7bc8; font-weight: 600"
+            >
+              $\textcolor{3a7bc8}{G}$
+            </div></foreignObject
+          >
+          <circle cx="135" cy="125" r="5" fill="#3A7BC8" />
+          <circle cx="245" cy="155" r="5" fill="#3A7BC8" />
+          <circle cx="195" cy="100" r="5" fill="#E67E22" />
+          <foreignObject x="115" y="100" width="30" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #2c3e50"
+            >
+              $\textcolor{2c3e50}{a}$
+            </div></foreignObject
+          >
+          <foreignObject x="252" y="160" width="30" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #2c3e50"
+            >
+              $\textcolor{2c3e50}{b}$
+            </div></foreignObject
+          >
+          <foreignObject x="170" y="76" width="60" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #e67e22; font-weight: 600"
+            >
+              $\textcolor{e67e22}{a\star b}$
+            </div></foreignObject
+          >
+          <path
+            d="M 135,125 Q 165,80 195,100"
+            fill="none"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+            marker-end="url(#g00-arr)"
+          />
+          <path
+            d="M 245,155 Q 220,130 195,100"
+            fill="none"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+            marker-end="url(#g00-arr)"
+          />
+          <foreignObject x="40" y="205" width="320" height="28"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #5d6d7e; text-align: center"
+            >
+              运算结果<em>不能溜出</em>集合 $\textcolor{5d6d7e}{G}$
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- 象限 2：结合律 -->
+        <g>
+          <foreignObject x="400" y="32" width="320" height="28">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #e67e22;
+                font-weight: 600;
+                letter-spacing: 0.04em;
+              "
+            >
+              ② 结合律 · ASSOCIATIVITY
+            </div>
+          </foreignObject>
+          <foreignObject x="410" y="80" width="320" height="36"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 15px; color: #2c3e50; text-align: center"
+            >
+              $\textcolor{2c3e50}{(a\star b)\star c \;=\; a\star(b\star c)}$
+            </div></foreignObject
+          >
+          <!-- 左侧括号示意 -->
+          <rect
+            x="430"
+            y="130"
+            width="120"
+            height="36"
+            fill="rgba(231,126,34,0.12)"
+            stroke="#E67E22"
+            stroke-width="1.2"
+            rx="8"
+          />
+          <foreignObject x="440" y="135" width="100" height="28"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 13px; color: #2c3e50; text-align: center"
+            >
+              $\textcolor{2c3e50}{(a\star b)}$
+            </div></foreignObject
+          >
+          <foreignObject x="555" y="135" width="40" height="28"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 14px; color: #5d6d7e; text-align: center"
+            >
+              $\textcolor{5d6d7e}{\star\,c}$
+            </div></foreignObject
+          >
+          <!-- 等号 -->
+          <foreignObject x="600" y="135" width="20" height="28"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 14px; color: #5d6d7e"
+            >
+              $\textcolor{5d6d7e}{=}$
+            </div></foreignObject
+          >
+          <foreignObject x="618" y="135" width="40" height="28"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 14px; color: #5d6d7e"
+            >
+              $\textcolor{5d6d7e}{a\star}$
+            </div></foreignObject
+          >
+          <rect
+            x="660"
+            y="130"
+            width="70"
+            height="36"
+            fill="rgba(231,126,34,0.12)"
+            stroke="#E67E22"
+            stroke-width="1.2"
+            rx="8"
+          />
+          <foreignObject x="660" y="135" width="70" height="28"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 13px; color: #2c3e50; text-align: center"
+            >
+              $\textcolor{2c3e50}{(b\star c)}$
+            </div></foreignObject
+          >
+
+          <foreignObject x="400" y="180" width="320" height="40"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #5d6d7e;
+                text-align: center;
+                line-height: 1.6;
+              "
+            >
+              括号怎么放都没关系——<em>路径无关</em>。
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- 象限 3：单位元 -->
+        <g>
+          <foreignObject x="40" y="252" width="320" height="28">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #27ae60;
+                font-weight: 600;
+                letter-spacing: 0.04em;
+              "
+            >
+              ③ 单位元 · IDENTITY
+            </div>
+          </foreignObject>
+          <circle
+            cx="120"
+            cy="360"
+            r="34"
+            fill="rgba(39,174,96,0.12)"
+            stroke="#27AE60"
+            stroke-width="1.6"
+          />
+          <foreignObject x="108" y="350" width="30" height="28"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 14px; color: #27ae60; font-weight: 700"
+            >
+              $\textcolor{27ae60}{e}$
+            </div></foreignObject
+          >
+          <circle
+            cx="260"
+            cy="360"
+            r="34"
+            fill="rgba(74,144,217,0.10)"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+          />
+          <foreignObject x="252" y="350" width="30" height="28"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 14px; color: #3a7bc8; font-weight: 700"
+            >
+              $\textcolor{3a7bc8}{a}$
+            </div></foreignObject
+          >
+          <path
+            d="M 154,360 L 226,360"
+            stroke="#5D6D7E"
+            stroke-width="1.2"
+            marker-end="url(#g00-arr)"
+          />
+          <foreignObject x="160" y="335" width="60" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #5d6d7e; text-align: center"
+            >
+              $\textcolor{5d6d7e}{\star}$
+            </div></foreignObject
+          >
+          <foreignObject x="40" y="400" width="320" height="32"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 13px; color: #2c3e50; text-align: center"
+            >
+              $\textcolor{2c3e50}{e\star a = a\star e = a}$
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- 象限 4：逆元 -->
+        <g>
+          <foreignObject x="400" y="252" width="320" height="28">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #e74c3c;
+                font-weight: 600;
+                letter-spacing: 0.04em;
+              "
+            >
+              ④ 逆元 · INVERSE
+            </div>
+          </foreignObject>
+          <circle
+            cx="490"
+            cy="360"
+            r="34"
+            fill="rgba(74,144,217,0.10)"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+          />
+          <foreignObject x="482" y="350" width="30" height="28"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 14px; color: #3a7bc8; font-weight: 700"
+            >
+              $\textcolor{3a7bc8}{a}$
+            </div></foreignObject
+          >
+          <circle
+            cx="620"
+            cy="360"
+            r="34"
+            fill="rgba(231,76,60,0.12)"
+            stroke="#E74C3C"
+            stroke-width="1.6"
+          />
+          <foreignObject x="600" y="350" width="50" height="28"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 14px; color: #e74c3c; font-weight: 700"
+            >
+              $\textcolor{e74c3c}{a^{-1}}$
+            </div></foreignObject
+          >
+          <path
+            d="M 524,348 Q 555,330 586,348"
+            fill="none"
+            stroke="#5D6D7E"
+            stroke-width="1.2"
+            marker-end="url(#g00-arr)"
+          />
+          <path
+            d="M 586,372 Q 555,390 524,372"
+            fill="none"
+            stroke="#5D6D7E"
+            stroke-width="1.2"
+            marker-end="url(#g00-arr)"
+          />
+          <foreignObject x="400" y="400" width="320" height="32"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 13px; color: #2c3e50; text-align: center"
+            >
+              $\textcolor{2c3e50}{a\star a^{-1} = a^{-1}\star a = e}$
+            </div></foreignObject
+          >
+        </g>
+      </svg>
+
+      <!-- ===== 第2节：例子大全 ===== -->
+      <h2>2. 群的例子大全</h2>
+
+      <p>
+        抽象的定义只有在大量例子的对照下才会"活过来"。下面是<strong>必须熟悉</strong>的几个标志性群，它们将在整个抽象代数与代数几何中反复出现。
+      </p>
+
+      <div class="math-block example">
+        <h4>例 1：$(\mathbb{Z}, +)$ 整数加法群</h4>
+        <p>
+          整数集 $\mathbb{Z}$ 配上加法是<strong>阿贝尔群</strong>：单位元
+          $e=0$，$a$ 的逆元是 $-a$。结合律和交换律来自整数加法的常识。
+        </p>
+        <p>这是最朴素的<em>无限循环群</em>——每个元素都是 $1$ 的整数倍。</p>
       </div>
-    </foreignObject>
-  </svg>
-  <p class="svg-caption">图5: $D_3$——正三角形的 6 个对称操作。顶点编号的变化展示了每个操作的效果</p>
-</div>
 
+      <div class="math-block example">
+        <h4>
+          例 2：$(\mathbb{Z}/n\mathbb{Z}, +)$ 模 $n$ 加法群（循环群 $C_n$）
+        </h4>
+        <p>
+          把 $\mathbb{Z}$ 按"差是 $n$ 的倍数"的等价关系分类，得到 $n$ 个等价类
+          $\{[0],[1],\dots,[n-1]\}$。加法定义为 $[a]+[b]=[a+b]$。
+        </p>
+        <p>
+          $|G|=n$，是有限阿贝尔群。例：$\mathbb{Z}/12\mathbb{Z}$ = 时钟算术（12
+          + 1 = 1，13 = 1 时；下一节会重逢）。
+        </p>
+      </div>
 
-<!-- ==================== 第五节 ==================== -->
-<h2>群的阶与元素的阶</h2>
+      <div class="math-block example">
+        <h4>例 3：$(GL_n(\mathbb{R}), \cdot)$ 一般线性群</h4>
+        <p>
+          $GL_n(\mathbb{R})$ = 全体 $n\times n$
+          实可逆矩阵集合，运算是矩阵乘法。单位元 = 单位矩阵 $I$；逆元 = 矩阵的逆
+          $A^{-1}$。
+        </p>
+        <p>
+          $n\geq 2$
+          时<em>非阿贝尔</em>（矩阵乘法一般不交换）。这是几何变换的代名词。
+        </p>
+      </div>
 
-<div class="math-block definition">
-  <div class="block-title">定义 2.1.7（群的阶 Order of a Group）</div>
-  <p>群 $G$ 的<strong>阶</strong>（Order）是集合 $G$ 的元素个数，记作 $|G|$。</p>
-  <ul>
-    <li>如果 $|G|$ 有限，称 $G$ 为<strong>有限群</strong>（Finite Group）。</li>
-    <li>否则称 $G$ 为<strong>无限群</strong>（Infinite Group）。</li>
-  </ul>
-</div>
+      <div class="math-block example">
+        <h4>例 4：$S_n$ 对称群</h4>
+        <p>
+          $S_n$ = $\{1,2,\dots,n\}$
+          上所有<strong>双射</strong>（置换）的集合，运算是函数复合。$|S_n| =
+          n!$。$n\geq 3$ 时非阿贝尔。
+        </p>
+        <p>
+          Cayley 定理（下下章）告诉我们：<em
+            >每一个有限群都是某个 $S_n$ 的子群</em
+          >——$S_n$ 是"群的母体"。
+        </p>
+      </div>
 
-<div class="math-block definition">
-  <div class="block-title">定义 2.1.8（元素的阶 Order of an Element）</div>
-  <p>设 $g \in G$。元素 $g$ 的<strong>阶</strong>是使 $g^n = e$ 成立的最小正整数 $n$，记作 $\mathrm{ord}(g)$ 或 $|g|$。</p>
-  <p>如果不存在这样的正整数，则称 $g$ 的阶为无穷大。</p>
-  <p>（加法群中，$g^n$ 理解为 $ng = \underbrace{g + g + \cdots + g}_{n\text{个}}$。）</p>
-</div>
+      <div class="math-block example">
+        <h4>例 5：$D_n$ 二面体群</h4>
+        <p>
+          $D_n$ = 正 $n$ 边形所有刚性对称变换（旋转 + 翻转）构成的群，$|D_n| =
+          2n$。它由两个生成元 $r$（旋转 $360°/n$）与
+          $s$（沿一条对称轴翻转）生成：
+        </p>
+        <p>
+          $$ D_n = \langle r, s \mid r^n = e,\ s^2 = e,\ srs = r^{-1} \rangle $$
+        </p>
+        <p>
+          $D_3 \cong S_3$：正三角形的对称恰好对应 3 元素的所有置换。下面用 SVG
+          详细展开。
+        </p>
+      </div>
 
-<div class="math-block example">
-  <div class="block-title">例 2.1.6</div>
-  <ul>
-    <li>在 $\mathbb{Z}/6\mathbb{Z}$ 中：$\mathrm{ord}(2) = 3$，因为 $2+2+2 = 6 \equiv 0$，且 $2 \neq 0$, $2+2=4 \neq 0$。</li>
-    <li>在 $\mathbb{Z}/6\mathbb{Z}$ 中：$\mathrm{ord}(1) = 6$，因为 $1$ 要加 6 次才得 0。</li>
-    <li>在 $(\mathbb{Z}, +)$ 中：除了 $0$ 之外，所有元素的阶都是无穷大。</li>
-    <li>在 $D_3$ 中：$\mathrm{ord}(r) = 3$，$\mathrm{ord}(s) = 2$。</li>
-  </ul>
-</div>
+      <!-- ===== SVG 2：D_3 二面体群 ===== -->
+      <h3>图解 2：二面体群 $D_3$ 的 6 种对称操作</h3>
+      <svg
+        viewBox="0 0 780 360"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 780px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="g00-rot"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="5"
+            markerHeight="5"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#E67E22" />
+          </marker>
+          <marker
+            id="g00-flip"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="5"
+            markerHeight="5"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#8E44AD" />
+          </marker>
+        </defs>
 
+        <!-- 标题 -->
+        <foreignObject x="0" y="0" width="780" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.06em;
+            "
+          >
+            3 旋转 + 3 翻转 = 6 种刚性对称　|　$\textcolor{5d6d7e}{|D_3| = 6}$
+          </div></foreignObject
+        >
 
-<!-- ==================== 第六节 ==================== -->
-<h2>群的基本性质</h2>
+        <!-- 三角形小图工厂：6格 -->
+        <g transform="translate(20,50)">
+          <!-- 单元 1: r0 -->
+          <g transform="translate(0,0)">
+            <rect
+              x="0"
+              y="0"
+              width="120"
+              height="240"
+              fill="#FAFBFD"
+              stroke="#E8ECF1"
+            />
+            <foreignObject x="0" y="6" width="120" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #3a7bc8;
+                  font-weight: 600;
+                  text-align: center;
+                "
+              >
+                $\textcolor{3a7bc8}{r_0 = e}$
+              </div></foreignObject
+            >
+            <polygon
+              points="60,55 95,115 25,115"
+              fill="rgba(74,144,217,0.10)"
+              stroke="#3A7BC8"
+              stroke-width="1.6"
+            />
+            <foreignObject x="50" y="38" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #2c3e50; text-align: center"
+              >
+                1
+              </div></foreignObject
+            >
+            <foreignObject x="92" y="115" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #2c3e50"
+              >
+                2
+              </div></foreignObject
+            >
+            <foreignObject x="10" y="115" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #2c3e50; text-align: right"
+              >
+                3
+              </div></foreignObject
+            >
+            <foreignObject x="0" y="170" width="120" height="50"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 11px;
+                  color: #5d6d7e;
+                  text-align: center;
+                  line-height: 1.5;
+                "
+              >
+                恒等<br />(不动)
+              </div></foreignObject
+            >
+          </g>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 2.1.1（单位元唯一性）</div>
-  <p>群 $G$ 中的单位元 $e$ 是唯一的。</p>
-</div>
+          <!-- 单元 2: r120 -->
+          <g transform="translate(125,0)">
+            <rect
+              x="0"
+              y="0"
+              width="120"
+              height="240"
+              fill="#FAFBFD"
+              stroke="#E8ECF1"
+            />
+            <foreignObject x="0" y="6" width="120" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #e67e22;
+                  font-weight: 600;
+                  text-align: center;
+                "
+              >
+                $\textcolor{e67e22}{r_{120}}$
+              </div></foreignObject
+            >
+            <polygon
+              points="60,55 95,115 25,115"
+              fill="rgba(231,126,34,0.10)"
+              stroke="#E67E22"
+              stroke-width="1.6"
+            />
+            <foreignObject x="50" y="38" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #2c3e50; text-align: center"
+              >
+                3
+              </div></foreignObject
+            >
+            <foreignObject x="92" y="115" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #2c3e50"
+              >
+                1
+              </div></foreignObject
+            >
+            <foreignObject x="10" y="115" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #2c3e50; text-align: right"
+              >
+                2
+              </div></foreignObject
+            >
+            <path
+              d="M 60,90 m -22,0 a 22,22 0 1 1 22,22"
+              fill="none"
+              stroke="#E67E22"
+              stroke-width="1.4"
+              marker-end="url(#g00-rot)"
+            />
+            <foreignObject x="0" y="170" width="120" height="50"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 11px;
+                  color: #5d6d7e;
+                  text-align: center;
+                  line-height: 1.5;
+                "
+              >
+                逆时针<br />旋转 $\textcolor{5d6d7e}{120°}$
+              </div></foreignObject
+            >
+          </g>
 
-<details><summary>展开证明</summary><div>
-  <p>假设 $e$ 和 $e'$ 都是单位元。则：</p>
-  $$e = e \star e' = e'$$
-  <p>第一个等号用了 $e'$ 是单位元（$e \star e' = e$），第二个等号用了 $e$ 是单位元（$e \star e' = e'$）。所以 $e = e'$。 $\blacksquare$</p>
-</div></details>
+          <!-- 单元 3: r240 -->
+          <g transform="translate(250,0)">
+            <rect
+              x="0"
+              y="0"
+              width="120"
+              height="240"
+              fill="#FAFBFD"
+              stroke="#E8ECF1"
+            />
+            <foreignObject x="0" y="6" width="120" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #e67e22;
+                  font-weight: 600;
+                  text-align: center;
+                "
+              >
+                $\textcolor{e67e22}{r_{240}}$
+              </div></foreignObject
+            >
+            <polygon
+              points="60,55 95,115 25,115"
+              fill="rgba(231,126,34,0.10)"
+              stroke="#E67E22"
+              stroke-width="1.6"
+            />
+            <foreignObject x="50" y="38" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #2c3e50; text-align: center"
+              >
+                2
+              </div></foreignObject
+            >
+            <foreignObject x="92" y="115" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #2c3e50"
+              >
+                3
+              </div></foreignObject
+            >
+            <foreignObject x="10" y="115" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #2c3e50; text-align: right"
+              >
+                1
+              </div></foreignObject
+            >
+            <path
+              d="M 82,112 a 22,22 0 1 1 -44,0"
+              fill="none"
+              stroke="#E67E22"
+              stroke-width="1.4"
+              marker-end="url(#g00-rot)"
+            />
+            <foreignObject x="0" y="170" width="120" height="50"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 11px;
+                  color: #5d6d7e;
+                  text-align: center;
+                  line-height: 1.5;
+                "
+              >
+                逆时针<br />旋转 $\textcolor{5d6d7e}{240°}$
+              </div></foreignObject
+            >
+          </g>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 2.1.2（逆元唯一性）</div>
-  <p>群 $G$ 中每个元素 $a$ 的逆元 $a^{-1}$ 是唯一的。</p>
-</div>
+          <!-- 单元 4: s_1 -->
+          <g transform="translate(380,0)">
+            <rect
+              x="0"
+              y="0"
+              width="120"
+              height="240"
+              fill="#FAFBFD"
+              stroke="#E8ECF1"
+            />
+            <foreignObject x="0" y="6" width="120" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #8e44ad;
+                  font-weight: 600;
+                  text-align: center;
+                "
+              >
+                $\textcolor{8e44ad}{s_1}$
+              </div></foreignObject
+            >
+            <polygon
+              points="60,55 95,115 25,115"
+              fill="rgba(142,68,173,0.10)"
+              stroke="#8E44AD"
+              stroke-width="1.6"
+            />
+            <line
+              x1="60"
+              y1="42"
+              x2="60"
+              y2="128"
+              stroke="#8E44AD"
+              stroke-width="1"
+              stroke-dasharray="3 3"
+            />
+            <foreignObject x="50" y="38" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #2c3e50; text-align: center"
+              >
+                1
+              </div></foreignObject
+            >
+            <foreignObject x="92" y="115" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #2c3e50"
+              >
+                3
+              </div></foreignObject
+            >
+            <foreignObject x="10" y="115" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #2c3e50; text-align: right"
+              >
+                2
+              </div></foreignObject
+            >
+            <foreignObject x="0" y="170" width="120" height="50"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 11px;
+                  color: #5d6d7e;
+                  text-align: center;
+                  line-height: 1.5;
+                "
+              >
+                沿过 $\textcolor{5d6d7e}{1}$ 的<br />对称轴翻转
+              </div></foreignObject
+            >
+          </g>
 
-<details><summary>展开证明</summary><div>
-  <p>假设 $b$ 和 $c$ 都是 $a$ 的逆元，即 $ab = ba = e$ 且 $ac = ca = e$。则：</p>
-  $$b = b \star e = b \star (a \star c) = (b \star a) \star c = e \star c = c$$
-  <p>其中用到了结合律。所以 $b = c$。 $\blacksquare$</p>
-</div></details>
+          <!-- 单元 5: s_2 -->
+          <g transform="translate(505,0)">
+            <rect
+              x="0"
+              y="0"
+              width="120"
+              height="240"
+              fill="#FAFBFD"
+              stroke="#E8ECF1"
+            />
+            <foreignObject x="0" y="6" width="120" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #8e44ad;
+                  font-weight: 600;
+                  text-align: center;
+                "
+              >
+                $\textcolor{8e44ad}{s_2}$
+              </div></foreignObject
+            >
+            <polygon
+              points="60,55 95,115 25,115"
+              fill="rgba(142,68,173,0.10)"
+              stroke="#8E44AD"
+              stroke-width="1.6"
+            />
+            <line
+              x1="100"
+              y1="68"
+              x2="22"
+              y2="118"
+              stroke="#8E44AD"
+              stroke-width="1"
+              stroke-dasharray="3 3"
+            />
+            <foreignObject x="50" y="38" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #2c3e50; text-align: center"
+              >
+                3
+              </div></foreignObject
+            >
+            <foreignObject x="92" y="115" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #2c3e50"
+              >
+                2
+              </div></foreignObject
+            >
+            <foreignObject x="10" y="115" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #2c3e50; text-align: right"
+              >
+                1
+              </div></foreignObject
+            >
+            <foreignObject x="0" y="170" width="120" height="50"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 11px;
+                  color: #5d6d7e;
+                  text-align: center;
+                  line-height: 1.5;
+                "
+              >
+                沿过 $\textcolor{5d6d7e}{2}$ 的<br />对称轴翻转
+              </div></foreignObject
+            >
+          </g>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 2.1.3（消去律 Cancellation Law）</div>
-  <p>在群 $G$ 中，对所有 $a, b, c \in G$：</p>
-  <ul>
-    <li><strong>左消去律：</strong>若 $a \star b = a \star c$，则 $b = c$。</li>
-    <li><strong>右消去律：</strong>若 $b \star a = c \star a$，则 $b = c$。</li>
-  </ul>
-</div>
+          <!-- 单元 6: s_3 -->
+          <g transform="translate(630,0)">
+            <rect
+              x="0"
+              y="0"
+              width="120"
+              height="240"
+              fill="#FAFBFD"
+              stroke="#E8ECF1"
+            />
+            <foreignObject x="0" y="6" width="120" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 13px;
+                  color: #8e44ad;
+                  font-weight: 600;
+                  text-align: center;
+                "
+              >
+                $\textcolor{8e44ad}{s_3}$
+              </div></foreignObject
+            >
+            <polygon
+              points="60,55 95,115 25,115"
+              fill="rgba(142,68,173,0.10)"
+              stroke="#8E44AD"
+              stroke-width="1.6"
+            />
+            <line
+              x1="20"
+              y1="68"
+              x2="98"
+              y2="118"
+              stroke="#8E44AD"
+              stroke-width="1"
+              stroke-dasharray="3 3"
+            />
+            <foreignObject x="50" y="38" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #2c3e50; text-align: center"
+              >
+                2
+              </div></foreignObject
+            >
+            <foreignObject x="92" y="115" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #2c3e50"
+              >
+                1
+              </div></foreignObject
+            >
+            <foreignObject x="10" y="115" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #2c3e50; text-align: right"
+              >
+                3
+              </div></foreignObject
+            >
+            <foreignObject x="0" y="170" width="120" height="50"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 11px;
+                  color: #5d6d7e;
+                  text-align: center;
+                  line-height: 1.5;
+                "
+              >
+                沿过 $\textcolor{5d6d7e}{3}$ 的<br />对称轴翻转
+              </div></foreignObject
+            >
+          </g>
+        </g>
 
-<details><summary>展开证明</summary><div>
-  <p>证明左消去律：若 $a \star b = a \star c$，在两边左乘 $a^{-1}$：</p>
-  $$a^{-1} \star (a \star b) = a^{-1} \star (a \star c)$$
-  $$(a^{-1} \star a) \star b = (a^{-1} \star a) \star c \quad \text{（结合律）}$$
-  $$e \star b = e \star c$$
-  $$b = c$$
-  <p>右消去律类似，在两边右乘 $a^{-1}$。 $\blacksquare$</p>
-</div></details>
+        <!-- 关系底部 -->
+        <foreignObject x="0" y="320" width="780" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 12px;
+              color: #5d6d7e;
+              text-align: center;
+              line-height: 1.5;
+            "
+          >
+            关系：$\textcolor{5d6d7e}{r^3 = e}$　$\textcolor{5d6d7e}{s^2 = e}$　$\textcolor{5d6d7e}{srs = r^{-1}}$　（先转再翻 =
+            先翻再反向转）
+          </div></foreignObject
+        >
+      </svg>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 2.1.4（逆元的逆元与乘积的逆）</div>
-  <p>在群 $G$ 中：</p>
-  <ol>
-    <li>$(a^{-1})^{-1} = a$</li>
-    <li>$(a \star b)^{-1} = b^{-1} \star a^{-1}$（"穿脱原则"——先穿的后脱）</li>
-  </ol>
-</div>
+      <!-- ===== 第3节：群的阶 ===== -->
+      <h2>3. 群的阶 与 元素的阶</h2>
 
-<details><summary>展开证明</summary><div>
-  <p>1. 由 $a^{-1} \star a = e$ 知，$a$ 是 $a^{-1}$ 的逆元，因此 $(a^{-1})^{-1} = a$。</p>
-  <p>2. 验证 $(b^{-1} \star a^{-1})$ 是 $(a \star b)$ 的逆元：</p>
-  $$(a \star b) \star (b^{-1} \star a^{-1}) = a \star (b \star b^{-1}) \star a^{-1} = a \star e \star a^{-1} = a \star a^{-1} = e$$
-  <p>类似可验证另一方向。$\blacksquare$</p>
-</div></details>
+      <div class="math-block definition">
+        <h4>群的阶（Order of a Group）</h4>
+        <p>
+          群 $G$ 的元素个数 $|G|$ 称为<strong>群的阶</strong>。$|G|$
+          有限时称<strong>有限群</strong>，否则称<strong>无限群</strong>。
+        </p>
+        <p>
+          例：$|\mathbb{Z}/n\mathbb{Z}| = n$；$|S_n| = n!$；$|D_n| =
+          2n$；$|GL_n(\mathbb{R})| = \infty$。
+        </p>
+      </div>
 
+      <div class="math-block definition">
+        <h4>元素的阶（Order of an Element）</h4>
+        <p>
+          元素 $g\in G$ 的<strong>阶</strong>是使 $g^n = e$ 的<em
+            >最小正整数</em
+          >
+          $n$，记作 $|g|$ 或 $\mathrm{ord}(g)$。若不存在这样的 $n$，则记
+          $|g|=\infty$。
+        </p>
+        <p>
+          例（$D_3$）：$|e|=1$，$|r|=3$，$|s|=2$。一般来说 $|g|$ 必<em>整除</em>
+          $|G|$（Lagrange 推论，下一章证）。
+        </p>
+      </div>
 
-<!-- ==================== 练习 ==================== -->
-<h2>练习</h2>
+      <!-- ===== SVG 3：Z vs Z/6Z ===== -->
+      <h3>图解 3：从无限到有限 —— $\mathbb{Z}$ vs $\mathbb{Z}/6\mathbb{Z}$</h3>
+      <svg
+        viewBox="0 0 760 320"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="g00-zarr"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3A7BC8" />
+          </marker>
+        </defs>
+        <!-- 上：Z 数轴 -->
+        <foreignObject x="0" y="10" width="760" height="24"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #3a7bc8;
+              font-weight: 600;
+              text-align: center;
+              letter-spacing: 0.04em;
+            "
+          >
+            $\textcolor{3a7bc8}{(\mathbb{Z}, +)}$　·　无限循环群　·　$\textcolor{3a7bc8}{|G|=\infty}$
+          </div></foreignObject
+        >
+        <line
+          x1="40"
+          y1="80"
+          x2="720"
+          y2="80"
+          stroke="#5D6D7E"
+          stroke-width="1.4"
+          marker-end="url(#g00-zarr)"
+        />
+        <line
+          x1="40"
+          y1="80"
+          x2="20"
+          y2="80"
+          stroke="#5D6D7E"
+          stroke-width="1.4"
+          marker-end="url(#g00-zarr)"
+          transform="rotate(180 30 80)"
+        />
+        <!-- 刻度 -->
+        <g font-family="JetBrains Mono">
+          <g>
+            <line x1="80" y1="74" x2="80" y2="86" stroke="#5D6D7E" />
+            <foreignObject x="68" y="86" width="24" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 11px; color: #5d6d7e; text-align: center"
+              >
+                $\textcolor{5d6d7e}{-3}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <line x1="160" y1="74" x2="160" y2="86" stroke="#5D6D7E" />
+            <foreignObject x="148" y="86" width="24" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 11px; color: #5d6d7e; text-align: center"
+              >
+                $\textcolor{5d6d7e}{-2}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <line x1="240" y1="74" x2="240" y2="86" stroke="#5D6D7E" />
+            <foreignObject x="228" y="86" width="24" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 11px; color: #5d6d7e; text-align: center"
+              >
+                $\textcolor{5d6d7e}{-1}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <line
+              x1="320"
+              y1="74"
+              x2="320"
+              y2="86"
+              stroke="#3A7BC8"
+              stroke-width="2"
+            />
+            <foreignObject x="312" y="86" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 11px;
+                  color: #3a7bc8;
+                  font-weight: 600;
+                  text-align: center;
+                "
+              >
+                $\textcolor{3a7bc8}{0}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <line x1="400" y1="74" x2="400" y2="86" stroke="#5D6D7E" />
+            <foreignObject x="392" y="86" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 11px; color: #5d6d7e; text-align: center"
+              >
+                $\textcolor{5d6d7e}{1}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <line x1="480" y1="74" x2="480" y2="86" stroke="#5D6D7E" />
+            <foreignObject x="472" y="86" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 11px; color: #5d6d7e; text-align: center"
+              >
+                $\textcolor{5d6d7e}{2}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <line x1="560" y1="74" x2="560" y2="86" stroke="#5D6D7E" />
+            <foreignObject x="552" y="86" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 11px; color: #5d6d7e; text-align: center"
+              >
+                $\textcolor{5d6d7e}{3}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <line x1="640" y1="74" x2="640" y2="86" stroke="#5D6D7E" />
+            <foreignObject x="632" y="86" width="20" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 11px; color: #5d6d7e; text-align: center"
+              >
+                $\textcolor{5d6d7e}{4}$
+              </div></foreignObject
+            >
+          </g>
+        </g>
+        <!-- +1 弧 -->
+        <path
+          d="M 320,68 Q 360,38 400,68"
+          fill="none"
+          stroke="#3A7BC8"
+          stroke-width="1.4"
+          marker-end="url(#g00-zarr)"
+        />
+        <foreignObject x="346" y="30" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: #3a7bc8;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            $\textcolor{3a7bc8}{+1}$
+          </div></foreignObject
+        >
 
-<div class="math-block exercise">
-  <div class="block-title">练习 2.1.1</div>
-  <p>判断以下是否构成群，并说明理由：</p>
-  <ol>
-    <li>$(\mathbb{Z}, -)$（整数集，减法运算）</li>
-    <li>$(\{1, -1, i, -i\}, \times)$（复数乘法）</li>
-    <li>$(\mathbb{R}, \times)$（实数集，乘法运算）</li>
-  </ol>
-</div>
+        <!-- "无限延伸"标签 -->
+        <foreignObject x="0" y="120" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #8b97a4; text-align: center"
+          >
+            …走到哪里都不会回家…
+          </div></foreignObject
+        >
 
-<div class="math-block exercise">
-  <div class="block-title">练习 2.1.2</div>
-  <p>在 $\mathbb{Z}/8\mathbb{Z}$ 中，求每个元素的阶。哪些元素的阶等于 8？这些元素有什么特点？</p>
-</div>
+        <!-- 下：Z/6Z 圆环 -->
+        <foreignObject x="0" y="140" width="760" height="24"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #e67e22;
+              font-weight: 600;
+              text-align: center;
+              letter-spacing: 0.04em;
+            "
+          >
+            $\textcolor{e67e22}{(\mathbb{Z}/6\mathbb{Z}, +)}$　·　有限循环群　·　$\textcolor{e67e22}{|G|=6}$
+          </div></foreignObject
+        >
+        <g transform="translate(380,240)">
+          <circle
+            cx="0"
+            cy="0"
+            r="62"
+            fill="none"
+            stroke="#E67E22"
+            stroke-width="1.6"
+            stroke-dasharray="0"
+          />
+          <!-- 6 节点 -->
+          <g>
+            <circle
+              cx="0"
+              cy="-62"
+              r="14"
+              fill="rgba(231,126,34,0.18)"
+              stroke="#E67E22"
+              stroke-width="1.4"
+            />
+            <foreignObject x="-8" y="-72" width="16" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 12px;
+                  color: #e67e22;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{e67e22}{0}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <circle
+              cx="54"
+              cy="-31"
+              r="14"
+              fill="rgba(231,126,34,0.10)"
+              stroke="#E67E22"
+              stroke-width="1.4"
+            />
+            <foreignObject x="46" y="-41" width="16" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #e67e22; text-align: center"
+              >
+                $\textcolor{e67e22}{1}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <circle
+              cx="54"
+              cy="31"
+              r="14"
+              fill="rgba(231,126,34,0.10)"
+              stroke="#E67E22"
+              stroke-width="1.4"
+            />
+            <foreignObject x="46" y="21" width="16" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #e67e22; text-align: center"
+              >
+                $\textcolor{e67e22}{2}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <circle
+              cx="0"
+              cy="62"
+              r="14"
+              fill="rgba(231,126,34,0.10)"
+              stroke="#E67E22"
+              stroke-width="1.4"
+            />
+            <foreignObject x="-8" y="52" width="16" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #e67e22; text-align: center"
+              >
+                $\textcolor{e67e22}{3}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <circle
+              cx="-54"
+              cy="31"
+              r="14"
+              fill="rgba(231,126,34,0.10)"
+              stroke="#E67E22"
+              stroke-width="1.4"
+            />
+            <foreignObject x="-62" y="21" width="16" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #e67e22; text-align: center"
+              >
+                $\textcolor{e67e22}{4}$
+              </div></foreignObject
+            >
+          </g>
+          <g>
+            <circle
+              cx="-54"
+              cy="-31"
+              r="14"
+              fill="rgba(231,126,34,0.10)"
+              stroke="#E67E22"
+              stroke-width="1.4"
+            />
+            <foreignObject x="-62" y="-41" width="16" height="22"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #e67e22; text-align: center"
+              >
+                $\textcolor{e67e22}{5}$
+              </div></foreignObject
+            >
+          </g>
+          <!-- +1 箭头 -->
+          <path
+            d="M 14,-58 A 60,60 0 0 1 50,-44"
+            fill="none"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+            marker-end="url(#g00-zarr)"
+          />
+          <path
+            d="M 60,-15 A 60,60 0 0 1 60,15"
+            fill="none"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+            marker-end="url(#g00-zarr)"
+          />
+          <path
+            d="M 50,44 A 60,60 0 0 1 14,58"
+            fill="none"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+            marker-end="url(#g00-zarr)"
+          />
+          <path
+            d="M -14,58 A 60,60 0 0 1 -50,44"
+            fill="none"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+            marker-end="url(#g00-zarr)"
+          />
+          <path
+            d="M -60,15 A 60,60 0 0 1 -60,-15"
+            fill="none"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+            marker-end="url(#g00-zarr)"
+          />
+          <path
+            d="M -50,-44 A 60,60 0 0 1 -14,-58"
+            fill="none"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+            marker-end="url(#g00-zarr)"
+          />
+        </g>
+        <foreignObject x="200" y="305" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #8b97a4; text-align: center"
+          >
+            $\textcolor{8b97a4}{+1}$ 操作就是<em>沿圆环走一格</em>；走 $\textcolor{8b97a4}{6}$ 步就回到
+            $\textcolor{8b97a4}{0}$。这就是"循环"。
+          </div></foreignObject
+        >
+      </svg>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 2.1.3</div>
-  <p>写出 $D_4$（正方形对称群）的所有 8 个元素，并画出正方形在每个操作下的变化。</p>
-</div>
+      <!-- ===== 第4节：层级 ===== -->
+      <h2>4. 群的层级关系</h2>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 2.1.4</div>
-  <p>证明：如果群 $G$ 中每个元素都满足 $g^2 = e$，则 $G$ 是阿贝尔群。</p>
-  <p>（提示：考察 $(ab)^2 = e$ 意味着什么。）</p>
-</div>
+      <p>
+        所有的群构成最广的家族；阿贝尔群是其交换的子家族；循环群（由单一元素生成）则是阿贝尔群中最简单的"原子"。
+      </p>
 
+      <h3>图解 4：群家族的嵌套</h3>
+      <svg
+        viewBox="0 0 720 360"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 720px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <!-- 最外层：群 -->
+        <rect
+          x="20"
+          y="20"
+          width="680"
+          height="320"
+          rx="20"
+          fill="rgba(74,144,217,0.06)"
+          stroke="#3A7BC8"
+          stroke-width="1.6"
+        />
+        <foreignObject x="40" y="34" width="240" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #3a7bc8;
+              font-weight: 700;
+              letter-spacing: 0.04em;
+            "
+          >
+            群 (Group)
+          </div></foreignObject
+        >
+        <foreignObject x="40" y="60" width="240" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{S_n}$, $\textcolor{5d6d7e}{D_n}$, $\textcolor{5d6d7e}{GL_n(\mathbb{R})}$, …
+          </div></foreignObject
+        >
 
-<!-- ==================== 联系 ==================== -->
-<div class="side-note ag-link">
-  <p><strong>代数群（Algebraic Group）</strong>是同时具有群结构和代数簇结构的对象，其中群运算是代数簇之间的态射（Morphism）。例如，$GL_n$ 可以看作由条件 $\det(A) \neq 0$ 定义的仿射簇（Affine Variety）上的群。代数群是代数几何中最重要的研究对象之一，连接了群论和几何。</p>
-</div>
+        <!-- 中：阿贝尔群 -->
+        <rect
+          x="80"
+          y="100"
+          width="560"
+          height="220"
+          rx="18"
+          fill="rgba(231,126,34,0.08)"
+          stroke="#E67E22"
+          stroke-width="1.6"
+        />
+        <foreignObject x="100" y="114" width="320" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #e67e22;
+              font-weight: 700;
+              letter-spacing: 0.04em;
+            "
+          >
+            阿贝尔群 (Abelian Group)
+          </div></foreignObject
+        >
+        <foreignObject x="100" y="140" width="320" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{\mathbb{Z}}$, $\textcolor{5d6d7e}{\mathbb{Q}}$, $\textcolor{5d6d7e}{\mathbb{R}}$,
+            $\textcolor{5d6d7e}{(\mathbb{Z}/n\mathbb{Z})}$, $\textcolor{5d6d7e}{\mathbb{Z}\times\mathbb{Z}}$, …
+          </div></foreignObject
+        >
 
-<div class="side-note dl-link">
-  <p><strong>等变神经网络（Equivariant Neural Networks）</strong>利用群对称性来设计网络架构。例如，卷积神经网络（CNN）天然具有平移等变性——输入图像平移后，特征图也相应平移。更一般地，如果数据具有群 $G$ 的对称性（如旋转对称性），等变网络可以通过在群上定义卷积来大幅减少参数量，同时保证对称性。</p>
-</div>
+        <!-- 内：循环群 -->
+        <rect
+          x="170"
+          y="180"
+          width="380"
+          height="120"
+          rx="14"
+          fill="rgba(39,174,96,0.10)"
+          stroke="#27AE60"
+          stroke-width="1.6"
+        />
+        <foreignObject x="190" y="194" width="320" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #27ae60;
+              font-weight: 700;
+              letter-spacing: 0.04em;
+            "
+          >
+            循环群 (Cyclic Group)
+          </div></foreignObject
+        >
+        <foreignObject x="190" y="220" width="320" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{\mathbb{Z} = \langle 1\rangle}$, $\textcolor{5d6d7e}{\mathbb{Z}/n\mathbb{Z} = \langle
+            [1]\rangle}$, …
+          </div></foreignObject
+        >
+        <foreignObject x="190" y="250" width="340" height="40"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #27ae60; line-height: 1.5"
+          >
+            由<em>单个元素</em>反复运算生成的群——结构最纯粹
+          </div></foreignObject
+        >
 
-</main>
+        <!-- 包含关系箭头 -->
+        <foreignObject x="500" y="200" width="200" height="30"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #2c3e50; text-align: center"
+          >
+            循环 $\textcolor{2c3e50}{\subset}$ 阿贝尔 $\textcolor{2c3e50}{\subset}$ 群
+          </div></foreignObject
+        >
+      </svg>
 
-<div class="chapter-nav">
-  <a href="../stage1/11_sets_logic.html">&larr; 上一章: 集合与逻辑基础</a>
-  <a href="01_subgroups_cosets.html">下一章: 子群与陪集 &rarr;</a>
-</div>
+      <!-- ===== 第5节：魔方 ===== -->
+      <h2>5. 生活化实例：魔方就是一个群</h2>
 
-</div>
-</body>
+      <p>
+        3×3 魔方所有可达状态构成一个庞大的有限群——<strong>魔方群</strong>，记作
+        $\mathbf{R}$，阶为
+      </p>
+      <p>
+        $$ |\mathbf{R}| = \frac{8!\cdot 3^8 \cdot 12!\cdot 2^{12}}{12} =
+        43{,}252{,}003{,}274{,}489{,}856{,}000 \approx 4.3\times 10^{19}.$$
+      </p>
+      <p>其结构源自六个面的旋转——这就是 6 个<em>生成元</em>：</p>
+
+      <svg
+        viewBox="0 0 760 240"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <foreignObject x="0" y="6" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            魔方群的 6 个生成元　·　$\textcolor{5d6d7e}{\langle U, D, L, R, F, B \rangle}$
+          </div></foreignObject
+        >
+
+        <!-- 6 个面的小方块 -->
+        <g>
+          <rect
+            x="60"
+            y="50"
+            width="80"
+            height="80"
+            rx="8"
+            fill="rgba(255,255,255,1)"
+            stroke="#5D6D7E"
+            stroke-width="1.6"
+          />
+          <foreignObject x="60" y="80" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #2c3e50;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{2c3e50}{U}$
+            </div></foreignObject
+          >
+          <foreignObject x="60" y="135" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #5d6d7e; text-align: center"
+            >
+              上面 (Up)
+            </div></foreignObject
+          >
+        </g>
+        <g>
+          <rect
+            x="160"
+            y="50"
+            width="80"
+            height="80"
+            rx="8"
+            fill="rgba(255,200,100,0.5)"
+            stroke="#E67E22"
+            stroke-width="1.6"
+          />
+          <foreignObject x="160" y="80" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #2c3e50;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{2c3e50}{D}$
+            </div></foreignObject
+          >
+          <foreignObject x="160" y="135" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #5d6d7e; text-align: center"
+            >
+              下面 (Down)
+            </div></foreignObject
+          >
+        </g>
+        <g>
+          <rect
+            x="260"
+            y="50"
+            width="80"
+            height="80"
+            rx="8"
+            fill="rgba(255,150,150,0.5)"
+            stroke="#E74C3C"
+            stroke-width="1.6"
+          />
+          <foreignObject x="260" y="80" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #2c3e50;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{2c3e50}{L}$
+            </div></foreignObject
+          >
+          <foreignObject x="260" y="135" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #5d6d7e; text-align: center"
+            >
+              左面 (Left)
+            </div></foreignObject
+          >
+        </g>
+        <g>
+          <rect
+            x="380"
+            y="50"
+            width="80"
+            height="80"
+            rx="8"
+            fill="rgba(150,200,255,0.5)"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+          />
+          <foreignObject x="380" y="80" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #2c3e50;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{2c3e50}{R}$
+            </div></foreignObject
+          >
+          <foreignObject x="380" y="135" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #5d6d7e; text-align: center"
+            >
+              右面 (Right)
+            </div></foreignObject
+          >
+        </g>
+        <g>
+          <rect
+            x="480"
+            y="50"
+            width="80"
+            height="80"
+            rx="8"
+            fill="rgba(160,220,160,0.5)"
+            stroke="#27AE60"
+            stroke-width="1.6"
+          />
+          <foreignObject x="480" y="80" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #2c3e50;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{2c3e50}{F}$
+            </div></foreignObject
+          >
+          <foreignObject x="480" y="135" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #5d6d7e; text-align: center"
+            >
+              前面 (Front)
+            </div></foreignObject
+          >
+        </g>
+        <g>
+          <rect
+            x="600"
+            y="50"
+            width="80"
+            height="80"
+            rx="8"
+            fill="rgba(200,160,220,0.5)"
+            stroke="#8E44AD"
+            stroke-width="1.6"
+          />
+          <foreignObject x="600" y="80" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #2c3e50;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{2c3e50}{B}$
+            </div></foreignObject
+          >
+          <foreignObject x="600" y="135" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #5d6d7e; text-align: center"
+            >
+              后面 (Back)
+            </div></foreignObject
+          >
+        </g>
+
+        <foreignObject x="20" y="180" width="720" height="50"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 12px;
+              color: #2c3e50;
+              text-align: center;
+              line-height: 1.7;
+            "
+          >
+            封闭性：任意操作复合还在 $\textcolor{2c3e50}{\mathbf{R}}$ 中　·　结合律：$\textcolor{2c3e50}{ (UDR)F =
+            U(DRF)}$　·　单位元：什么都不转 $\textcolor{2c3e50}{e}$　·　逆元：每个动作的反向
+          </div></foreignObject
+        >
+      </svg>
+
+      <p>
+        所谓"还原魔方"，就是在魔方群里寻找把当前状态映射为单位元 $e$
+        的元素——这是<em>群论问题</em>而非动手习题。
+      </p>
+
+      <!-- ===== 练习 ===== -->
+      <h2>6. 练习</h2>
+
+      <div class="math-block exercise">
+        <h4>练习 1（唯一性）</h4>
+        <p>证明：群中单位元唯一；每个元素的逆元唯一。</p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>设 $e_1, e_2$ 都是单位元，则 $e_1 = e_1\star e_2 = e_2$。</p>
+            <p>
+              设 $b, c$ 都是 $a$ 的逆，则 $b = b\star e = b\star(a\star c) =
+              (b\star a)\star c = e\star c = c$。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 2（消去律）</h4>
+        <p>
+          设 $G$ 是群。证明<strong>消去律</strong>：$ax=ay\Rightarrow
+          x=y$，$xa=ya\Rightarrow x=y$。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body"><p>两边同乘 $a^{-1}$。</p></div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 3（识别群）</h4>
+        <p>下列哪些是群？请说明哪条公理成立或失败。</p>
+        <ul>
+          <li>$(\mathbb{N}, +)$（自然数加法，含 $0$）</li>
+          <li>$(\mathbb{Z}, \cdot)$（整数乘法）</li>
+          <li>$(\mathbb{Q}^\times, \cdot)$（非零有理数乘法）</li>
+          <li>$2\times 2$ 实矩阵集 $M_2(\mathbb{R})$ 配矩阵乘法</li>
+        </ul>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $\mathbb{N}$：缺逆元（$1$ 的加法逆
+              $-1\notin\mathbb{N}$）。$(\mathbb{Z},\cdot)$：缺逆元（$2$ 在
+              $\mathbb{Z}$ 中无乘法逆）。$(\mathbb{Q}^\times,\cdot)$：✓
+              阿贝尔群。$M_2(\mathbb{R})$ 配乘法：奇异矩阵无逆，缺第 4 条；但
+              $GL_2(\mathbb{R})\subset M_2$ 是群。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 4（元素的阶）</h4>
+        <p>在 $\mathbb{Z}/12\mathbb{Z}$ 中分别求 $[3]$ 与 $[5]$ 的阶。</p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $[3]$：$3,6,9,12=0$，故 $|[3]|=4$。$[5]$：与 $12$ 互素，故 $[5]$
+              是生成元，$|[5]|=12$。一般 $|[k]| = 12/\gcd(k,12)$。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 5（$D_3$ 乘法表）</h4>
+        <p>
+          列出 $D_3 = \{e, r, r^2, s, sr, sr^2\}$ 的完整 $6\times 6$
+          乘法表，验证 $srs = r^{-1}$。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              把 $r^3=e$、$s^2=e$、$sr = r^{-1}s = r^2 s$
+              这三条规则反复用就够了。例如 $(sr)(sr) = s(rs)r = s(sr^{-1})r =
+              s^2 r^{-1}r = e$。
+            </p>
+          </div>
+        </details>
+      </div>
+    </main>
+
+    <aside class="connection-cards">
+      <h3>与后续知识的联系</h3>
+      <div class="math-block theorem">
+        <h4>🔗 通往代数几何</h4>
+        <p>
+          群的语言贯穿代数几何：<strong>仿射群作用</strong> $G\curvearrowright
+          V$ 给出商簇 $V/G$；<strong>椭圆曲线</strong> $E$
+          上的点构成阿贝尔群（这正是椭圆曲线密码学的基础）；<strong
+            >Picard 群</strong
+          >
+          $\mathrm{Pic}(X)$ 把可逆层的同构类组织成阿贝尔群；<strong
+            >Galois 群</strong
+          >
+          $\mathrm{Gal}(\bar k / k)$ 控制着 $k$-簇的"绝对几何"——所谓"算术 = 几何
+          + 群论"，从这里就开始了。
+        </p>
+      </div>
+      <div class="math-block theorem">
+        <h4>🧠 通往深度学习</h4>
+        <p>
+          <strong>群等变神经网络</strong>（Group Equivariant CNN, GCNN）将 CNN
+          的"平移等变"推广到任意群作用：模型 $f$ 满足 $f(g\cdot x) = g\cdot
+          f(x)$，这意味着对输入做对称操作（旋转、翻转），输出会以"完全相同的方式"变化。<strong>SE(3)-Transformer</strong>、<strong
+            >e3nn</strong
+          >
+          等架构都建立在群论之上，被广泛用于分子建模、蛋白质折叠（AlphaFold
+          也借鉴了等变性思想）。"对称即不变量"——AI
+          与几何的同源性，在这里再度显现。
+        </p>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="../stage1/11_sets_logic.html" class="prev">
+        <small>上一章</small>
+        ← 集合论与逻辑
+      </a>
+      <a href="../index.html" class="home">
+        <small>导航</small>
+        目录
+      </a>
+      <a href="01_subgroups_cosets.html" class="next">
+        <small>下一章</small>
+        子群与陪集 →
+      </a>
+    </nav>
+  </body>
 </html>

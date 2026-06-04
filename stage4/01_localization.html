@@ -1,376 +1,986 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>局部化 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>局部化 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段4: 交换代数<span
+        class="breadcrumb__sep"
+        >›</span
+      >
+      局部化
+    </nav>
 
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段4</a><span>›</span>局部化
-</div>
+    <header>
+      <h1>局部化（Localization）</h1>
+      <p class="chapter-meta">
+        阶段4 · 交换代数 · 第2章 | 预计学习时间: 4 小时 | 难度: 🔴 高阶
+      </p>
+    </header>
 
-<h1>4.2 局部化</h1>
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>素理想与极大理想（本阶段第1章）</li>
+        <li>$\mathrm{Spec}(R)$ 与 Zariski 拓扑</li>
+        <li>商环与环同态（阶段 2）</li>
+        <li>分式的基本概念（高中数学）</li>
+      </ul>
+    </section>
 
-<div class="prerequisites">
-  <strong>前置知识：</strong><a href="00_prime_maximal_ideals.html">4.1 素理想与极大理想</a>（$\mathrm{Spec}(R)$、素理想、极大理想）。
-</div>
+    <main>
+      <p>
+        局部化（localization）是交换代数中最自然也最强大的构造之一。它的精神极其朴素：<strong>允许对某些元素"做除法"</strong>。正如我们从整数
+        $\mathbb{Z}$ 出发，允许对所有非零元做除法得到有理数
+        $\mathbb{Q}$；局部化就是这一思路的系统推广——只对<em>你想逆转的元素</em>做除法。
+      </p>
 
-<div class="toc"><h4>本章目录</h4><ol>
-  <li><a href="#motivation">动机：在一点附近观察</a></li>
-  <li><a href="#multiplicative-set">乘法闭子集</a></li>
-  <li><a href="#construction">局部化的构造</a></li>
-  <li><a href="#universal-property">泛性质</a></li>
-  <li><a href="#special-cases">重要特例</a></li>
-  <li><a href="#local-ring">局部环</a></li>
-  <li><a href="#properties">局部化的性质</a></li>
-  <li><a href="#residue-field">剩余域</a></li>
-  <li><a href="#exercises">练习</a></li>
-</ol></div>
+      <blockquote
+        style="
+          border-left: 3px solid var(--color-primary-light);
+          padding-left: 1em;
+          color: var(--color-text-light);
+          font-style: italic;
+          margin: 1em 0;
+        "
+      >
+        "局部化 = 在一个点附近放大观察。全局太复杂？先看局部！" ——
+        代数几何的核心策略
+      </blockquote>
 
-<main>
+      <!-- ===== 第1节：动机 ===== -->
+      <h2>1. 局部化的动机：为什么要"放大"？</h2>
 
-<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
-  <strong>局部化是交换代数最基本的操作之一。</strong>它的几何直觉极其自然：如果你想了解一条曲线在某个点附近的行为，你不需要看整条曲线——只需要"放大"那个点的邻域。局部化就是这种"放大镜"操作的代数版本。
-</p>
+      <p>
+        几何直觉：研究一条曲线在某个点附近的行为时，我们只关心那个点的"邻域"，不在乎远处发生了什么。代数上，"只看点
+        $\mathfrak{p}$ 附近"对应于"让不在 $\mathfrak{p}$
+        中的元素全部变成可逆的"——因为那些元素在 $\mathfrak{p}$
+        处"不为零"，几何上就像"非零函数"，当然应该能除。
+      </p>
 
-<!-- ========== 1. 动机 ========== -->
-<h2 id="motivation">动机：在一点附近观察</h2>
+      <div class="math-block example">
+        <h4>例 1：从 $\mathbb{Z}$ 到 $\mathbb{Q}$ 和 $\mathbb{Z}_{(p)}$</h4>
+        <ul>
+          <li>
+            让 $\mathbb{Z}$ 的所有非零元可逆 → 得到 $\mathbb{Q}$（分数域）。
+          </li>
+          <li>
+            只让不被 $p$ 整除的元素可逆 → 得到 $\mathbb{Z}_{(p)} = \{a/b :
+            p\nmid b\}$（在素理想 $(p)$ 处的局部化）。
+          </li>
+          <li>
+            $\mathbb{Z}_{(p)}$ 是<strong>局部环</strong>：唯一极大理想 =
+            $p\mathbb{Z}_{(p)}$。直觉：我们"zoom in"到 $(p)$
+            这个点，只剩下一个极大理想。
+          </li>
+        </ul>
+      </div>
 
-<p>考虑一个经典的例子。函数 $f(x) = \frac{1}{x-2}$ 在 $x = 2$ 处没有定义，但在其他点都有定义。如果我们只关心 $x = 3$ 附近的行为，$f$ 就是一个完全合法的函数。换言之，我们可以"忽略"远处的奇异性。</p>
+      <!-- ===== 第2节：乘法封闭子集 ===== -->
+      <h2>2. 乘法封闭子集</h2>
 
-<p>代数地看，$f$ 是多项式环 $k[x]$ 中 $1$ 除以 $x - 2$ 得到的分式。我们能做这个除法，是因为我们允许除以 $x - 2$——前提是 $x - 2 \neq 0$。<strong>局部化</strong>（Localization）就是系统地"允许除以某些元素"的构造。</p>
+      <div class="math-block definition">
+        <h4>乘法封闭子集（Multiplicatively Closed Set）</h4>
+        <p>
+          $R$ 的子集 $S\subseteq R$
+          称为<strong>乘法封闭的</strong>（multiplicatively closed /
+          multiplicative set），若：
+        </p>
+        <ul>
+          <li>$1\in S$；</li>
+          <li>$s_1, s_2\in S \Rightarrow s_1 s_2\in S$。</li>
+        </ul>
+        <p>典型例子：</p>
+        <ul>
+          <li>
+            $S = R\setminus\mathfrak{p}$（$\mathfrak{p}$ 是素理想）——
+            最重要的情形！
+          </li>
+          <li>$S = \{1, f, f^2, f^3, \ldots\}$（某元素 $f$ 的幂集）。</li>
+          <li>$S = R\setminus\{0\}$（非零元全体，当 $R$ 是整环时）。</li>
+        </ul>
+      </div>
 
-<div class="svg-container">
-  <svg width="650" height="280" viewBox="0 0 650 280" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="640" height="270" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="325" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">局部化 = 代数的"放大镜"</text>
-    <!-- 左侧：全局视角 -->
-    <rect x="30" y="45" width="260" height="200" rx="6" fill="white" stroke="#2C3E50" stroke-width="1"/>
-    <text x="160" y="65" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">全局视角：Spec(R)</text>
-    <!-- 曲线 -->
-    <path d="M 50 200 Q 100 100 160 120 Q 200 130 230 80 Q 260 45 270 120" fill="none" stroke="#4A90D9" stroke-width="2"/>
-    <!-- 圆圈标记放大点 -->
-    <circle cx="160" cy="120" r="20" fill="none" stroke="#E74C3C" stroke-width="2" stroke-dasharray="4,3"/>
-    <text x="160" y="180" text-anchor="middle" font-size="10" fill="#E74C3C">在 𝔭 附近放大</text>
-    <!-- 箭头 -->
-    <line x1="300" y1="145" x2="360" y2="145" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrLoc)"/>
-    <text x="330" y="138" text-anchor="middle" font-size="10" fill="#2C3E50">局部化</text>
-    <text x="330" y="162" text-anchor="middle" font-size="10" fill="#2C3E50">R → R_𝔭</text>
-    <defs>
-      <marker id="arrLoc" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <polygon points="0 0, 8 3, 0 6" fill="#2C3E50"/>
-      </marker>
-    </defs>
-    <!-- 右侧：放大视角 -->
-    <rect x="370" y="45" width="260" height="200" rx="6" fill="white" stroke="#2C3E50" stroke-width="1"/>
-    <text x="500" y="65" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">局部视角：Spec(R_𝔭)</text>
-    <!-- 放大后的曲线 -->
-    <path d="M 390 200 Q 420 160 460 140 Q 500 120 540 130 Q 580 140 610 120" fill="none" stroke="#E74C3C" stroke-width="3"/>
-    <!-- 只看到附近的理想 -->
-    <circle cx="500" cy="125" r="6" fill="#E74C3C"/>
-    <text x="500" y="115" text-anchor="middle" font-size="10" fill="#E74C3C" font-weight="bold">𝔭R_𝔭（唯一极大理想）</text>
-    <text x="500" y="200" text-anchor="middle" font-size="10" fill="#7F8C8D">只保留 ⊆ 𝔭 的素理想</text>
-    <!-- 底部说明 -->
-    <text x="325" y="265" text-anchor="middle" font-size="11" fill="#2C3E50">局部化在 𝔭 处"放大"：只保留 𝔭 及其子理想的信息</text>
-  </svg>
-  <p class="svg-caption">图1: 局部化的"放大镜"隐喻——从全局转向局部</p>
-</div>
+      <!-- ===== 第3节：局部化的构造 ===== -->
+      <h2>3. 局部化的构造：$S^{-1}R$</h2>
 
-<!-- ========== 2. 乘法闭子集 ========== -->
-<h2 id="multiplicative-set">乘法闭子集</h2>
+      <div class="math-block definition">
+        <h4>局部化环（Localization）</h4>
+        <p>
+          给定乘法封闭子集 $S\subseteq R$，定义 $$ S^{-1}R \;:=\; (R\times
+          S)/\!\sim $$ 其中等价关系为 $(r_1, s_1)\sim(r_2, s_2) \iff$ 存在 $t\in
+          S$ 使得 $t(r_1 s_2 - r_2 s_1)=0$。
+        </p>
+        <p>
+          将等价类记为 $r/s$，运算与分数完全一致： $$ \frac{r_1}{s_1} +
+          \frac{r_2}{s_2} = \frac{r_1 s_2 + r_2 s_1}{s_1 s_2},\qquad
+          \frac{r_1}{s_1}\cdot\frac{r_2}{s_2} = \frac{r_1 r_2}{s_1 s_2}. $$
+        </p>
+        <p>
+          <em>直觉</em>：$S^{-1}R$ 就是"允许以 $S$
+          中的元素为分母的所有分式"组成的环。
+        </p>
+      </div>
 
-<div class="math-block definition">
-  <div class="block-title">定义 4.2.1（乘法闭子集）</div>
-  <p>$R$ 的子集 $S \subseteq R$ 称为<strong>乘法闭子集</strong>（Multiplicative Subset / Multiplicatively Closed Set），若：</p>
-  <ol>
-    <li>$1 \in S$；</li>
-    <li>若 $s_1, s_2 \in S$，则 $s_1 s_2 \in S$。</li>
-  </ol>
-</div>
+      <div class="math-block example">
+        <h4>例 2：常见局部化</h4>
+        <ul>
+          <li>
+            $S = R\setminus\{0\}$（$R$ 整环）：$S^{-1}R =
+            \mathrm{Frac}(R)$（分数域）。例如 $\mathrm{Frac}(\mathbb{Z}) =
+            \mathbb{Q}$。
+          </li>
+          <li>
+            $S = \{1, f, f^2, \ldots\}$：$S^{-1}R = R_f$（"让 $f$ 可逆"）。例如
+            $\mathbb{Z}[1/6] = \{a/6^n\}$。
+          </li>
+          <li>
+            $S = R\setminus\mathfrak{p}$：$S^{-1}R =: R_\mathfrak{p}$（在
+            $\mathfrak{p}$ 处的局部化，最核心的情形！）。
+          </li>
+        </ul>
+      </div>
 
-<div class="math-block example">
-  <div class="block-title">例 4.2.1（重要的乘法闭子集）</div>
-  <ul>
-    <li>$S = R \setminus \mathfrak{p}$（$\mathfrak{p}$ 素理想）——$\mathfrak{p}$ 的补集！这是乘法闭的恰恰因为 $\mathfrak{p}$ 是素理想（$ab \in \mathfrak{p} \Rightarrow a \in \mathfrak{p}$ 或 $b \in \mathfrak{p}$，等价地，$a, b \notin \mathfrak{p} \Rightarrow ab \notin \mathfrak{p}$）。</li>
-    <li>$S = \{1, f, f^2, f^3, \ldots\}$——某个元素 $f \in R$ 的幂集。</li>
-    <li>$S = R \setminus \{0\}$（当 $R$ 是整环时）——所有非零元素。</li>
-  </ul>
-</div>
+      <!-- ===== 第4节：局部环 ===== -->
+      <h2>4. 局部环 $R_\mathfrak{p}$</h2>
 
-<!-- ========== 3. 构造 ========== -->
-<h2 id="construction">局部化的构造</h2>
+      <div class="math-block theorem">
+        <h4>局部化在素理想处给出局部环</h4>
+        <p>
+          设 $\mathfrak{p}$ 是 $R$ 的素理想，$S = R\setminus\mathfrak{p}$。则
+          $R_\mathfrak{p} := S^{-1}R$ 是<strong>局部环</strong>（local ring）：
+        </p>
+        <ul>
+          <li>
+            唯一极大理想为 $\mathfrak{p}R_\mathfrak{p} = \{r/s :
+            r\in\mathfrak{p}, s\notin\mathfrak{p}\}$。
+          </li>
+          <li>$R_\mathfrak{p}$ 的非极大理想元素全是单位（可逆元）。</li>
+          <li>
+            剩余域（residue field）$R_\mathfrak{p}/\mathfrak{p}R_\mathfrak{p}
+            \cong \mathrm{Frac}(R/\mathfrak{p})$。
+          </li>
+        </ul>
+      </div>
 
-<p>局部化的构造模仿了从整数 $\mathbb{Z}$ 构造有理数 $\mathbb{Q}$ 的过程——引入"分式"。</p>
+      <!-- SVG 1: 放大镜隐喻 -->
+      <h3>图解 1：局部化 = "放大镜"聚焦到一个点</h3>
+      <svg
+        viewBox="0 0 760 340"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <foreignObject x="0" y="6" width="760" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #5d6d7e; text-align: center"
+          >
+            局部化 $\textcolor{5d6d7e}{R_\mathfrak{p}}$：从全局环
+            $\textcolor{5d6d7e}{R}$ 聚焦到素理想
+            $\textcolor{5d6d7e}{\mathfrak{p}}$ 附近
+          </div>
+        </foreignObject>
 
-<div class="math-block definition">
-  <div class="block-title">定义 4.2.2（局部化）</div>
-  <p>设 $S$ 是 $R$ 的乘法闭子集。$R$ 关于 $S$ 的<strong>局部化</strong> $S^{-1}R$ 定义如下：</p>
-  <p><strong>元素：</strong>"分式" $\frac{r}{s}$，其中 $r \in R, s \in S$。</p>
-  <p><strong>等价关系：</strong>$\frac{r_1}{s_1} = \frac{r_2}{s_2}$ 当且仅当存在 $u \in S$ 使得 $u(r_1 s_2 - r_2 s_1) = 0$。</p>
-  <p><strong>运算：</strong></p>
-  $$\frac{r_1}{s_1} + \frac{r_2}{s_2} = \frac{r_1 s_2 + r_2 s_1}{s_1 s_2}, \quad \frac{r_1}{s_1} \cdot \frac{r_2}{s_2} = \frac{r_1 r_2}{s_1 s_2}$$
-  <p>$S^{-1}R$ 配以上述运算构成一个交换含幺环，其中 $S$ 中的元素都变成了可逆元。</p>
-</div>
+        <!-- 左：全局 R -->
+        <g transform="translate(30,50)">
+          <ellipse
+            cx="140"
+            cy="130"
+            rx="130"
+            ry="110"
+            fill="rgba(74,144,217,0.06)"
+            stroke="#3A7BC8"
+            stroke-width="1.4"
+          />
+          <foreignObject x="80" y="0" width="120" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              环 $\textcolor{1e5fa8}{R}$（全局）
+            </div>
+          </foreignObject>
 
-<p><strong>关于等价关系的说明：</strong>为什么不直接要求 $r_1 s_2 = r_2 s_1$？因为 $R$ 可能有零因子！需要额外的 $u \in S$ 来"见证"等式，确保等价关系的传递性。在整环中，可以取 $u = 1$，退化为通常的分式等式。</p>
+          <!-- 散布的素理想点 -->
+          <circle cx="70" cy="90" r="5" fill="#E67E22" />
+          <circle cx="180" cy="80" r="5" fill="#E67E22" />
+          <circle cx="100" cy="170" r="5" fill="#E67E22" />
+          <circle cx="200" cy="150" r="5" fill="#E67E22" />
+          <circle
+            cx="140"
+            cy="130"
+            r="7"
+            fill="#E74C3C"
+            stroke="#c0392b"
+            stroke-width="2"
+          />
 
-<div class="svg-container">
-  <svg width="650" height="250" viewBox="0 0 650 250" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="640" height="240" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="325" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">分式构造：从 R 到 S⁻¹R</text>
-    <!-- R -->
-    <rect x="40" y="55" width="160" height="80" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="120" y="80" text-anchor="middle" font-size="14" fill="#4A90D9" font-weight="bold">R</text>
-    <text x="120" y="100" text-anchor="middle" font-size="11" fill="#2C3E50">环中的元素 r</text>
-    <text x="120" y="118" text-anchor="middle" font-size="11" fill="#2C3E50">S ⊂ R 乘法闭</text>
-    <!-- 箭头 -->
-    <line x1="210" y1="95" x2="290" y2="95" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrLoc)"/>
-    <text x="250" y="85" text-anchor="middle" font-size="11" fill="#2C3E50">r ↦ r/1</text>
-    <!-- S⁻¹R -->
-    <rect x="300" y="55" width="180" height="80" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="390" y="80" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="bold">S⁻¹R</text>
-    <text x="390" y="100" text-anchor="middle" font-size="11" fill="#2C3E50">分式 r/s</text>
-    <text x="390" y="118" text-anchor="middle" font-size="11" fill="#2C3E50">s ∈ S 都可逆</text>
-    <!-- 等价关系 -->
-    <rect x="40" y="160" width="440" height="60" rx="6" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="260" y="182" text-anchor="middle" font-size="12" fill="#2C3E50">等价关系：r₁/s₁ = r₂/s₂  ⟺  ∃u ∈ S : u(r₁s₂ - r₂s₁) = 0</text>
-    <text x="260" y="205" text-anchor="middle" font-size="11" fill="#7F8C8D">整环时：简化为 r₁s₂ = r₂s₁（经典分式规则）</text>
-    <!-- 具体例子 -->
-    <rect x="510" y="55" width="120" height="170" rx="6" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1"/>
-    <text x="570" y="78" text-anchor="middle" font-size="11" fill="#8E44AD" font-weight="bold">经典例子</text>
-    <text x="570" y="100" text-anchor="middle" font-size="10" fill="#2C3E50">ℤ → ℚ</text>
-    <text x="570" y="118" text-anchor="middle" font-size="10" fill="#2C3E50">S = ℤ \ {0}</text>
-    <line x1="520" y1="130" x2="620" y2="130" stroke="#8E44AD" stroke-width="0.5"/>
-    <text x="570" y="150" text-anchor="middle" font-size="10" fill="#2C3E50">k[x] → k(x)</text>
-    <text x="570" y="168" text-anchor="middle" font-size="10" fill="#2C3E50">S = k[x] \ {0}</text>
-    <line x1="520" y1="180" x2="620" y2="180" stroke="#8E44AD" stroke-width="0.5"/>
-    <text x="570" y="200" text-anchor="middle" font-size="10" fill="#2C3E50">ℤ → ℤ_(p)</text>
-    <text x="570" y="218" text-anchor="middle" font-size="10" fill="#2C3E50">S = ℤ \ (p)</text>
-  </svg>
-  <p class="svg-caption">图2: 局部化的分式构造——把 $S$ 中的元素变成可逆的</p>
-</div>
+          <foreignObject x="150" y="124" width="80" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #c0392b; font-weight: 700"
+            >
+              $\textcolor{c0392b}{\mathfrak{p}}$
+            </div>
+          </foreignObject>
 
-<!-- ========== 4. 泛性质 ========== -->
-<h2 id="universal-property">泛性质</h2>
+          <!-- 放大镜圈 -->
+          <circle
+            cx="140"
+            cy="130"
+            r="35"
+            fill="none"
+            stroke="#8E44AD"
+            stroke-width="2"
+            stroke-dasharray="4 3"
+          />
+          <line
+            x1="165"
+            y1="155"
+            x2="210"
+            y2="200"
+            stroke="#8E44AD"
+            stroke-width="3"
+            stroke-linecap="round"
+          />
+        </g>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 4.2.1（局部化的泛性质）</div>
-  <p>设 $\iota: R \to S^{-1}R$ 为自然映射 $r \mapsto r/1$。则 $S^{-1}R$ 满足以下泛性质：</p>
-  <p>对任何环同态 $\varphi: R \to T$，若 $\varphi(s)$ 在 $T$ 中可逆（对所有 $s \in S$），则存在<strong>唯一</strong>的环同态 $\tilde{\varphi}: S^{-1}R \to T$ 使得 $\tilde{\varphi} \circ \iota = \varphi$。</p>
-  <p>即 $S^{-1}R$ 是使 $S$ 中所有元素可逆的"最佳"（最经济的）方式。</p>
-</div>
+        <!-- 箭头 -->
+        <foreignObject x="340" y="130" width="120" height="40">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 24px; text-align: center; color: #8e44ad"
+          >
+            ⟹
+          </div>
+        </foreignObject>
+        <foreignObject x="340" y="160" width="120" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: #6b3d8a;
+              text-align: center;
+              font-style: italic;
+            "
+          >
+            局部化
+          </div>
+        </foreignObject>
 
-<div class="svg-container">
-  <svg width="400" height="250" viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="390" height="240" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="200" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">局部化的泛性质</text>
-    <!-- R -->
-    <rect x="40" y="60" width="60" height="35" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="70" y="82" text-anchor="middle" font-size="14" fill="#4A90D9" font-weight="bold">R</text>
-    <!-- S⁻¹R -->
-    <rect x="250" y="60" width="80" height="35" rx="5" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="290" y="82" text-anchor="middle" font-size="14" fill="#27AE60" font-weight="bold">S⁻¹R</text>
-    <!-- T -->
-    <rect x="150" y="175" width="60" height="35" rx="5" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-    <text x="180" y="197" text-anchor="middle" font-size="14" fill="#8E44AD" font-weight="bold">T</text>
-    <!-- 箭头 ι -->
-    <line x1="105" y1="77" x2="245" y2="77" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrLoc)"/>
-    <text x="175" y="68" text-anchor="middle" font-size="12" fill="#2C3E50">ι : r ↦ r/1</text>
-    <!-- 箭头 φ -->
-    <line x1="80" y1="100" x2="155" y2="172" stroke="#8E44AD" stroke-width="2" marker-end="url(#arrLocP)"/>
-    <text x="90" y="150" font-size="12" fill="#8E44AD">φ</text>
-    <defs>
-      <marker id="arrLocP" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <polygon points="0 0, 8 3, 0 6" fill="#8E44AD"/>
-      </marker>
-    </defs>
-    <!-- 箭头 φ̃（虚线） -->
-    <line x1="280" y1="100" x2="205" y2="172" stroke="#E74C3C" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrLocR)"/>
-    <text x="262" y="150" font-size="12" fill="#E74C3C">∃! φ̃</text>
-    <defs>
-      <marker id="arrLocR" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <polygon points="0 0, 8 3, 0 6" fill="#E74C3C"/>
-      </marker>
-    </defs>
-    <!-- 条件 -->
-    <text x="200" y="230" text-anchor="middle" font-size="11" fill="#2C3E50">条件：φ(s) 在 T 中可逆，∀s ∈ S</text>
-    <text x="200" y="245" text-anchor="middle" font-size="11" fill="#7F8C8D">φ̃(r/s) = φ(r) · φ(s)⁻¹</text>
-  </svg>
-  <p class="svg-caption">图3: 局部化的泛性质交换图</p>
-</div>
+        <!-- 右：局部环 -->
+        <g transform="translate(440,50)">
+          <ellipse
+            cx="140"
+            cy="130"
+            rx="120"
+            ry="100"
+            fill="rgba(142,68,173,0.06)"
+            stroke="#8E44AD"
+            stroke-width="1.4"
+          />
+          <foreignObject x="50" y="10" width="180" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #6b3d8a;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              局部环 $\textcolor{6b3d8a}{R_\mathfrak{p}}$
+            </div>
+          </foreignObject>
 
-<!-- ========== 5. 重要特例 ========== -->
-<h2 id="special-cases">重要特例</h2>
+          <!-- 唯一极大理想 -->
+          <ellipse
+            cx="140"
+            cy="140"
+            rx="50"
+            ry="40"
+            fill="rgba(231,76,60,0.12)"
+            stroke="#E74C3C"
+            stroke-width="1.4"
+          />
+          <foreignObject x="90" y="132" width="100" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #c0392b;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{c0392b}{\mathfrak{p}R_\mathfrak{p}}$
+            </div>
+          </foreignObject>
 
-<div class="math-block definition">
-  <div class="block-title">定义 4.2.3（素理想处的局部化）</div>
-  <p>设 $\mathfrak{p}$ 是 $R$ 的素理想，取 $S = R \setminus \mathfrak{p}$（$\mathfrak{p}$ 的补集）。定义：</p>
-  $$R_\mathfrak{p} = S^{-1}R = (R \setminus \mathfrak{p})^{-1}R$$
-  <p>这是 $R$ 在素理想 $\mathfrak{p}$ 处的<strong>局部化</strong>。直觉上，我们允许除以所有"在 $\mathfrak{p}$ 处不消失"的元素。</p>
-</div>
+          <foreignObject x="40" y="190" width="200" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #6b3d8a; text-align: center"
+            >
+              唯一极大理想
+            </div>
+          </foreignObject>
 
-<div class="math-block definition">
-  <div class="block-title">定义 4.2.4（元素处的局部化）</div>
-  <p>设 $f \in R$，取 $S = \{1, f, f^2, \ldots\}$。定义：</p>
-  $$R_f = S^{-1}R = R[1/f]$$
-  <p>这相当于在 $R$ 中"添加 $f$ 的逆元"。几何上，$\mathrm{Spec}(R_f) \cong D(f)$（基本开集）。</p>
-</div>
+          <!-- 外圈标注"可逆元" -->
+          <foreignObject x="160" y="70" width="100" height="36">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 10.5px;
+                color: #5d6d7e;
+                text-align: center;
+                line-height: 1.4;
+              "
+            >
+              外部全是<br />可逆元
+            </div>
+          </foreignObject>
+        </g>
 
-<div class="math-block example">
-  <div class="block-title">例 4.2.2（$\mathbb{Z}$ 的局部化）</div>
-  <ul>
-    <li><strong>$\mathbb{Z}_{(p)}$</strong>（$p$ 素数）：$S = \mathbb{Z} \setminus (p)$，即与 $p$ 互素的整数都可逆。$\mathbb{Z}_{(p)} = \{a/b \in \mathbb{Q} : p \nmid b\}$。这是"只关心 $p$ 处信息"的整数环。</li>
-    <li><strong>$\mathbb{Z}[1/6]$</strong>：$S = \{1, 6, 36, \ldots\}$，允许除以6。$\mathbb{Z}[1/6] = \{a/6^n : a \in \mathbb{Z}, n \geq 0\}$。</li>
-    <li><strong>$\mathbb{Q}$</strong>：$S = \mathbb{Z} \setminus \{0\}$，这是"终极"局部化——分式域。</li>
-  </ul>
-</div>
+        <!-- 底部注释 -->
+        <foreignObject x="40" y="290" width="680" height="44">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 12px;
+              color: #6b3d8a;
+              text-align: center;
+              line-height: 1.6;
+            "
+          >
+            类比<strong>地图 zoom-in</strong
+            >：全国地图（$\textcolor{6b3d8a}{R}$）→
+            放大到某城市（$\textcolor{6b3d8a}{R_\mathfrak{p}}$）→
+            只剩下一个"中心点"（$\textcolor{6b3d8a}{\mathfrak{p}R_\mathfrak{p}}$）<br />
+            不在 $\textcolor{6b3d8a}{\mathfrak{p}}$ 中的元素局部化后变成可逆的 →
+            "远处的函数在这里非零，当然可以除"
+          </div>
+        </foreignObject>
+      </svg>
 
-<div class="svg-container">
-  <svg width="650" height="250" viewBox="0 0 650 250" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="640" height="240" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="325" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">ℤ 在素数 p 处的局部化 ℤ_(p)</text>
-    <!-- Spec(Z) -->
-    <text x="325" y="55" text-anchor="middle" font-size="12" fill="#2C3E50">Spec(ℤ) 上的素理想</text>
-    <line x1="40" y1="80" x2="610" y2="80" stroke="#2C3E50" stroke-width="1.5"/>
-    <circle cx="100" cy="80" r="7" fill="#95A5A6" stroke="#2C3E50" stroke-width="1"/>
-    <text x="100" y="68" text-anchor="middle" font-size="10" fill="#95A5A6">(2)</text>
-    <circle cx="180" cy="80" r="7" fill="#95A5A6" stroke="#2C3E50" stroke-width="1"/>
-    <text x="180" y="68" text-anchor="middle" font-size="10" fill="#95A5A6">(3)</text>
-    <circle cx="260" cy="80" r="10" fill="#E74C3C" stroke="#2C3E50" stroke-width="2"/>
-    <text x="260" y="66" text-anchor="middle" font-size="11" fill="#E74C3C" font-weight="bold">(5)</text>
-    <circle cx="340" cy="80" r="7" fill="#95A5A6" stroke="#2C3E50" stroke-width="1"/>
-    <text x="340" y="68" text-anchor="middle" font-size="10" fill="#95A5A6">(7)</text>
-    <circle cx="420" cy="80" r="7" fill="#95A5A6" stroke="#2C3E50" stroke-width="1"/>
-    <text x="420" y="68" text-anchor="middle" font-size="10" fill="#95A5A6">(11)</text>
-    <text x="500" y="84" font-size="14" fill="#2C3E50">···</text>
-    <!-- 放大镜效果 -->
-    <ellipse cx="260" cy="80" rx="40" ry="30" fill="none" stroke="#E74C3C" stroke-width="2" stroke-dasharray="5,3"/>
-    <line x1="285" y1="100" x2="350" y2="150" stroke="#E74C3C" stroke-width="2"/>
-    <!-- 局部化结果 -->
-    <rect x="250" y="140" width="230" height="80" rx="8" fill="#FFF9E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="365" y="162" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">ℤ_(5) = {a/b ∈ ℚ : 5 ∤ b}</text>
-    <text x="365" y="182" text-anchor="middle" font-size="11" fill="#2C3E50">唯一极大理想：5·ℤ_(5)</text>
-    <text x="365" y="200" text-anchor="middle" font-size="11" fill="#2C3E50">2, 3, 7, 11, ... 都可逆</text>
-    <text x="365" y="215" text-anchor="middle" font-size="10" fill="#7F8C8D">只有 5 的倍数不可逆</text>
-    <!-- 说明 -->
-    <text x="100" y="115" font-size="10" fill="#95A5A6">这些素数变成可逆</text>
-  </svg>
-  <p class="svg-caption">图4: $\mathbb{Z}$ 在素数 $5$ 处的局部化——只有与 $5$ 相关的信息被保留</p>
-</div>
+      <!-- ===== 第5节：泛性质 ===== -->
+      <h2>5. 局部化的泛性质</h2>
 
-<!-- ========== 6. 局部环 ========== -->
-<h2 id="local-ring">局部环</h2>
+      <div class="math-block theorem">
+        <h4>局部化的泛性质（Universal Property）</h4>
+        <p>
+          设 $\iota: R\to S^{-1}R$ 为自然映射 $r\mapsto r/1$。则对任何环同态
+          $\varphi: R\to T$ 使得 $\varphi(s)$ 对所有 $s\in S$
+          可逆，存在<strong>唯一</strong>的环同态 $\bar\varphi: S^{-1}R\to T$
+          使得 $\bar\varphi\circ\iota = \varphi$： $$ \bar\varphi(r/s) =
+          \varphi(r)\cdot\varphi(s)^{-1}. $$
+        </p>
+        <p>一句话：$S^{-1}R$ 是"使 $S$ 中元素可逆的最经济的方式"。</p>
+      </div>
 
-<div class="math-block definition">
-  <div class="block-title">定义 4.2.5（局部环）</div>
-  <p>交换含幺环 $R$ 称为<strong>局部环</strong>（Local Ring），若它只有一个极大理想。等价地，$R$ 的所有不可逆元构成一个理想（即唯一的极大理想）。</p>
-</div>
+      <!-- SVG 2: 泛性质交换图 -->
+      <h3>图解 2：局部化的泛性质交换图</h3>
+      <svg
+        viewBox="0 0 760 300"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="loc-arr"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6.5"
+            markerHeight="6.5"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3A7BC8" />
+          </marker>
+          <marker
+            id="loc-arr-d"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6.5"
+            markerHeight="6.5"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#E74C3C" />
+          </marker>
+        </defs>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 4.2.2（$R_\mathfrak{p}$ 是局部环）</div>
-  <p>设 $\mathfrak{p}$ 是 $R$ 的素理想。则 $R_\mathfrak{p}$ 是局部环，其唯一极大理想为：</p>
-  $$\mathfrak{p} R_\mathfrak{p} = \left\{\frac{a}{s} \mid a \in \mathfrak{p}, s \notin \mathfrak{p}\right\}$$
-  <details><summary>展开证明</summary><div>
-    <p>$R_\mathfrak{p}$ 中的元素 $r/s$（$r \in R, s \notin \mathfrak{p}$）是可逆的当且仅当 $r \notin \mathfrak{p}$（因为此时 $s/r \in R_\mathfrak{p}$，$(r/s)(s/r) = 1$）。因此不可逆元恰好是 $\{r/s : r \in \mathfrak{p}, s \notin \mathfrak{p}\} = \mathfrak{p} R_\mathfrak{p}$。不可逆元构成理想，所以 $R_\mathfrak{p}$ 是局部环。</p>
-  </div></details>
-</div>
+        <foreignObject x="0" y="6" width="760" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #5d6d7e; text-align: center"
+          >
+            泛性质：$\textcolor{5d6d7e}{S^{-1}R}$ 是"使 $\textcolor{5d6d7e}{S}$
+            可逆"的万有环
+          </div>
+        </foreignObject>
 
-<p>这个定理解释了"局部化"这个名字的来源：在 $\mathfrak{p}$ 处局部化后得到的环是<strong>局部</strong>环。</p>
+        <!-- R 节点 -->
+        <rect
+          x="100"
+          y="80"
+          width="100"
+          height="44"
+          rx="8"
+          fill="rgba(74,144,217,0.14)"
+          stroke="#3A7BC8"
+          stroke-width="1.4"
+        />
+        <foreignObject x="100" y="88" width="100" height="30">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 16px;
+              color: #1e5fa8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{1e5fa8}{R}$
+          </div>
+        </foreignObject>
 
-<div class="side-note ag-link">
-  <strong>代数几何联系：结构层的茎</strong>
-  <p>在概形论中，仿射概形 $\mathrm{Spec}(R)$ 的<strong>结构层</strong>（Structure Sheaf）$\mathcal{O}_X$ 在点 $\mathfrak{p}$ 处的<strong>茎</strong>（Stalk）就是局部环 $R_\mathfrak{p} = \mathcal{O}_{X,\mathfrak{p}}$。这是概形在该点的"局部信息"——就像微分流形上一个点处的光滑函数芽。局部环的唯一极大理想 $\mathfrak{p} R_\mathfrak{p}$ 对应"在该点处消失的函数"。</p>
-</div>
+        <!-- S^{-1}R 节点 -->
+        <rect
+          x="400"
+          y="80"
+          width="140"
+          height="44"
+          rx="8"
+          fill="rgba(74,144,217,0.14)"
+          stroke="#3A7BC8"
+          stroke-width="1.4"
+        />
+        <foreignObject x="400" y="88" width="140" height="30">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 16px;
+              color: #1e5fa8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{1e5fa8}{S^{-1}R}$
+          </div>
+        </foreignObject>
 
-<!-- ========== 7. 性质 ========== -->
-<h2 id="properties">局部化的性质</h2>
+        <!-- T 节点 -->
+        <rect
+          x="400"
+          y="210"
+          width="140"
+          height="44"
+          rx="8"
+          fill="rgba(231,126,34,0.14)"
+          stroke="#E67E22"
+          stroke-width="1.4"
+        />
+        <foreignObject x="400" y="218" width="140" height="30">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 16px;
+              color: #b85c10;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{b85c10}{T}$
+          </div>
+        </foreignObject>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 4.2.3（局部化与素理想的对应）</div>
-  <p>设 $S$ 是 $R$ 的乘法闭子集。则 $S^{-1}R$ 的素理想与 $R$ 中不与 $S$ 相交的素理想之间有自然的一一对应：</p>
-  $$\mathrm{Spec}(S^{-1}R) \xleftrightarrow{1:1} \{\mathfrak{p} \in \mathrm{Spec}(R) \mid \mathfrak{p} \cap S = \varnothing\}$$
-  <p>对应关系为 $\mathfrak{q} \mapsto \iota^{-1}(\mathfrak{q})$，反向为 $\mathfrak{p} \mapsto S^{-1}\mathfrak{p}$。</p>
-</div>
+        <!-- R → S^{-1}R 箭头 (ι) -->
+        <line
+          x1="200"
+          y1="102"
+          x2="398"
+          y2="102"
+          stroke="#3A7BC8"
+          stroke-width="1.8"
+          marker-end="url(#loc-arr)"
+        />
+        <foreignObject x="260" y="72" width="80" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #1e5fa8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{1e5fa8}{\iota}$
+          </div>
+        </foreignObject>
 
-<p>特别地，$\mathrm{Spec}(R_\mathfrak{p})$ 恰好对应 $\mathrm{Spec}(R)$ 中包含在 $\mathfrak{p}$ 中的素理想——这就是"放大镜只看 $\mathfrak{p}$ 附近"的精确表述。</p>
+        <!-- R → T 箭头 (φ) -->
+        <line
+          x1="170"
+          y1="124"
+          x2="400"
+          y2="225"
+          stroke="#E67E22"
+          stroke-width="1.8"
+          marker-end="url(#loc-arr)"
+        />
+        <foreignObject x="220" y="180" width="80" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #b85c10;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{b85c10}{\varphi}$
+          </div>
+        </foreignObject>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 4.2.4（局部化是正合函子）</div>
-  <p>局部化是<strong>正合函子</strong>：若 $0 \to M' \to M \to M'' \to 0$ 是 $R$-模的短正合列，则</p>
-  $$0 \to S^{-1}M' \to S^{-1}M \to S^{-1}M'' \to 0$$
-  <p>也是短正合列。特别地，$S^{-1}(M/N) \cong S^{-1}M / S^{-1}N$。</p>
-</div>
+        <!-- S^{-1}R → T 虚线箭头 (φ̄) -->
+        <line
+          x1="470"
+          y1="124"
+          x2="470"
+          y2="208"
+          stroke="#E74C3C"
+          stroke-width="1.8"
+          stroke-dasharray="6 3"
+          marker-end="url(#loc-arr-d)"
+        />
+        <foreignObject x="480" y="155" width="120" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #c0392b; font-weight: 700"
+          >
+            $\textcolor{c0392b}{\exists!\,\bar\varphi}$
+          </div>
+        </foreignObject>
 
-<p>正合性意味着局部化是一种"温和的"操作——它不会破坏代数结构之间的关系。这在实践中非常有用：我们可以先在局部验证一个性质，再通过"粘合"得到全局结论。</p>
+        <!-- 条件标注 -->
+        <foreignObject x="160" y="148" width="200" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #b85c10; font-style: italic"
+          >
+            $\textcolor{b85c10}{\varphi(s)}$ 对 $\textcolor{b85c10}{\forall s\in
+            S}$ 可逆
+          </div>
+        </foreignObject>
 
-<!-- ========== 8. 剩余域 ========== -->
-<h2 id="residue-field">剩余域</h2>
+        <!-- 底部说明 -->
+        <foreignObject x="100" y="270" width="560" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #6b3d8a; text-align: center"
+          >
+            $\textcolor{6b3d8a}{\bar\varphi\circ\iota = \varphi}$，即
+            $\textcolor{6b3d8a}{\bar\varphi(r/s) =
+            \varphi(r)\cdot\varphi(s)^{-1}}$ — 万有分解
+          </div>
+        </foreignObject>
+      </svg>
 
-<div class="math-block definition">
-  <div class="block-title">定义 4.2.6（剩余域）</div>
-  <p>设 $\mathfrak{p}$ 是 $R$ 的素理想。$\mathfrak{p}$ 处的<strong>剩余域</strong>（Residue Field）定义为：</p>
-  $$\kappa(\mathfrak{p}) = R_\mathfrak{p} / \mathfrak{p} R_\mathfrak{p} = \mathrm{Frac}(R/\mathfrak{p})$$
-  <p>即局部环 $R_\mathfrak{p}$ 模掉其极大理想后得到的域。</p>
-</div>
+      <!-- ===== 第6节：几何意义 ===== -->
+      <h2>6. 局部化的几何意义：$\mathrm{Spec}$ 上的 "zoom in"</h2>
 
-<div class="math-block example">
-  <div class="block-title">例 4.2.3</div>
-  <ul>
-    <li>$R = \mathbb{Z}$，$\mathfrak{p} = (p)$：$\kappa((p)) = \mathbb{Z}_{(p)}/(p)\mathbb{Z}_{(p)} \cong \mathbb{F}_p$。</li>
-    <li>$R = \mathbb{Z}$，$\mathfrak{p} = (0)$：$\kappa((0)) = \mathbb{Q}$。</li>
-    <li>$R = k[x,y]$，$\mathfrak{p} = (x-a, y-b)$：$\kappa(\mathfrak{p}) \cong k$。</li>
-    <li>$R = k[x,y]$，$\mathfrak{p} = (f(x,y))$（$f$ 不可约）：$\kappa(\mathfrak{p}) = \mathrm{Frac}(k[x,y]/(f))$（曲线的函数域）。</li>
-  </ul>
-</div>
+      <div class="math-block theorem">
+        <h4>局部化与 $\mathrm{Spec}$ 的关系</h4>
+        <p>
+          自然映射 $\iota: R\to R_\mathfrak{p}$ 诱导 $$ \iota^*:
+          \mathrm{Spec}(R_\mathfrak{p}) \hookrightarrow \mathrm{Spec}(R) $$
+          其像恰好是 $\{\mathfrak{q}\in\mathrm{Spec}(R) :
+          \mathfrak{q}\subseteq\mathfrak{p}\}$——即 $\mathrm{Spec}(R)$ 中"位于
+          $\mathfrak{p}$ 下方"的所有素理想。
+        </p>
+        <p>
+          <em>几何画面</em>：局部化把"远离 $\mathfrak{p}$ 的点"全部剪掉，只保留
+          $\mathfrak{p}$ 及其"下方"的部分。
+        </p>
+      </div>
 
-<div class="side-note ag-link">
-  <strong>代数几何联系：在点处"求值"</strong>
-  <p>在几何上，$\kappa(\mathfrak{p})$ 是概形上点 $\mathfrak{p}$ 处的"坐标值域"。对一个函数 $f \in R$（即 $\mathrm{Spec}(R)$ 上的正则函数），$f$ 在点 $\mathfrak{p}$ 处的"值"是 $f$ 在 $\kappa(\mathfrak{p})$ 中的像。例如，$\mathbb{Z}$ 上的"函数" $7$ 在点 $(3)$ 处的值是 $7 \mod 3 = 1 \in \mathbb{F}_3$。这个视角把数论和几何完美统一：素数 $p$ 就是"算术曲线" $\mathrm{Spec}(\mathbb{Z})$ 上的闭点！</p>
-</div>
+      <!-- SVG 3: Spec 上的 zoom in -->
+      <h3>图解 3：$\mathrm{Spec}$ 上的局部化效果</h3>
+      <svg
+        viewBox="0 0 760 360"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="loc3-arr"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#8E44AD" />
+          </marker>
+        </defs>
 
-<!-- ========== 9. 练习 ========== -->
-<h2 id="exercises">练习</h2>
+        <foreignObject x="0" y="6" width="760" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #5d6d7e; text-align: center"
+          >
+            局部化 $\textcolor{5d6d7e}{R\to R_\mathfrak{p}}$ 在
+            $\textcolor{5d6d7e}{\mathrm{Spec}}$ 上的效果："修剪"为
+            $\textcolor{5d6d7e}{\mathfrak{p}}$ 下方的素理想
+          </div>
+        </foreignObject>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 4.2.1</div>
-  <p>计算 $\mathbb{Z}_{(3)}$ 中的可逆元集合。$7/5$ 是否属于 $\mathbb{Z}_{(3)}$？$4/9$ 呢？</p>
-</div>
+        <!-- 左：Spec(R) 全景 -->
+        <g transform="translate(30,45)">
+          <foreignObject x="40" y="0" width="200" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1e5fa8}{\mathrm{Spec}(R)}$（全景）
+            </div>
+          </foreignObject>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 4.2.2</div>
-  <p>设 $R = k[x,y]$，$\mathfrak{p} = (y - x^2)$。描述 $R_\mathfrak{p}$ 中的元素（用直觉和形式化描述）。$R_\mathfrak{p}$ 的唯一极大理想是什么？</p>
-</div>
+          <rect
+            x="0"
+            y="30"
+            width="280"
+            height="260"
+            rx="12"
+            fill="rgba(74,144,217,0.04)"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+          />
 
-<div class="math-block exercise">
-  <div class="block-title">练习 4.2.3</div>
-  <p>证明：若 $R$ 是整环，$S = R \setminus \{0\}$，则 $S^{-1}R$ 就是 $R$ 的分式域 $\mathrm{Frac}(R)$。</p>
-</div>
+          <!-- 素理想点 - 以k[x,y]为例 -->
+          <!-- 顶层极大理想 -->
+          <circle cx="50" cy="70" r="6" fill="#E74C3C" />
+          <circle cx="110" cy="60" r="6" fill="#E74C3C" />
+          <circle cx="170" cy="75" r="6" fill="#E74C3C" />
+          <circle cx="230" cy="65" r="6" fill="#E74C3C" />
 
-<div class="math-block exercise">
-  <div class="block-title">练习 4.2.4</div>
-  <p>证明：$R_f = 0$（零环）当且仅当 $f$ 是幂零元（即 $f^n = 0$ 对某个 $n$）。</p>
-</div>
+          <!-- 中间层 -->
+          <circle cx="70" cy="150" r="6" fill="#E67E22" />
+          <circle
+            cx="140"
+            cy="140"
+            r="7"
+            fill="#E67E22"
+            stroke="#b85c10"
+            stroke-width="2"
+          />
+          <circle cx="210" cy="155" r="6" fill="#E67E22" />
 
-<div class="math-block exercise">
-  <div class="block-title">练习 4.2.5</div>
-  <p>（"局部性原理"）设 $M$ 是 $R$-模。证明：$M = 0$ 当且仅当对所有极大理想 $\mathfrak{m}$，$M_\mathfrak{m} = 0$。（提示：若 $m \neq 0$，考虑 $\mathrm{Ann}(m)$ 的极大理想。）</p>
-</div>
+          <!-- 底层 -->
+          <circle cx="140" cy="240" r="7" fill="#3A7BC8" />
 
-</main>
+          <!-- 标注目标 p -->
+          <foreignObject x="150" y="130" width="80" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #b85c10; font-weight: 700"
+            >
+              $\textcolor{b85c10}{\mathfrak{p}}$
+            </div>
+          </foreignObject>
+          <foreignObject x="148" y="244" width="60" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #1e5fa8; font-weight: 700"
+            >
+              $\textcolor{1e5fa8}{(0)}$
+            </div>
+          </foreignObject>
 
-<div class="chapter-nav">
-  <a href="00_prime_maximal_ideals.html">&larr; 上一章: 素理想与极大理想</a>
-  <a href="02_modules.html">下一章: 模论 &rarr;</a>
-</div>
+          <!-- 高亮"p下方" -->
+          <ellipse
+            cx="140"
+            cy="190"
+            rx="50"
+            ry="70"
+            fill="rgba(142,68,173,0.10)"
+            stroke="#8E44AD"
+            stroke-width="1.5"
+            stroke-dasharray="4 3"
+          />
+        </g>
 
-</div>
-</body>
+        <!-- 箭头 -->
+        <foreignObject x="320" y="160" width="100" height="40">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 22px; color: #8e44ad; text-align: center"
+          >
+            ⟹
+          </div>
+        </foreignObject>
+        <foreignObject x="310" y="190" width="120" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: #6b3d8a;
+              text-align: center;
+              font-style: italic;
+            "
+          >
+            局部化 $\textcolor{6b3d8a}{R\to R_\mathfrak{p}}$
+          </div>
+        </foreignObject>
+
+        <!-- 右：Spec(R_p) -->
+        <g transform="translate(440,45)">
+          <foreignObject x="40" y="0" width="230" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #6b3d8a;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{6b3d8a}{\mathrm{Spec}(R_\mathfrak{p})}$（zoom in）
+            </div>
+          </foreignObject>
+
+          <rect
+            x="30"
+            y="30"
+            width="220"
+            height="260"
+            rx="12"
+            fill="rgba(142,68,173,0.04)"
+            stroke="#8E44AD"
+            stroke-width="1.2"
+          />
+
+          <!-- 只保留 p 及其下方 -->
+          <circle
+            cx="140"
+            cy="100"
+            r="8"
+            fill="#E67E22"
+            stroke="#b85c10"
+            stroke-width="2"
+          />
+          <foreignObject x="155" y="90" width="100" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #b85c10; font-weight: 700"
+            >
+              $\textcolor{b85c10}{\mathfrak{p}R_\mathfrak{p}}$（极大）
+            </div>
+          </foreignObject>
+
+          <circle cx="140" cy="210" r="7" fill="#3A7BC8" />
+          <foreignObject x="155" y="200" width="80" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #1e5fa8; font-weight: 700"
+            >
+              $\textcolor{1e5fa8}{(0)}$
+            </div>
+          </foreignObject>
+
+          <line
+            x1="140"
+            y1="110"
+            x2="140"
+            y2="200"
+            stroke="#5d6d7e"
+            stroke-width="1"
+            stroke-dasharray="3 2"
+          />
+
+          <!-- 标注 -->
+          <foreignObject x="40" y="250" width="200" height="30">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #6b3d8a;
+                text-align: center;
+                line-height: 1.4;
+              "
+            >
+              只剩 $\textcolor{6b3d8a}{\mathfrak{q}\subseteq\mathfrak{p}}$
+              的素理想<br />（唯一极大理想 =
+              $\textcolor{6b3d8a}{\mathfrak{p}R_\mathfrak{p}}$）
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- 底部说明 -->
+        <foreignObject x="40" y="340" width="680" height="36">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 12px;
+              color: #6b3d8a;
+              text-align: center;
+              line-height: 1.6;
+            "
+          >
+            <strong>核心图像</strong>：局部化"剪掉"了不在
+            $\textcolor{6b3d8a}{\mathfrak{p}}$ 下方的所有点，留下以
+            $\textcolor{6b3d8a}{\mathfrak{p}}$ 为顶的"锥形"子空间。
+          </div>
+        </foreignObject>
+      </svg>
+
+      <!-- 生活实例 -->
+      <h2>7. 生活化实例：邮政编码 = 逐步局部化</h2>
+      <p>想象你查找一个包裹的投递路径：</p>
+      <ul>
+        <li>
+          <strong>全国</strong>（环 $R$）→ <strong>省级</strong>（局部化到某省
+          $R_{\mathfrak{p}_1}$）→ <strong>市级</strong>（再局部化
+          $R_{\mathfrak{p}_2}$）→ <strong>区/街道</strong>（极大理想）。
+        </li>
+        <li>每一步局部化 = "忽略当前区域之外的信息，只关注当前区域内部"。</li>
+        <li>"不在当前区域内的邮编"变成"可逆的"（无关信息可以被"除掉"）。</li>
+      </ul>
+      <p>
+        最终在极大理想处的局部化 $R_\mathfrak{m}$
+        就像精确到门牌号：此时只剩一个极大理想，对应"你就在这个点"。
+      </p>
+
+      <!-- 练习 -->
+      <h2>8. 练习</h2>
+
+      <div class="math-block exercise">
+        <h4>练习 1（基本计算）</h4>
+        <p>
+          计算 $\mathbb{Z}_{(3)}$（$\mathbb{Z}$ 在素理想 $(3)$
+          处的局部化）。具体描述其元素，并找出其极大理想和剩余域。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $\mathbb{Z}_{(3)} = \{a/b : a,b\in\mathbb{Z}, 3\nmid
+              b\}$。极大理想 $= 3\mathbb{Z}_{(3)} = \{a/b : 3\mid a, 3\nmid
+              b\}$。剩余域 $\cong \mathbb{F}_3$。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 2（局部化与素理想）</h4>
+        <p>
+          证明：$\mathrm{Spec}(R_\mathfrak{p})$ 中的素理想与 $R$ 中包含于
+          $\mathfrak{p}$ 的素理想之间存在自然双射。
+        </p>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 3（局部化是正合的）</h4>
+        <p>
+          证明：若 $0\to M'\to M\to M''\to 0$ 是 $R$-模的正合列，则 $0\to
+          S^{-1}M'\to S^{-1}M\to S^{-1}M''\to 0$
+          仍正合。（即局部化是正合函子。）
+        </p>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 4（"局部性质"）</h4>
+        <p>
+          证明：$R$-模 $M=0$ 当且仅当对所有极大理想
+          $\mathfrak{m}$，$M_\mathfrak{m} = 0$。（"一个模为零是局部性质。"）
+        </p>
+      </div>
+    </main>
+
+    <aside class="connection-cards">
+      <h3>与后续知识的联系</h3>
+      <div class="math-block theorem">
+        <h4>🔗 通往代数几何</h4>
+        <p>
+          <strong
+            >概形上的结构层 $\mathcal{O}_X$ 的茎（stalk）正是局部环
+            $\mathcal{O}_{X,x} = R_\mathfrak{p}$</strong
+          >。局部化让我们把"全局环"的信息"分配"到每一个点上，形成层（sheaf）。这是概形理论的核心机制。<br />
+          下一步：模的局部化给出<em>拟凝聚层</em>，它是代数几何的"向量丛"推广。
+        </p>
+      </div>
+      <div class="math-block theorem">
+        <h4>🧠 通往深度学习</h4>
+        <p>
+          <strong>梯度下降中的"局部信息"类似局部化</strong>：在参数 $\theta_0$
+          处，我们只用损失函数在 $\theta_0$ 附近的 Taylor
+          展开（即"局部信息"）来决定下一步。这与代数几何中"在点 $\mathfrak{p}$
+          处取局部环，只看邻域内的函数"的精神完全一致。<br />
+          <strong>Adam 优化器的分母</strong
+          >是一种"局部归一化"——把不同参数方向的梯度尺度"局部化"到各自的坐标。
+        </p>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="00_prime_maximal_ideals.html" class="prev">
+        <small>上一章</small>
+        ← 素理想与极大理想
+      </a>
+      <a href="../index.html" class="home">
+        <small>导航</small>
+        目录
+      </a>
+      <a href="02_modules.html" class="next">
+        <small>下一章</small>
+        模论 →
+      </a>
+    </nav>
+  </body>
 </html>

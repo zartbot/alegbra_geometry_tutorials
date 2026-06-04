@@ -1,555 +1,1959 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>极限与余极限 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
-
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段3.5</a><span>›</span>极限与余极限
-</div>
-
-<h1>3.5.4 极限与余极限</h1>
-
-<div class="prerequisites">
-  <strong>前置知识：</strong>3.5.3（Yoneda 引理、可表函子）；范畴、函子、自然变换的基本概念。
-</div>
-
-<div class="toc"><h4>本章目录</h4><ol></ol></div>
-
-<main>
-
-<!-- ============================================================ -->
-<h2 id="diagrams">图与形状范畴</h2>
-
-<p>极限与余极限是范畴论中最强大的构造工具之一。它们统一了代数、拓扑、几何中的大量构造——积、交、纤维积、直和、商、粘合等等。要理解极限，首先要理解<strong>图</strong>（Diagram）的概念。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 3.5.4.1（图/Diagram）</div>
-  <p>设 $\mathcal{C}$ 是一个范畴，$\mathcal{J}$ 是一个小范畴（称为<strong>形状范畴</strong>或<strong>索引范畴</strong>，Index Category）。一个<strong>$\mathcal{J}$-形状的图</strong>是一个函子：</p>
-  $$D: \mathcal{J} \to \mathcal{C}$$
-  <p>$\mathcal{J}$ 描述了图的"形状"——有哪些对象和箭头；$D$ 将这个形状"嵌入"到 $\mathcal{C}$ 中，把形状中的每个节点映射到 $\mathcal{C}$ 的对象，把每个箭头映射到 $\mathcal{C}$ 的态射。</p>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 3.5.4.1（常见的形状范畴）</div>
-  <p>不同的形状范畴 $\mathcal{J}$ 对应不同的构造：</p>
-  <ul>
-    <li><strong>离散范畴</strong> $\{1, 2\}$（两个对象，无非恒等态射）：图就是 $\mathcal{C}$ 中的两个对象 $A, B$，对应的极限是<strong>积</strong></li>
-    <li><strong>平行箭头</strong> $\bullet \rightrightarrows \bullet$（两个对象，两个平行态射）：图是 $A \xrightarrow{f} B$ 和 $A \xrightarrow{g} B$，对应的极限是<strong>等化子</strong></li>
-    <li><strong>角形</strong> $\bullet \to \bullet \leftarrow \bullet$（三个对象，两个态射汇聚）：图是 $A \xrightarrow{f} C \xleftarrow{g} B$，对应的极限是<strong>拉回</strong></li>
-    <li><strong>反角形</strong> $\bullet \leftarrow \bullet \to \bullet$（两个态射从中心发出）：图是 $A \xleftarrow{f} C \xrightarrow{g} B$，对应的余极限是<strong>推出</strong></li>
-  </ul>
-</div>
-
-<!-- ============================================================ -->
-<h2 id="cones-limits">锥与极限</h2>
-
-<p>有了图的概念，下一步是定义"锥"——从一个顶点到图的所有对象的相容态射族。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 3.5.4.2（锥/Cone）</div>
-  <p>设 $D: \mathcal{J} \to \mathcal{C}$ 是一个图。以 $\mathcal{C}$ 中的对象 $N$ 为顶点的<strong>锥</strong>是一族态射：</p>
-  $$\{\pi_j: N \to D(j)\}_{j \in \mathrm{Ob}(\mathcal{J})}$$
-  <p>使得对 $\mathcal{J}$ 中的每个态射 $u: i \to j$，下面的三角形交换：</p>
-  $$D(u) \circ \pi_i = \pi_j$$
-  <p>直觉上，$N$ 像"锥"的顶点，向下方图中的每个对象投射出一个态射，并且这些态射与图中已有的箭头相容。</p>
-</div>
-
-<div class="svg-container">
-  <svg width="500" height="360" viewBox="0 0 500 360" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
-      <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#4A90D9"/></marker>
-    </defs>
-    <rect x="5" y="5" width="490" height="350" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="250" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">锥（Cone）：从顶点到图的相容态射族</text>
-    <!-- 顶点 N -->
-    <circle cx="250" cy="80" r="22" fill="#FFF9E8" stroke="#E74C3C" stroke-width="2"/>
-    <foreignObject x="238" y="68" width="24" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;text-align:center;color:#E74C3C;font-weight:bold">N</div></foreignObject>
-    <!-- 图中的对象 -->
-    <rect x="60" y="230" width="80" height="40" rx="6" fill="#FEF3E8" stroke="#2C3E50" stroke-width="1.5"/>
-    <foreignObject x="60" y="235" width="80" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">D(i)</div></foreignObject>
-    <rect x="210" y="300" width="80" height="40" rx="6" fill="#FEF3E8" stroke="#2C3E50" stroke-width="1.5"/>
-    <foreignObject x="210" y="305" width="80" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">D(j)</div></foreignObject>
-    <rect x="360" y="230" width="80" height="40" rx="6" fill="#FEF3E8" stroke="#2C3E50" stroke-width="1.5"/>
-    <foreignObject x="360" y="235" width="80" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50">D(k)</div></foreignObject>
-    <!-- 图中的态射 -->
-    <line x1="135" y1="268" x2="215" y2="308" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr)"/>
-    <text x="155" y="295" font-size="12" fill="#2C3E50">D(u)</text>
-    <line x1="288" y1="308" x2="365" y2="268" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr)"/>
-    <text x="330" y="295" font-size="12" fill="#2C3E50">D(v)</text>
-    <!-- 锥的态射（蓝色虚线） -->
-    <line x1="235" y1="100" x2="110" y2="228" stroke="#4A90D9" stroke-width="1.8" stroke-dasharray="6,3" marker-end="url(#arr-blue)"/>
-    <text x="145" y="170" font-size="13" fill="#4A90D9" font-weight="bold">π_i</text>
-    <line x1="250" y1="102" x2="250" y2="298" stroke="#4A90D9" stroke-width="1.8" stroke-dasharray="6,3" marker-end="url(#arr-blue)"/>
-    <text x="258" y="200" font-size="13" fill="#4A90D9" font-weight="bold">π_j</text>
-    <line x1="265" y1="100" x2="390" y2="228" stroke="#4A90D9" stroke-width="1.8" stroke-dasharray="6,3" marker-end="url(#arr-blue)"/>
-    <text x="345" y="170" font-size="13" fill="#4A90D9" font-weight="bold">π_k</text>
-    <!-- 虚线框表示"图" -->
-    <rect x="40" y="215" width="420" height="140" rx="10" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="5,5"/>
-    <text x="460" y="340" font-size="11" fill="#999">图 D</text>
-  </svg>
-  <p class="svg-caption">图 3.5.4.1：锥的结构——顶点 $N$ 通过态射族 $\{\pi_j\}$ 与图中所有对象相容地连接。</p>
-</div>
-
-<div class="math-block definition">
-  <div class="block-title">定义 3.5.4.3（极限/Limit）</div>
-  <p>图 $D: \mathcal{J} \to \mathcal{C}$ 的<strong>极限</strong>（Limit）是一个<strong>泛锥</strong>（Universal Cone），即一个锥 $(\lim D, \{\pi_j\})$ 使得：对任意其他锥 $(N, \{\psi_j\})$，存在<strong>唯一的</strong>态射 $h: N \to \lim D$，使得对所有 $j \in \mathrm{Ob}(\mathcal{J})$：</p>
-  $$\pi_j \circ h = \psi_j$$
-  <p>记极限为 $\varprojlim D$ 或 $\lim_{\mathcal{J}} D$。</p>
-</div>
-
-<p>极限的泛性质说：$\lim D$ 是"最好的"锥——所有其他锥都唯一地经过它。这正是 Yoneda 引理所暗示的"由泛性质刻画"的典型模式。</p>
-
-<!-- ============================================================ -->
-<h2 id="products">积——最简单的极限</h2>
-
-<p>积（Product）是极限的最简单情形，对应形状范畴 $\mathcal{J}$ 是离散的（只有对象，没有非恒等态射）。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 3.5.4.4（积/Product）</div>
-  <p>设 $A, B$ 是范畴 $\mathcal{C}$ 中的对象。$A$ 和 $B$ 的<strong>积</strong>是一个对象 $A \times B$ 连同投影态射 $\pi_A: A \times B \to A$ 和 $\pi_B: A \times B \to B$，满足泛性质：</p>
-  <p>对任意对象 $N$ 及态射 $f: N \to A$, $g: N \to B$，存在<strong>唯一的</strong>态射 $\langle f, g \rangle: N \to A \times B$ 使得 $\pi_A \circ \langle f, g \rangle = f$ 且 $\pi_B \circ \langle f, g \rangle = g$。</p>
-</div>
-
-<div class="svg-container">
-  <svg width="420" height="320" viewBox="0 0 420 320" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arr2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
-      <marker id="arr2-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#E74C3C"/></marker>
-    </defs>
-    <rect x="5" y="5" width="410" height="310" rx="8" fill="#FEF3E8" stroke="#E8A84C" stroke-width="1.5"/>
-    <text x="210" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">积的泛性质</text>
-    <!-- N -->
-    <circle cx="210" cy="75" r="20" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
-    <foreignObject x="198" y="64" width="24" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;text-align:center;color:#8E44AD;font-weight:bold">N</div></foreignObject>
-    <!-- A x B -->
-    <rect x="155" y="170" width="110" height="40" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-    <foreignObject x="155" y="175" width="110" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px;text-align:center;color:#4A90D9;font-weight:bold">A × B</div></foreignObject>
-    <!-- A -->
-    <circle cx="70" cy="275" r="20" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
-    <foreignObject x="58" y="264" width="24" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;text-align:center;color:#27AE60;font-weight:bold">A</div></foreignObject>
-    <!-- B -->
-    <circle cx="350" cy="275" r="20" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
-    <foreignObject x="338" y="264" width="24" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;text-align:center;color:#27AE60;font-weight:bold">B</div></foreignObject>
-    <!-- pi_A, pi_B -->
-    <line x1="170" y1="210" x2="85" y2="260" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr2)"/>
-    <text x="105" y="230" font-size="13" fill="#2C3E50">π_A</text>
-    <line x1="250" y1="210" x2="335" y2="260" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr2)"/>
-    <text x="295" y="230" font-size="13" fill="#2C3E50">π_B</text>
-    <!-- f, g from N -->
-    <line x1="193" y1="90" x2="83" y2="258" stroke="#8E44AD" stroke-width="1.3" marker-end="url(#arr2)"/>
-    <text x="115" y="160" font-size="13" fill="#8E44AD">f</text>
-    <line x1="227" y1="90" x2="337" y2="258" stroke="#8E44AD" stroke-width="1.3" marker-end="url(#arr2)"/>
-    <text x="295" y="160" font-size="13" fill="#8E44AD">g</text>
-    <!-- unique morphism -->
-    <line x1="210" y1="95" x2="210" y2="168" stroke="#E74C3C" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#arr2-red)"/>
-    <text x="218" y="140" font-size="13" fill="#E74C3C" font-weight="bold">∃! ⟨f,g⟩</text>
-  </svg>
-  <p class="svg-caption">图 3.5.4.2：积的泛性质——任何到 $A$ 和 $B$ 的态射对 $(f,g)$ 唯一地经过 $A \times B$。</p>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 3.5.4.2（各范畴中的积）</div>
-  <ul>
-    <li><strong>$\mathbf{Set}$</strong>：笛卡尔积 $A \times B = \{(a,b) \mid a \in A, b \in B\}$</li>
-    <li><strong>$\mathbf{Grp}$</strong>：直积 $G \times H$（逐分量运算）</li>
-    <li><strong>$\mathbf{Top}$</strong>：带积拓扑的笛卡尔积</li>
-    <li><strong>$\mathbf{Ring}$</strong>：环的直积（逐分量加法和乘法）</li>
-    <li><strong>偏序集</strong>（视为范畴）：$a \times b = \inf\{a, b\}$，即最大下界</li>
-  </ul>
-</div>
-
-<!-- ============================================================ -->
-<h2 id="equalizers">等化子</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 3.5.4.5（等化子/Equalizer）</div>
-  <p>设 $f, g: A \rightrightarrows B$ 是两个平行态射。$f$ 和 $g$ 的<strong>等化子</strong>是一个对象 $E$ 连同态射 $e: E \to A$，使得 $f \circ e = g \circ e$，且满足泛性质：对任意态射 $h: N \to A$ 满足 $f \circ h = g \circ h$，存在唯一的 $\bar{h}: N \to E$ 使得 $e \circ \bar{h} = h$。</p>
-</div>
-
-<div class="svg-container">
-  <svg width="550" height="200" viewBox="0 0 550 200" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arr3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
-      <marker id="arr3-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#E74C3C"/></marker>
-    </defs>
-    <rect x="5" y="5" width="540" height="190" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="275" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">等化子（Equalizer）：E → A ⇉ B</text>
-    <!-- N -->
-    <circle cx="60" cy="110" r="20" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
-    <foreignObject x="48" y="99" width="24" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;text-align:center;color:#8E44AD;font-weight:bold">N</div></foreignObject>
-    <!-- E -->
-    <rect x="145" y="90" width="60" height="40" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-    <foreignObject x="145" y="95" width="60" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px;text-align:center;color:#4A90D9;font-weight:bold">E</div></foreignObject>
-    <!-- A -->
-    <rect x="275" y="90" width="60" height="40" rx="6" fill="#FEF3E8" stroke="#2C3E50" stroke-width="1.5"/>
-    <foreignObject x="275" y="95" width="60" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px;text-align:center;color:#2C3E50">A</div></foreignObject>
-    <!-- B -->
-    <rect x="425" y="90" width="60" height="40" rx="6" fill="#FEF3E8" stroke="#2C3E50" stroke-width="1.5"/>
-    <foreignObject x="425" y="95" width="60" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px;text-align:center;color:#2C3E50">B</div></foreignObject>
-    <!-- e: E -> A -->
-    <line x1="205" y1="110" x2="273" y2="110" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr3)"/>
-    <text x="235" y="103" font-size="13" fill="#2C3E50">e</text>
-    <!-- f, g: A => B -->
-    <line x1="335" y1="102" x2="423" y2="102" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr3)"/>
-    <text x="375" y="96" font-size="13" fill="#2C3E50">f</text>
-    <line x1="335" y1="118" x2="423" y2="118" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr3)"/>
-    <text x="375" y="138" font-size="13" fill="#2C3E50">g</text>
-    <!-- h: N -> A (curved) -->
-    <path d="M 78 98 Q 170 45 290 90" fill="none" stroke="#8E44AD" stroke-width="1.3" marker-end="url(#arr3)"/>
-    <text x="170" y="58" font-size="13" fill="#8E44AD">h</text>
-    <!-- unique: N -> E -->
-    <line x1="80" y1="110" x2="143" y2="110" stroke="#E74C3C" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#arr3-red)"/>
-    <text x="95" y="145" font-size="12" fill="#E74C3C" font-weight="bold">∃! h̄</text>
-  </svg>
-  <p class="svg-caption">图 3.5.4.3：等化子 $E$ 是"使 $f$ 和 $g$ 相等的最大子对象"。</p>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 3.5.4.3</div>
-  <p>在 $\mathbf{Set}$ 中，$f, g: A \rightrightarrows B$ 的等化子是 $E = \{a \in A \mid f(a) = g(a)\}$，即 $f$ 和 $g$ 一致的点的集合，连同包含映射 $e: E \hookrightarrow A$。</p>
-  <p>在 $\mathbf{Top}$ 中，等化子是 $E = \{a \in A \mid f(a) = g(a)\}$ 赋予子空间拓扑。</p>
-</div>
-
-<!-- ============================================================ -->
-<h2 id="pullbacks">拉回（纤维积）——代数几何中最重要的极限</h2>
-
-<p>在所有极限类型中，<strong>拉回</strong>（Pullback）或称<strong>纤维积</strong>（Fiber Product）在代数几何中扮演着最核心的角色。它对应形状范畴 $\mathcal{J} = \bullet \to \bullet \leftarrow \bullet$。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 3.5.4.6（拉回/Pullback，纤维积/Fiber Product）</div>
-  <p>设 $f: A \to C$ 和 $g: B \to C$ 是范畴 $\mathcal{C}$ 中的两个态射（共享同一个目标 $C$）。$f$ 和 $g$ 的<strong>拉回</strong>是一个对象 $A \times_C B$ 连同投影 $p_1: A \times_C B \to A$ 和 $p_2: A \times_C B \to B$，使得：</p>
-  <ol>
-    <li>$f \circ p_1 = g \circ p_2$（方块交换）</li>
-    <li><strong>泛性质</strong>：对任意对象 $N$ 及态射 $\alpha: N \to A$, $\beta: N \to B$ 满足 $f \circ \alpha = g \circ \beta$，存在唯一的 $h: N \to A \times_C B$ 使得 $p_1 \circ h = \alpha$ 且 $p_2 \circ h = \beta$。</li>
-  </ol>
-</div>
-
-<div class="svg-container">
-  <svg width="480" height="380" viewBox="0 0 480 380" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arr4" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
-      <marker id="arr4-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#E74C3C"/></marker>
-      <marker id="arr4-purple" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#8E44AD"/></marker>
-    </defs>
-    <rect x="5" y="5" width="470" height="370" rx="8" fill="#FFF9E8" stroke="#E8A84C" stroke-width="1.5"/>
-    <text x="240" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">拉回（纤维积）的泛性质</text>
-    <!-- N (top left) -->
-    <circle cx="100" cy="75" r="20" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
-    <foreignObject x="88" y="64" width="24" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;text-align:center;color:#8E44AD;font-weight:bold">N</div></foreignObject>
-    <!-- A x_C B -->
-    <rect x="140" y="150" width="110" height="44" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2.5"/>
-    <foreignObject x="140" y="155" width="110" height="34"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#4A90D9;font-weight:bold">A ×_C B</div></foreignObject>
-    <!-- A -->
-    <rect x="330" y="150" width="70" height="44" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
-    <foreignObject x="330" y="155" width="70" height="34"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;text-align:center;color:#27AE60;font-weight:bold">A</div></foreignObject>
-    <!-- B -->
-    <rect x="140" y="280" width="110" height="44" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
-    <foreignObject x="140" y="285" width="110" height="34"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;text-align:center;color:#27AE60;font-weight:bold">B</div></foreignObject>
-    <!-- C -->
-    <rect x="330" y="280" width="70" height="44" rx="6" fill="#FEF3E8" stroke="#E74C3C" stroke-width="2"/>
-    <foreignObject x="330" y="285" width="70" height="34"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;text-align:center;color:#E74C3C;font-weight:bold">C</div></foreignObject>
-    <!-- p1: A x_C B -> A -->
-    <line x1="250" y1="172" x2="328" y2="172" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr4)"/>
-    <text x="280" y="165" font-size="13" fill="#2C3E50">p₁</text>
-    <!-- p2: A x_C B -> B -->
-    <line x1="195" y1="194" x2="195" y2="278" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr4)"/>
-    <text x="175" y="240" font-size="13" fill="#2C3E50">p₂</text>
-    <!-- f: A -> C -->
-    <line x1="365" y1="194" x2="365" y2="278" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr4)"/>
-    <text x="372" y="240" font-size="13" fill="#2C3E50">f</text>
-    <!-- g: B -> C -->
-    <line x1="250" y1="302" x2="328" y2="302" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr4)"/>
-    <text x="280" y="320" font-size="13" fill="#2C3E50">g</text>
-    <!-- alpha: N -> A -->
-    <path d="M 118 80 Q 280 60 350 148" fill="none" stroke="#8E44AD" stroke-width="1.3" marker-end="url(#arr4-purple)"/>
-    <text x="250" y="72" font-size="13" fill="#8E44AD">α</text>
-    <!-- beta: N -> B -->
-    <path d="M 95 95 Q 60 200 155 280" fill="none" stroke="#8E44AD" stroke-width="1.3" marker-end="url(#arr4-purple)"/>
-    <text x="70" y="200" font-size="13" fill="#8E44AD">β</text>
-    <!-- unique h: N -> A x_C B -->
-    <line x1="115" y1="90" x2="155" y2="150" stroke="#E74C3C" stroke-width="2.2" stroke-dasharray="6,3" marker-end="url(#arr4-red)"/>
-    <text x="110" y="135" font-size="13" fill="#E74C3C" font-weight="bold">∃! h</text>
-    <!-- Pullback square indicator -->
-    <rect x="218" y="222" width="14" height="14" fill="none" stroke="#4A90D9" stroke-width="1.5"/>
-  </svg>
-  <p class="svg-caption">图 3.5.4.4：拉回的交换方块。右下角的小方块标记表示这是一个拉回方块。虚线 $h$ 是由泛性质保证的唯一态射。</p>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 3.5.4.4（各范畴中的拉回）</div>
-  <p><strong>在 $\mathbf{Set}$ 中：</strong></p>
-  $$A \times_C B = \{(a, b) \in A \times B \mid f(a) = g(b)\}$$
-  <p>投影 $p_1(a,b) = a$, $p_2(a,b) = b$。这就是"使 $f$ 和 $g$ 的值匹配的配对"的集合。</p>
-  <p><strong>在 $\mathbf{Top}$ 中：</strong> 同上述集合，赋予 $A \times B$ 的积拓扑的子空间拓扑。</p>
-  <p><strong>在 $\mathbf{Ring}$ 中：</strong> 给定环同态 $f: A \to C$ 和 $g: B \to C$：</p>
-  $$A \times_C B = \{(a, b) \in A \times B \mid f(a) = g(b)\}$$
-  <p>这是 $A \times B$ 的子环，继承逐分量的加法和乘法。</p>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 3.5.4.5（纤维/Fiber 作为拉回）</div>
-  <p>给定映射 $f: X \to Y$ 和 $Y$ 中的一点 $y$ （看作 $\{*\} \xrightarrow{y} Y$），拉回 $X \times_Y \{*\}$ 就是 $f$ 在 $y$ 上的<strong>纤维</strong>：</p>
-  $$f^{-1}(y) = \{x \in X \mid f(x) = y\}$$
-  <p>这就是"纤维积"这个名字的来源！</p>
-</div>
-
-<div class="side-note ag-link">
-  <strong>代数几何联系：纤维积是代数几何最重要的构造之一！</strong>
-  <ul>
-    <li><strong>基变换</strong>（Base Change）：给定概形态射 $X \to S$ 和 $T \to S$，<strong>基变换</strong>（Base Change）$X \times_S T$ 就是纤维积。这允许我们"更换底空间"来研究几何对象，例如将 $\mathbb{Q}$ 上定义的簇基变换到 $\overline{\mathbb{Q}}$ 上。</li>
-    <li><strong>交集</strong>：两个子概形 $Y, Z \hookrightarrow X$ 的<strong>概形论交集</strong>是纤维积 $Y \times_X Z$，它比朴素的集合论交集携带更多信息（例如相切时的重数）。</li>
-    <li><strong>纤维</strong>：态射 $f: X \to Y$ 在点 $y$ 上的纤维 $X_y = X \times_Y \mathrm{Spec}\,k(y)$，研究纤维的变化是代数几何的核心主题。</li>
-  </ul>
-</div>
-
-<!-- ============================================================ -->
-<h2 id="inverse-limit">逆极限</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 3.5.4.7（逆极限/Inverse Limit）</div>
-  <p>设 $\{A_i, \varphi_{ij}: A_j \to A_i\}_{i \leq j}$ 是一个<strong>逆系统</strong>（Inverse System / Projective System），即一个从有向集的反序范畴到 $\mathcal{C}$ 的函子。其极限称为<strong>逆极限</strong>：</p>
-  $$\varprojlim_i A_i = \left\{(a_i)_{i \in I} \in \prod_i A_i \;\middle|\; \varphi_{ij}(a_j) = a_i, \forall i \leq j\right\}$$
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 3.5.4.6（$p$-进整数）</div>
-  <p>$p$-进整数环（$p$-adic integers）是逆极限：</p>
-  $$\mathbb{Z}_p = \varprojlim_n \mathbb{Z}/p^n\mathbb{Z}$$
-  <p>其中连接态射是自然商映射 $\mathbb{Z}/p^{n+1}\mathbb{Z} \to \mathbb{Z}/p^n\mathbb{Z}$。$\mathbb{Z}_p$ 中的元素可以看作"无穷长的 $p$-进制数"。这是数论和代数几何中极其重要的对象。</p>
-</div>
-
-<!-- ============================================================ -->
-<h2 id="colimits">余锥与余极限——对偶概念</h2>
-
-<p>将极限的所有箭头反转，就得到<strong>余极限</strong>（Colimit）。形式上，$\mathcal{C}$ 中的余极限就是 $\mathcal{C}^{\mathrm{op}}$ 中的极限。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 3.5.4.8（余锥与余极限）</div>
-  <p>设 $D: \mathcal{J} \to \mathcal{C}$ 是一个图。以 $N$ 为顶点的<strong>余锥</strong>（Cocone）是一族态射 $\{\iota_j: D(j) \to N\}_{j \in \mathrm{Ob}(\mathcal{J})}$，使得对每个 $u: i \to j$，有 $\iota_j \circ D(u) = \iota_i$。</p>
-  <p>$D$ 的<strong>余极限</strong>（Colimit）是<strong>泛余锥</strong>$(\mathrm{colim}\, D, \{\iota_j\})$：对任意余锥 $(N, \{\psi_j\})$，存在唯一的 $h: \mathrm{colim}\, D \to N$ 使得 $h \circ \iota_j = \psi_j$。记作 $\varinjlim D$。</p>
-</div>
-
-<h3>余积（Coproduct）</h3>
-
-<p>余积是积的对偶，对应离散形状范畴的余极限。</p>
-
-<div class="math-block example">
-  <div class="block-title">例 3.5.4.7（各范畴中的余积）</div>
-  <ul>
-    <li><strong>$\mathbf{Set}$</strong>：不相交并 $A \sqcup B$</li>
-    <li><strong>$\mathbf{Ab}$</strong>：直和 $A \oplus B$（注意：阿贝尔群范畴中积和余积一致！）</li>
-    <li><strong>$\mathbf{Grp}$</strong>：自由积 $A * B$（与直积不同！）</li>
-    <li><strong>$\mathbf{Top}$</strong>：不相交并拓扑</li>
-    <li><strong>$\mathbf{Ring}$</strong>：张量积 $A \otimes_\mathbb{Z} B$（交换环情形）</li>
-  </ul>
-</div>
-
-<h3>余等化子（Coequalizer）</h3>
-
-<div class="math-block definition">
-  <div class="block-title">定义 3.5.4.9（余等化子/Coequalizer）</div>
-  <p>设 $f, g: A \rightrightarrows B$。其<strong>余等化子</strong>是态射 $q: B \to Q$ 满足 $q \circ f = q \circ g$，且对任意 $h: B \to N$ 满足 $h \circ f = h \circ g$ 有唯一的 $\bar{h}: Q \to N$ 使 $\bar{h} \circ q = h$。</p>
-  <p>在 $\mathbf{Set}$ 中，余等化子是商集 $B / \sim$，其中 $\sim$ 是由 $f(a) \sim g(a)$（$\forall a \in A$）生成的最小等价关系。</p>
-</div>
-
-<!-- ============================================================ -->
-<h2 id="pushouts">推出</h2>
-
-<p>推出（Pushout）是拉回的对偶，对应形状 $\bullet \leftarrow \bullet \to \bullet$ 的余极限。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 3.5.4.10（推出/Pushout）</div>
-  <p>设 $f: C \to A$ 和 $g: C \to B$。其<strong>推出</strong>是对象 $A \sqcup_C B$ 连同态射 $i_A: A \to A \sqcup_C B$ 和 $i_B: B \to A \sqcup_C B$，使得 $i_A \circ f = i_B \circ g$，并满足相应的泛性质。</p>
-</div>
-
-<div class="svg-container">
-  <svg width="440" height="340" viewBox="0 0 440 340" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arr5" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
-      <marker id="arr5-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#E74C3C"/></marker>
-    </defs>
-    <rect x="5" y="5" width="430" height="330" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-    <text x="220" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">推出（Pushout）——拉回的对偶</text>
-    <!-- C (top-left) -->
-    <rect x="60" y="70" width="70" height="44" rx="6" fill="#FEF3E8" stroke="#E74C3C" stroke-width="2"/>
-    <foreignObject x="60" y="75" width="70" height="34"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;text-align:center;color:#E74C3C;font-weight:bold">C</div></foreignObject>
-    <!-- A (top-right) -->
-    <rect x="250" y="70" width="70" height="44" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
-    <foreignObject x="250" y="75" width="70" height="34"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;text-align:center;color:#27AE60;font-weight:bold">A</div></foreignObject>
-    <!-- B (bottom-left) -->
-    <rect x="60" y="210" width="70" height="44" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
-    <foreignObject x="60" y="215" width="70" height="34"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;text-align:center;color:#27AE60;font-weight:bold">B</div></foreignObject>
-    <!-- A ⊔_C B (bottom-right) -->
-    <rect x="215" y="210" width="130" height="44" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2.5"/>
-    <foreignObject x="215" y="215" width="130" height="34"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#4A90D9;font-weight:bold">A ⊔_C B</div></foreignObject>
-    <!-- N -->
-    <circle cx="390" cy="310" r="20" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
-    <foreignObject x="378" y="299" width="24" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;text-align:center;color:#8E44AD;font-weight:bold">N</div></foreignObject>
-    <!-- f: C -> A -->
-    <line x1="130" y1="92" x2="248" y2="92" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr5)"/>
-    <text x="185" y="85" font-size="13" fill="#2C3E50">f</text>
-    <!-- g: C -> B -->
-    <line x1="95" y1="114" x2="95" y2="208" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr5)"/>
-    <text x="75" y="165" font-size="13" fill="#2C3E50">g</text>
-    <!-- i_A: A -> A ⊔_C B -->
-    <line x1="285" y1="114" x2="285" y2="208" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr5)"/>
-    <text x="292" y="165" font-size="13" fill="#2C3E50">i_A</text>
-    <!-- i_B: B -> A ⊔_C B -->
-    <line x1="130" y1="232" x2="213" y2="232" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr5)"/>
-    <text x="165" y="248" font-size="13" fill="#2C3E50">i_B</text>
-    <!-- unique: A ⊔_C B -> N -->
-    <line x1="340" y1="250" x2="378" y2="296" stroke="#E74C3C" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#arr5-red)"/>
-    <text x="342" y="275" font-size="12" fill="#E74C3C" font-weight="bold">∃! h</text>
-    <!-- Pushout square indicator -->
-    <rect x="103" y="120" width="14" height="14" fill="none" stroke="#4A90D9" stroke-width="1.5"/>
-  </svg>
-  <p class="svg-caption">图 3.5.4.5：推出方块——拉回的对偶。注意箭头方向与拉回恰好相反。</p>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 3.5.4.8（推出的具体例子）</div>
-  <p>在 $\mathbf{Top}$ 中，推出对应<strong>粘合</strong>（Gluing）操作！设 $C = S^1$（圆周），$A = D^2$（圆盘），$B = D^2$，$f$ 和 $g$ 都是将 $S^1$ 作为 $D^2$ 的边界嵌入。则推出 $D^2 \sqcup_{S^1} D^2 \cong S^2$——将两个圆盘沿它们的边界粘合得到球面！</p>
-  <p>在 $\mathbf{Ab}$ 中，推出就是直和 $A \oplus B$ 除以 $\{(f(c), -g(c)) \mid c \in C\}$。</p>
-</div>
-
-<!-- ============================================================ -->
-<h2 id="filtered-colimits">滤过余极限</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 3.5.4.11（滤过范畴与滤过余极限）</div>
-  <p>一个范畴 $\mathcal{J}$ 是<strong>滤过的</strong>（Filtered）如果：</p>
-  <ol>
-    <li>$\mathcal{J}$ 非空</li>
-    <li>对任意两个对象 $i, j$，存在对象 $k$ 和态射 $i \to k$, $j \to k$</li>
-    <li>对任意两个平行态射 $u, v: i \rightrightarrows j$，存在态射 $w: j \to k$ 使得 $w \circ u = w \circ v$</li>
-  </ol>
-  <p>当 $\mathcal{J}$ 是滤过范畴时，函子 $D: \mathcal{J} \to \mathcal{C}$ 的余极限称为<strong>滤过余极限</strong>（Filtered Colimit），常记作 $\varinjlim$。</p>
-</div>
-
-<div class="svg-container">
-  <svg width="500" height="280" viewBox="0 0 500 280" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arr6" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
-    </defs>
-    <rect x="5" y="5" width="490" height="270" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="250" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">滤过系统的有向图</text>
-    <!-- Nodes -->
-    <circle cx="80" cy="150" r="18" fill="#FEF3E8" stroke="#2C3E50" stroke-width="1.5"/>
-    <foreignObject x="68" y="139" width="24" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#2C3E50">A₁</div></foreignObject>
-    <circle cx="180" cy="90" r="18" fill="#FEF3E8" stroke="#2C3E50" stroke-width="1.5"/>
-    <foreignObject x="168" y="79" width="24" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#2C3E50">A₂</div></foreignObject>
-    <circle cx="180" cy="210" r="18" fill="#FEF3E8" stroke="#2C3E50" stroke-width="1.5"/>
-    <foreignObject x="168" y="199" width="24" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#2C3E50">A₃</div></foreignObject>
-    <circle cx="300" cy="150" r="18" fill="#FEF3E8" stroke="#2C3E50" stroke-width="1.5"/>
-    <foreignObject x="288" y="139" width="24" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#2C3E50">A₄</div></foreignObject>
-    <circle cx="400" cy="100" r="18" fill="#FEF3E8" stroke="#2C3E50" stroke-width="1.5"/>
-    <foreignObject x="388" y="89" width="24" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#2C3E50">A₅</div></foreignObject>
-    <circle cx="400" cy="200" r="18" fill="#FEF3E8" stroke="#2C3E50" stroke-width="1.5"/>
-    <foreignObject x="388" y="189" width="24" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#2C3E50">A₆</div></foreignObject>
-    <!-- Arrows -->
-    <line x1="96" y1="140" x2="163" y2="98" stroke="#2C3E50" stroke-width="1.3" marker-end="url(#arr6)"/>
-    <line x1="96" y1="160" x2="163" y2="202" stroke="#2C3E50" stroke-width="1.3" marker-end="url(#arr6)"/>
-    <line x1="196" y1="98" x2="283" y2="142" stroke="#2C3E50" stroke-width="1.3" marker-end="url(#arr6)"/>
-    <line x1="196" y1="202" x2="283" y2="158" stroke="#2C3E50" stroke-width="1.3" marker-end="url(#arr6)"/>
-    <line x1="316" y1="140" x2="383" y2="108" stroke="#2C3E50" stroke-width="1.3" marker-end="url(#arr6)"/>
-    <line x1="316" y1="160" x2="383" y2="192" stroke="#2C3E50" stroke-width="1.3" marker-end="url(#arr6)"/>
-    <!-- 说明 -->
-    <text x="250" y="260" text-anchor="middle" font-size="12" fill="#666">任意两个对象都能"汇合"到更大的对象 → 滤过性</text>
-  </svg>
-  <p class="svg-caption">图 3.5.4.6：滤过系统——任意两个对象都有公共的"上界"，态射最终可以"调和"。</p>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 3.5.4.9（滤过余极限的重要性）</div>
-  <p><strong>代数闭包</strong>：$\overline{\mathbb{Q}} = \varinjlim_{[K:\mathbb{Q}] < \infty} K$，即所有有限扩域的滤过余极限。</p>
-  <p><strong>局部化</strong>：环 $R$ 在乘性子集 $S$ 处的局部化 $S^{-1}R = \varinjlim_{s \in S} R_s$。</p>
-</div>
-
-<div class="side-note ag-link">
-  <strong>代数几何联系：茎是滤过余极限！</strong>
-  <p>层 $\mathcal{F}$ 在点 $x$ 处的<strong>茎</strong>（Stalk）定义为：</p>
-  $$\mathcal{F}_x = \varinjlim_{U \ni x} \mathcal{F}(U)$$
-  <p>其中极限取遍所有包含 $x$ 的开集 $U$。这些开集按包含关系构成滤过系统（任意两个的交仍包含 $x$）。茎捕捉了 $\mathcal{F}$ 在 $x$ 附近的"局部行为"——这是层论中最基本的概念之一。</p>
-</div>
-
-<!-- ============================================================ -->
-<h2 id="completeness">完备范畴与余完备范畴</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 3.5.4.12（完备与余完备）</div>
-  <p>范畴 $\mathcal{C}$ 是<strong>完备的</strong>（Complete），如果所有小图（即以小范畴为索引的图）的极限都存在。$\mathcal{C}$ 是<strong>余完备的</strong>（Cocomplete），如果所有小图的余极限都存在。</p>
-</div>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 3.5.4.1（完备性判据）</div>
-  <p>范畴 $\mathcal{C}$ 是完备的，当且仅当 $\mathcal{C}$ 有所有的小积和所有的等化子。</p>
-  <p>对偶地，$\mathcal{C}$ 是余完备的，当且仅当 $\mathcal{C}$ 有所有的小余积和所有的余等化子。</p>
-  <details><summary>展开证明</summary><div>
-    <p><strong>思路</strong>：任何极限都可以由积和等化子构造。设 $D: \mathcal{J} \to \mathcal{C}$ 是一个图。考虑：</p>
-    $$\lim D = \mathrm{Eq}\left(\prod_{j \in \mathrm{Ob}(\mathcal{J})} D(j) \rightrightarrows \prod_{u: i \to j \in \mathrm{Mor}(\mathcal{J})} D(j)\right)$$
-    <p>其中两个态射分别把 $(x_j)$ 映射到 $(x_j)_{u:i \to j}$ 和 $(D(u)(x_i))_{u: i \to j}$。等化子恰好选出那些满足相容性条件 $D(u)(x_i) = x_j$ 的元素族，这正是锥的条件。</p>
-  </div></details>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 3.5.4.10（常见的完备和余完备范畴）</div>
-  <p>以下范畴既完备又余完备：</p>
-  <ul>
-    <li>$\mathbf{Set}$（集合范畴）</li>
-    <li>$\mathbf{Grp}$（群范畴）</li>
-    <li>$\mathbf{Ab}$（阿贝尔群范畴）</li>
-    <li>$R\text{-}\mathbf{Mod}$（$R$-模范畴）</li>
-    <li>$\mathbf{Top}$（拓扑空间范畴）</li>
-    <li>$\mathbf{Sh}(X)$（拓扑空间 $X$ 上的层范畴）</li>
-  </ul>
-</div>
-
-<!-- ============================================================ -->
-<h2 id="exercises">练习</h2>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 3.5.4.1</div>
-  <p>验证在 $\mathbf{Set}$ 中，$A \times_C B = \{(a,b) \mid f(a) = g(b)\}$ 确实满足拉回的泛性质。</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 3.5.4.2</div>
-  <p>证明：若范畴 $\mathcal{C}$ 有二元积和等化子，则 $\mathcal{C}$ 有拉回。（提示：拉回 $A \times_C B$ 可以构造为某个等化子。）</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 3.5.4.3</div>
-  <p>在偏序集范畴中（对象是元素，$a \to b$ 当且仅当 $a \leq b$），积和余积分别是什么？极限和余极限呢？</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 3.5.4.4</div>
-  <p>设 $f: \mathbb{Z} \to \mathbb{Z}/6\mathbb{Z}$ 和 $g: \mathbb{Z} \to \mathbb{Z}/6\mathbb{Z}$ 分别是自然商映射。计算 $\mathbf{Ring}$ 中的纤维积 $\mathbb{Z} \times_{\mathbb{Z}/6\mathbb{Z}} \mathbb{Z}$。</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 3.5.4.5</div>
-  <p>证明：在 $\mathbf{Top}$ 中，两个圆盘沿边界圆周的推出同胚于 $S^2$。</p>
-</div>
-
-</main>
-
-<div class="chapter-nav">
-  <a href="02_yoneda.html">← 上一章：Yoneda 引理</a>
-  <a href="04_adjunctions.html">下一章：伴随函子 →</a>
-</div>
-
-</div>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>极限与余极限 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段3.5: 范畴论进阶<span
+        class="breadcrumb__sep"
+        >›</span
+      >
+      极限与余极限
+    </nav>
+
+    <header>
+      <h1>极限与余极限（Limits &amp; Colimits）</h1>
+      <p class="chapter-meta">
+        阶段3.5 · 范畴论进阶 · 第4章 | 预计学习时间: 4 小时 | 难度: 🟡 进阶
+      </p>
+    </header>
+
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>范畴、函子、自然变换（本阶段 00–01 章）</li>
+        <li>Yoneda 引理与可表函子（本阶段 02 章）</li>
+        <li>群、环、模的基本概念（阶段 2）</li>
+        <li>拓扑空间与连续映射（阶段 3）</li>
+      </ul>
+    </section>
+
+    <main>
+      <p>
+        在前几章我们学会了"对象 +
+        态射"的语言。从这一章开始，我们要学会一种更高级的<em>建造</em>方式——用<strong
+          >泛性质（universal property）</strong
+        >从已知的对象出发，<em>拼接</em>出新的对象。这就是<strong>极限（limit）</strong>与<strong>余极限（colimit）</strong>。
+      </p>
+
+      <p>
+        如果你觉得这些词陌生，先记住一个最朴素的画面：<strong
+          >极限 = 朝里收拢的金字塔（cone）</strong
+        >，<strong>余极限 = 朝外张开的金字塔（cocone）</strong
+        >。范畴论用一句箴言把所有"建造"统一了：
+      </p>
+
+      <blockquote
+        style="
+          border-left: 3px solid var(--color-primary-light);
+          padding-left: 1em;
+          color: var(--color-text-light);
+          font-style: italic;
+          margin: 1em 0;
+        "
+      >
+        "积、纤维积、核、等化子……都是同一种东西的不同名字：<strong>极限</strong>。"
+        —— 范畴论的统一律
+      </blockquote>
+
+      <!-- ===== 第1节：极限的定义 ===== -->
+      <h2>1. 图表、锥与极限</h2>
+
+      <div class="math-block definition">
+        <h4>图表（Diagram）</h4>
+        <p>
+          设 $J$ 是一个小范畴（"指标范畴"，shape），$\mathcal{C}$
+          是范畴。一个形状为 $J$ 的<strong>图表</strong>就是一个函子 $$ D: J
+          \longrightarrow \mathcal{C}. $$ 把 $J$ 想成一张"骨架图"，$D$
+          把它<em>画</em>到 $\mathcal{C}$ 里。
+        </p>
+      </div>
+
+      <div class="math-block definition">
+        <h4>锥（Cone）</h4>
+        <p>
+          $\mathcal{C}$ 中对象 $C$ 到图表 $D$
+          的一个<strong>锥</strong>是一族态射 $$ \{\,\psi_j: C \to
+          D(j)\,\}_{j\in J} $$ 使得对 $J$ 中每个箭头 $\alpha: i\to j$ 都有
+          $D(\alpha)\circ \psi_i = \psi_j$（"兼容条件"）。
+        </p>
+      </div>
+
+      <div class="math-block definition">
+        <h4>极限 = 万有锥（Limit = Universal Cone）</h4>
+        <p>
+          $D$ 的<strong>极限</strong>是一个特别的锥 $$ \{\,\pi_j: L \to
+          D(j)\,\}_{j\in J} $$ 它对所有其他锥具有<em>初始性</em>：对任一锥
+          $\{\psi_j: C\to D(j)\}$，存在<em>唯一</em>态射 $h: C\to L$ 满足
+          $\pi_j\circ h = \psi_j$。我们把 $L$ 记作 $\varprojlim D$ 或 $\lim D$。
+        </p>
+        <p>
+          一句话：<strong
+            >极限 = 兼容地汇入图表的所有方式中"最经济"的那一个</strong
+          >。
+        </p>
+      </div>
+
+      <!-- ===== SVG 1：积的泛性质 ===== -->
+      <h2>2. 具体的极限</h2>
+
+      <h3>2.1 积 $A\times B$：两条投影</h3>
+
+      <p>
+        最简单的图表只有两个对象、没有非平凡箭头：$J = \{\bullet\ \
+        \bullet\}$。它的极限叫<strong>积（product）</strong>。
+      </p>
+
+      <h3>图解 1：积的泛性质（锥图）</h3>
+      <svg
+        viewBox="0 0 760 380"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="lc1-arr"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6.5"
+            markerHeight="6.5"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3A7BC8" />
+          </marker>
+          <marker
+            id="lc1-arr-dash"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6.5"
+            markerHeight="6.5"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#8E44AD" />
+          </marker>
+        </defs>
+
+        <foreignObject x="0" y="-3" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            积 $\textcolor{5d6d7e}{A\times B}$ 的泛性质：所有"指向
+            $\textcolor{5d6d7e}{A,B}$ 的兼容锥"都唯一地经过它
+          </div></foreignObject
+        >
+
+        <!-- 测试对象 C -->
+        <circle
+          cx="380"
+          cy="60"
+          r="36"
+          fill="rgba(231,126,34,0.12)"
+          stroke="#E67E22"
+          stroke-width="1.8"
+        />
+        <foreignObject x="358" y="48" width="44" height="26"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 18px;
+              color: #b85c10;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{b85c10}{C}$
+          </div></foreignObject
+        >
+        <foreignObject x="386" y="42" width="160" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: #b85c10;
+              text-align: center;
+              font-style: italic;
+            "
+          >
+            任一"测试"锥的顶点
+          </div></foreignObject
+        >
+
+        <!-- 中间 A×B -->
+        <rect
+          x="320"
+          y="172"
+          width="120"
+          height="56"
+          rx="8"
+          fill="rgba(74,144,217,0.14)"
+          stroke="#3A7BC8"
+          stroke-width="1.8"
+        />
+        <foreignObject x="330" y="180" width="100" height="40"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 17px;
+              color: #1e5fa8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{1e5fa8}{A\times B}$
+          </div></foreignObject
+        >
+
+        <!-- 左下 A -->
+        <circle
+          cx="170"
+          cy="310"
+          r="34"
+          fill="rgba(74,144,217,0.18)"
+          stroke="#3A7BC8"
+          stroke-width="1.6"
+        />
+        <foreignObject x="150" y="298" width="40" height="26"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 17px;
+              color: #1e5fa8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{1e5fa8}{A}$
+          </div></foreignObject
+        >
+
+        <!-- 右下 B -->
+        <circle
+          cx="590"
+          cy="310"
+          r="34"
+          fill="rgba(74,144,217,0.18)"
+          stroke="#3A7BC8"
+          stroke-width="1.6"
+        />
+        <foreignObject x="570" y="298" width="40" height="26"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 17px;
+              color: #1e5fa8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{1e5fa8}{B}$
+          </div></foreignObject
+        >
+
+        <!-- 投影 π1, π2（实线） -->
+        <line
+          x1="332"
+          y1="218"
+          x2="200"
+          y2="298"
+          stroke="#3A7BC8"
+          stroke-width="1.8"
+          marker-end="url(#lc1-arr)"
+        />
+        <line
+          x1="428"
+          y1="218"
+          x2="560"
+          y2="298"
+          stroke="#3A7BC8"
+          stroke-width="1.8"
+          marker-end="url(#lc1-arr)"
+        />
+        <foreignObject x="220" y="244" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #1e5fa8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{1e5fa8}{\pi_1}$
+          </div></foreignObject
+        >
+        <foreignObject x="480" y="244" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #1e5fa8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{1e5fa8}{\pi_2}$
+          </div></foreignObject
+        >
+
+        <!-- 测试锥 f, g（实线） -->
+        <line
+          x1="350"
+          y1="92"
+          x2="190"
+          y2="280"
+          stroke="#E67E22"
+          stroke-width="1.6"
+          marker-end="url(#lc1-arr)"
+          stroke-opacity="0.85"
+        />
+        <line
+          x1="410"
+          y1="92"
+          x2="570"
+          y2="280"
+          stroke="#E67E22"
+          stroke-width="1.6"
+          marker-end="url(#lc1-arr)"
+          stroke-opacity="0.85"
+        />
+        <foreignObject x="226" y="160" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #b85c10;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{b85c10}{f}$
+          </div></foreignObject
+        >
+        <foreignObject x="480" y="160" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #b85c10;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{b85c10}{g}$
+          </div></foreignObject
+        >
+
+        <!-- 唯一态射 h（虚线，紫） -->
+        <line
+          x1="380"
+          y1="96"
+          x2="380"
+          y2="168"
+          stroke="#8E44AD"
+          stroke-width="1.8"
+          stroke-dasharray="6 4"
+          marker-end="url(#lc1-arr-dash)"
+        />
+        <foreignObject x="390" y="118" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #8e44ad; font-weight: 700"
+          >
+            $\textcolor{8e44ad}{\exists\,!\, h = (f, g)}$
+          </div></foreignObject
+        >
+
+        <!-- 底部公式 -->
+        <g transform="translate(40,346)">
+          <rect
+            x="0"
+            y="0"
+            width="680"
+            height="30"
+            rx="8"
+            fill="rgba(142,68,173,0.08)"
+            stroke="#8E44AD"
+            stroke-width="1"
+            stroke-dasharray="4 3"
+          />
+          <foreignObject x="10" y="4" width="660" height="24"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12.5px; color: #6b3d8a; text-align: center"
+            >
+              满足 $\textcolor{6b3d8a}{\pi_1\circ h = f,\ \pi_2\circ h =
+              g}$；这样的 $\textcolor{6b3d8a}{h}$ <strong>存在且唯一</strong>
+            </div></foreignObject
+          >
+        </g>
+      </svg>
+
+      <div class="math-block example">
+        <h4>例 1：积在不同范畴中的样子</h4>
+        <ul>
+          <li>
+            <strong>Set</strong>（集合范畴）：$A\times B =
+            \{(a,b)\}$，笛卡尔积。
+          </li>
+          <li>
+            <strong>Grp</strong>（群范畴）：直积群 $G\times H$，按分量乘。
+          </li>
+          <li>
+            <strong>Top</strong>（拓扑空间）：积空间 +
+            积拓扑（保证两条投影连续的最粗拓扑）。
+          </li>
+          <li>
+            <strong>Vect$_k$</strong>（向量空间）：直和 $V\oplus W$
+            同时是积也是余积（有限情形）。
+          </li>
+        </ul>
+      </div>
+
+      <!-- ===== 2.2 等化子 ===== -->
+      <h3>2.2 等化子 $\mathrm{eq}(f,g)$</h3>
+
+      <p>
+        指标范畴换成"两个平行箭头"：$J = \{\bullet \rightrightarrows
+        \bullet\}$。它的极限叫<strong>等化子（equalizer）</strong>。
+      </p>
+
+      <div class="math-block definition">
+        <h4>等化子</h4>
+        <p>
+          给定 $f, g: A\rightrightarrows B$，$\mathrm{eq}(f,g)$ 是 $A$
+          的"最大子对象" $E\xrightarrow{e} A$ 使 $f\circ e = g\circ
+          e$，且对任何另一个 $h: X\to A$ 满足 $fh = gh$，都唯一地分解为 $h =
+          e\circ \tilde h$。
+        </p>
+        <p><strong>Set 中</strong>：$E = \{a\in A : f(a) = g(a)\}$。</p>
+        <p>
+          <strong>Ab 中</strong>：$E = \ker(f - g)$ —— 故"核 =
+          与零映射的等化子"。
+        </p>
+      </div>
+
+      <!-- ===== 2.3 拉回 ===== -->
+      <h3>2.3 拉回 / 纤维积（Pullback / Fibre Product）</h3>
+
+      <p>
+        指标范畴换成"角"：$\bullet\to \bullet \leftarrow
+        \bullet$。它的极限叫<strong>拉回</strong>或<strong>纤维积</strong>，记作
+        $A\times_C B$。这是代数几何中<em>最常用</em>的构造，没有之一。
+      </p>
+
+      <h3>图解 2：Pullback（纤维积）方块图</h3>
+      <svg
+        viewBox="0 0 760 420"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="lc2-arr"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6.5"
+            markerHeight="6.5"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3A7BC8" />
+          </marker>
+          <marker
+            id="lc2-arr-d"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6.5"
+            markerHeight="6.5"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#8E44AD" />
+          </marker>
+        </defs>
+
+        <foreignObject x="-80" y="26" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            纤维积 $\textcolor{5d6d7e}{A\times_C B}$ =
+            让方块"恰好相容"的最大对象
+          </div></foreignObject
+        >
+
+        <!-- 主方块 -->
+        <g transform="translate(180,60)">
+          <!-- 左上 A×_C B -->
+          <rect
+            x="0"
+            y="0"
+            width="140"
+            height="56"
+            rx="8"
+            fill="rgba(74,144,217,0.14)"
+            stroke="#3A7BC8"
+            stroke-width="1.8"
+          />
+          <foreignObject x="6" y="8" width="128" height="40"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 16px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1e5fa8}{A\times_C B}$
+            </div></foreignObject
+          >
+          <!-- 直角标记（Pullback corner） -->
+          <path
+            d="M 18 18 L 18 30 L 30 30"
+            fill="none"
+            stroke="#1e5fa8"
+            stroke-width="1.2"
+          />
+
+          <!-- 右上 B -->
+          <circle
+            cx="350"
+            cy="28"
+            r="30"
+            fill="rgba(74,144,217,0.18)"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+          />
+          <foreignObject x="332" y="14" width="40" height="26"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 17px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1e5fa8}{B}$
+            </div></foreignObject
+          >
+
+          <!-- 左下 A -->
+          <circle
+            cx="70"
+            cy="220"
+            r="30"
+            fill="rgba(74,144,217,0.18)"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+          />
+          <foreignObject x="52" y="208" width="40" height="26"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 17px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1e5fa8}{A}$
+            </div></foreignObject
+          >
+
+          <!-- 右下 C -->
+          <circle
+            cx="350"
+            cy="220"
+            r="30"
+            fill="rgba(231,126,34,0.18)"
+            stroke="#E67E22"
+            stroke-width="1.6"
+          />
+          <foreignObject x="332" y="208" width="40" height="26"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 17px;
+                color: #b85c10;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{b85c10}{C}$
+            </div></foreignObject
+          >
+
+          <!-- 横线：A×B -> B -->
+          <line
+            x1="142"
+            y1="28"
+            x2="318"
+            y2="28"
+            stroke="#3A7BC8"
+            stroke-width="1.8"
+            marker-end="url(#lc2-arr)"
+          />
+          <foreignObject x="200" y="2" width="100" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #1e5fa8;
+                text-align: center;
+                font-style: italic;
+              "
+            >
+              $\textcolor{1e5fa8}{p_B}$
+            </div></foreignObject
+          >
+
+          <!-- 竖线左：A×B -> A -->
+          <line
+            x1="70"
+            y1="58"
+            x2="70"
+            y2="188"
+            stroke="#3A7BC8"
+            stroke-width="1.8"
+            marker-end="url(#lc2-arr)"
+          />
+          <foreignObject x="14" y="110" width="60" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #1e5fa8;
+                text-align: center;
+                font-style: italic;
+              "
+            >
+              $\textcolor{1e5fa8}{p_A}$
+            </div></foreignObject
+          >
+
+          <!-- 竖线右：B -> C -->
+          <line
+            x1="350"
+            y1="60"
+            x2="350"
+            y2="188"
+            stroke="#E67E22"
+            stroke-width="1.8"
+            marker-end="url(#lc2-arr)"
+          />
+          <foreignObject x="356" y="110" width="50" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 13px; color: #b85c10; font-weight: 700"
+            >
+              $\textcolor{b85c10}{g}$
+            </div></foreignObject
+          >
+
+          <!-- 底线：A -> C -->
+          <line
+            x1="100"
+            y1="220"
+            x2="318"
+            y2="220"
+            stroke="#E67E22"
+            stroke-width="1.8"
+            marker-end="url(#lc2-arr)"
+          />
+          <foreignObject x="200" y="226" width="60" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #b85c10;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{b85c10}{f}$
+            </div></foreignObject
+          >
+
+          <!-- 测试对象 Z 与唯一态射 -->
+          <circle
+            cx="-90"
+            cy="-30"
+            r="22"
+            fill="rgba(142,68,173,0.14)"
+            stroke="#8E44AD"
+            stroke-width="1.6"
+          />
+          <foreignObject x="-108" y="-42" width="40" height="26"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #6b3d8a;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{6b3d8a}{Z}$
+            </div></foreignObject
+          >
+          <line
+            x1="-72"
+            y1="-18"
+            x2="-2"
+            y2="12"
+            stroke="#8E44AD"
+            stroke-width="1.6"
+            stroke-dasharray="5 3"
+            marker-end="url(#lc2-arr-d)"
+          />
+          <foreignObject x="-72" y="-6" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #8e44ad; font-weight: 700"
+            >
+              $\textcolor{8e44ad}{\exists\,!}$
+            </div></foreignObject
+          >
+          <!-- Z到A和Z到B -->
+          <path
+            d="M -90 -8 Q -120 100 40 220"
+            stroke="#8E44AD"
+            stroke-width="1.2"
+            stroke-dasharray="4 3"
+            fill="none"
+            marker-end="url(#lc2-arr-d)"
+          />
+          <path
+            d="M -68 -32 Q 180 -80 348 -2"
+            stroke="#8E44AD"
+            stroke-width="1.2"
+            stroke-dasharray="4 3"
+            fill="none"
+            marker-end="url(#lc2-arr-d)"
+          />
+        </g>
+
+        <!-- 底部三栏：Set / Top / Ring 中的具体构造 -->
+        <g transform="translate(20,310)">
+          <rect
+            x="0"
+            y="0"
+            width="240"
+            height="100"
+            rx="8"
+            fill="rgba(74,144,217,0.06)"
+            stroke="#3A7BC8"
+            stroke-width="1"
+          />
+          <foreignObject x="10" y="8" width="220" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12.5px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              在 Set 中
+            </div></foreignObject
+          >
+          <foreignObject x="10" y="32" width="220" height="68"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #2c3e50;
+                line-height: 1.6;
+                text-align: center;
+              "
+            >
+              $\textcolor{2c3e50}{A\times_C B = \{(a,b)\mid f(a)=g(b)\}}$<br />
+              "f, g 同时返回同一点的子集"
+            </div></foreignObject
+          >
+
+          <rect
+            x="250"
+            y="0"
+            width="240"
+            height="100"
+            rx="8"
+            fill="rgba(39,174,96,0.06)"
+            stroke="#27AE60"
+            stroke-width="1"
+          />
+          <foreignObject x="260" y="8" width="220" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12.5px;
+                color: #1d7a45;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              在 Top 中
+            </div></foreignObject
+          >
+          <foreignObject x="260" y="32" width="220" height="68"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #2c3e50;
+                line-height: 1.6;
+                text-align: center;
+              "
+            >
+              同样的集合，赋予来自 $\textcolor{2c3e50}{A\times B}$ 的<br />子空间拓扑（"两条投影都连续"）
+            </div></foreignObject
+          >
+
+          <rect
+            x="500"
+            y="0"
+            width="240"
+            height="100"
+            rx="8"
+            fill="rgba(231,126,34,0.06)"
+            stroke="#E67E22"
+            stroke-width="1"
+          />
+          <foreignObject x="510" y="8" width="220" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12.5px;
+                color: #b85c10;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              在 CRing$\textcolor{b85c10}{^{\mathrm{op}}}$（仿射 schemes）
+            </div></foreignObject
+          >
+          <foreignObject x="510" y="32" width="220" height="68"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #2c3e50;
+                line-height: 1.6;
+                text-align: center;
+              "
+            >
+              拉回 ↔ 推出张量积：<br />$\textcolor{2c3e50}{A\otimes_C B}$ ——
+              概形的基变换
+            </div></foreignObject
+          >
+        </g>
+      </svg>
+
+      <div class="math-block theorem">
+        <h4>纤维 = 纤维积的特殊情形</h4>
+        <p>
+          若 $C = \{*\}$，则 $A\times_C B = A\times B$（普通积）。<br />
+          若 $B = \{c\}$（单点）通过 $g$ 嵌入 $C$，则 $A\times_C \{c\} =
+          f^{-1}(c)$ —— $f$ 在 $c$
+          处的<strong>纤维</strong>。这就是"纤维积"得名的来源。
+        </p>
+      </div>
+
+      <!-- ===== 第3节：余极限 ===== -->
+      <h2>3. 余极限：把所有箭头翻转</h2>
+
+      <div class="math-block definition">
+        <h4>余极限（Colimit）</h4>
+        <p>
+          把"锥"中的所有箭头反向，就得到<strong>余锥（cocone）</strong>；其中具有<em>终性</em>的那一个就是<strong
+            >余极限</strong
+          >
+          $\varinjlim D$，对偶于极限： $$ \text{colim} \;=\; \lim
+          \text{（在反范畴中）}. $$
+        </p>
+      </div>
+
+      <h3>3.1 余积 $A\amalg B$（不交并 / 自由乘积）</h3>
+
+      <h3>图解 3：余积的泛性质（余锥图）</h3>
+      <svg
+        viewBox="0 0 760 380"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="lc4-arr"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6.5"
+            markerHeight="6.5"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#27AE60" />
+          </marker>
+          <marker
+            id="lc4-arr-d"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6.5"
+            markerHeight="6.5"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#8E44AD" />
+          </marker>
+        </defs>
+
+        <foreignObject x="0" y="6" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            余积 $\textcolor{5d6d7e}{A\amalg B}$ = 包含 $\textcolor{5d6d7e}{A}$
+            与 $\textcolor{5d6d7e}{B}$ 的"最自由"对象
+          </div></foreignObject
+        >
+
+        <!-- 测试对象 C -->
+        <circle
+          cx="380"
+          cy="320"
+          r="34"
+          fill="rgba(231,126,34,0.12)"
+          stroke="#E67E22"
+          stroke-width="1.8"
+        />
+        <foreignObject x="360" y="308" width="40" height="26"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 17px;
+              color: #b85c10;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{b85c10}{C}$
+          </div></foreignObject
+        >
+
+        <!-- 中间 A ⊔ B -->
+        <rect
+          x="320"
+          y="148"
+          width="120"
+          height="56"
+          rx="8"
+          fill="rgba(39,174,96,0.14)"
+          stroke="#27AE60"
+          stroke-width="1.8"
+        />
+        <foreignObject x="324" y="156" width="112" height="40"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 17px;
+              color: #1d7a45;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{1d7a45}{A\amalg B}$
+          </div></foreignObject
+        >
+
+        <!-- 左上 A -->
+        <circle
+          cx="170"
+          cy="70"
+          r="34"
+          fill="rgba(39,174,96,0.18)"
+          stroke="#27AE60"
+          stroke-width="1.6"
+        />
+        <foreignObject x="150" y="58" width="40" height="26"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 17px;
+              color: #1d7a45;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{1d7a45}{A}$
+          </div></foreignObject
+        >
+
+        <!-- 右上 B -->
+        <circle
+          cx="590"
+          cy="70"
+          r="34"
+          fill="rgba(39,174,96,0.18)"
+          stroke="#27AE60"
+          stroke-width="1.6"
+        />
+        <foreignObject x="570" y="58" width="40" height="26"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 17px;
+              color: #1d7a45;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{1d7a45}{B}$
+          </div></foreignObject
+        >
+
+        <!-- 包含 ι1, ι2（实线） -->
+        <line
+          x1="200"
+          y1="86"
+          x2="322"
+          y2="156"
+          stroke="#27AE60"
+          stroke-width="1.8"
+          marker-end="url(#lc4-arr)"
+        />
+        <line
+          x1="560"
+          y1="86"
+          x2="438"
+          y2="156"
+          stroke="#27AE60"
+          stroke-width="1.8"
+          marker-end="url(#lc4-arr)"
+        />
+        <foreignObject x="220" y="90" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #1d7a45;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{1d7a45}{\iota_1}$
+          </div></foreignObject
+        >
+        <foreignObject x="480" y="90" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #1d7a45;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{1d7a45}{\iota_2}$
+          </div></foreignObject
+        >
+
+        <!-- 测试余锥 f, g -->
+        <line
+          x1="190"
+          y1="100"
+          x2="358"
+          y2="296"
+          stroke="#E67E22"
+          stroke-width="1.6"
+          marker-end="url(#lc4-arr)"
+          stroke-opacity="0.85"
+        />
+        <line
+          x1="570"
+          y1="100"
+          x2="402"
+          y2="296"
+          stroke="#E67E22"
+          stroke-width="1.6"
+          marker-end="url(#lc4-arr)"
+          stroke-opacity="0.85"
+        />
+        <foreignObject x="226" y="200" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #b85c10;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{b85c10}{f}$
+          </div></foreignObject
+        >
+        <foreignObject x="478" y="200" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #b85c10;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{b85c10}{g}$
+          </div></foreignObject
+        >
+
+        <!-- 唯一态射 h -->
+        <line
+          x1="380"
+          y1="206"
+          x2="380"
+          y2="284"
+          stroke="#8E44AD"
+          stroke-width="1.8"
+          stroke-dasharray="6 4"
+          marker-end="url(#lc4-arr-d)"
+        />
+        <foreignObject x="390" y="232" width="160" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #8e44ad; font-weight: 700"
+          >
+            $\textcolor{8e44ad}{\exists\,!\, h = [f, g]}$
+          </div></foreignObject
+        >
+
+        <!-- 底注 -->
+        <foreignObject x="40" y="354" width="680" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #6b3d8a; text-align: center"
+          >
+            $\textcolor{6b3d8a}{\mathbf{Set}}$: 不交并 &nbsp;·&nbsp;
+            $\textcolor{6b3d8a}{\mathbf{Grp}}$: 自由乘积
+            $\textcolor{6b3d8a}{A*B}$ &nbsp;·&nbsp;
+            $\textcolor{6b3d8a}{\mathbf{Top}}$: 不交并空间
+          </div></foreignObject
+        >
+      </svg>
+
+      <h3>3.2 余等化子（Coequalizer）</h3>
+
+      <div class="math-block definition">
+        <h4>余等化子 = 商对象</h4>
+        <p>
+          $f, g: A\rightrightarrows B$ 的余等化子是 $B\twoheadrightarrow Q$，使
+          $q\circ f = q\circ g$，且对任何另一个 $h: B\to X$ 满足 $hf =
+          hg$，唯一分解。
+        </p>
+        <p>
+          <strong>Set 中</strong>：商 $B/\sim$，等价关系由 $f(a)\sim g(a)$
+          生成。
+        </p>
+        <p>
+          <strong>Ab 中</strong>：$\mathrm{coker}(f - g) = B/\mathrm{Im}(f - g)$
+          —— 故"余核 = 与零的余等化子"。
+        </p>
+      </div>
+
+      <h3>3.3 推出（Pushout）</h3>
+
+      <h3>图解 4：Pushout 方块图（Pullback 的对偶）</h3>
+      <svg
+        viewBox="0 0 760 380"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="lc3-arr"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6.5"
+            markerHeight="6.5"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#27AE60" />
+          </marker>
+          <marker
+            id="lc3-arr-d"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6.5"
+            markerHeight="6.5"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#8E44AD" />
+          </marker>
+        </defs>
+
+        <foreignObject x="0" y="6" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            推出 $\textcolor{5d6d7e}{A\amalg_C B}$ = 沿 $\textcolor{5d6d7e}{C}$
+            把 $\textcolor{5d6d7e}{A}$ 与 $\textcolor{5d6d7e}{B}$ 粘合
+          </div></foreignObject
+        >
+
+        <g transform="translate(190,60)">
+          <!-- 左上 C -->
+          <circle
+            cx="70"
+            cy="28"
+            r="30"
+            fill="rgba(231,126,34,0.18)"
+            stroke="#E67E22"
+            stroke-width="1.6"
+          />
+          <foreignObject x="52" y="14" width="40" height="26"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 17px;
+                color: #b85c10;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{b85c10}{C}$
+            </div></foreignObject
+          >
+
+          <!-- 右上 B -->
+          <circle
+            cx="350"
+            cy="28"
+            r="30"
+            fill="rgba(39,174,96,0.18)"
+            stroke="#27AE60"
+            stroke-width="1.6"
+          />
+          <foreignObject x="332" y="14" width="40" height="26"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 17px;
+                color: #1d7a45;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1d7a45}{B}$
+            </div></foreignObject
+          >
+
+          <!-- 左下 A -->
+          <circle
+            cx="70"
+            cy="220"
+            r="30"
+            fill="rgba(39,174,96,0.18)"
+            stroke="#27AE60"
+            stroke-width="1.6"
+          />
+          <foreignObject x="52" y="208" width="40" height="26"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 17px;
+                color: #1d7a45;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1d7a45}{A}$
+            </div></foreignObject
+          >
+
+          <!-- 右下 A⊔_C B -->
+          <rect
+            x="280"
+            y="194"
+            width="135"
+            height="53"
+            rx="8"
+            fill="rgba(39,174,96,0.14)"
+            stroke="#27AE60"
+            stroke-width="1.8"
+          />
+          <foreignObject x="284" y="200" width="132" height="44"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 16px;
+                color: #1d7a45;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1d7a45}{A\amalg_C B}$
+            </div></foreignObject
+          >
+          <!-- 推出角标记 -->
+          <path
+            d="M 396 224 L 396 236 L 408 236"
+            fill="none"
+            stroke="#1d7a45"
+            stroke-width="1.2"
+          />
+
+          <!-- C -> A (f) -->
+          <line
+            x1="70"
+            y1="60"
+            x2="70"
+            y2="188"
+            stroke="#E67E22"
+            stroke-width="1.8"
+            marker-end="url(#lc3-arr)"
+          />
+          <foreignObject x="16" y="110" width="50" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #b85c10;
+                font-weight: 700;
+                text-align: right;
+              "
+            >
+              $\textcolor{b85c10}{f}$
+            </div></foreignObject
+          >
+
+          <!-- C -> B (g) -->
+          <line
+            x1="100"
+            y1="28"
+            x2="318"
+            y2="28"
+            stroke="#E67E22"
+            stroke-width="1.8"
+            marker-end="url(#lc3-arr)"
+          />
+          <foreignObject x="200" y="2" width="60" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #b85c10;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{b85c10}{g}$
+            </div></foreignObject
+          >
+
+          <!-- A -> A⊔_C B -->
+          <line
+            x1="100"
+            y1="220"
+            x2="278"
+            y2="220"
+            stroke="#27AE60"
+            stroke-width="1.8"
+            marker-end="url(#lc3-arr)"
+          />
+          <!-- B -> A⊔_C B -->
+          <line
+            x1="350"
+            y1="60"
+            x2="350"
+            y2="190"
+            stroke="#27AE60"
+            stroke-width="1.8"
+            marker-end="url(#lc3-arr)"
+          />
+
+          <!-- 测试 + 唯一态射 -->
+          <circle
+            cx="490"
+            cy="290"
+            r="22"
+            fill="rgba(142,68,173,0.14)"
+            stroke="#8E44AD"
+            stroke-width="1.6"
+          />
+          <foreignObject x="472" y="278" width="40" height="26"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #6b3d8a;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{6b3d8a}{Z}$
+            </div></foreignObject
+          >
+          <line
+            x1="468"
+            y1="278"
+            x2="412"
+            y2="246"
+            stroke="#8E44AD"
+            stroke-width="1.6"
+            stroke-dasharray="5 3"
+            marker-end="url(#lc3-arr-d)"
+          />
+          <foreignObject x="432" y="268" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #8e44ad; font-weight: 700"
+            >
+              $\textcolor{8e44ad}{\exists\,!}$
+            </div></foreignObject
+          >
+        </g>
+
+        <foreignObject x="0" y="346" width="680" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #6b3d8a; text-align: center"
+          >
+            <strong>Top 中</strong>：把 $\textcolor{6b3d8a}{A}$ 与
+            $\textcolor{6b3d8a}{B}$ 沿 $\textcolor{6b3d8a}{C}$
+            的"两副相同图像"<em>粘合</em>（adjunction space），如
+            $\textcolor{6b3d8a}{S^n = D^n\amalg_{S^{n-1}} D^n}$。
+          </div></foreignObject
+        >
+      </svg>
+
+      <!-- ===== 第4节：滤过余极限 ===== -->
+      <h2>4. 滤过（余）极限：芽与茎</h2>
+
+      <div class="math-block definition">
+        <h4>滤过范畴（Filtered Category）</h4>
+        <p>范畴 $J$ 称为<strong>滤过</strong>的，若：</p>
+        <ul>
+          <li>$J$ 非空；</li>
+          <li>
+            任两对象 $i, j$ 都有共同的"上界" $k$，配有箭头 $i\to k$, $j\to k$；
+          </li>
+          <li>
+            对任两条平行箭头 $f, g: i\rightrightarrows j$，存在 $h: j\to k$ 使
+            $hf = hg$（"打通分歧"）。
+          </li>
+        </ul>
+        <p>典型例子：任一<em>有向集</em>（含偏序，任两元有共同上界）。</p>
+      </div>
+
+      <h3>图解 5：滤过余极限——层的茎（stalk）</h3>
+      <svg
+        viewBox="0 0 760 380"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="lc5-arr"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3A7BC8" />
+          </marker>
+        </defs>
+
+        <foreignObject x="0" y="6" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            一连串递减的开邻域，截面在交集上变成"芽"
+          </div></foreignObject
+        >
+
+        <!-- 嵌套圆 U1 ⊃ U2 ⊃ U3 -->
+        <g transform="translate(40,46)">
+          <ellipse
+            cx="180"
+            cy="150"
+            rx="160"
+            ry="100"
+            fill="rgba(74,144,217,0.06)"
+            stroke="#3A7BC8"
+            stroke-width="1.4"
+          />
+          <foreignObject x="20" y="60" width="60" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 13px; color: #1e5fa8; font-weight: 700"
+            >
+              $\textcolor{1e5fa8}{U_1}$
+            </div></foreignObject
+          >
+
+          <ellipse
+            cx="180"
+            cy="150"
+            rx="110"
+            ry="70"
+            fill="rgba(74,144,217,0.10)"
+            stroke="#3A7BC8"
+            stroke-width="1.4"
+          />
+          <foreignObject x="80" y="92" width="60" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #1e5fa8; font-weight: 700"
+            >
+              $\textcolor{1e5fa8}{U_2}$
+            </div></foreignObject
+          >
+
+          <ellipse
+            cx="180"
+            cy="150"
+            rx="70"
+            ry="44"
+            fill="rgba(74,144,217,0.16)"
+            stroke="#3A7BC8"
+            stroke-width="1.4"
+          />
+          <foreignObject x="124" y="116" width="60" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #1e5fa8; font-weight: 700"
+            >
+              $\textcolor{1e5fa8}{U_3}$
+            </div></foreignObject
+          >
+
+          <ellipse
+            cx="180"
+            cy="150"
+            rx="34"
+            ry="22"
+            fill="rgba(74,144,217,0.22)"
+            stroke="#3A7BC8"
+            stroke-width="1.4"
+          />
+
+          <!-- 中心点 x -->
+          <circle cx="180" cy="150" r="4.5" fill="#c0392b" />
+          <foreignObject x="186" y="138" width="40" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #c0392b; font-weight: 700"
+            >
+              $\textcolor{c0392b}{x}$
+            </div></foreignObject
+          >
+
+          <!-- 截面记号 -->
+          <foreignObject x="280" y="50" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #5d6d7e"
+            >
+              $\textcolor{5d6d7e}{s_1\in\mathcal{F}(U_1)}$
+            </div></foreignObject
+          >
+          <foreignObject x="240" y="78" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #5d6d7e"
+            >
+              $\textcolor{5d6d7e}{s_2\in\mathcal{F}(U_2)}$
+            </div></foreignObject
+          >
+          <foreignObject x="220" y="106" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #5d6d7e"
+            >
+              $\textcolor{5d6d7e}{s_3\in\mathcal{F}(U_3)}$
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- 右侧：有向链 + 极限 -->
+        <g transform="translate(440,76)">
+          <foreignObject x="0" y="0" width="280" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              限制态射的有向链
+            </div></foreignObject
+          >
+
+          <!-- 节点链 -->
+          <rect
+            x="0"
+            y="40"
+            width="60"
+            height="34"
+            rx="6"
+            fill="rgba(74,144,217,0.10)"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+          />
+          <foreignObject x="2" y="44" width="56" height="28"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #1e5fa8; text-align: center"
+            >
+              $\textcolor{1e5fa8}{\mathcal{F}(U_1)}$
+            </div></foreignObject
+          >
+
+          <rect
+            x="90"
+            y="40"
+            width="60"
+            height="34"
+            rx="6"
+            fill="rgba(74,144,217,0.14)"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+          />
+          <foreignObject x="92" y="44" width="56" height="28"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #1e5fa8; text-align: center"
+            >
+              $\textcolor{1e5fa8}{\mathcal{F}(U_2)}$
+            </div></foreignObject
+          >
+
+          <rect
+            x="180"
+            y="40"
+            width="60"
+            height="34"
+            rx="6"
+            fill="rgba(74,144,217,0.18)"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+          />
+          <foreignObject x="182" y="44" width="56" height="28"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #1e5fa8; text-align: center"
+            >
+              $\textcolor{1e5fa8}{\mathcal{F}(U_3)}$
+            </div></foreignObject
+          >
+
+          <line
+            x1="60"
+            y1="57"
+            x2="86"
+            y2="57"
+            stroke="#3A7BC8"
+            stroke-width="1.4"
+            marker-end="url(#lc5-arr)"
+          />
+          <line
+            x1="150"
+            y1="57"
+            x2="176"
+            y2="57"
+            stroke="#3A7BC8"
+            stroke-width="1.4"
+            marker-end="url(#lc5-arr)"
+          />
+          <line
+            x1="240"
+            y1="57"
+            x2="264"
+            y2="57"
+            stroke="#3A7BC8"
+            stroke-width="1.4"
+            marker-end="url(#lc5-arr)"
+          />
+          <foreignObject x="244" y="60" width="40" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 13px; color: #3a7bc8"
+            >
+              $\textcolor{3A7BC8}{\cdots}$
+            </div></foreignObject
+          >
+
+          <!-- 极限对象 茎 -->
+          <rect
+            x="60"
+            y="130"
+            width="180"
+            height="48"
+            rx="8"
+            fill="rgba(142,68,173,0.10)"
+            stroke="#8E44AD"
+            stroke-width="1.6"
+            stroke-dasharray="0"
+          />
+          <foreignObject x="64" y="140" width="172" height="34"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #6b3d8a;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              茎 $\textcolor{6b3d8a}{\mathcal{F}_x}$（芽的集合）
+            </div></foreignObject
+          >
+
+          <line
+            x1="30"
+            y1="76"
+            x2="120"
+            y2="128"
+            stroke="#8E44AD"
+            stroke-width="1.2"
+            stroke-dasharray="4 3"
+            marker-end="url(#lc5-arr)"
+          />
+          <line
+            x1="120"
+            y1="76"
+            x2="150"
+            y2="128"
+            stroke="#8E44AD"
+            stroke-width="1.2"
+            stroke-dasharray="4 3"
+            marker-end="url(#lc5-arr)"
+          />
+          <line
+            x1="210"
+            y1="76"
+            x2="180"
+            y2="128"
+            stroke="#8E44AD"
+            stroke-width="1.2"
+            stroke-dasharray="4 3"
+            marker-end="url(#lc5-arr)"
+          />
+
+          <foreignObject x="0" y="194" width="280" height="60"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12.5px;
+                color: #2c3e50;
+                text-align: center;
+                line-height: 1.6;
+              "
+            >
+              $\textcolor{2c3e50}{\mathcal{F}_x \;=\; \varinjlim_{U\ni x}
+              \mathcal{F}(U)}$ <br />
+              "在某个充分小的邻域上相同的截面"被合并
+            </div></foreignObject
+          >
+        </g>
+      </svg>
+
+      <div class="math-block example">
+        <h4>例 2：函数芽（germs of functions）</h4>
+        <p>
+          在 $\mathbb{R}$ 上取 $x = 0$，令 $\mathcal{C}^0(U)$ = $U$
+          上的连续函数。两个函数 $f\in\mathcal{C}^0(U)$ 和
+          $g\in\mathcal{C}^0(V)$ 等价当且仅当它们在某个 $W\subseteq U\cap V$
+          上重合。等价类就是<em>函数在 $0$ 处的芽</em
+          >。可以是连续函数芽、光滑函数芽、解析函数芽。
+        </p>
+      </div>
+
+      <!-- ===== 第5节：完备范畴 ===== -->
+      <h2>5. 完备范畴与限制定理</h2>
+
+      <div class="math-block definition">
+        <h4>（余）完备性</h4>
+        <p>
+          范畴 $\mathcal{C}$
+          称为<strong>完备</strong>的，若所有<em>小</em>极限都存在；称为<strong>余完备</strong>的，若所有<em>小</em>余极限都存在。
+        </p>
+        <ul>
+          <li>
+            $\mathbf{Set}, \mathbf{Top}, \mathbf{Grp}, \mathbf{Ab},
+            \mathbf{Mod}_R, R\text{-}\mathbf{Alg}$ 都是双完备的（complete &amp;
+            cocomplete）。
+          </li>
+          <li>
+            $\mathbf{Field}$（域范畴）<em>既不</em>完备也不余完备——例如积
+            $\mathbb{Q}\times\mathbb{Q}$ 不再是域。
+          </li>
+        </ul>
+      </div>
+
+      <div class="math-block theorem">
+        <h4>限制定理（Limit-existence Theorem）</h4>
+        <p>
+          $\mathcal{C}$ 完备 ⟺ 它有<em>所有小积</em>且有<em>所有等化子</em>。<br />
+          $\mathcal{C}$ 余完备 ⟺
+          它有<em>所有小余积</em>且有<em>所有余等化子</em>。
+        </p>
+        <p>
+          换言之，所有极限都可以由"积 +
+          等化子"拼起来——这是范畴论中一条非常实用的<em>简化定理</em>。
+        </p>
+      </div>
+
+      <!-- ===== 第6节：生活实例 ===== -->
+      <h2>6. 生活实例：乐高积木的拼装与拆解</h2>
+
+      <p>想象一堆乐高零件 $A, B, C, \ldots$ 与一份"拼装说明书"（图表 $D$）。</p>
+      <ul>
+        <li>
+          <strong>余极限 = 拼装</strong
+          >：按说明书把零件粘起来，得到一个最经济的成品。多于一种粘法都可由它<em>唯一</em>诱导出去。
+        </li>
+        <li>
+          <strong>极限 = 拆解</strong
+          >：从一个候选模型出发，往各个零件的<em>投影</em>是什么——找到所有"投影都对得上"的最大对象。
+        </li>
+        <li>
+          <strong>纤维积 = 沿条件挑选</strong
+          >：从两堆零件中挑出"能契合同一个接口"的组合。
+        </li>
+        <li>
+          <strong>滤过余极限 = 越拼越细的工艺</strong
+          >：把无数个细节版本合并，最终留下"在某个分辨率下相同"的等价类。
+        </li>
+      </ul>
+    </main>
+
+    <aside class="connection-cards">
+      <h3>与后续知识的联系</h3>
+      <div class="math-block theorem">
+        <h4>🔗 通往代数几何</h4>
+        <p>
+          <strong>概形的纤维积 $X\times_S Y$ 是代数几何最常用的构造</strong
+          >——没有之一。它实现了"<em>基变换</em>（base change）"：当我们想把
+          $S$-概形 $X$ 拉到一个新的基 $S'$ 上时，新的概形就是 $X\times_S
+          S'$。<br />
+          特殊情形：<em>点的纤维</em> $X_s = X\times_S
+          \kappa(s)$；<em>截面的取值</em>；<em>形变（deformation）</em>族；<em
+            >Galois 覆叠</em
+          >；几乎所有"局部—整体"框架都要走纤维积这一步。<br />
+          余极限同样关键：层范畴中 <em>层化（sheafification）</em> = 余极限 +
+          极限；<em>层的茎</em> 就是滤过余极限；<em>归纳极限 $\varinjlim$</em
+          >是构造分次环、局部化、形式幂级数环的核心工具。
+        </p>
+      </div>
+      <div class="math-block theorem">
+        <h4>🧠 通往深度学习</h4>
+        <p>
+          <strong>注意力机制的全局聚合</strong>在范畴语言下天然地像余极限——每个
+          token 的"输出向量"是对所有 (Query, Key, Value)
+          的<em>加权汇集</em>。<br />
+          <strong>多模态融合</strong>=拉回式的"沿共同接口对齐"：图像编码 $A$
+          与文本编码 $B$ 在共享语义空间 $C$ 上对齐，纤维积 $A\times_C B$ =
+          两侧都满足约束的对齐表示。<br />
+          <strong>分层特征金字塔（FPN）</strong>的 top-down + lateral
+          结构形如一族滤过极限，分辨率越粗的层提供越"全局"的上下文；<strong>分布式训练中的梯度聚合</strong>形似积的泛性质——所有
+          worker 的梯度通过 AllReduce 兼容地组装成全局梯度。
+        </p>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="02_yoneda.html" class="prev">
+        <small>上一章</small>
+        ← Yoneda 引理
+      </a>
+      <a href="../index.html" class="home">
+        <small>导航</small>
+        目录
+      </a>
+      <a href="04_adjunctions.html" class="next">
+        <small>下一章</small>
+        伴随函子 →
+      </a>
+    </nav>
+  </body>
 </html>

@@ -1,362 +1,1076 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>1.2 线性方程组 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>线性方程组 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">目录</a
+      ><span class="breadcrumb__sep">›</span> 阶段1: 大学数学基础<span
+        class="breadcrumb__sep"
+        >›</span
+      >
+      线性代数<span class="breadcrumb__sep">›</span>线性方程组
+    </nav>
 
-  <div class="breadcrumb">
-    <a href="../index.html">首页</a><span>›</span><a href="#">阶段1</a><span>›</span>1.2 线性方程组
-  </div>
+    <header>
+      <h1>线性方程组</h1>
+      <p class="chapter-meta">
+        阶段1 · 线性代数 · 第2章 | 预计学习时间: 3 小时 | 难度: 🟢 基础
+      </p>
+    </header>
 
-  <h1>1.2 线性方程组</h1>
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>
+          向量与矩阵的运算 <a href="00_vectors_matrices.html">（向量与矩阵）</a>
+        </li>
+        <li>矩阵乘法、初等行变换</li>
+        <li>
+          三维空间中直线与平面的方程
+          <a href="../stage0/02_analytic_geometry.html">（解析几何）</a>
+        </li>
+      </ul>
+    </section>
 
-  <div class="toc"><h4>本章目录</h4><ol></ol></div>
+    <main>
+      <!-- ========================================================= -->
+      <!-- 1. 矩阵形式                                                -->
+      <!-- ========================================================= -->
+      <h2>1. 线性方程组的矩阵形式</h2>
 
-  <div class="prerequisites">
-    <strong>前置知识：</strong><a href="00_vectors_matrices.html">1.1 向量与矩阵</a> — 矩阵运算、矩阵乘法
-  </div>
+      <p>
+        从初中开始，我们就在解"二元一次方程组"。线性代数的第一步，是把这种古老的问题<em>统一</em>成一种紧凑的矩阵形式：方程组
+        ↔ 矩阵方程 $A\vec{x} =
+        \vec{b}$。这一改写让我们能用统一的工具（高斯消元、秩、向量空间）来处理任意维数的情况。
+      </p>
 
-  <main>
+      <div class="math-block definition">
+        <h4>线性方程组（Linear System）</h4>
+        <p>$m$ 个方程、$n$ 个未知量的线性方程组：</p>
+        <p>
+          $$\begin{cases} a_{11}x_1 + a_{12}x_2 + \cdots + a_{1n}x_n = b_1 \\
+          a_{21}x_1 + a_{22}x_2 + \cdots + a_{2n}x_n = b_2 \\ \quad\vdots \\
+          a_{m1}x_1 + a_{m2}x_2 + \cdots + a_{mn}x_n = b_m \end{cases}$$
+        </p>
+        <p>等价于矩阵方程 $\;A\vec{x} = \vec{b}\;$，其中：</p>
+        <p>
+          $$A = (a_{ij})_{m\times n}, \qquad \vec{x} = (x_1, \ldots, x_n)^T,
+          \qquad \vec{b} = (b_1, \ldots, b_m)^T.$$
+        </p>
+        <p>
+          <strong>增广矩阵</strong>（augmented matrix）：$\big(A \mid
+          \vec{b}\big) \in \mathbb{R}^{m \times (n+1)}$，把 $\vec{b}$ 拼到 $A$
+          右侧，是消元运算的实际对象。
+        </p>
+      </div>
 
-  <!-- ========== 1. 矩阵表示 ========== -->
-  <h2 id="matrix-form">线性方程组的矩阵表示</h2>
+      <div class="math-block example">
+        <h4>例 1：从代数式到矩阵</h4>
+        <p>
+          方程组 $\;\begin{cases}2x + y - z = 8\\ -3x - y + 2z = -11\\ -2x + y +
+          2z = -3\end{cases}\;$ 的增广矩阵是
+        </p>
+        <p>
+          $$(A\mid \vec{b}) = \begin{pmatrix} 2 & 1 & -1 & \big|\; 8 \\ -3 & -1
+          & 2 & \big|\; -11 \\ -2 & 1 & 2 & \big|\; -3 \end{pmatrix}.$$
+        </p>
+      </div>
 
-  <p>线性方程组（system of linear equations）是数学和工程中最基本的问题之一。一个包含 $m$ 个方程、$n$ 个未知数的线性方程组：</p>
+      <!-- ========================================================= -->
+      <!-- 2. 高斯消元法                                              -->
+      <!-- ========================================================= -->
+      <h2>2. 高斯消元法（Gaussian Elimination）</h2>
 
-  $$\begin{cases}
-  a_{11}x_1 + a_{12}x_2 + \cdots + a_{1n}x_n = b_1 \\
-  a_{21}x_1 + a_{22}x_2 + \cdots + a_{2n}x_n = b_2 \\
-  \qquad\qquad\vdots \\
-  a_{m1}x_1 + a_{m2}x_2 + \cdots + a_{mn}x_n = b_m
-  \end{cases}$$
+      <p>
+        高斯消元的目标：通过<em>初等行变换</em>（上一章引入的三种）把增广矩阵化成<strong>行阶梯形</strong>（row
+        echelon form, REF）或更进一步的<strong>行最简形</strong>（reduced row
+        echelon form, RREF）。一旦化好，解可一眼读出。
+      </p>
 
-  <p>可以紧凑地写成矩阵形式：</p>
+      <div class="math-block definition">
+        <h4>行阶梯形 vs 行最简形</h4>
+        <p><strong>行阶梯形</strong>：</p>
+        <ul>
+          <li>非零行在零行之上；</li>
+          <li>每行的首非零元（pivot）严格在上一行首非零元的右侧。</li>
+        </ul>
+        <p><strong>行最简形</strong>：在行阶梯形基础上，再要求</p>
+        <ul>
+          <li>每个 pivot 等于 $1$；</li>
+          <li>
+            每个 pivot 所在列的<strong>其它元素全为 0</strong>（不仅下方）。
+          </li>
+        </ul>
+      </div>
 
-  <div class="math-block definition">
-    <div class="block-title">定义 1.2.1（线性方程组的矩阵形式）</div>
-    <p>将系数排成矩阵 $A = (a_{ij})_{m\times n}$，未知数排成列向量 $\mathbf{x} = (x_1,\ldots,x_n)^T$，常数项排成 $\mathbf{b} = (b_1,\ldots,b_m)^T$，则方程组等价于</p>
-    $$A\mathbf{x} = \mathbf{b}$$
-    <p>其中 $A$ 称为<strong>系数矩阵</strong>（coefficient matrix），$(A \mid \mathbf{b})$ 称为<strong>增广矩阵</strong>（augmented matrix）。</p>
-  </div>
+      <!-- SVG 1：高斯消元步骤图 -->
+      <h3>图解 1：高斯消元的"逐步推进"</h3>
+      <svg
+        viewBox="0 0 760 420"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="step-arr"
+            markerWidth="10"
+            markerHeight="8"
+            refX="9"
+            refY="4"
+            orient="auto"
+          >
+            <path d="M0,0 L10,4 L0,8 Z" fill="#4A90D9" />
+          </marker>
+        </defs>
 
-  <p><strong>直觉：</strong>$A\mathbf{x} = \mathbf{b}$ 可以从列视角解读——寻找 $A$ 的列向量的线性组合，使其等于 $\mathbf{b}$。换言之，$\mathbf{b}$ 能否被 $A$ 的列向量"生成"？</p>
+        <!-- 步骤 0：原矩阵 -->
+        <g transform="translate(20, 20)">
+          <foreignObject x="0" y="0" width="220" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #3a7bc8;
+                font-weight: 700;
+                letter-spacing: 0.06em;
+              "
+            >
+              STEP 0 · 原增广矩阵
+            </div></foreignObject
+          >
+          <rect
+            x="0"
+            y="26"
+            width="220"
+            height="110"
+            rx="6"
+            fill="#FAFBFD"
+            stroke="#E8ECF1"
+          />
+          <foreignObject x="10" y="56" width="200" height="92"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 14px; color: #2c3e50; line-height: 1.6"
+            >
+              $\textcolor{2c3e50}{\left(\begin{array}{ccc|c}2 & 1 & -1 & 8\\ -3
+              & -1 & 2 & -11\\ -2 & 1 & 2 & -3\end{array}\right)}$
+            </div></foreignObject
+          >
+        </g>
 
-  <div class="math-block example">
-    <div class="block-title">例 1.2.1</div>
-    <p>方程组 $\begin{cases}2x + y = 5\\x - 3y = -1\end{cases}$ 写成矩阵形式为</p>
-    $$\begin{pmatrix}2 & 1\\1 & -3\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix} = \begin{pmatrix}5\\-1\end{pmatrix}$$
-    <p>增广矩阵为 $\left(\begin{array}{cc|c}2 & 1 & 5\\1 & -3 & -1\end{array}\right)$。</p>
-  </div>
+        <!-- 箭头 -->
+        <g transform="translate(255, 70)">
+          <line
+            x1="0"
+            y1="20"
+            x2="90"
+            y2="20"
+            stroke="#4A90D9"
+            stroke-width="1.6"
+            marker-end="url(#step-arr)"
+          />
+          <foreignObject x="-20" y="-18" width="130" height="40"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #3a7bc8;
+                text-align: center;
+                line-height: 1.3;
+              "
+            >
+              $\textcolor{3a7bc8}{R_2 \to R_2 + \tfrac32 R_1}$<br />$\textcolor{3a7bc8}{R_3
+              \to R_3 + R_1}$
+            </div></foreignObject
+          >
+        </g>
 
-  <!-- ========== 2. 高斯消元法 ========== -->
-  <h2 id="gaussian-elimination">高斯消元法</h2>
+        <!-- 步骤 1：第一列消元 -->
+        <g transform="translate(330, 20)">
+          <foreignObject x="20" y="0" width="220" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #3a7bc8;
+                font-weight: 700;
+                letter-spacing: 0.06em;
+              "
+            >
+              STEP 1 · 消去第 1 列下方
+            </div></foreignObject
+          >
+          <rect
+            x="20"
+            y="26"
+            width="200"
+            height="110"
+            rx="6"
+            fill="#FAFBFD"
+            stroke="#E8ECF1"
+          />
+          <foreignObject x="40" y="56" width="200" height="92"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 14px; color: #2c3e50; line-height: 1.6"
+            >
+              $\textcolor{2c3e50}{\left(\begin{array}{ccc|c}2 & 1 & -1 & 8\\ 0 &
+              \tfrac12 & \tfrac12 & 1\\ 0 & 2 & 1 & 5\end{array}\right)}$
+            </div></foreignObject
+          >
+        </g>
 
-  <p><strong>高斯消元法</strong>（Gaussian elimination）是求解线性方程组最基本、最系统的算法。它通过三种<strong>初等行变换</strong>（elementary row operations）将增广矩阵化简：</p>
+        <!-- 箭头 -->
+        <g transform="translate(565, 70)">
+          <line
+            x1="0"
+            y1="20"
+            x2="60"
+            y2="20"
+            stroke="#4A90D9"
+            stroke-width="1.6"
+            marker-end="url(#step-arr)"
+          />
+          <foreignObject x="-15" y="-10" width="110" height="40"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #3a7bc8;
+                text-align: center;
+                line-height: 1.3;
+              "
+            >
+              $\textcolor{3a7bc8}{R_3 \to R_3 - 4 R_2}$
+            </div></foreignObject
+          >
+        </g>
 
-  <div class="math-block definition">
-    <div class="block-title">定义 1.2.2（初等行变换）</div>
-    <ol>
-      <li><strong>交换</strong>（swap）：交换两行 $R_i \leftrightarrow R_j$</li>
-      <li><strong>倍乘</strong>（scale）：将某行乘以非零常数 $R_i \leftarrow cR_i$（$c \neq 0$）</li>
-      <li><strong>消去</strong>（eliminate）：将某行加上另一行的倍数 $R_i \leftarrow R_i + cR_j$</li>
-    </ol>
-    <p>初等行变换不改变方程组的解集。</p>
-  </div>
+        <!-- 步骤 2：行阶梯形 -->
+        <g transform="translate(640, 20)">
+          <foreignObject x="-10" y="0" width="130" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #27ae60;
+                font-weight: 700;
+                letter-spacing: 0.06em;
+              "
+            >
+              STEP 2 · 行阶梯形
+            </div></foreignObject
+          >
+        </g>
+        <g transform="translate(530, 160)">
+          <rect
+            x="-180"
+            y="0"
+            width="360"
+            height="100"
+            rx="6"
+            fill="#F4FAF6"
+            stroke="#27AE60"
+            stroke-width="1.5"
+            stroke-dasharray="0"
+          />
+          <foreignObject x="-160" y="10" width="320" height="86"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 14px; color: #1f7a45; line-height: 1.6"
+            >
+              $\textcolor{1f7a45}{\left(\begin{array}{ccc|c}\mathbf{2} & 1 & -1
+              & 8\\ 0 & \mathbf{\tfrac12} & \tfrac12 & 1\\ 0 & 0 & \mathbf{-1} &
+              1\end{array}\right)}$
+            </div></foreignObject
+          >
+        </g>
 
-  <p><strong>直觉：</strong>每一步行变换本质上就是对方程做等价变形——加减消元法的系统化版本。</p>
+        <!-- 向下箭头到 RREF -->
+        <g transform="translate(530, 270)">
+          <line
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="36"
+            stroke="#8E44AD"
+            stroke-width="1.6"
+            marker-end="url(#step-arr)"
+          />
+          <foreignObject x="10" y="6" width="180" height="30"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #8e44ad; line-height: 1.3"
+            >
+              回代 / 化为行最简形
+            </div></foreignObject
+          >
+        </g>
 
-  <!-- SVG 1: 高斯消元步骤演示 -->
-  <div class="svg-container">
-    <svg viewBox="0 0 620 320" xmlns="http://www.w3.org/2000/svg" style="max-width:620px;">
-      <rect x="0" y="0" width="620" height="320" fill="#FFFFFF" rx="8"/>
+        <!-- 步骤 3：RREF 与解 -->
+        <g transform="translate(220, 310)">
+          <rect
+            x="0"
+            y="0"
+            width="430"
+            height="98"
+            rx="6"
+            fill="#F8F0FA"
+            stroke="#8E44AD"
+            stroke-width="1.5"
+          />
+          <foreignObject x="14" y="6" width="340" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #8e44ad;
+                font-weight: 700;
+                letter-spacing: 0.06em;
+              "
+            >
+              STEP 3 · 行最简形 RREF（解可读）
+            </div></foreignObject
+          >
+          <foreignObject x="20" y="28" width="550" height="64"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 14px; color: #2c3e50; line-height: 1.55"
+            >
+              $\textcolor{2c3e50}{\left(\begin{array}{ccc|c}1 & 0 & 0 & 2\\ 0 &
+              1 & 0 & 3\\ 0 & 0 & 1 & -1\end{array}\right)\;\Longrightarrow\;
+              \boxed{x_1 = 2,\; x_2 = 3,\; x_3 = -1}}$
+            </div></foreignObject
+          >
+        </g>
+      </svg>
 
-      <!-- 步骤 1: 原始增广矩阵 -->
-      <rect x="10" y="20" width="180" height="80" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5" rx="6"/>
-      <foreignObject x="15" y="30" width="170" height="65">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#2C3E50;">
-          $\left(\begin{array}{ccc|c}1 & 2 & 1 & 2\\3 & 8 & 1 & 12\\0 & 4 & 1 & 2\end{array}\right)$
-        </div>
-      </foreignObject>
-      <text x="100" y="15" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="600">原始</text>
+      <div class="math-block example">
+        <h4>例 2：完整消元演练</h4>
+        <p>
+          验证：把 $(x_1, x_2, x_3) = (2, 3, -1)$ 代回原方程组，得 $4+3+1 = 8$
+          ✓，$-6-3-2 = -11$ ✓，$-4+3-2 = -3$ ✓。
+        </p>
+      </div>
 
-      <!-- 箭头 1 -->
-      <line x1="195" y1="60" x2="225" y2="60" stroke="#95A5A6" stroke-width="1.5"/>
-      <polygon points="225,56 233,60 225,64" fill="#95A5A6"/>
-      <text x="214" y="50" text-anchor="middle" font-size="10" fill="#E74C3C">$R_2 - 3R_1$</text>
+      <!-- ========================================================= -->
+      <!-- 3. 解的结构                                                -->
+      <!-- ========================================================= -->
+      <h2>3. 解的结构与秩（Rank）</h2>
 
-      <!-- 步骤 2 -->
-      <rect x="238" y="20" width="180" height="80" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5" rx="6"/>
-      <foreignObject x="243" y="30" width="170" height="65">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#2C3E50;">
-          $\left(\begin{array}{ccc|c}1 & 2 & 1 & 2\\0 & 2 & -2 & 6\\0 & 4 & 1 & 2\end{array}\right)$
-        </div>
-      </foreignObject>
-      <text x="328" y="15" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="600">第1步</text>
+      <p>
+        消元结束后，解的形态完全由两个数决定：系数矩阵的<strong>秩</strong>
+        $\mathrm{rank}(A)$ 与增广矩阵的秩 $\mathrm{rank}(A\mid
+        \vec{b})$。"秩"直观上就是消完元后非零行的数目，也即"独立方程的个数"。
+      </p>
 
-      <!-- 箭头 2 -->
-      <line x1="423" y1="60" x2="453" y2="60" stroke="#95A5A6" stroke-width="1.5"/>
-      <polygon points="453,56 461,60 453,64" fill="#95A5A6"/>
-      <text x="442" y="50" text-anchor="middle" font-size="10" fill="#E74C3C">$R_3 - 2R_2$</text>
+      <div class="math-block theorem">
+        <h4>线性方程组的解判定</h4>
+        <p>
+          设 $A \vec{x} = \vec{b}$ 是 $m\times n$ 系统，记 $r =
+          \mathrm{rank}(A)$，$r' = \mathrm{rank}(A\mid \vec{b})$。则：
+        </p>
+        <ul>
+          <li>
+            <span style="color: var(--color-lemma); font-weight: 600"
+              >唯一解</span
+            >：当且仅当 $r = r' = n$；
+          </li>
+          <li>
+            <span style="color: var(--color-primary-dark); font-weight: 600"
+              >无穷多解</span
+            >：当且仅当 $r = r' \lt n$（自由未知量数 $= n-r$）；
+          </li>
+          <li>
+            <span style="color: var(--color-exercise); font-weight: 600"
+              >无解</span
+            >：当且仅当 $r \lt r'$（必有 $r' = r+1$，对应一行
+            $0=\text{非零}$）。
+          </li>
+        </ul>
+      </div>
 
-      <!-- 步骤 3: 行阶梯形 -->
-      <rect x="466" y="20" width="145" height="80" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5" rx="6"/>
-      <foreignObject x="471" y="30" width="135" height="65">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#2C3E50;">
-          $\left(\begin{array}{ccc|c}1 & 2 & 1 & 2\\0 & 2 & -2 & 6\\0 & 0 & 5 & -10\end{array}\right)$
-        </div>
-      </foreignObject>
-      <text x="538" y="15" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="600">行阶梯形</text>
+      <!-- SVG 2：解空间几何（二维） -->
+      <h3>图解 2：二维情形——三种"秩"对应三种几何</h3>
+      <svg
+        viewBox="0 0 720 280"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 720px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <pattern
+            id="grid-2d"
+            width="20"
+            height="20"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M20 0 L0 0 0 20"
+              fill="none"
+              stroke="#E8ECF1"
+              stroke-width="0.5"
+            />
+          </pattern>
+        </defs>
 
-      <!-- 下面：回代过程 -->
-      <foreignObject x="120" y="130" width="380" height="30">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-weight:bold;font-size:14px;color:#2C3E50;">回代（Back Substitution）</div>
-      </foreignObject>
+        <!-- 唯一解：相交两直线 -->
+        <g transform="translate(0, 0)">
+          <rect
+            x="10"
+            y="10"
+            width="220"
+            height="220"
+            fill="url(#grid-2d)"
+            stroke="#E8ECF1"
+            rx="6"
+          />
+          <foreignObject x="64" y="14" width="212" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #27ae60;
+                font-weight: 700;
+                letter-spacing: 0.06em;
+              "
+            >
+              唯一解 · UNIQUE
+            </div></foreignObject
+          >
+          <!-- 直线 1: 蓝 -->
+          <line
+            x1="20"
+            y1="60"
+            x2="220"
+            y2="200"
+            stroke="#4A90D9"
+            stroke-width="2.4"
+          />
+          <!-- 直线 2: 橙 -->
+          <line
+            x1="20"
+            y1="200"
+            x2="220"
+            y2="60"
+            stroke="#E67E22"
+            stroke-width="2.4"
+          />
+          <!-- 交点 -->
+          <circle
+            cx="120"
+            cy="130"
+            r="6"
+            fill="#27AE60"
+            stroke="#FFF"
+            stroke-width="2"
+          />
+          <foreignObject x="130" y="120" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #27ae60; font-weight: 600"
+            >
+              $\textcolor{27ae60}{\vec{x}^*}$
+            </div></foreignObject
+          >
+          <foreignObject x="14" y="200" width="212" height="32"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #2c3e50;
+                text-align: center;
+                line-height: 1.4;
+              "
+            >
+              $\textcolor{2c3e50}{r = r' = n = 2}$
+            </div></foreignObject
+          >
+        </g>
 
-      <rect x="60" y="170" width="500" height="130" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1" rx="6"/>
-      <foreignObject x="70" y="175" width="480" height="120">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;color:#2C3E50;line-height:1.9;">
-          第3行：$5x_3 = -10 \Rightarrow x_3 = -2$<br/>
-          第2行：$2x_2 - 2(-2) = 6 \Rightarrow 2x_2 = 2 \Rightarrow x_2 = 1$<br/>
-          第1行：$x_1 + 2(1) + (-2) = 2 \Rightarrow x_1 = 2$<br/>
-          <strong style="color:#27AE60;">解：</strong>$\mathbf{x} = (2,\, 1,\, -2)^T$
-        </div>
-      </foreignObject>
-    </svg>
-  </div>
-  <p class="svg-caption">图1: 高斯消元法步骤演示 —— 通过行变换逐步消去下三角元素，得到行阶梯形后回代求解</p>
+        <!-- 无解：平行 -->
+        <g transform="translate(245, 0)">
+          <rect
+            x="10"
+            y="10"
+            width="220"
+            height="220"
+            fill="url(#grid-2d)"
+            stroke="#E8ECF1"
+            rx="6"
+          />
+          <foreignObject x="64" y="14" width="212" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #c0392b;
+                font-weight: 700;
+                letter-spacing: 0.06em;
+              "
+            >
+              无解 · NONE
+            </div></foreignObject
+          >
+          <line
+            x1="20"
+            y1="80"
+            x2="220"
+            y2="220"
+            stroke="#4A90D9"
+            stroke-width="2.4"
+          />
+          <line
+            x1="20"
+            y1="20"
+            x2="220"
+            y2="160"
+            stroke="#E67E22"
+            stroke-width="2.4"
+          />
+          <foreignObject x="14" y="200" width="212" height="32"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #2c3e50;
+                text-align: center;
+                line-height: 1.4;
+              "
+            >
+              $\textcolor{2c3e50}{r = 1,\; r' = 2}$
+            </div></foreignObject
+          >
+        </g>
 
-  <div class="math-block example">
-    <div class="block-title">例 1.2.2</div>
-    <p>用高斯消元法求解 $\begin{cases}x + 2y = 5\\3x + 4y = 11\end{cases}$。</p>
-    <p><strong>解：</strong>增广矩阵</p>
-    $$\left(\begin{array}{cc|c}1 & 2 & 5\\3 & 4 & 11\end{array}\right) \xrightarrow{R_2 - 3R_1} \left(\begin{array}{cc|c}1 & 2 & 5\\0 & -2 & -4\end{array}\right)$$
-    <p>从第2行：$-2y = -4 \Rightarrow y = 2$。代入第1行：$x + 4 = 5 \Rightarrow x = 1$。</p>
-    <p>故 $(x,y) = (1,2)$。</p>
-  </div>
+        <!-- 无穷多解：重合 -->
+        <g transform="translate(490, 0)">
+          <rect
+            x="10"
+            y="10"
+            width="220"
+            height="220"
+            fill="url(#grid-2d)"
+            stroke="#E8ECF1"
+            rx="6"
+          />
+          <foreignObject x="64" y="14" width="212" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #3a7bc8;
+                font-weight: 700;
+                letter-spacing: 0.06em;
+              "
+            >
+              无穷多解 · INFINITE
+            </div></foreignObject
+          >
+          <!-- 重合线：先画粗橙再画细蓝 -->
+          <line
+            x1="20"
+            y1="50"
+            x2="220"
+            y2="210"
+            stroke="#E67E22"
+            stroke-width="6"
+          />
+          <line
+            x1="20"
+            y1="50"
+            x2="220"
+            y2="210"
+            stroke="#4A90D9"
+            stroke-width="2.4"
+            stroke-dasharray="6 4"
+          />
+          <foreignObject x="14" y="200" width="212" height="32"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #2c3e50;
+                text-align: center;
+                line-height: 1.4;
+              "
+            >
+              $\textcolor{2c3e50}{r = r' = 1 \lt n = 2}$
+            </div></foreignObject
+          >
+        </g>
+      </svg>
 
-  <!-- ========== 3. 行阶梯形 ========== -->
-  <h2 id="echelon-form">行阶梯形与约化行阶梯形</h2>
+      <div class="math-block example">
+        <h4>例 3：三种秩对应三种解</h4>
+        <ul>
+          <li>
+            方程组 $\begin{cases}x+y=3\\ x-y=1\end{cases}$：$r=r'=2$，解 $(2,1)$
+            唯一。
+          </li>
+          <li>
+            方程组 $\begin{cases}x+y=3\\ 2x+2y=5\end{cases}$：$r=1,
+            r'=2$，无解（两条平行线）。
+          </li>
+          <li>
+            方程组 $\begin{cases}x+y=3\\
+            2x+2y=6\end{cases}$：$r=r'=1<2$，无穷多解（同一条直线，含一个自由参数）。
+          </li>
+        </ul>
+      </div>
 
-  <div class="math-block definition">
-    <div class="block-title">定义 1.2.3（行阶梯形, REF）</div>
-    <p>矩阵处于<strong>行阶梯形</strong>（Row Echelon Form, REF）当且仅当：</p>
-    <ol>
-      <li>所有零行在最下方</li>
-      <li>每个非零行的首个非零元素（称为<strong>主元</strong>, pivot）在上一行主元的右侧</li>
-    </ol>
-    <p>即主元形成"阶梯"形状。</p>
-  </div>
+      <!-- ========================================================= -->
+      <!-- 4. 齐次方程组                                              -->
+      <!-- ========================================================= -->
+      <h2>4. 齐次方程组与解空间</h2>
 
-  <div class="math-block definition">
-    <div class="block-title">定义 1.2.4（约化行阶梯形, RREF）</div>
-    <p>矩阵处于<strong>约化行阶梯形</strong>（Reduced Row Echelon Form, RREF）当且仅当：</p>
-    <ol>
-      <li>满足行阶梯形的条件</li>
-      <li>每个主元等于 $1$</li>
-      <li>主元所在列的其余元素全为 $0$</li>
-    </ol>
-  </div>
+      <div class="math-block definition">
+        <h4>齐次方程组（Homogeneous System）</h4>
+        <p>
+          若 $\vec{b} = \vec{0}$，方程 $A\vec{x} = \vec{0}$
+          称为<strong>齐次</strong>方程组。它至少有<em>平凡解</em> $\vec{x} =
+          \vec{0}$，因此一定<strong>有解</strong>。
+        </p>
+        <p>
+          <strong>关键性质</strong>：齐次方程组的解集 $N(A) = \{\vec{x} :
+          A\vec{x} = \vec{0}\}$ 关于加法与数乘<strong>封闭</strong>，因此构成
+          $\mathbb{R}^n$ 的一个子空间，称为 $A$ 的<strong>零空间</strong>（null
+          space）或<strong>核</strong>（kernel）。
+        </p>
+        <p>
+          $\dim N(A) = n -
+          \mathrm{rank}(A)$，称为<strong>零度</strong>（nullity）。
+        </p>
+      </div>
 
-  <div class="math-block theorem">
-    <div class="block-title">定理 1.2.1（RREF 的唯一性）</div>
-    <p>每个矩阵的约化行阶梯形是唯一的。行阶梯形不唯一，但主元的位置（即主元列的集合）是唯一确定的。</p>
-  </div>
+      <div class="math-block theorem">
+        <h4>非齐次解 = 特解 + 齐次通解</h4>
+        <p>
+          若 $\vec{x}_p$ 是 $A\vec{x} = \vec{b}$ 的一个特解，$\vec{x}_h$ 跑遍
+          $A\vec{x} = \vec{0}$ 的解集，则 $A\vec{x} = \vec{b}$ 的全部解恰为
+        </p>
+        <p>$$\vec{x} = \vec{x}_p + \vec{x}_h.$$</p>
+        <p>
+          几何上：非齐次解集是<strong>过 $\vec{x}_p$、平行于零空间</strong
+          >的仿射子空间（仿射 = "把过原点的子空间平移")。
+        </p>
+      </div>
 
-  <div class="math-block example">
-    <div class="block-title">例 1.2.3</div>
-    <p>以下矩阵已经处于约化行阶梯形（主元用方框标出）：</p>
-    $$\begin{pmatrix}\boxed{1} & 0 & 3 & 0\\0 & \boxed{1} & -1 & 0\\0 & 0 & 0 & \boxed{1}\end{pmatrix}$$
-    <p>主元列：第1列、第2列、第4列。第3列不含主元，对应<strong>自由变量</strong>（free variable）。</p>
-  </div>
+      <div class="math-block example">
+        <h4>例 4：自由参数的几何</h4>
+        <p>
+          $\;\begin{cases}x_1 + 2x_2 - x_3 =
+          1\end{cases}$（一个方程，三个未知量）：$r=r'=1$，自由未知量数 $=2$。
+        </p>
+        <p>
+          解集为 $\vec{x} = (1, 0, 0)^T + s(-2, 1, 0)^T + t(1, 0, 1)^T$，是
+          $\mathbb{R}^3$ 中的一张平面。
+        </p>
+      </div>
 
-  <div class="math-block exercise">
-    <div class="block-title">练习 1.2.1</div>
-    <p>将矩阵化为约化行阶梯形：</p>
-    $$\begin{pmatrix}1 & 3 & 5\\2 & 4 & 6\\0 & 1 & 2\end{pmatrix}$$
-    <details><summary>展开答案</summary><div>
-      $$\xrightarrow{R_2 - 2R_1}\begin{pmatrix}1 & 3 & 5\\0 & -2 & -4\\0 & 1 & 2\end{pmatrix}\xrightarrow{R_2 \leftrightarrow R_3}\begin{pmatrix}1 & 3 & 5\\0 & 1 & 2\\0 & -2 & -4\end{pmatrix}\xrightarrow{R_3 + 2R_2}\begin{pmatrix}1 & 3 & 5\\0 & 1 & 2\\0 & 0 & 0\end{pmatrix}\xrightarrow{R_1 - 3R_2}\begin{pmatrix}1 & 0 & -1\\0 & 1 & 2\\0 & 0 & 0\end{pmatrix}$$
-      <p>RREF 为 $\begin{pmatrix}1 & 0 & -1\\0 & 1 & 2\\0 & 0 & 0\end{pmatrix}$。</p>
-    </div></details>
-  </div>
+      <!-- ========================================================= -->
+      <!-- 5. 三维情形                                                -->
+      <!-- ========================================================= -->
+      <h2>5. 三维情形：平面的交</h2>
 
-  <!-- ========== 4. 解的存在性与唯一性 ========== -->
-  <h2 id="solution-existence">解的存在性与唯一性</h2>
+      <p>
+        把方程组中的每一行看作一张平面 $a_i x + b_i y + c_i z =
+        d_i$，方程组的解集就是这些平面的<strong>公共交集</strong>。三维有更丰富的几何：交于点、交于线、无公共交点……
+      </p>
 
-  <div class="math-block theorem">
-    <div class="block-title">定理 1.2.2（解的判定）</div>
-    <p>对于线性方程组 $A\mathbf{x} = \mathbf{b}$，将增广矩阵 $(A|\mathbf{b})$ 化为行阶梯形后：</p>
-    <ul>
-      <li><strong>无解</strong>：某行出现 $(0\ 0\ \cdots\ 0\ |\ c)$，其中 $c \neq 0$（矛盾行）</li>
-      <li><strong>唯一解</strong>：无矛盾行，且每个变量都是主元变量（无自由变量）</li>
-      <li><strong>无穷多解</strong>：无矛盾行，且存在自由变量</li>
-    </ul>
-  </div>
+      <!-- SVG 3：3D 平面交 -->
+      <h3>图解 3：三个平面相交的三种姿态</h3>
+      <svg
+        viewBox="0 0 760 300"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <!-- 三平面 → 一点 -->
+        <g transform="translate(0, 0)">
+          <rect
+            x="10"
+            y="10"
+            width="240"
+            height="280"
+            rx="6"
+            fill="#FAFBFD"
+            stroke="#E8ECF1"
+          />
+          <foreignObject x="14" y="14" width="232" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #27ae60;
+                font-weight: 700;
+                letter-spacing: 0.06em;
+              "
+            >
+              交于一点 · UNIQUE
+            </div></foreignObject
+          >
 
-  <p><strong>直觉：</strong>主元的数量（即矩阵的<strong>秩</strong>, rank）决定了"有效约束"的数量。$n$ 个未知数如果只有 $r < n$ 个有效约束，就有 $n - r$ 个自由度，产生无穷多解。</p>
+          <!-- 平面1（蓝） -->
+          <polygon
+            points="40,90 200,60 220,140 60,170"
+            fill="rgba(74,144,217,0.30)"
+            stroke="#3A7BC8"
+            stroke-width="1.5"
+          />
+          <!-- 平面2（橙） -->
+          <polygon
+            points="60,200 220,170 200,80 40,110"
+            fill="rgba(230,126,34,0.28)"
+            stroke="#C0660D"
+            stroke-width="1.5"
+          />
+          <!-- 平面3（紫） -->
+          <polygon
+            points="60,60 220,90 200,210 40,180"
+            fill="rgba(142,68,173,0.26)"
+            stroke="#7D3D9A"
+            stroke-width="1.5"
+          />
+          <!-- 交点 -->
+          <circle
+            cx="130"
+            cy="130"
+            r="6"
+            fill="#27AE60"
+            stroke="#FFF"
+            stroke-width="2"
+          />
+          <foreignObject x="14" y="260" width="232" height="32"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #2c3e50;
+                text-align: center;
+                line-height: 1.4;
+              "
+            >
+              $\textcolor{2c3e50}{r = r' = 3}$，唯一解
+            </div></foreignObject
+          >
+        </g>
 
-  <!-- SVG 2: 二元方程组的几何解释 -->
-  <div class="svg-container">
-    <svg viewBox="0 0 620 220" xmlns="http://www.w3.org/2000/svg" style="max-width:620px;">
-      <rect x="0" y="0" width="620" height="220" fill="#FFFFFF" rx="8"/>
+        <!-- 三平面 → 一直线 -->
+        <g transform="translate(260, 0)">
+          <rect
+            x="10"
+            y="10"
+            width="240"
+            height="280"
+            rx="6"
+            fill="#FAFBFD"
+            stroke="#E8ECF1"
+          />
+          <foreignObject x="14" y="14" width="232" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #3a7bc8;
+                font-weight: 700;
+                letter-spacing: 0.06em;
+              "
+            >
+              交于一线 · LINE
+            </div></foreignObject
+          >
 
-      <!-- 情况1: 唯一解 (两线相交) -->
-      <g transform="translate(10,20)">
-        <rect x="0" y="0" width="185" height="180" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1" rx="6"/>
-        <text x="92" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="#27AE60">唯一解</text>
-        <!-- 坐标轴 -->
-        <line x1="30" y1="150" x2="170" y2="150" stroke="#95A5A6" stroke-width="1"/>
-        <line x1="30" y1="150" x2="30" y2="30" stroke="#95A5A6" stroke-width="1"/>
-        <!-- 直线1 -->
-        <line x1="20" y1="130" x2="170" y2="50" stroke="#4A90D9" stroke-width="2"/>
-        <!-- 直线2 -->
-        <line x1="20" y1="40" x2="170" y2="130" stroke="#E67E22" stroke-width="2"/>
-        <!-- 交点 -->
-        <circle cx="95" cy="90" r="5" fill="#E74C3C" stroke="#FFFFFF" stroke-width="2"/>
-      </g>
+          <!-- 三个平面绕同一直线 -->
+          <polygon
+            points="40,80 220,60 230,160 50,180"
+            fill="rgba(74,144,217,0.28)"
+            stroke="#3A7BC8"
+            stroke-width="1.5"
+          />
+          <polygon
+            points="60,40 200,90 200,210 60,160"
+            fill="rgba(230,126,34,0.26)"
+            stroke="#C0660D"
+            stroke-width="1.5"
+          />
+          <polygon
+            points="40,200 220,160 230,80 50,120"
+            fill="rgba(142,68,173,0.24)"
+            stroke="#7D3D9A"
+            stroke-width="1.5"
+          />
+          <!-- 公共直线（粗实线） -->
+          <line
+            x1="60"
+            y1="180"
+            x2="220"
+            y2="80"
+            stroke="#27AE60"
+            stroke-width="3.5"
+            stroke-linecap="round"
+          />
+          <foreignObject x="14" y="260" width="232" height="32"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #2c3e50;
+                text-align: center;
+                line-height: 1.4;
+              "
+            >
+              $\textcolor{2c3e50}{r = r' = 2 < 3}$，无穷多解
+            </div></foreignObject
+          >
+        </g>
 
-      <!-- 情况2: 无穷多解 (两线重合) -->
-      <g transform="translate(215,20)">
-        <rect x="0" y="0" width="185" height="180" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1" rx="6"/>
-        <text x="92" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="#4A90D9">无穷多解</text>
-        <line x1="30" y1="150" x2="170" y2="150" stroke="#95A5A6" stroke-width="1"/>
-        <line x1="30" y1="150" x2="30" y2="30" stroke="#95A5A6" stroke-width="1"/>
-        <!-- 两线重合 -->
-        <line x1="20" y1="130" x2="170" y2="50" stroke="#4A90D9" stroke-width="3"/>
-        <line x1="20" y1="130" x2="170" y2="50" stroke="#E67E22" stroke-width="2" stroke-dasharray="6,4"/>
-        <text x="130" y="60" font-size="11" fill="#95A5A6">重合</text>
-      </g>
+        <!-- 三平面 → 无公共交 -->
+        <g transform="translate(520, 0)">
+          <rect
+            x="10"
+            y="10"
+            width="240"
+            height="280"
+            rx="6"
+            fill="#FAFBFD"
+            stroke="#E8ECF1"
+          />
+          <foreignObject x="14" y="14" width="232" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #c0392b;
+                font-weight: 700;
+                letter-spacing: 0.06em;
+              "
+            >
+              无公共交 · NONE
+            </div></foreignObject
+          >
 
-      <!-- 情况3: 无解 (两线平行) -->
-      <g transform="translate(420,20)">
-        <rect x="0" y="0" width="185" height="180" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1" rx="6"/>
-        <text x="92" y="20" text-anchor="middle" font-size="13" font-weight="600" fill="#E74C3C">无解</text>
-        <line x1="30" y1="150" x2="170" y2="150" stroke="#95A5A6" stroke-width="1"/>
-        <line x1="30" y1="150" x2="30" y2="30" stroke="#95A5A6" stroke-width="1"/>
-        <!-- 平行线 -->
-        <line x1="20" y1="130" x2="170" y2="55" stroke="#4A90D9" stroke-width="2"/>
-        <line x1="20" y1="105" x2="170" y2="30" stroke="#E67E22" stroke-width="2"/>
-        <text x="140" y="80" font-size="11" fill="#95A5A6">平行</text>
-      </g>
-    </svg>
-  </div>
-  <p class="svg-caption">图2: 二元线性方程组的几何解释 —— 两条直线的三种位置关系对应三种解的情况</p>
+          <!-- 三角棱柱：两两相交但没有公共点 -->
+          <polygon
+            points="40,70 200,60 220,150 60,160"
+            fill="rgba(74,144,217,0.30)"
+            stroke="#3A7BC8"
+            stroke-width="1.5"
+          />
+          <polygon
+            points="60,180 220,170 200,250 40,240"
+            fill="rgba(230,126,34,0.28)"
+            stroke="#C0660D"
+            stroke-width="1.5"
+          />
+          <polygon
+            points="40,120 220,100 200,200 50,210"
+            fill="rgba(142,68,173,0.24)"
+            stroke="#7D3D9A"
+            stroke-width="1.5"
+          />
+          <foreignObject x="14" y="260" width="232" height="32"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #2c3e50;
+                text-align: center;
+                line-height: 1.4;
+              "
+            >
+              $\textcolor{2c3e50}{r \lt r'}$，无解
+            </div></foreignObject
+          >
+        </g>
+      </svg>
 
-  <!-- ========== 5. 解空间的结构 ========== -->
-  <h2 id="solution-structure">解空间的结构</h2>
+      <p
+        style="
+          font-size: 0.92em;
+          color: var(--color-text-light);
+          text-align: center;
+          margin-top: -0.4em;
+        "
+      >
+        三平面还可"两两平行"或"全部重合"等情形——本质都由 $r$ 与 $r'$ 决定。
+      </p>
 
-  <h3 id="homogeneous">齐次方程组</h3>
+      <!-- ========================================================= -->
+      <!-- 生活实例                                                    -->
+      <!-- ========================================================= -->
+      <h2>🌐 生活实例：网络流 / 配方平衡</h2>
 
-  <div class="math-block definition">
-    <div class="block-title">定义 1.2.5（齐次方程组）</div>
-    <p>若 $\mathbf{b} = \mathbf{0}$，则方程组 $A\mathbf{x} = \mathbf{0}$ 称为<strong>齐次方程组</strong>（homogeneous system）。它总有<strong>平凡解</strong>（trivial solution）$\mathbf{x} = \mathbf{0}$。</p>
-  </div>
+      <p>许多看似不相关的问题，本质都是线性方程组：</p>
+      <ul>
+        <li>
+          <strong>化学方程式配平</strong>：$a\,\mathrm{C_3 H_8} +
+          b\,\mathrm{O_2} \to c\,\mathrm{CO_2} + d\,\mathrm{H_2
+          O}$，原子守恒给出三条线性约束 $\Rightarrow$ 一个 $3\times 4$
+          齐次方程组，解空间维数 $= 1$（化简后取最小整数）。
+        </li>
+        <li>
+          <strong>城市路网车流</strong>：在每个交叉口写"流入 =
+          流出"，得到一组线性方程，秩比变量数小，因此存在自由变量——这就是"路径选择"的数学体现。
+        </li>
+        <li>
+          <strong>电路基尔霍夫定律</strong>：节点电流方程 +
+          回路电压方程恰好构成线性系统 $A\vec{i} = \vec{b}$。
+        </li>
+      </ul>
+      <p>
+        理解了 "$\mathrm{rank}$、自由变量、解空间"
+        这三件事，几乎所有"约束—自由度"问题都能被同一套语言描述。
+      </p>
 
-  <div class="math-block theorem">
-    <div class="block-title">定理 1.2.3（齐次方程组的解空间）</div>
-    <p>齐次方程组 $A\mathbf{x} = \mathbf{0}$ 的解集构成一个<strong>子空间</strong>（subspace），称为 $A$ 的<strong>零空间</strong>（null space）或<strong>核</strong>（kernel），记为 $\ker(A)$ 或 $\mathrm{Null}(A)$。具体地，若 $\mathbf{u}, \mathbf{v}$ 都是解，则 $\alpha\mathbf{u} + \beta\mathbf{v}$ 也是解。</p>
-  </div>
+      <!-- ========================================================= -->
+      <!-- 练习                                                        -->
+      <!-- ========================================================= -->
+      <h2>📝 练习</h2>
 
-  <details><summary>展开证明</summary><div>
-    <p>设 $A\mathbf{u} = \mathbf{0}$，$A\mathbf{v} = \mathbf{0}$。则</p>
-    $$A(\alpha\mathbf{u} + \beta\mathbf{v}) = \alpha A\mathbf{u} + \beta A\mathbf{v} = \alpha\mathbf{0} + \beta\mathbf{0} = \mathbf{0}$$
-    <p>故 $\alpha\mathbf{u} + \beta\mathbf{v}$ 也是解。加之 $\mathbf{0}$ 在解集中，因此解集是子空间。$\square$</p>
-  </div></details>
+      <div class="math-block exercise">
+        <h4>练习 1：消元到底</h4>
+        <p>
+          用高斯消元解方程组 $\;\begin{cases}x+2y+3z = 9\\ 2x-y+z = 8\\
+          3x+0\,y-z = 3\end{cases}$。
+        </p>
+        <details>
+          <summary>提示与答案</summary>
+          <div class="details-body">
+            <p>
+              $R_2 \to R_2-2R_1, R_3 \to R_3-3R_1$ 后再消第二列，最终得
+              $(x,y,z)=(2,-1,3)$。
+            </p>
+          </div>
+        </details>
+      </div>
 
-  <h3 id="nonhomogeneous">非齐次方程组</h3>
+      <div class="math-block exercise">
+        <h4>练习 2：判断秩</h4>
+        <p>
+          讨论方程组 $\;\begin{cases}x+y+z=1\\ 2x+2y+2z=k\end{cases}$ 在 $k$
+          取何值时有解；有解时给出通解。
+        </p>
+        <details>
+          <summary>提示与答案</summary>
+          <div class="details-body">
+            <p>
+              $k=2$ 时有无穷多解：$\vec{x}=(1,0,0)^T + s(-1,1,0)^T +
+              t(-1,0,1)^T$；$k\ne 2$ 时无解。
+            </p>
+          </div>
+        </details>
+      </div>
 
-  <div class="math-block theorem">
-    <div class="block-title">定理 1.2.4（非齐次方程组的解结构）</div>
-    <p>若 $A\mathbf{x} = \mathbf{b}$ 有解，设 $\mathbf{x}_p$ 是一个<strong>特解</strong>（particular solution），则其全部解为：</p>
-    $$\mathbf{x} = \mathbf{x}_p + \mathbf{x}_h, \quad \text{其中 } \mathbf{x}_h \in \ker(A)$$
-    <p>即<strong>通解 = 特解 + 齐次通解</strong>。</p>
-  </div>
+      <div class="math-block exercise">
+        <h4>练习 3：齐次方程的零空间</h4>
+        <p>
+          求 $A=\begin{pmatrix}1&2&-1\\2&4&-2\end{pmatrix}$ 的零空间
+          $N(A)$，并给出一组基。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $\mathrm{rank}(A)=1$，$\dim
+              N(A)=2$。一组基：$(-2,1,0)^T,\;(1,0,1)^T$。
+            </p>
+          </div>
+        </details>
+      </div>
 
-  <p><strong>直觉：</strong>齐次解集是过原点的子空间（直线、平面等）；加上一个特解后，整个解集被"平移"了，变成一个<strong>仿射子空间</strong>（affine subspace）——不一定过原点。</p>
+      <div class="math-block exercise">
+        <h4>练习 4：化学配平</h4>
+        <p>
+          配平 $\;a\,\mathrm{C_2H_6} + b\,\mathrm{O_2} \to c\,\mathrm{CO_2} +
+          d\,\mathrm{H_2 O}$。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              原子守恒：C: $2a=c$, H: $6a=2d$, O: $2b=2c+d$。取 $a=2$ 得
+              $b=7,c=4,d=6$，即 $2\mathrm{C_2H_6}+7\mathrm{O_2}\to
+              4\mathrm{CO_2}+6\mathrm{H_2O}$。
+            </p>
+          </div>
+        </details>
+      </div>
+    </main>
 
-  <!-- SVG 3: 三元方程组的几何（三个平面的交） -->
-  <div class="svg-container">
-    <svg viewBox="0 0 520 340" xmlns="http://www.w3.org/2000/svg" style="max-width:520px;">
-      <rect x="0" y="0" width="520" height="340" fill="#FFFFFF" rx="8"/>
+    <aside class="connection-cards">
+      <h3>🔗 与后续知识的联系</h3>
+      <div class="math-block theorem">
+        <h4>🔗 通往代数几何</h4>
+        <p>
+          <strong>代数簇</strong>（algebraic
+          variety）就是多项式方程组的解集——线性方程组（一次多项式）只是最简单的特例。线性方程组解空间是仿射子空间；推广到一般多项式后，解空间允许"弯曲"，于是就得到了曲线、曲面、高维流形——代数几何的研究对象。"秩、维数"这两个概念也都会得到深刻的推广。
+        </p>
+      </div>
+      <div class="math-block theorem">
+        <h4>🧠 与深度学习的联系</h4>
+        <p>
+          线性回归与最小二乘——深度学习最优化问题的"骨架"——的解就是<strong
+            >正规方程</strong
+          >
+          $A^T A \vec{x} = A^T
+          \vec{b}$，本身就是一个线性方程组。当数据量大于参数量时（超定系统）秩判定告诉我们何时有唯一最小二乘解；伪逆
+          $A^+$ 是它的推广。
+        </p>
+      </div>
+    </aside>
 
-      <!-- 三个平面的交 = 一点 -->
-      <g transform="translate(120,30)">
-        <text x="140" y="0" text-anchor="middle" font-size="14" font-weight="600" fill="#2C3E50">三个平面交于一点</text>
+    <nav class="chapter-nav">
+      <a href="00_vectors_matrices.html" class="prev">
+        <small>上一章</small>
+        ← 向量与矩阵
+      </a>
+      <a href="../index.html" class="home">
+        <small>返回</small>
+        目录
+      </a>
+      <a href="02_vector_spaces.html" class="next">
+        <small>下一章</small>
+        向量空间 →
+      </a>
+    </nav>
 
-        <!-- 平面 1（蓝色） -->
-        <polygon points="40,200 140,60 280,100 180,240" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5" opacity="0.6"/>
-        <!-- 平面 2（橙色） -->
-        <polygon points="10,130 160,40 300,140 150,230" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5" opacity="0.5"/>
-        <!-- 平面 3（绿色） -->
-        <polygon points="80,60 240,40 260,220 100,240" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5" opacity="0.5"/>
-
-        <!-- 交线提示 -->
-        <line x1="110" y1="100" x2="200" y2="180" stroke="#8E44AD" stroke-width="1.5" stroke-dasharray="4,3"/>
-        <line x1="130" y1="80" x2="190" y2="200" stroke="#95A5A6" stroke-width="1.2" stroke-dasharray="4,3"/>
-
-        <!-- 交点 -->
-        <circle cx="160" cy="140" r="6" fill="#E74C3C" stroke="#FFFFFF" stroke-width="2"/>
-
-        <!-- 标注 -->
-        <foreignObject x="165" y="125" width="100" height="25">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;font-weight:bold;color:#E74C3C;">唯一解</div>
-        </foreignObject>
-
-        <!-- 平面标注 -->
-        <text x="50" y="175" font-size="12" fill="#4A90D9">$\pi_1$</text>
-        <text x="25" y="115" font-size="12" fill="#E67E22">$\pi_2$</text>
-        <text x="245" y="60" font-size="12" fill="#27AE60">$\pi_3$</text>
-      </g>
-    </svg>
-  </div>
-  <p class="svg-caption">图3: 三元线性方程组的几何解释 —— 每个方程对应 $\mathbb{R}^3$ 中的一个平面，三个平面的公共交点就是方程组的解</p>
-
-  <div class="math-block example">
-    <div class="block-title">例 1.2.4</div>
-    <p>求齐次方程组 $\begin{cases}x + 2y + 3z = 0\\2x + 4y + 6z = 0\end{cases}$ 的通解。</p>
-    <p><strong>解：</strong>增广矩阵化简：</p>
-    $$\left(\begin{array}{ccc|c}1 & 2 & 3 & 0\\2 & 4 & 6 & 0\end{array}\right) \xrightarrow{R_2 - 2R_1} \left(\begin{array}{ccc|c}1 & 2 & 3 & 0\\0 & 0 & 0 & 0\end{array}\right)$$
-    <p>只有1个主元，2个自由变量 $y = s, z = t$。从第一行：$x = -2s - 3t$。</p>
-    $$\mathbf{x} = s\begin{pmatrix}-2\\1\\0\end{pmatrix} + t\begin{pmatrix}-3\\0\\1\end{pmatrix}, \quad s, t \in \mathbb{R}$$
-    <p>解空间是 $\mathbb{R}^3$ 中过原点的一个二维平面。</p>
-  </div>
-
-  <div class="math-block exercise">
-    <div class="block-title">练习 1.2.2</div>
-    <p>求解线性方程组：</p>
-    $$\begin{cases}x - y + 2z = 3\\2x + y + z = 8\\3x + 0y + 3z = 11\end{cases}$$
-    <p>判断解的情况并求出全部解。</p>
-    <details><summary>展开答案</summary><div>
-      <p>增广矩阵：</p>
-      $$\left(\begin{array}{ccc|c}1 & -1 & 2 & 3\\2 & 1 & 1 & 8\\3 & 0 & 3 & 11\end{array}\right) \xrightarrow{R_2-2R_1,\,R_3-3R_1} \left(\begin{array}{ccc|c}1 & -1 & 2 & 3\\0 & 3 & -3 & 2\\0 & 3 & -3 & 2\end{array}\right) \xrightarrow{R_3-R_2} \left(\begin{array}{ccc|c}1 & -1 & 2 & 3\\0 & 3 & -3 & 2\\0 & 0 & 0 & 0\end{array}\right)$$
-      <p>2个主元，1个自由变量 $z = t$。从第2行：$y = \frac{2+3t}{3}$。从第1行：$x = 3 + y - 2t = 3 + \frac{2+3t}{3} - 2t = \frac{11-3t}{3}$。</p>
-      $$\mathbf{x} = \begin{pmatrix}11/3\\2/3\\0\end{pmatrix} + t\begin{pmatrix}-1\\1\\1\end{pmatrix}, \quad t \in \mathbb{R}$$
-    </div></details>
-  </div>
-
-  <div class="side-note ag-link">
-    线性方程组是代数几何的"原型"。代数几何研究的是多项式方程组 $f_1(\mathbf{x}) = \cdots = f_m(\mathbf{x}) = 0$ 的解集（代数簇），而线性方程组是最简单的特例——解集是仿射子空间。从线性到非线性的跨越，是代数几何的核心主题。
-  </div>
-
-  <div class="side-note dl-link">
-    在深度学习中，反向传播（backpropagation）的每一步本质上都在求解线性系统。此外，大规模线性方程组的高效求解（如共轭梯度法）是优化算法的基础。Transformer 中的注意力机制也涉及形如 $\text{softmax}(QK^T/\sqrt{d})V$ 的矩阵运算链。
-  </div>
-
-  </main>
-
-  <div class="chapter-nav">
-    <a href="00_vectors_matrices.html">← 上一章: 1.1 向量与矩阵</a>
-    <a href="02_vector_spaces.html">下一章: 1.3 向量空间 →</a>
-  </div>
-
-</div>
-</body>
+    <footer class="site-footer">
+      <div class="site-footer__row">
+        <span>从高中数学到代数几何 · <strong>阶段 1 · 线性代数</strong></span>
+        <span>第 2 / 6 章</span>
+      </div>
+    </footer>
+  </body>
 </html>

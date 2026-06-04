@@ -1,350 +1,1167 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>多元微积分 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>多元微积分 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段1: 大学数学基础<span
+        class="breadcrumb__sep"
+        >›</span
+      >
+      微积分<span class="breadcrumb__sep">›</span>多元微积分
+    </nav>
 
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="#">阶段1</a><span>›</span>多元微积分
-</div>
+    <header>
+      <h1>多元微积分（Multivariable Calculus）</h1>
+      <p class="chapter-meta">
+        阶段1 · 微积分 · 第10章 | 预计学习时间: 4小时 | 难度: 🟢 基础
+      </p>
+    </header>
 
-<h1>1.10 多元微积分</h1>
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>一元函数的导数与积分（第7、8章）</li>
+        <li>向量、矩阵、行列式（第1章）</li>
+        <li>线性映射的几何意义（第4章）</li>
+      </ul>
+    </section>
 
-<div class="toc"><h4>本章目录</h4><ol></ol></div>
+    <main>
+      <p>
+        一元函数 $y=f(x)$ 描述一条曲线；当变量变成两个、三个、$n$
+        个时——比如温度场 $T(x,y,z,t)$、神经网络的损失
+        $L(\theta_1,\ldots,\theta_N)$——我们走进<strong>多元微积分</strong>的世界。它的核心仍然是导数与积分，只是导数升级成了"<em>方向</em>导数
+        / 梯度 / Jacobian"，积分升级成了"<em>多重</em>积分"。
+      </p>
 
-<div class="prerequisites">
-  <strong>前置知识：</strong>1.8 微分学（导数、链式法则）、1.4 线性映射与矩阵。
-</div>
+      <blockquote
+        style="
+          border-left: 3px solid var(--color-primary-light);
+          padding-left: 1em;
+          color: var(--color-text-light);
+          font-style: italic;
+          margin: 1em 0;
+        "
+      >
+        一元微分讲"切线"，多元微分讲"切平面、切空间、切映射"。从这一章起，"导数"将不再是一个数，而是一个<strong>线性映射</strong>。
+      </blockquote>
 
-<p>从一元函数到多元函数，微积分的世界变得更加丰富。多元微积分（Multivariable Calculus）处理的是 $f: \mathbb{R}^n \to \mathbb{R}^m$ 形式的映射。在这个框架下，导数从一个数扩展为一个矩阵（Jacobian），方向导数和梯度揭示了函数在各个方向上的变化率。这些概念是优化理论、微分几何和代数几何的基础工具。</p>
+      <!-- ====== 第1节：偏导数 ====== -->
+      <h2>1. 偏导数（Partial Derivatives）</h2>
 
-<!-- ============================================================ -->
-<h2>1.10.1 多元函数的极限与连续</h2>
+      <div class="math-block definition">
+        <h4>偏导数</h4>
+        <p>
+          设 $f: \mathbb{R}^n \to \mathbb{R}$，在点
+          $\mathbf{a}=(a_1,\ldots,a_n)$ 处，关于第 $i$
+          个变量的<strong>偏导数</strong>定义为
+        </p>
+        <p>
+          $$\frac{\partial f}{\partial x_i}(\mathbf{a}) = \lim_{h\to
+          0}\frac{f(a_1,\ldots,a_i+h,\ldots,a_n) - f(\mathbf{a})}{h}$$
+        </p>
+        <p>
+          直观：把其它变量当作常数，只对 $x_i$ 求一元导数。几何上是<em
+            >沿第 $i$ 坐标轴方向</em
+          >的瞬时变化率。
+        </p>
+      </div>
 
-<p>一元函数极限的 $\varepsilon$-$\delta$ 定义可以自然推广到多元情况。关键的区别是：一元极限中 $x$ 只能从左或右趋近 $a$，而多元极限中 $(x, y)$ 可以从任意方向趋近 $(a, b)$。</p>
+      <div class="math-block example">
+        <h4>例 1：曲面 $z = x^2 + 3xy + y^3$</h4>
+        <p>
+          $\dfrac{\partial z}{\partial x} = 2x + 3y$（把 $y$
+          看常数）；$\dfrac{\partial z}{\partial y} = 3x + 3y^2$。在点
+          $(1,2)$：$\dfrac{\partial z}{\partial x}=8$，$\dfrac{\partial
+          z}{\partial y}=15$。
+        </p>
+      </div>
 
-<div class="math-block definition">
-  <div class="block-title">定义 1.10.1（多元函数的极限）</div>
-  <p>设 $f: \mathbb{R}^n \to \mathbb{R}$，$\mathbf{a} \in \mathbb{R}^n$。若对任意 $\varepsilon > 0$，存在 $\delta > 0$，使得当 $0 < \|\mathbf{x} - \mathbf{a}\| < \delta$ 时，$|f(\mathbf{x}) - L| < \varepsilon$，则</p>
-  <p>$$\lim_{\mathbf{x} \to \mathbf{a}} f(\mathbf{x}) = L$$</p>
-</div>
+      <div class="math-block definition">
+        <h4>方向导数与全微分</h4>
+        <p>
+          沿单位向量 $\mathbf{u}$ 的<strong>方向导数</strong>：$D_\mathbf{u}
+          f(\mathbf{a}) = \lim_{h\to
+          0}\dfrac{f(\mathbf{a}+h\mathbf{u})-f(\mathbf{a})}{h}$。
+        </p>
+        <p>
+          若 $f$ 在 $\mathbf{a}$ 处<em>可微</em>，则存在线性映射 $df_\mathbf{a}:
+          \mathbb{R}^n\to\mathbb{R}$ 使得
+        </p>
+        <p>
+          $$f(\mathbf{a}+\mathbf{h}) = f(\mathbf{a}) + df_\mathbf{a}(\mathbf{h})
+          + o(\|\mathbf{h}\|)$$
+        </p>
+        <p>
+          这个 $df_\mathbf{a}$ 就是新版"导数"——一个从 $\mathbb{R}^n$ 到
+          $\mathbb{R}$ 的<strong>线性映射</strong>。
+        </p>
+      </div>
 
-<p><strong>注意：</strong>与一元情况不同，要证明多元极限<strong>不存在</strong>，只需找到两条不同的趋近路径使极限值不同。</p>
+      <!-- ====== 第2节：梯度 ====== -->
+      <h2>2. 梯度（Gradient）</h2>
 
-<div class="math-block example">
-  <div class="block-title">例 1.10.1</div>
-  <p>证明 $\lim_{(x,y) \to (0,0)} \frac{xy}{x^2 + y^2}$ 不存在。</p>
-  <p>沿路径 $y = 0$：$\frac{x \cdot 0}{x^2} = 0 \to 0$。</p>
-  <p>沿路径 $y = x$：$\frac{x^2}{2x^2} = \frac{1}{2} \to \frac{1}{2}$。</p>
-  <p>两条路径给出不同极限值，故极限不存在。</p>
-</div>
+      <div class="math-block definition">
+        <h4>梯度向量</h4>
+        <p>
+          $f: \mathbb{R}^n\to\mathbb{R}$
+          的<strong>梯度</strong>是把所有偏导数装进一个向量：
+        </p>
+        <p>
+          $$\nabla f = \left(\frac{\partial f}{\partial x_1},\, \frac{\partial
+          f}{\partial x_2},\, \ldots,\, \frac{\partial f}{\partial x_n}\right)$$
+        </p>
+        <p>
+          方向导数恰好是梯度与方向的内积：$D_\mathbf{u} f = \langle \nabla f,
+          \mathbf{u}\rangle$。
+        </p>
+      </div>
 
-<div class="math-block definition">
-  <div class="block-title">定义 1.10.2（多元函数的连续性）</div>
-  <p>$f$ 在 $\mathbf{a}$ 连续，当且仅当 $\lim_{\mathbf{x} \to \mathbf{a}} f(\mathbf{x}) = f(\mathbf{a})$。</p>
-</div>
+      <div class="math-block theorem">
+        <h4>梯度的两条几何性质</h4>
+        <ol>
+          <li>
+            <strong>最快上升方向</strong>：在所有单位方向 $\mathbf{u}$
+            中，$D_\mathbf{u} f = \|\nabla f\|\cos\theta$ 在 $\theta=0$
+            时最大；即 $\nabla f$ 指向 $f$ 增长最快的方向，最大变化率为
+            $\|\nabla f\|$。
+          </li>
+          <li>
+            <strong>正交于等高线/等位面</strong>：在 $f(\mathbf{x})=c$
+            的等位面上 $df=0$，故 $\nabla f \perp$ 等位面的切向量。
+          </li>
+        </ol>
+      </div>
 
-<!-- ============================================================ -->
-<h2>1.10.2 偏导数与全微分</h2>
+      <!-- SVG 1：梯度场与等高线 -->
+      <h3>图解 1：梯度场与等高线（梯度 ⊥ 等高线）</h3>
+      <svg
+        viewBox="0 0 760 460"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="grad-arr"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#E67E22" />
+          </marker>
+          <radialGradient id="grad-bg" cx="50%" cy="55%" r="60%">
+            <stop offset="0%" stop-color="#FCF7EE" />
+            <stop offset="100%" stop-color="#FFFFFF" />
+          </radialGradient>
+        </defs>
+        <rect
+          x="40"
+          y="40"
+          width="680"
+          height="380"
+          fill="url(#grad-bg)"
+          stroke="#E8ECF1"
+          stroke-width="1"
+          rx="8"
+        />
 
-<p>多元函数的导数概念比一元情况复杂得多。最简单的推广是<strong>偏导数</strong>——固定其他变量，只对一个变量求导。但偏导数并不能完全捕捉函数的微分行为，为此需要<strong>全微分</strong>的概念。</p>
+        <!-- 等高线（同心椭圆） c=1,2,3,4,5 越往内越高 -->
+        <g fill="none" stroke="#3A7BC8" stroke-width="1.4" opacity="0.85">
+          <ellipse cx="380" cy="230" rx="280" ry="160" />
+          <ellipse cx="380" cy="230" rx="220" ry="125" />
+          <ellipse cx="380" cy="230" rx="160" ry="92" />
+          <ellipse cx="380" cy="230" rx="100" ry="58" />
+          <ellipse cx="380" cy="230" rx="48" ry="28" />
+        </g>
 
-<div class="math-block definition">
-  <div class="block-title">定义 1.10.3（偏导数 / Partial Derivative）</div>
-  <p>设 $f: \mathbb{R}^n \to \mathbb{R}$。$f$ 关于第 $i$ 个变量 $x_i$ 的偏导数定义为</p>
-  <p>$$\frac{\partial f}{\partial x_i}(\mathbf{a}) = \lim_{h \to 0} \frac{f(a_1, \ldots, a_i + h, \ldots, a_n) - f(\mathbf{a})}{h}$$</p>
-  <p>即固定其他变量，只让 $x_i$ 变化时的变化率。</p>
-</div>
+        <!-- 等高线标签 -->
+        <foreignObject x="670" y="200" width="50" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #3a7bc8"
+          >
+            $\textcolor{3a7bc8}{f=1}$
+          </div></foreignObject
+        >
+        <foreignObject x="618" y="200" width="50" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #3a7bc8"
+          >
+            $\textcolor{3a7bc8}{f=2}$
+          </div></foreignObject
+        >
+        <foreignObject x="554" y="200" width="50" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #3a7bc8"
+          >
+            $\textcolor{3a7bc8}{f=3}$
+          </div></foreignObject
+        >
+        <foreignObject x="492" y="200" width="50" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #3a7bc8"
+          >
+            $\textcolor{3a7bc8}{f=4}$
+          </div></foreignObject
+        >
+        <foreignObject x="433" y="200" width="50" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #3a7bc8; font-weight: 600"
+          >
+            $\textcolor{3a7bc8}{f=5}$
+          </div></foreignObject
+        >
 
-<div class="svg-container">
-  <svg width="460" height="360" viewBox="0 0 460 360" xmlns="http://www.w3.org/2000/svg">
-    <!-- 3D surface sketch -->
-    <!-- Base plane -->
-    <path d="M 60,280 L 230,320 L 420,260 L 250,220 Z" fill="#F5F7FA" stroke="#95A5A6" stroke-width="0.8"/>
-    <!-- Surface -->
-    <path d="M 80,180 Q 130,100 200,80 Q 270,60 340,90 Q 380,100 400,140 L 380,200 Q 320,180 260,170 Q 200,160 140,200 Z"
-          fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5" opacity="0.7"/>
-    <path d="M 80,180 Q 130,100 200,80 Q 270,60 340,90 Q 380,100 400,140"
-          fill="none" stroke="#4A90D9" stroke-width="2"/>
-    <!-- Point P on surface -->
-    <circle cx="230" cy="110" r="5" fill="#E74C3C"/>
-    <!-- Tangent line along x -->
-    <line x1="140" y1="140" x2="320" y2="88" stroke="#27AE60" stroke-width="2"/>
-    <!-- Tangent line along y -->
-    <line x1="195" y1="72" x2="270" y2="155" stroke="#E67E22" stroke-width="2"/>
-    <!-- Vertical at P to base -->
-    <line x1="230" y1="110" x2="230" y2="270" stroke="#95A5A6" stroke-width="1" stroke-dasharray="4,3"/>
-    <!-- Labels -->
-    <foreignObject x="235" y="95" width="120" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E74C3C;">$P = (a, b, f(a,b))$</div>
-    </foreignObject>
-    <foreignObject x="310" y="72" width="110" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#27AE60;">斜率 $= \frac{\partial f}{\partial x}$</div>
-    </foreignObject>
-    <foreignObject x="270" y="148" width="110" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E67E22;">斜率 $= \frac{\partial f}{\partial y}$</div>
-    </foreignObject>
-    <foreignObject x="410" y="250" width="30" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#2C3E50;">$x$</div>
-    </foreignObject>
-    <foreignObject x="222" y="320" width="30" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#2C3E50;">$y$</div>
-    </foreignObject>
-    <foreignObject x="50" y="70" width="30" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#2C3E50;">$z$</div>
-    </foreignObject>
-    <!-- z-axis -->
-    <line x1="60" y1="280" x2="60" y2="60" stroke="#2C3E50" stroke-width="1.5"/>
-  </svg>
-</div>
-<p class="svg-caption">图 1.10.1 — 偏导数的几何含义：在曲面 $z = f(x, y)$ 上的点 $P$ 处，$\frac{\partial f}{\partial x}$ 是沿 $x$ 方向切线的斜率（绿色），$\frac{\partial f}{\partial y}$ 是沿 $y$ 方向切线的斜率（橙色）。</p>
+        <!-- 中心标记（最高点） -->
+        <circle cx="380" cy="230" r="4" fill="#E74C3C" />
+        <foreignObject x="370" y="208" width="80" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e74c3c; font-weight: 600"
+          >
+            极大值
+          </div></foreignObject
+        >
 
-<div class="math-block definition">
-  <div class="block-title">定义 1.10.4（全微分 / Total Differential）</div>
-  <p>$f: \mathbb{R}^n \to \mathbb{R}$ 在点 $\mathbf{a}$ <strong>可微</strong>（differentiable），若存在线性映射 $L: \mathbb{R}^n \to \mathbb{R}$，使得</p>
-  <p>$$f(\mathbf{a} + \mathbf{h}) = f(\mathbf{a}) + L(\mathbf{h}) + o(\|\mathbf{h}\|)$$</p>
-  <p>即 $\lim_{\mathbf{h} \to \mathbf{0}} \frac{f(\mathbf{a}+\mathbf{h}) - f(\mathbf{a}) - L(\mathbf{h})}{\|\mathbf{h}\|} = 0$。此时 $L$ 即为 $f$ 在 $\mathbf{a}$ 的<strong>全微分</strong>（total derivative），$L(\mathbf{h}) = \sum_i \frac{\partial f}{\partial x_i}(\mathbf{a}) h_i$。</p>
-</div>
+        <!-- 梯度箭头：在不同点画梯度，垂直于等高线，朝内（增大方向） -->
+        <!-- 点1 (右侧 f=2) -->
+        <line
+          x1="600"
+          y1="230"
+          x2="565"
+          y2="230"
+          stroke="#E67E22"
+          stroke-width="2.2"
+          marker-end="url(#grad-arr)"
+        />
+        <circle cx="600" cy="230" r="3" fill="#E67E22" />
 
-<div class="math-block theorem">
-  <div class="block-title">定理 1.10.1</div>
-  <p>若 $f$ 的所有偏导数在 $\mathbf{a}$ 的某邻域内存在且连续，则 $f$ 在 $\mathbf{a}$ 可微。</p>
-  <p><em>注意：偏导数存在不保证可微！反例：$f(x,y) = \frac{xy}{\sqrt{x^2+y^2}}$（$f(0,0) = 0$）的偏导数在原点存在，但 $f$ 在原点不可微。</em></p>
-</div>
+        <!-- 点2 (左侧 f=2) -->
+        <line
+          x1="160"
+          y1="230"
+          x2="195"
+          y2="230"
+          stroke="#E67E22"
+          stroke-width="2.2"
+          marker-end="url(#grad-arr)"
+        />
+        <circle cx="160" cy="230" r="3" fill="#E67E22" />
 
-<div class="math-block example">
-  <div class="block-title">例 1.10.2</div>
-  <p>求 $f(x, y) = x^2 y + \sin(xy)$ 的偏导数。</p>
-  <p>$\frac{\partial f}{\partial x} = 2xy + y\cos(xy)$，$\frac{\partial f}{\partial y} = x^2 + x\cos(xy)$。</p>
-</div>
+        <!-- 点3 (上侧 f=3 椭圆上方) -->
+        <line
+          x1="380"
+          y1="105"
+          x2="380"
+          y2="135"
+          stroke="#E67E22"
+          stroke-width="2.4"
+          marker-end="url(#grad-arr)"
+        />
+        <circle cx="380" cy="105" r="3" fill="#E67E22" />
 
-<!-- ============================================================ -->
-<h2>1.10.3 梯度与方向导数</h2>
+        <!-- 点4 (下侧) -->
+        <line
+          x1="380"
+          y1="355"
+          x2="380"
+          y2="325"
+          stroke="#E67E22"
+          stroke-width="2.4"
+          marker-end="url(#grad-arr)"
+        />
+        <circle cx="380" cy="355" r="3" fill="#E67E22" />
 
-<div class="math-block definition">
-  <div class="block-title">定义 1.10.5（梯度 / Gradient）</div>
-  <p>设 $f: \mathbb{R}^n \to \mathbb{R}$ 可微。$f$ 在点 $\mathbf{a}$ 的<strong>梯度</strong>是一个向量：</p>
-  <p>$$\nabla f(\mathbf{a}) = \left(\frac{\partial f}{\partial x_1}(\mathbf{a}),\ \frac{\partial f}{\partial x_2}(\mathbf{a}),\ \ldots,\ \frac{\partial f}{\partial x_n}(\mathbf{a})\right)$$</p>
-  <p>梯度指向函数值<strong>增长最快</strong>的方向，其模 $\|\nabla f\|$ 为最大增长率。</p>
-</div>
+        <!-- 点5 (右上对角，等高线密集，箭头长) -->
+        <line
+          x1="525"
+          y1="135"
+          x2="498"
+          y2="158"
+          stroke="#E67E22"
+          stroke-width="2.4"
+          marker-end="url(#grad-arr)"
+        />
+        <circle cx="525" cy="135" r="3" fill="#E67E22" />
 
-<div class="math-block definition">
-  <div class="block-title">定义 1.10.6（方向导数 / Directional Derivative）</div>
-  <p>$f$ 在点 $\mathbf{a}$ 沿单位向量 $\mathbf{u}$（$\|\mathbf{u}\| = 1$）方向的方向导数为</p>
-  <p>$$D_{\mathbf{u}}f(\mathbf{a}) = \lim_{t \to 0} \frac{f(\mathbf{a} + t\mathbf{u}) - f(\mathbf{a})}{t} = \nabla f(\mathbf{a}) \cdot \mathbf{u}$$</p>
-</div>
+        <!-- 点6 (左下对角) -->
+        <line
+          x1="235"
+          y1="325"
+          x2="262"
+          y2="302"
+          stroke="#E67E22"
+          stroke-width="2.4"
+          marker-end="url(#grad-arr)"
+        />
+        <circle cx="235" cy="325" r="3" fill="#E67E22" />
 
-<p><strong>关键性质：</strong>$D_{\mathbf{u}}f = \nabla f \cdot \mathbf{u} = \|\nabla f\|\cos\theta$，其中 $\theta$ 是 $\nabla f$ 与 $\mathbf{u}$ 之间的夹角。所以：</p>
-<ul>
-  <li>$\theta = 0$（沿梯度方向）时，方向导数最大 = $\|\nabla f\|$</li>
-  <li>$\theta = \pi$（反梯度方向）时，方向导数最小 = $-\|\nabla f\|$</li>
-  <li>$\theta = \pi/2$（垂直于梯度）时，方向导数 = 0（沿等高线方向）</li>
-</ul>
+        <!-- 点7 (右下，密集 → 箭头更长) -->
+        <line
+          x1="540"
+          y1="320"
+          x2="500"
+          y2="288"
+          stroke="#E67E22"
+          stroke-width="2.6"
+          marker-end="url(#grad-arr)"
+        />
+        <circle cx="540" cy="320" r="3" fill="#E67E22" />
 
-<div class="svg-container">
-  <svg width="460" height="380" viewBox="0 0 460 380" xmlns="http://www.w3.org/2000/svg">
-    <!-- Contour lines (ellipses) -->
-    <ellipse cx="230" cy="190" rx="40" ry="30" fill="none" stroke="#4A90D9" stroke-width="1.5" transform="rotate(-20 230 190)"/>
-    <ellipse cx="230" cy="190" rx="80" ry="55" fill="none" stroke="#4A90D9" stroke-width="1.2" transform="rotate(-20 230 190)"/>
-    <ellipse cx="230" cy="190" rx="120" ry="80" fill="none" stroke="#4A90D9" stroke-width="1" transform="rotate(-20 230 190)"/>
-    <ellipse cx="230" cy="190" rx="160" ry="105" fill="none" stroke="#4A90D9" stroke-width="0.8" transform="rotate(-20 230 190)"/>
-    <!-- Center point -->
-    <circle cx="230" cy="190" r="4" fill="#E74C3C"/>
-    <!-- Gradient arrow (perpendicular to contours, pointing outward) -->
-    <line x1="230" y1="190" x2="310" y2="135" stroke="#E74C3C" stroke-width="2.5" marker-end="url(#arrowR)"/>
-    <defs>
-      <marker id="arrowR" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
-        <path d="M0,0 L10,3.5 L0,7" fill="#E74C3C"/>
-      </marker>
-    </defs>
-    <!-- Tangent to contour at point -->
-    <line x1="175" y1="140" x2="285" y2="240" stroke="#27AE60" stroke-width="1.5" stroke-dasharray="6,4"/>
-    <!-- Labels for contours -->
-    <foreignObject x="200" y="155" width="60" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#4A90D9;">$f = c_1$</div>
-    </foreignObject>
-    <foreignObject x="145" y="120" width="60" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#4A90D9;">$f = c_2$</div>
-    </foreignObject>
-    <foreignObject x="100" y="90" width="60" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#4A90D9;">$f = c_3$</div>
-    </foreignObject>
-    <!-- Gradient label -->
-    <foreignObject x="310" y="120" width="80" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#E74C3C;font-weight:600;">$\nabla f$</div>
-    </foreignObject>
-    <!-- Tangent label -->
-    <foreignObject x="285" y="235" width="90" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#27AE60;">等高线方向</div>
-    </foreignObject>
-    <!-- Angle indicator -->
-    <path d="M 250,178 Q 260,175 260,185" stroke="#95A5A6" stroke-width="1" fill="none"/>
-    <foreignObject x="258" y="170" width="30" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#95A5A6;">$90°$</div>
-    </foreignObject>
-    <!-- Bottom note -->
-    <foreignObject x="80" y="340" width="300" height="30">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#5D6D7E;text-align:center;">梯度 $\nabla f$ 始终垂直于等高线</div>
-    </foreignObject>
-  </svg>
-</div>
-<p class="svg-caption">图 1.10.2 — 梯度场与等高线：梯度向量 $\nabla f$（红色箭头）总是垂直于等高线（蓝色椭圆），指向函数值增大的方向。</p>
+        <!-- 点8 (左上) -->
+        <line
+          x1="220"
+          y1="140"
+          x2="260"
+          y2="172"
+          stroke="#E67E22"
+          stroke-width="2.6"
+          marker-end="url(#grad-arr)"
+        />
+        <circle cx="220" cy="140" r="3" fill="#E67E22" />
 
-<div class="math-block example">
-  <div class="block-title">例 1.10.3</div>
-  <p>设 $f(x, y) = x^2 + 4y^2$。求 $\nabla f$ 在点 $(1, 1)$ 处的值，以及沿方向 $\mathbf{u} = (\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}})$ 的方向导数。</p>
-  <p>$\nabla f = (2x, 8y)$，在 $(1,1)$ 处 $\nabla f(1,1) = (2, 8)$。</p>
-  <p>$D_{\mathbf{u}}f = (2, 8) \cdot (\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}}) = \frac{2+8}{\sqrt{2}} = 5\sqrt{2}$。</p>
-</div>
+        <!-- 标题 / 说明 -->
+        <foreignObject x="60" y="50" width="640" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #2c3e50;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            梯度 $\textcolor{2c3e50}{\nabla
+            f}$（橙色箭头）始终垂直于等高线（蓝色），并指向
+            $\textcolor{2c3e50}{f}$ 增大的方向
+          </div></foreignObject
+        >
 
-<div class="math-block exercise">
-  <div class="block-title">练习 1.10.1</div>
-  <p>设 $f(x,y,z) = xyz + x^2z$。求 $\nabla f$ 在 $(1, 2, 3)$ 的值，并求沿 $\mathbf{u} = \frac{1}{3}(2, 1, 2)$ 方向的方向导数。</p>
-</div>
+        <foreignObject x="60" y="392" width="640" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #5d6d7e; text-align: center"
+          >
+            📍 等高线越密集 ⟹ 梯度模 $\textcolor{5d6d7e}{\|\nabla f\|}$ 越大 ⟹
+            箭头越长（"地形越陡"）
+          </div></foreignObject
+        >
 
-<!-- ============================================================ -->
-<h2>1.10.4 Jacobian 矩阵</h2>
+        <foreignObject x="60" y="425" width="640" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #3a7bc8; text-align: center"
+          >
+            🏔️ 这正是地形等高线图——沿梯度走，是登顶最陡也最快的路线
+          </div></foreignObject
+        >
+      </svg>
 
-<p>当映射 $F: \mathbb{R}^n \to \mathbb{R}^m$ 有多个输出分量时，每个分量的梯度排成一行，构成 <strong>Jacobian 矩阵</strong>——它是导数概念在多元映射中的完整推广。</p>
+      <div class="math-block example">
+        <h4>例 2：梯度计算</h4>
+        <p>
+          $f(x,y) = x^2 + 2y^2$。$\nabla f = (2x, 4y)$。在 $(1,1)$ 处 $\nabla f
+          = (2,4)$，模长 $\sqrt{20}\approx 4.47$；最快上升方向是 $(1,2)/\sqrt
+          5$。
+        </p>
+        <p>
+          验证正交性：$f=3$ 的等高线 $x^2+2y^2=3$ 在 $(1,1)$ 的切向量 $\propto
+          (-4,2)$（对椭圆方程隐式求导得到），与 $(2,4)$ 内积 $= -8+8 = 0$ ✓
+          正交。
+        </p>
+      </div>
 
-<div class="math-block definition">
-  <div class="block-title">定义 1.10.7（Jacobian 矩阵）</div>
-  <p>设 $F = (f_1, \ldots, f_m): \mathbb{R}^n \to \mathbb{R}^m$。$F$ 在点 $\mathbf{a}$ 的 <strong>Jacobian 矩阵</strong>（Jacobi 矩阵）是 $m \times n$ 矩阵：</p>
-  <p>$$J_F(\mathbf{a}) = \begin{pmatrix} \frac{\partial f_1}{\partial x_1} & \cdots & \frac{\partial f_1}{\partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial f_m}{\partial x_1} & \cdots & \frac{\partial f_m}{\partial x_n} \end{pmatrix}$$</p>
-  <p>几何意义：$J_F(\mathbf{a})$ 是 $F$ 在 $\mathbf{a}$ 附近的<strong>最佳线性逼近</strong>：$F(\mathbf{a} + \mathbf{h}) \approx F(\mathbf{a}) + J_F(\mathbf{a})\mathbf{h}$。</p>
-</div>
+      <!-- ====== 第3节：Jacobian ====== -->
+      <h2>3. Jacobian 矩阵——多元映射的导数</h2>
 
-<div class="svg-container">
-  <svg width="520" height="260" viewBox="0 0 520 260" xmlns="http://www.w3.org/2000/svg">
-    <!-- Left: original grid -->
-    <g transform="translate(0,0)">
-      <rect x="30" y="30" width="180" height="180" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-      <!-- Grid -->
-      <line x1="30" y1="90" x2="210" y2="90" stroke="#C8D8F0" stroke-width="0.8"/>
-      <line x1="30" y1="150" x2="210" y2="150" stroke="#C8D8F0" stroke-width="0.8"/>
-      <line x1="90" y1="30" x2="90" y2="210" stroke="#C8D8F0" stroke-width="0.8"/>
-      <line x1="150" y1="30" x2="150" y2="210" stroke="#C8D8F0" stroke-width="0.8"/>
-      <!-- Small square highlight -->
-      <rect x="90" y="90" width="60" height="60" fill="#FFF9E8" stroke="#E67E22" stroke-width="1.5"/>
-      <circle cx="120" cy="120" r="4" fill="#E74C3C"/>
-      <text x="120" y="230" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="600">原空间 $\mathbb{R}^n$</text>
-    </g>
-    <!-- Arrow -->
-    <line x1="220" y1="120" x2="290" y2="120" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrowJ)"/>
-    <defs>
-      <marker id="arrowJ" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <path d="M0,0 L8,3 L0,6" fill="#2C3E50"/>
-      </marker>
-    </defs>
-    <foreignObject x="230" y="90" width="60" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#2C3E50;">$F$</div>
-    </foreignObject>
-    <!-- Right: deformed grid -->
-    <g transform="translate(300,0)">
-      <rect x="10" y="20" width="200" height="200" rx="6" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-      <!-- Deformed grid lines -->
-      <path d="M 25,80 Q 70,75 110,85 Q 150,95 190,100" stroke="#D8C8A0" stroke-width="0.8" fill="none"/>
-      <path d="M 30,140 Q 80,130 120,140 Q 160,150 195,155" stroke="#D8C8A0" stroke-width="0.8" fill="none"/>
-      <path d="M 60,35 Q 55,80 65,120 Q 75,160 85,200" stroke="#D8C8A0" stroke-width="0.8" fill="none"/>
-      <path d="M 130,30 Q 125,70 135,115 Q 145,155 155,200" stroke="#D8C8A0" stroke-width="0.8" fill="none"/>
-      <!-- Deformed small region (parallelogram) -->
-      <path d="M 95,85 L 145,95 L 150,150 L 100,140 Z" fill="#FFF9E8" stroke="#E67E22" stroke-width="1.5"/>
-      <circle cx="120" cy="118" r="4" fill="#E74C3C"/>
-      <text x="110" y="240" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="600">像空间 $\mathbb{R}^m$</text>
-    </g>
-    <!-- Label for Jacobian -->
-    <foreignObject x="310" y="60" width="180" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E74C3C;">局部被 $J_F$ 线性变换</div>
-    </foreignObject>
-  </svg>
-</div>
-<p class="svg-caption">图 1.10.3 — Jacobian 矩阵的几何意义：映射 $F$ 将左边的正方形网格局部变形为右边的平行四边形网格。在红点附近，这种变形由 Jacobian 矩阵 $J_F$ 决定。</p>
+      <div class="math-block definition">
+        <h4>Jacobian 矩阵</h4>
+        <p>
+          设 $F: \mathbb{R}^n \to \mathbb{R}^m$，$F(\mathbf{x}) =
+          (f_1(\mathbf{x}),\ldots,f_m(\mathbf{x}))$。$F$ 在点 $\mathbf{a}$
+          处的<strong>Jacobian 矩阵</strong>是 $m\times n$ 矩阵
+        </p>
+        <p>
+          $$J_F(\mathbf{a}) = \begin{pmatrix} \dfrac{\partial f_1}{\partial x_1}
+          &amp; \cdots &amp; \dfrac{\partial f_1}{\partial x_n} \\ \vdots &amp;
+          \ddots &amp; \vdots \\ \dfrac{\partial f_m}{\partial x_1} &amp; \cdots
+          &amp; \dfrac{\partial f_m}{\partial x_n}
+          \end{pmatrix}\Bigg|_\mathbf{a}$$
+        </p>
+        <p>
+          它是 $F$ 在 $\mathbf{a}$ 处的<strong>切映射 / 全导数</strong
+          >：$F(\mathbf{a}+\mathbf{h}) \approx F(\mathbf{a}) +
+          J_F(\mathbf{a})\,\mathbf{h}$。
+        </p>
+      </div>
 
-<div class="math-block example">
-  <div class="block-title">例 1.10.4</div>
-  <p>求极坐标变换 $F(r, \theta) = (r\cos\theta, r\sin\theta)$ 的 Jacobian 矩阵和 Jacobian 行列式。</p>
-  <p>$$J_F = \begin{pmatrix} \cos\theta & -r\sin\theta \\ \sin\theta & r\cos\theta \end{pmatrix}$$</p>
-  <p>$$\det J_F = r\cos^2\theta + r\sin^2\theta = r$$</p>
-  <p>这就是极坐标积分中 $dA = r\,dr\,d\theta$ 的来源。</p>
-</div>
+      <div class="math-block theorem">
+        <h4>当 $n=m$：行列式 = 局部体积缩放因子</h4>
+        <p>
+          当 $F: \mathbb{R}^n \to \mathbb{R}^n$，$|\det J_F(\mathbf{a})|$ 度量
+          $F$ 在 $\mathbf{a}$
+          附近把"小盒子"的体积放大或缩小的倍数；其符号给出"是否保定向"。
+        </p>
+        <p>
+          这是<em>变量代换公式</em> $\displaystyle \int_{F(D)} f\,dV = \int_D
+          (f\circ F)\,|\det J_F|\,dV$ 中 $|\det J_F|$ 出现的根本原因。
+        </p>
+      </div>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 1.10.2（多元链式法则）</div>
-  <p>设 $F: \mathbb{R}^n \to \mathbb{R}^m$ 在 $\mathbf{a}$ 可微，$G: \mathbb{R}^m \to \mathbb{R}^k$ 在 $F(\mathbf{a})$ 可微，则 $G \circ F$ 在 $\mathbf{a}$ 可微，且</p>
-  <p>$$J_{G \circ F}(\mathbf{a}) = J_G(F(\mathbf{a})) \cdot J_F(\mathbf{a})$$</p>
-  <p>Jacobian 矩阵的链式法则就是<strong>矩阵乘法</strong>。</p>
-</div>
+      <!-- SVG 2：Jacobian 几何意义 -->
+      <h3>图解 2：Jacobian = 局部线性近似 = 切映射</h3>
+      <svg
+        viewBox="0 0 800 380"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 800px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="jac-arr"
+            markerWidth="11"
+            markerHeight="9"
+            refX="10"
+            refY="4.5"
+            orient="auto"
+          >
+            <path d="M0,0 L11,4.5 L0,9 Z" fill="#3A7BC8" />
+          </marker>
+        </defs>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 1.10.2</div>
-  <p>设 $F(x,y) = (x^2 - y, xy + 1)$。求 $J_F$ 在 $(1, 2)$ 处的值，并用它近似 $F(1.01, 2.03)$。</p>
-</div>
+        <!-- 左：原空间 -->
+        <foreignObject x="20" y="14" width="320" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #2c3e50;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            原空间 $\textcolor{2c3e50}{\mathbb{R}^2}$ 中的小正方形网格
+          </div></foreignObject
+        >
 
-<!-- ============================================================ -->
-<h2>1.10.5 隐函数定理（多元版本）</h2>
+        <!-- 大网格 -->
+        <g stroke="#E8ECF1" stroke-width="1">
+          <path
+            d="M40,80 H340 M40,120 H340 M40,160 H340 M40,200 H340 M40,240 H340 M40,280 H340 M40,320 H340"
+          />
+          <path
+            d="M40,80 V320 M80,80 V320 M120,80 V320 M160,80 V320 M200,80 V320 M240,80 V320 M280,80 V320 M320,80 V320"
+          />
+        </g>
+        <!-- 强调网格 (红色小正方形) -->
+        <rect
+          x="160"
+          y="160"
+          width="40"
+          height="40"
+          fill="rgba(231,126,34,0.15)"
+          stroke="#E67E22"
+          stroke-width="1.6"
+        />
+        <rect
+          x="200"
+          y="160"
+          width="40"
+          height="40"
+          fill="rgba(74,144,217,0.10)"
+          stroke="#3A7BC8"
+          stroke-width="1.6"
+        />
+        <rect
+          x="160"
+          y="200"
+          width="40"
+          height="40"
+          fill="rgba(74,144,217,0.10)"
+          stroke="#3A7BC8"
+          stroke-width="1.6"
+        />
+        <rect
+          x="200"
+          y="200"
+          width="40"
+          height="40"
+          fill="rgba(74,144,217,0.10)"
+          stroke="#3A7BC8"
+          stroke-width="1.6"
+        />
 
-<div class="math-block theorem">
-  <div class="block-title">定理 1.10.3（隐函数定理，多元版本）</div>
-  <p>设 $F: \mathbb{R}^n \times \mathbb{R}^m \to \mathbb{R}^m$ 在 $(\mathbf{a}, \mathbf{b})$ 附近有连续偏导数，$F(\mathbf{a}, \mathbf{b}) = \mathbf{0}$，且 $m \times m$ 矩阵 $\frac{\partial F}{\partial \mathbf{y}}(\mathbf{a}, \mathbf{b})$ 可逆。则在 $\mathbf{a}$ 附近，方程 $F(\mathbf{x}, \mathbf{y}) = \mathbf{0}$ 唯一确定可微函数 $\mathbf{y} = \mathbf{g}(\mathbf{x})$，且</p>
-  <p>$$J_{\mathbf{g}}(\mathbf{a}) = -\left(\frac{\partial F}{\partial \mathbf{y}}\right)^{-1} \frac{\partial F}{\partial \mathbf{x}}$$</p>
-</div>
+        <!-- 关键点 a -->
+        <circle cx="180" cy="180" r="4" fill="#E74C3C" />
+        <foreignObject x="186" y="166" width="30" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e74c3c; font-weight: 600"
+          >
+            $\textcolor{e74c3c}{\mathbf{a}}$
+          </div></foreignObject
+        >
 
-<!-- ============================================================ -->
-<h2>1.10.6 多重积分（简要）</h2>
+        <foreignObject x="40" y="335" width="300" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e; text-align: center"
+          >
+            "基本盒"= 单位正方形 $\textcolor{5d6d7e}{[0,1]^2}$
+          </div></foreignObject
+        >
 
-<p>将定积分推广到多维，我们得到<strong>多重积分</strong>（multiple integral）。二重积分 $\iint_D f(x,y)\,dA$ 计算曲面 $z = f(x,y)$ 下方、区域 $D$ 上方的"体积"。</p>
+        <!-- 中间箭头 -->
+        <line
+          x1="350"
+          y1="200"
+          x2="430"
+          y2="200"
+          stroke="#3A7BC8"
+          stroke-width="2.4"
+          marker-end="url(#jac-arr)"
+        />
+        <foreignObject x="315" y="140" width="130" height="42"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #3a7bc8;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            $\textcolor{3a7bc8}{F}$<br />切映射
+            $\textcolor{3a7bc8}{J_F(\mathbf{a})}$
+          </div></foreignObject
+        >
 
-<div class="math-block theorem">
-  <div class="block-title">定理 1.10.4（Fubini 定理）</div>
-  <p>若 $f$ 在矩形区域 $[a,b] \times [c,d]$ 上连续，则</p>
-  <p>$$\iint_{[a,b]\times[c,d]} f(x,y)\,dA = \int_a^b\left(\int_c^d f(x,y)\,dy\right)dx = \int_c^d\left(\int_a^b f(x,y)\,dx\right)dy$$</p>
-</div>
+        <!-- 右：像空间，被剪切+旋转的网格 -->
+        <foreignObject x="450" y="14" width="330" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #2c3e50;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            $\textcolor{2c3e50}{\mathbb{R}^2}$ 中的像：变形后的平行四边形网格
+          </div></foreignObject
+        >
 
-<div class="math-block theorem">
-  <div class="block-title">定理 1.10.5（换元公式）</div>
-  <p>设 $\varphi: U \to V$ 是 $C^1$ 双射，则</p>
-  <p>$$\iint_V f(\mathbf{x})\,d\mathbf{x} = \iint_U f(\varphi(\mathbf{u}))\,|\det J_\varphi(\mathbf{u})|\,d\mathbf{u}$$</p>
-  <p>例如极坐标下：$\iint f(x,y)\,dx\,dy = \iint f(r\cos\theta, r\sin\theta)\,r\,dr\,d\theta$。</p>
-</div>
+        <!-- 倾斜网格（仿射剪切+旋转） 中心 (610,200), 基向量 e1'=(54,12), e2'=(20,40) -->
+        <g stroke="#E8ECF1" stroke-width="1" fill="none">
+          <!-- 横向线 (沿e1' 方向) 多组水平类线-->
+          <path
+            d="M460,80 L770,148 M450,128 L760,196 M440,176 L750,244 M430,224 L740,292 M420,272 L730,340"
+          />
+          <!-- 纵向线 (沿e2' 方向) -->
+          <path
+            d="M468,80 L548,338 M514,80 L594,338 M560,80 L640,338 M606,80 L686,338 M652,80 L732,338"
+          />
+        </g>
+        <!-- 强调被映射的盒（参考 a 附近的红橙正方形）。a 映到 (610,200) -->
+        <polygon
+          points="610,200 664,212 684,252 630,240"
+          fill="rgba(231,126,34,0.18)"
+          stroke="#E67E22"
+          stroke-width="1.8"
+        />
+        <!-- 邻近三个 -->
+        <polygon
+          points="664,212 718,224 738,264 684,252"
+          fill="rgba(74,144,217,0.10)"
+          stroke="#3A7BC8"
+          stroke-width="1.6"
+        />
+        <polygon
+          points="630,240 684,252 704,292 650,280"
+          fill="rgba(74,144,217,0.10)"
+          stroke="#3A7BC8"
+          stroke-width="1.6"
+        />
+        <polygon
+          points="684,252 738,264 758,304 704,292"
+          fill="rgba(74,144,217,0.10)"
+          stroke="#3A7BC8"
+          stroke-width="1.6"
+        />
 
-<div class="math-block example">
-  <div class="block-title">例 1.10.5</div>
-  <p>计算 $\iint_D (x^2 + y^2)\,dA$，其中 $D$ 是单位圆盘 $x^2 + y^2 \le 1$。</p>
-  <p>用极坐标：$x^2 + y^2 = r^2$，$dA = r\,dr\,d\theta$。</p>
-  <p>$$\int_0^{2\pi}\int_0^1 r^2 \cdot r\,dr\,d\theta = \int_0^{2\pi}d\theta \int_0^1 r^3\,dr = 2\pi \cdot \frac{1}{4} = \frac{\pi}{2}$$</p>
-</div>
+        <circle cx="610" cy="200" r="4" fill="#E74C3C" />
+        <foreignObject x="568" y="183" width="50" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e74c3c; font-weight: 600"
+          >
+            $\textcolor{e74c3c}{F(\mathbf{a})}$
+          </div></foreignObject
+        >
 
-<div class="math-block exercise">
-  <div class="block-title">练习 1.10.3</div>
-  <p>计算高斯积分 $\int_{-\infty}^{+\infty} e^{-x^2}\,dx = \sqrt{\pi}$。</p>
-  <p><em>提示：计算 $I^2 = \iint_{\mathbb{R}^2} e^{-(x^2+y^2)}\,dx\,dy$，换极坐标。</em></p>
-</div>
+        <foreignObject x="450" y="335" width="330" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e; text-align: center"
+          >
+            "基本盒"被映成平行四边形，面积比 = $\textcolor{5d6d7e}{|\det
+            J_F(\mathbf{a})|}$
+          </div></foreignObject
+        >
+      </svg>
 
-<!-- ============================================================ -->
-<h2>1.10.7 与后续学习的联系</h2>
+      <div class="math-block example">
+        <h4>例 3：极坐标变换</h4>
+        <p>$F(r,\theta) = (r\cos\theta,\, r\sin\theta)$。</p>
+        <p>
+          $$J_F = \begin{pmatrix}\cos\theta &amp; -r\sin\theta\\ \sin\theta
+          &amp; r\cos\theta\end{pmatrix},\qquad \det J_F = r$$
+        </p>
+        <p>
+          所以 $dx\,dy =
+          r\,dr\,d\theta$——这就是极坐标二重积分公式中"$r$"的来源。
+        </p>
+      </div>
 
-<div class="side-note ag-link">
-  Jacobian 矩阵的秩在代数几何中具有核心地位。对于由方程组 $F_1 = \cdots = F_k = 0$ 定义的代数簇 $V$，若 Jacobian 矩阵 $J_F$ 在点 $p$ 处的秩等于 $k$（方程个数），则 $p$ 是 $V$ 的<strong>光滑点</strong>（smooth/nonsingular point）；否则 $p$ 是<strong>奇点</strong>（singular point）。这个判据直接来源于隐函数定理，是<strong>奇点理论</strong>（singularity theory）的起点。
-</div>
+      <!-- ====== 第4节：链式法则 ====== -->
+      <h2>4. 多元链式法则</h2>
 
-<div class="side-note dl-link">
-  <strong>梯度下降法</strong>（Gradient Descent）是深度学习中最基础的优化算法：$\theta_{t+1} = \theta_t - \eta\nabla L(\theta_t)$，其中 $L$ 是损失函数，$\eta$ 是学习率。梯度 $\nabla L$ 指向损失增大最快的方向，因此沿其反方向更新参数以减小损失。Jacobian 矩阵在反向传播中用于计算各层之间的梯度传递：若第 $l$ 层的输出是 $\mathbf{a}^{(l)} = f(\mathbf{W}^{(l)}\mathbf{a}^{(l-1)})$，则损失对 $\mathbf{a}^{(l-1)}$ 的梯度涉及 Jacobian $J_f$ 的转置。
-</div>
+      <div class="math-block theorem">
+        <h4>链式法则的矩阵形式</h4>
+        <p>
+          若 $F: \mathbb{R}^n\to\mathbb{R}^m$、$G: \mathbb{R}^m\to\mathbb{R}^k$
+          都可微，则 $G\circ F$ 在 $\mathbf{a}$ 处可微，且
+        </p>
+        <p>
+          $$J_{G\circ F}(\mathbf{a}) = J_G(F(\mathbf{a}))\cdot J_F(\mathbf{a})$$
+        </p>
+        <p>
+          "复合映射的导数 = 矩阵相乘"——一元 $(g\circ f)' = g'(f(x))\cdot f'(x)$
+          的多元升级。
+        </p>
+      </div>
 
-<div class="chapter-nav">
-  <a href="08_integrals.html">← 上一章：积分学</a>
-  <a href="10_series.html">下一章：级数 →</a>
-</div>
+      <div class="math-block example">
+        <h4>例 4：神经网络的反向传播</h4>
+        <p>
+          一个三层网络 $\mathbf{h_1}=W_1\mathbf{x},
+          \mathbf{h_2}=\sigma(\mathbf{h_1}), L=\ell(W_2\mathbf{h_2})$。损失对
+          $W_1$ 的梯度由链式法则连乘得到——这正是 PyTorch 的
+          <code>backward()</code> 在做的事。
+        </p>
+      </div>
 
-</div>
-</body>
+      <!-- ====== 第5节：多重积分 ====== -->
+      <h2>5. 多重积分</h2>
+
+      <div class="math-block definition">
+        <h4>二重积分</h4>
+        <p>
+          设 $f: D\subseteq\mathbb{R}^2 \to \mathbb{R}$ 在闭有界区域 $D$
+          上连续。把 $D$ 分成 $n$ 个小块 $D_i$，面积为 $\Delta A_i$，任取点
+          $(x_i^*, y_i^*)\in D_i$，定义
+        </p>
+        <p>
+          $$\iint_D f(x,y)\,dA = \lim_{\max\mathrm{diam}(D_i)\to 0}\sum_{i=1}^n
+          f(x_i^*, y_i^*)\,\Delta A_i$$
+        </p>
+        <p>
+          几何意义：当 $f\ge 0$ 时，它等于曲面 $z = f(x,y)$ 与 $xy$ 平面之间在
+          $D$ 上方的<strong>体积</strong>。
+        </p>
+      </div>
+
+      <div class="math-block theorem">
+        <h4>Fubini 定理（化为累次积分）</h4>
+        <p>若 $D = \{(x,y): a\le x\le b,\, g_1(x)\le y\le g_2(x)\}$，则</p>
+        <p>
+          $$\iint_D f\,dA = \int_a^b\!\!\int_{g_1(x)}^{g_2(x)} f(x,y)\,dy\,dx$$
+        </p>
+        <p>把二维积分变成两次一维积分。三重及更高维积分类似。</p>
+      </div>
+
+      <!-- SVG 3：多重积分体积 -->
+      <h3>图解 3：二重积分 $\iint_D f\,dA$ = 曲面下方的体积</h3>
+      <svg
+        viewBox="0 0 760 460"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <linearGradient id="surf-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#E67E22" stop-opacity="0.35" />
+            <stop offset="100%" stop-color="#E67E22" stop-opacity="0.10" />
+          </linearGradient>
+          <linearGradient id="prism-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#4A90D9" stop-opacity="0.30" />
+            <stop offset="100%" stop-color="#4A90D9" stop-opacity="0.12" />
+          </linearGradient>
+        </defs>
+
+        <!-- 坐标轴 (3D 视角) origin = (260, 360) -->
+        <line
+          x1="260"
+          y1="360"
+          x2="660"
+          y2="360"
+          stroke="#5D6D7E"
+          stroke-width="1.4"
+        />
+        <line
+          x1="260"
+          y1="360"
+          x2="60"
+          y2="280"
+          stroke="#5D6D7E"
+          stroke-width="1.4"
+        />
+        <line
+          x1="260"
+          y1="360"
+          x2="260"
+          y2="50"
+          stroke="#5D6D7E"
+          stroke-width="1.4"
+        />
+        <foreignObject x="660" y="350" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #2c3e50"
+          >
+            $\textcolor{2c3e50}{x}$
+          </div></foreignObject
+        >
+        <foreignObject x="40" y="262" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #2c3e50"
+          >
+            $\textcolor{2c3e50}{y}$
+          </div></foreignObject
+        >
+        <foreignObject x="240" y="32" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #2c3e50"
+          >
+            $\textcolor{2c3e50}{z}$
+          </div></foreignObject
+        >
+
+        <!-- 区域 D（xy 平面上的椭圆） -->
+        <ellipse
+          cx="380"
+          cy="320"
+          rx="170"
+          ry="42"
+          fill="url(#prism-grad)"
+          stroke="#3A7BC8"
+          stroke-width="1.6"
+        />
+        <foreignObject x="345" y="305" width="60" height="24"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #3a7bc8; font-weight: 600"
+          >
+            $\textcolor{3a7bc8}{D}$
+          </div></foreignObject
+        >
+
+        <!-- 曲面 z=f(x,y)：圆顶状（用贝塞尔曲线近似） -->
+        <!-- 顶面 -->
+        <path
+          d="M 215,320 Q 215,140 380,90 Q 545,140 545,320 Z"
+          fill="url(#surf-grad)"
+          stroke="#E67E22"
+          stroke-width="1.8"
+        />
+        <!-- 顶面横向脊线 -->
+        <path
+          d="M 248,255 Q 380,200 512,255"
+          fill="none"
+          stroke="#E67E22"
+          stroke-width="1"
+          opacity="0.6"
+        />
+        <path
+          d="M 240,200 Q 380,150 520,200"
+          fill="none"
+          stroke="#E67E22"
+          stroke-width="1"
+          opacity="0.6"
+        />
+
+        <!-- 体积区域：D 上方的"柱体"用淡蓝色阴影 -->
+        <path
+          d="M 215,320 Q 215,140 380,90 Q 545,140 545,320"
+          fill="rgba(74,144,217,0.08)"
+          stroke="none"
+        />
+        <!-- 一根代表性垂直柱 -->
+        <line
+          x1="320"
+          y1="320"
+          x2="320"
+          y2="155"
+          stroke="#3A7BC8"
+          stroke-width="1.2"
+          stroke-dasharray="3 3"
+        />
+        <line
+          x1="380"
+          y1="320"
+          x2="380"
+          y2="90"
+          stroke="#3A7BC8"
+          stroke-width="1.6"
+          stroke-dasharray="3 3"
+        />
+        <line
+          x1="450"
+          y1="320"
+          x2="450"
+          y2="143"
+          stroke="#3A7BC8"
+          stroke-width="1.2"
+          stroke-dasharray="3 3"
+        />
+
+        <!-- 曲面标签 -->
+        <foreignObject x="400" y="55" width="220" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #e67e22; font-weight: 600"
+          >
+            曲面 $\textcolor{e67e22}{z = f(x,y)}$
+          </div></foreignObject
+        >
+
+        <!-- 体积标签 -->
+        <foreignObject x="100" y="170" width="160" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #3a7bc8"
+          >
+            体积 $\textcolor{3a7bc8}{V = \iint_D f\,dA}$
+          </div></foreignObject
+        >
+        <line
+          x1="180"
+          y1="200"
+          x2="290"
+          y2="220"
+          stroke="#3A7BC8"
+          stroke-width="1"
+          stroke-dasharray="2 2"
+        />
+
+        <!-- 一个微元小柱（强调 dA · f(x,y)） -->
+        <rect
+          x="370"
+          y="155"
+          width="20"
+          height="165"
+          fill="rgba(231,126,34,0.35)"
+          stroke="#E67E22"
+          stroke-width="1.2"
+        />
+        <foreignObject x="395" y="240" width="180" height="24"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #e67e22"
+          >
+            微元体积 $\textcolor{e67e22}{f(x,y)\,dA}$
+          </div></foreignObject
+        >
+
+        <!-- 底部 Riemann 求和说明 -->
+        <foreignObject x="40" y="390" width="700" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #2c3e50; text-align: center"
+          >
+            把 $\textcolor{2c3e50}{D}$ 切碎为小块 $\textcolor{2c3e50}{\Delta
+            A}$，每块上立起高度 $\textcolor{2c3e50}{f(x,y)}$
+            的小柱；所有小柱体积之和 → 二重积分
+          </div></foreignObject
+        >
+        <foreignObject x="40" y="420" width="700" height="48"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #3a7bc8;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            $\textcolor{3a7bc8}{\displaystyle \iint_D f(x,y)\,dA = \int\!\!\int
+            f \cdot \text{(小块面积)}}$
+          </div></foreignObject
+        >
+      </svg>
+
+      <div class="math-block example">
+        <h4>例 5：用极坐标算高斯积分</h4>
+        <p>
+          大名鼎鼎的 $\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt\pi$
+          的最优雅证明：
+        </p>
+        <p>
+          $$I^2 = \iint_{\mathbb{R}^2} e^{-(x^2+y^2)}\,dA =
+          \int_0^{2\pi}\!\!\int_0^\infty e^{-r^2}\,r\,dr\,d\theta =
+          2\pi\cdot\tfrac 1 2 = \pi$$
+        </p>
+        <p>所以 $I = \sqrt\pi$。极坐标 + Jacobian = $r$ 是核心。</p>
+      </div>
+
+      <!-- ====== 第6节：隐函数定理 ====== -->
+      <h2>6. 隐函数定理（多元版）</h2>
+
+      <div class="math-block theorem">
+        <h4>隐函数定理</h4>
+        <p>
+          设 $F: \mathbb{R}^{n+m}\to\mathbb{R}^m$ 是 $C^1$ 的，把变量分为
+          $\mathbf{x}\in\mathbb{R}^n$、$\mathbf{y}\in\mathbb{R}^m$。在点
+          $(\mathbf{a},\mathbf{b})$ 处 $F(\mathbf{a},\mathbf{b})=0$，且<strong
+            >对 $\mathbf{y}$ 的偏 Jacobian</strong
+          >
+          $\dfrac{\partial F}{\partial \mathbf{y}}(\mathbf{a},\mathbf{b})$ 是
+          $m\times m$ <em>满秩</em>（即可逆）矩阵。
+        </p>
+        <p>
+          则在 $\mathbf{a}$ 的某邻域上存在唯一的 $C^1$ 函数 $\mathbf{y} =
+          \varphi(\mathbf{x})$ 满足
+          $\varphi(\mathbf{a})=\mathbf{b}$、$F(\mathbf{x},\varphi(\mathbf{x}))=0$；且
+        </p>
+        <p>
+          $$J_\varphi(\mathbf{a}) = -\left(\tfrac{\partial
+          F}{\partial\mathbf{y}}\right)^{-1}\!\tfrac{\partial
+          F}{\partial\mathbf{x}}\Big|_{(\mathbf{a},\mathbf{b})}$$
+        </p>
+        <p>
+          直观：满秩条件 ⟹ 方程组 $F(\mathbf{x},\mathbf{y})=0$ 局部上把
+          $\mathbf{y}$ "解"成 $\mathbf{x}$ 的函数。
+        </p>
+      </div>
+
+      <div class="math-block example">
+        <h4>例 6：圆方程上的隐函数</h4>
+        <p>
+          $F(x,y) = x^2+y^2-1$。在 $(0,1)$ 处 $\partial_y F = 2y = 2\ne 0$，可解
+          $y = \sqrt{1-x^2}$；在 $(1,0)$ 处 $\partial_y F =
+          0$（不可逆），此时切线变成竖直，$y$ 不是 $x$ 的函数——但 $\partial_x
+          F=2\ne 0$，反过来可解 $x = \sqrt{1-y^2}$。
+        </p>
+        <p>
+          哪些点"两个偏导都为 0"？答案是<strong>奇异点</strong>。圆没有奇点；但
+          $y^2 = x^2(x+1)$（节点曲线）在原点处 $\nabla
+          F=(0,0)$——隐函数定理失败的地方，正是代数几何要研究的"<em>非光滑点</em>"。
+        </p>
+      </div>
+
+      <!-- ====== 第7节：综合实例 ====== -->
+      <h2>7. 现实世界：登山路线与梯度下降</h2>
+
+      <div class="math-block example">
+        <h4>地形图就是函数 $h(x,y)$</h4>
+        <p>
+          地图上的等高线 =
+          $h(x,y)=c$；登山者要"用最短的水平距离爬最高高度"——沿梯度方向走。等高线密集区
+          = 陡坡（梯度模大），稀疏区 = 缓坡（梯度模小）。
+        </p>
+        <p>
+          把"登山"反过来——把 $h$ 换成损失
+          $L(\theta)$，把"爬最高"换成"下到最低"——就得到机器学习的核心算法<strong>梯度下降</strong>：
+        </p>
+        <p>$$\theta_{t+1} = \theta_t - \eta\,\nabla L(\theta_t)$$</p>
+        <p>
+          每一步都"沿最速下降方向迈一小步"。$\eta$（学习率）= 步长。深度神经网络
+          GPT-4、Stable Diffusion 的训练，本质就是在百亿维参数空间上做这件事。
+        </p>
+      </div>
+
+      <!-- ====== 练习 ====== -->
+      <h2>8. 练习</h2>
+
+      <div class="math-block exercise">
+        <h4>练习 1（偏导与梯度）</h4>
+        <p>
+          设 $f(x,y,z) = x^2 y + y z^2 + e^{xy}$。求 $\nabla f$，并算在
+          $(1,0,2)$ 处的梯度。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $\partial_x f = 2xy + ye^{xy}$，$\partial_y f = x^2 + z^2 +
+              xe^{xy}$，$\partial_z f = 2yz$。在 $(1,0,2)$：$\nabla f = (0,\,
+              1+4+1,\, 0) = (0,5,0)$。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 2（方向导数最大值）</h4>
+        <p>
+          $f(x,y) = x^2 + xy + y^2$。在 $(1,1)$ 处沿哪个单位向量方向 $f$
+          增长最快？最大变化率是多少？
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $\nabla f|_{(1,1)} = (2x+y, x+2y) = (3,3)$。最快方向 =
+              $(3,3)/\sqrt{18} = (\tfrac 1{\sqrt 2}, \tfrac 1{\sqrt
+              2})$；最大变化率 $= \|\nabla f\| = 3\sqrt 2$。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 3（Jacobian 与变量代换）</h4>
+        <p>
+          计算映射 $F(u,v) = (u^2-v^2,\, 2uv)$（即复变 $z\mapsto z^2$ 的实化）的
+          Jacobian 行列式。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $J_F = \begin{pmatrix}2u &amp; -2v\\ 2v &amp;
+              2u\end{pmatrix}$，$\det = 4u^2+4v^2 = 4(u^2+v^2)$。当 $(u,v)\ne 0$
+              时不为 0，但在原点 Jacobian 退化——映射 $z\mapsto z^2$ 在原点 $0$
+              处"分支"。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 4（二重积分）</h4>
+        <p>
+          计算 $\iint_D xy\,dA$，其中 $D = \{(x,y): 0\le x\le 1,\, 0\le y\le
+          x\}$（三角形）。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $\int_0^1\!\!\int_0^x xy\,dy\,dx = \int_0^1 x\cdot
+              \tfrac{x^2}{2}\,dx = \tfrac 1 2\int_0^1 x^3\,dx = \tfrac 1 8$。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 5（隐函数定理）</h4>
+        <p>
+          方程 $x^3 + y^3 - 3xy = 0$（笛卡尔叶形线）。判断在 $(1,1)$、$(0,0)$
+          处是否能局部解出 $y=\varphi(x)$？
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $\partial_y F = 3y^2 - 3x$。在
+              $(1,1)$：$=0$，定理失败（这点切线竖直）；但 $\partial_x F = 3x^2 -
+              3y = 0$ 也为 0——其实 $(1,1)$ 是该曲线的<em>普通点</em>，但同时
+              $\partial_x = \partial_y = 0$
+              说明......再算一下：$F(1,1)=1+1-3=-1\ne 0$，所以 $(1,1)$
+              不在曲线上！正确的验证点：$(0,0)$ 在曲线上，$\partial_x F(0,0) =
+              \partial_y F(0,0) =
+              0$，是<strong>节点奇点</strong>，定理失效——曲线在原点自交。
+            </p>
+          </div>
+        </details>
+      </div>
+    </main>
+
+    <aside class="connection-cards">
+      <h3>与后续知识的联系</h3>
+      <div class="math-block theorem">
+        <h4>🔗 通往代数几何</h4>
+        <p>
+          对一组多项式 $f_1,\ldots,f_m\in k[x_1,\ldots,x_n]$ 定义的代数簇
+          $V(f_1,\ldots,f_m)$，它在某点 $\mathbf{p}$
+          是<strong>光滑</strong>当且仅当 <strong>Jacobian 矩阵</strong> $J =
+          (\partial f_i/\partial x_j)$ 在 $\mathbf{p}$
+          处达到最大可能秩。Jacobian 矩阵的秩 =
+          <strong>切映射的秩</strong>，决定了切空间维数；Jacobian 不满秩的点 =
+          <em>奇异点</em>（singular point）=
+          隐函数定理失效之处。整个"光滑/奇异"的二分法，就是从多元微积分嫁接到代数几何的桥。
+        </p>
+      </div>
+      <div class="math-block theorem">
+        <h4>🧠 通往深度学习</h4>
+        <p>
+          <strong>梯度下降</strong> $\theta_{t+1} = \theta_t - \eta\,\nabla
+          L(\theta_t)$
+          是训练神经网络的核心算法；其变种（SGD、Adam、AdamW）统治了所有现代大模型的优化。<strong>反向传播算法</strong>（backprop）=
+          多元链式法则的工程化实现：把网络看作多次复合 $L = \ell\circ
+          f_n\circ\cdots\circ f_1$，从输出端反向连乘 Jacobian。<strong
+            >Hessian 矩阵</strong
+          >（梯度的 Jacobian）则刻画损失曲面的曲率——Newton
+          法、自然梯度、二阶优化的基础。多元微积分 = 深度学习的"骨架代数"。
+        </p>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="08_integrals.html" class="prev">
+        <small>上一章</small>
+        ← 积分
+      </a>
+      <a href="../index.html" class="home">
+        <small>导航</small>
+        目录
+      </a>
+      <a href="10_series.html" class="next">
+        <small>下一章</small>
+        级数 →
+      </a>
+    </nav>
+  </body>
 </html>

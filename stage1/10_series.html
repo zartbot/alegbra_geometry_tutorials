@@ -1,350 +1,1307 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>级数 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>级数 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段1: 大学数学基础<span
+        class="breadcrumb__sep"
+        >›</span
+      >
+      微积分<span class="breadcrumb__sep">›</span>级数
+    </nav>
 
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="#">阶段1</a><span>›</span>级数
-</div>
+    <header>
+      <h1>级数（Series）</h1>
+      <p class="chapter-meta">
+        阶段1 · 微积分 · 第11章 | 预计学习时间: 3.5小时 | 难度: 🟢 基础
+      </p>
+    </header>
 
-<h1>1.11 级数</h1>
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>极限与连续性（第6章）</li>
+        <li>导数与高阶导数（第7章）</li>
+        <li>积分（第8章）</li>
+      </ul>
+    </section>
 
-<div class="toc"><h4>本章目录</h4><ol></ol></div>
+    <main>
+      <p>
+        把"无穷多个数加起来"——这听起来似乎不可能，可一旦做对了，它会让人惊喜地发现：很多<strong>函数</strong>其实就是无穷多个简单函数（多项式、指数、三角……）"加起来"得到的。<strong>级数</strong>（series）就是这种"无穷加法"的语言；<strong>幂级数</strong>把它升级为"函数与多项式之间的桥"。
+      </p>
 
-<div class="prerequisites">
-  <strong>前置知识：</strong>1.9 积分学（定积分、广义积分）。
-</div>
+      <blockquote
+        style="
+          border-left: 3px solid var(--color-primary-light);
+          padding-left: 1em;
+          color: var(--color-text-light);
+          font-style: italic;
+          margin: 1em 0;
+        "
+      >
+        "$\sum$"
+        不是一个加法，而是一个<strong>极限</strong>——把部分和序列推到无穷远。Taylor
+        展开告诉我们：在合适的范围内，复杂的函数 = 多项式的极限。
+      </blockquote>
 
-<p>级数（Series）是无穷个数相加的严格理论。在高中阶段我们已经接触过等比级数的求和公式，但对于一般的无穷和，何时可以求和、和为何值，需要严格的收敛理论。更重要的是，<strong>幂级数</strong>（Power series）和 <strong>Taylor 展开</strong>（Taylor expansion）允许我们用多项式来逼近任意光滑函数——这一思想不仅是分析学的核心工具，也是代数几何中形式幂级数理论的起点。</p>
+      <!-- ====== 第1节：数项级数 ====== -->
+      <h2>1. 数项级数与收敛</h2>
 
-<!-- ============================================================ -->
-<h2>1.11.1 数项级数与收敛判别法</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 1.11.1（级数与部分和）</div>
-  <p>给定数列 $\{a_n\}_{n=1}^{\infty}$，形式和 $\sum_{n=1}^{\infty} a_n$ 称为<strong>级数</strong>。其<strong>部分和</strong>（partial sum）为</p>
-  <p>$$S_N = \sum_{n=1}^{N} a_n$$</p>
-  <p>若 $\lim_{N \to \infty} S_N = S$ 存在且有限，则称级数<strong>收敛</strong>于 $S$，记 $\sum_{n=1}^{\infty} a_n = S$。否则称级数<strong>发散</strong>。</p>
-</div>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 1.11.1（收敛的必要条件）</div>
-  <p>若 $\sum a_n$ 收敛，则 $\lim_{n\to\infty} a_n = 0$。</p>
-  <p><em>注意：逆命题不成立！$\sum \frac{1}{n}$ 发散（调和级数），但 $\frac{1}{n} \to 0$。</em></p>
-</div>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 1.11.2（常用收敛判别法）</div>
-  <p>设 $a_n > 0$：</p>
-  <ol>
-    <li><strong>比较判别法：</strong>若 $a_n \le b_n$ 且 $\sum b_n$ 收敛，则 $\sum a_n$ 收敛。</li>
-    <li><strong>比值判别法（D'Alembert）：</strong>设 $\lim \frac{a_{n+1}}{a_n} = r$。若 $r < 1$ 则收敛，$r > 1$ 则发散。</li>
-    <li><strong>根值判别法（Cauchy）：</strong>设 $\lim \sqrt[n]{a_n} = r$。若 $r < 1$ 则收敛，$r > 1$ 则发散。</li>
-    <li><strong>积分判别法：</strong>若 $f$ 是正的递减函数且 $f(n) = a_n$，则 $\sum a_n$ 与 $\int_1^\infty f(x)\,dx$ 同时收敛或发散。</li>
-  </ol>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 1.11.1</div>
-  <p>判断 $\sum_{n=1}^{\infty} \frac{1}{n^2}$ 的收敛性。</p>
-  <p><strong>方法1（积分判别法）：</strong>$\int_1^{\infty} \frac{1}{x^2}\,dx = 1$，收敛。故级数收敛。</p>
-  <p><strong>方法2（比较判别法）：</strong>$\frac{1}{n^2} \le \frac{1}{n(n-1)} = \frac{1}{n-1} - \frac{1}{n}$（$n \ge 2$），后者是伸缩级数，收敛。</p>
-  <p>事实上，$\sum_{n=1}^{\infty}\frac{1}{n^2} = \frac{\pi^2}{6}$（Euler，1734，即 Basel 问题）。</p>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 1.11.2</div>
-  <p>判断 $\sum_{n=0}^{\infty} \frac{1}{n!}$ 的收敛性。</p>
-  <p>比值判别法：$\frac{a_{n+1}}{a_n} = \frac{n!}{(n+1)!} = \frac{1}{n+1} \to 0 < 1$。收敛。</p>
-  <p>事实上，$\sum_{n=0}^{\infty}\frac{1}{n!} = e$。</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 1.11.1</div>
-  <p>判断以下级数的收敛性：</p>
-  <ol>
-    <li>$\sum_{n=1}^{\infty} \frac{n}{2^n}$</li>
-    <li>$\sum_{n=1}^{\infty} \frac{1}{\sqrt{n}}$</li>
-    <li>$\sum_{n=2}^{\infty} \frac{1}{n\ln n}$</li>
-  </ol>
-</div>
-
-<!-- ============================================================ -->
-<h2>1.11.2 幂级数与收敛半径</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 1.11.2（幂级数）</div>
-  <p>形如 $\sum_{n=0}^{\infty} c_n (x - a)^n = c_0 + c_1(x-a) + c_2(x-a)^2 + \cdots$ 的级数称为以 $a$ 为中心的<strong>幂级数</strong>（power series），其中 $c_n$ 为系数。</p>
-</div>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 1.11.3（收敛半径）</div>
-  <p>对任一幂级数 $\sum c_n(x-a)^n$，存在唯一的 $R \in [0, +\infty]$（称为<strong>收敛半径</strong>，radius of convergence），使得：</p>
-  <ul>
-    <li>当 $|x - a| < R$ 时，级数绝对收敛。</li>
-    <li>当 $|x - a| > R$ 时，级数发散。</li>
-    <li>当 $|x - a| = R$ 时（边界），需逐个判断。</li>
-  </ul>
-  <p>收敛半径可由<strong>Hadamard 公式</strong>计算：$\frac{1}{R} = \limsup_{n\to\infty} \sqrt[n]{|c_n|}$，或当极限存在时，$R = \lim_{n\to\infty}\left|\frac{c_n}{c_{n+1}}\right|$。</p>
-</div>
-
-<div class="svg-container">
-  <svg width="460" height="180" viewBox="0 0 460 180" xmlns="http://www.w3.org/2000/svg">
-    <!-- Number line -->
-    <line x1="30" y1="90" x2="430" y2="90" stroke="#2C3E50" stroke-width="1.5"/>
-    <!-- Center a -->
-    <circle cx="230" cy="90" r="4" fill="#E74C3C"/>
-    <line x1="230" y1="80" x2="230" y2="100" stroke="#E74C3C" stroke-width="2"/>
-    <!-- Convergence interval -->
-    <line x1="110" y1="90" x2="350" y2="90" stroke="#27AE60" stroke-width="4" opacity="0.5"/>
-    <!-- a-R and a+R -->
-    <circle cx="110" cy="90" r="5" fill="white" stroke="#E67E22" stroke-width="2"/>
-    <circle cx="350" cy="90" r="5" fill="white" stroke="#E67E22" stroke-width="2"/>
-    <!-- Divergence regions -->
-    <line x1="30" y1="90" x2="105" y2="90" stroke="#E74C3C" stroke-width="3" opacity="0.3"/>
-    <line x1="355" y1="90" x2="430" y2="90" stroke="#E74C3C" stroke-width="3" opacity="0.3"/>
-    <!-- Labels -->
-    <foreignObject x="220" y="100" width="30" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#E74C3C;">$a$</div>
-    </foreignObject>
-    <foreignObject x="88" y="100" width="50" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E67E22;">$a - R$</div>
-    </foreignObject>
-    <foreignObject x="330" y="100" width="50" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E67E22;">$a + R$</div>
-    </foreignObject>
-    <!-- R arrow -->
-    <line x1="230" y1="55" x2="345" y2="55" stroke="#4A90D9" stroke-width="1.5" marker-end="url(#arrowBl)"/>
-    <line x1="230" y1="55" x2="115" y2="55" stroke="#4A90D9" stroke-width="1.5" marker-end="url(#arrowBl)"/>
-    <defs>
-      <marker id="arrowBl" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <path d="M0,0 L8,3 L0,6" fill="#4A90D9"/>
-      </marker>
-    </defs>
-    <foreignObject x="210" y="35" width="50" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#4A90D9;text-align:center;">$R$</div>
-    </foreignObject>
-    <!-- Region labels -->
-    <foreignObject x="150" y="135" width="80" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#27AE60;text-align:center;">绝对收敛</div>
-    </foreignObject>
-    <foreignObject x="40" y="135" width="60" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E74C3C;text-align:center;">发散</div>
-    </foreignObject>
-    <foreignObject x="370" y="135" width="60" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E74C3C;text-align:center;">发散</div>
-    </foreignObject>
-    <foreignObject x="90" y="135" width="30" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#E67E22;text-align:center;">?</div>
-    </foreignObject>
-    <foreignObject x="340" y="135" width="30" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#E67E22;text-align:center;">?</div>
-    </foreignObject>
-  </svg>
-</div>
-<p class="svg-caption">图 1.11.1 — 收敛半径可视化：在 $(a-R, a+R)$ 内绝对收敛，在此区间外发散，边界点需单独判断。</p>
-
-<div class="math-block example">
-  <div class="block-title">例 1.11.3</div>
-  <p>求 $\sum_{n=0}^{\infty} x^n$ 的收敛半径和和函数。</p>
-  <p>$c_n = 1$，$R = \lim\left|\frac{c_n}{c_{n+1}}\right| = 1$。在 $|x| < 1$ 内，$\sum x^n = \frac{1}{1-x}$。</p>
-  <p>边界：$x = 1$ 时 $\sum 1$ 发散，$x = -1$ 时 $\sum(-1)^n$ 发散。收敛区间为 $(-1, 1)$。</p>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 1.11.4</div>
-  <p>求 $\sum_{n=0}^{\infty} \frac{x^n}{n!}$ 的收敛半径。</p>
-  <p>$\frac{|c_n|}{|c_{n+1}|} = \frac{(n+1)!/1}{1/1} = n+1 \to \infty$，故 $R = \infty$。级数在整个 $\mathbb{R}$ 上收敛，和函数为 $e^x$。</p>
-</div>
-
-<!-- ============================================================ -->
-<h2>1.11.3 Taylor 展开</h2>
-
-<p>Taylor 展开是用幂级数表示光滑函数的系统方法。如果一个函数"足够光滑"（无穷次可微），我们可以在某一点 $a$ 附近用其各阶导数值构造一个幂级数来"重建"它。</p>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 1.11.4（Taylor 定理）</div>
-  <p>设 $f$ 在 $a$ 的某邻域内 $n+1$ 次可微。则对该邻域内的 $x$，</p>
-  <p>$$f(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}(x-a)^k + R_{n+1}(x)$$</p>
-  <p>其中余项 $R_{n+1}(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}(x-a)^{n+1}$（Lagrange 余项，$\xi$ 在 $a$ 与 $x$ 之间）。</p>
-  <p>若 $f$ 无穷次可微且 $R_{n+1}(x) \to 0$（$n \to \infty$），则 $f$ 可展开为 <strong>Taylor 级数</strong>：</p>
-  <p>$$f(x) = \sum_{n=0}^{\infty} \frac{f^{(n)}(a)}{n!}(x-a)^n$$</p>
-  <p>当 $a = 0$ 时称为 <strong>Maclaurin 级数</strong>。</p>
-</div>
-
-<div class="math-block definition">
-  <div class="block-title">定义 1.11.3（常见函数的 Taylor 展开）</div>
-  <p>以下展开在标注的区间内成立：</p>
-  <ol>
-    <li>$e^x = \sum_{n=0}^{\infty}\frac{x^n}{n!} = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots$，$x \in \mathbb{R}$</li>
-    <li>$\sin x = \sum_{n=0}^{\infty}\frac{(-1)^n x^{2n+1}}{(2n+1)!} = x - \frac{x^3}{3!} + \frac{x^5}{5!} - \cdots$，$x \in \mathbb{R}$</li>
-    <li>$\cos x = \sum_{n=0}^{\infty}\frac{(-1)^n x^{2n}}{(2n)!} = 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \cdots$，$x \in \mathbb{R}$</li>
-    <li>$\frac{1}{1-x} = \sum_{n=0}^{\infty} x^n = 1 + x + x^2 + x^3 + \cdots$，$|x| < 1$</li>
-    <li>$\ln(1+x) = \sum_{n=1}^{\infty}\frac{(-1)^{n+1}x^n}{n} = x - \frac{x^2}{2} + \frac{x^3}{3} - \cdots$，$-1 < x \le 1$</li>
-  </ol>
-</div>
-
-<div class="svg-container">
-  <svg width="520" height="380" viewBox="0 0 520 380" xmlns="http://www.w3.org/2000/svg">
-    <!-- Axes -->
-    <line x1="40" y1="190" x2="500" y2="190" stroke="#2C3E50" stroke-width="1.5"/>
-    <line x1="260" y1="10" x2="260" y2="370" stroke="#2C3E50" stroke-width="1.5"/>
-    <!-- sin(x) curve - actual -->
-    <path d="M 40,190 Q 100,80 170,50 Q 210,38 260,190 Q 310,342 350,330 Q 420,300 500,190"
-          stroke="#2C3E50" stroke-width="2.5" fill="none"/>
-    <!-- T1: y = x (first order) -->
-    <line x1="100" y1="350" x2="420" y2="30" stroke="#4A90D9" stroke-width="1.5" opacity="0.6"/>
-    <!-- T3: cubic approximation -->
-    <path d="M 100,64 Q 180,10 260,190 Q 340,370 420,316"
-          stroke="#27AE60" stroke-width="1.5" opacity="0.7" fill="none"/>
-    <!-- T5: fifth order -->
-    <path d="M 80,270 Q 130,100 170,48 Q 210,20 260,190 Q 310,360 350,332 Q 390,310 440,120"
-          stroke="#E67E22" stroke-width="1.5" opacity="0.8" fill="none"/>
-    <!-- T7: seventh order -->
-    <path d="M 60,140 Q 100,75 170,50 Q 210,38 260,190 Q 310,342 350,330 Q 410,305 480,210"
-          stroke="#E74C3C" stroke-width="1.5" opacity="0.8" fill="none"/>
-    <!-- Labels -->
-    <foreignObject x="440" y="20" width="70" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#4A90D9;">$T_1 = x$</div>
-    </foreignObject>
-    <foreignObject x="420" y="310" width="100" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#27AE60;">$T_3 = x - \frac{x^3}{6}$</div>
-    </foreignObject>
-    <foreignObject x="440" y="100" width="70" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E67E22;">$T_5$</div>
-    </foreignObject>
-    <foreignObject x="440" y="200" width="70" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E74C3C;">$T_7$</div>
-    </foreignObject>
-    <foreignObject x="350" y="45" width="80" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#2C3E50;font-weight:600;">$\sin x$</div>
-    </foreignObject>
-    <foreignObject x="490" y="185" width="25" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#2C3E50;">$x$</div>
-    </foreignObject>
-    <!-- Origin label -->
-    <foreignObject x="265" y="192" width="20" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#95A5A6;">$O$</div>
-    </foreignObject>
-  </svg>
-</div>
-<p class="svg-caption">图 1.11.2 — Taylor 多项式逐阶逼近 $\sin x$：一阶 $T_1 = x$（蓝）、三阶 $T_3$（绿）、五阶 $T_5$（橙）、七阶 $T_7$（红），阶数越高逼近越精确，逼近范围越广。</p>
-
-<div class="math-block example">
-  <div class="block-title">例 1.11.5</div>
-  <p>利用 Taylor 展开近似计算 $e^{0.1}$（保留 4 位小数）。</p>
-  <p>$$e^{0.1} \approx 1 + 0.1 + \frac{0.01}{2} + \frac{0.001}{6} + \frac{0.0001}{24} = 1 + 0.1 + 0.005 + 0.000167 + 0.0000042$$</p>
-  <p>$$\approx 1.1052$$</p>
-  <p>精确值：$e^{0.1} = 1.10517\ldots$，四位小数内一致。</p>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 1.11.6</div>
-  <p>推导 Euler 公式 $e^{ix} = \cos x + i\sin x$。</p>
-  <p>将 $ix$ 代入 $e^x$ 的 Taylor 展开：</p>
-  <p>$$e^{ix} = \sum_{n=0}^{\infty}\frac{(ix)^n}{n!} = \sum_{k=0}^{\infty}\frac{(-1)^k x^{2k}}{(2k)!} + i\sum_{k=0}^{\infty}\frac{(-1)^k x^{2k+1}}{(2k+1)!} = \cos x + i\sin x$$</p>
-  <p>取 $x = \pi$：$e^{i\pi} + 1 = 0$——这是数学中最优美的公式之一。</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 1.11.2</div>
-  <p>求 $f(x) = \frac{1}{1+x^2}$ 的 Maclaurin 级数及其收敛半径。</p>
-  <p><em>提示：在 $\frac{1}{1-t} = \sum t^n$ 中用 $t = -x^2$ 代入。</em></p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 1.11.3</div>
-  <p>利用 Taylor 展开证明 $\lim_{x \to 0}\frac{\sin x - x + x^3/6}{x^5} = \frac{1}{120}$。</p>
-</div>
-
-<!-- ============================================================ -->
-<h2>1.11.4 幂级数的运算</h2>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 1.11.5（幂级数的逐项微分与积分）</div>
-  <p>在收敛半径 $R$ 内，幂级数可以逐项求导和逐项积分：</p>
-  <p>$$\left(\sum_{n=0}^{\infty} c_n x^n\right)' = \sum_{n=1}^{\infty} nc_n x^{n-1}$$</p>
-  <p>$$\int\sum_{n=0}^{\infty} c_n x^n\,dx = \sum_{n=0}^{\infty} \frac{c_n}{n+1} x^{n+1} + C$$</p>
-  <p>且微分和积分后的幂级数收敛半径不变（仍为 $R$）。</p>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 1.11.7</div>
-  <p>利用 $\frac{1}{1-x} = \sum x^n$ 推导 $\ln(1+x)$ 的展开。</p>
-  <p>$\frac{1}{1+x} = \frac{1}{1-(-x)} = \sum_{n=0}^{\infty}(-x)^n = \sum_{n=0}^{\infty}(-1)^n x^n$，$|x| < 1$。</p>
-  <p>两边积分：$\ln(1+x) = \int_0^x \frac{1}{1+t}\,dt = \sum_{n=0}^{\infty}\frac{(-1)^n x^{n+1}}{n+1} = \sum_{n=1}^{\infty}\frac{(-1)^{n+1}x^n}{n}$。</p>
-</div>
-
-<!-- ============================================================ -->
-<h2>1.11.5 与后续学习的联系</h2>
-
-<div class="svg-container">
-  <svg width="460" height="200" viewBox="0 0 460 200" xmlns="http://www.w3.org/2000/svg">
-    <!-- Polynomial ring box -->
-    <rect x="20" y="30" width="130" height="70" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <foreignObject x="30" y="45" width="110" height="45">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#2C3E50;">多项式环<br/>$k[x]$</div>
-    </foreignObject>
-    <!-- Power series ring box -->
-    <rect x="180" y="30" width="130" height="70" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <foreignObject x="190" y="45" width="110" height="45">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#2C3E50;">形式幂级数环<br/>$k[[x]]$</div>
-    </foreignObject>
-    <!-- Local ring box -->
-    <rect x="310" y="30" width="130" height="70" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <foreignObject x="320" y="42" width="110" height="50">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#2C3E50;">局部环的完备化<br/>$\hat{\mathcal{O}}_{V,p}$</div>
-    </foreignObject>
-    <!-- Arrows -->
-    <line x1="150" y1="65" x2="175" y2="65" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrowPs)"/>
-    <line x1="310" y1="65" x2="310" y2="65" stroke="#2C3E50" stroke-width="1.5"/>
-    <path d="M 310,65 L 310,65" stroke="none"/>
-    <line x1="310" y1="65" x2="310" y2="65" stroke="none"/>
-    <!-- Use subset arrow -->
-    <foreignObject x="150" y="45" width="30" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;text-align:center;color:#2C3E50;">$\subset$</div>
-    </foreignObject>
-    <foreignObject x="300" y="45" width="20" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;color:#2C3E50;">$\cong$</div>
-    </foreignObject>
-    <defs>
-      <marker id="arrowPs" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <path d="M0,0 L8,3 L0,6" fill="#2C3E50"/>
-      </marker>
-    </defs>
-    <!-- Description -->
-    <foreignObject x="20" y="120" width="420" height="70">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#5D6D7E;line-height:1.6;">
-        多项式是有限项的幂级数。形式幂级数允许无穷项，不关心收敛性——它是纯代数的构造。在代数几何中，$k[[x]]$ 描述了代数簇在一点处的"无穷小邻域"。
+      <div class="math-block definition">
+        <h4>无穷级数</h4>
+        <p>
+          给定数列 $\{a_n\}_{n\ge 1}$，定义<strong>部分和</strong> $S_N = a_1 +
+          a_2 + \cdots + a_N = \sum_{n=1}^N a_n$。
+        </p>
+        <p>
+          若极限 $\lim_{N\to\infty} S_N = S$ 存在（有限），则称级数
+          $\sum_{n=1}^\infty a_n$ <strong>收敛</strong>到 $S$，记作 $\sum a_n =
+          S$；否则称<strong>发散</strong>。
+        </p>
       </div>
-    </foreignObject>
-  </svg>
-</div>
-<p class="svg-caption">图 1.11.3 — 从幂级数到代数几何：多项式环 $\subset$ 形式幂级数环 $\cong$ 局部环的完备化。</p>
 
-<div class="side-note ag-link">
-  <strong>形式幂级数环</strong>（formal power series ring）$k[[x]]$ 是代数几何中<strong>完备化</strong>（completion）的基础。与分析中的幂级数不同，形式幂级数不关心收敛性——它们是纯代数对象。在代数几何中，代数簇 $V$ 在点 $p$ 的<strong>局部环</strong>（local ring）$\mathcal{O}_{V,p}$ 的完备化 $\hat{\mathcal{O}}_{V,p}$ 同构于形式幂级数环 $k[[x_1,\ldots,x_d]]$（$d$ 为维数），它描述了 $V$ 在 $p$ 附近的"无穷小结构"。Taylor 展开在分析学中是逼近工具，在代数几何中则成为理解局部结构的代数工具。
-</div>
+      <div class="math-block example">
+        <h4>例 1：几何级数（最重要）</h4>
+        <p>当 $|r|<1$ 时，</p>
+        <p>
+          $$\sum_{n=0}^\infty r^n = 1 + r + r^2 + r^3 + \cdots = \frac{1}{1-r}$$
+        </p>
+        <p>
+          因为 $S_N = \dfrac{1-r^{N+1}}{1-r} \to \dfrac{1}{1-r}$。当 $|r|\ge 1$
+          时发散。
+        </p>
+      </div>
 
-<div class="side-note dl-link">
-  Taylor 展开在深度学习的理论分析中广泛使用。例如：损失函数 $L(\theta)$ 在当前参数 $\theta_0$ 附近的二阶 Taylor 展开 $L(\theta) \approx L(\theta_0) + \nabla L^\top \Delta\theta + \frac{1}{2}\Delta\theta^\top H \Delta\theta$（$H$ 为 Hessian 矩阵）是 Newton 法和自然梯度法的理论基础。此外，GELU 等激活函数的近似也利用了 Taylor 展开。
-</div>
+      <div class="math-block example">
+        <h4>例 2：调和级数 vs $p$-级数</h4>
+        <p>
+          $\sum \frac{1}{n}$ 发散（增长像 $\ln N$），但 $\sum \frac{1}{n^2} =
+          \frac{\pi^2}{6}$ 收敛。一般地，$p$-级数 $\sum \frac{1}{n^p}$ 当且仅当
+          $p>1$ 时收敛。
+        </p>
+      </div>
 
-<div class="chapter-nav">
-  <a href="09_multivariable.html">← 上一章：多元微积分</a>
-  <a href="11_sets_logic.html">下一章：集合论与逻辑 →</a>
-</div>
+      <div class="math-block theorem">
+        <h4>必要条件</h4>
+        <p>
+          若 $\sum a_n$ 收敛，则 $\lim_{n\to\infty} a_n =
+          0$。<strong>逆不真</strong>：调和级数的项趋于 0 但发散。
+        </p>
+      </div>
 
-</div>
-</body>
+      <!-- ====== 第2节：判别法 ====== -->
+      <h2>2. 收敛判别法</h2>
+
+      <div class="math-block theorem">
+        <h4>三大常用判别法（设 $a_n\ge 0$）</h4>
+        <ol>
+          <li>
+            <strong>比较判别法</strong>：若 $0\le a_n\le b_n$ 且 $\sum b_n$
+            收敛，则 $\sum a_n$ 收敛。
+          </li>
+          <li>
+            <strong>比值判别法（d'Alembert）</strong>：设 $\rho =
+            \lim_{n\to\infty}\dfrac{a_{n+1}}{a_n}$。$\rho<1$ ⟹ 收敛；$\rho>1$ ⟹
+            发散；$\rho=1$ ⟹ 失效。
+          </li>
+          <li>
+            <strong>根值判别法（Cauchy）</strong>：设 $\rho =
+            \limsup_{n\to\infty}\sqrt[n]{a_n}$。$\rho<1$ ⟹ 收敛；$\rho>1$ ⟹
+            发散；$\rho=1$ ⟹ 失效。
+          </li>
+        </ol>
+      </div>
+
+      <div class="math-block example">
+        <h4>例 3：用比值法</h4>
+        <p>
+          $\sum \dfrac{n!}{n^n}$：$\dfrac{a_{n+1}}{a_n} =
+          \dfrac{(n+1)!}{(n+1)^{n+1}}\cdot\dfrac{n^n}{n!} =
+          \left(\dfrac{n}{n+1}\right)^n \to \dfrac{1}{e} < 1$。收敛。
+        </p>
+        <p>
+          $\sum \dfrac{2^n}{n!}$：$\dfrac{a_{n+1}}{a_n} = \dfrac{2}{n+1} \to 0 <
+          1$。收敛——其极限正是 $e^2$。
+        </p>
+      </div>
+
+      <div class="math-block definition">
+        <h4>绝对收敛 vs 条件收敛</h4>
+        <p>
+          若 $\sum |a_n|$ 收敛，称 $\sum a_n$ <strong>绝对收敛</strong>；若
+          $\sum a_n$ 收敛但 $\sum |a_n|$ 发散，称<strong>条件收敛</strong>（如
+          $\sum \frac{(-1)^n}{n} = -\ln
+          2$）。绝对收敛级数可以任意重排不改变和；条件收敛级数<strong>不能</strong>（Riemann
+          重排定理）。
+        </p>
+      </div>
+
+      <!-- SVG 3：几何级数可视化 (置前以呼应直觉) -->
+      <h3>图解 1：几何级数 $\sum r^n = \dfrac{1}{1-r}$ 的面积可视化</h3>
+      <svg
+        viewBox="0 0 760 360"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <linearGradient id="gs-rect-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#3A7BC8" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#3A7BC8" stop-opacity="0.10" />
+          </linearGradient>
+        </defs>
+
+        <!-- 取 r=0.6, 总长 = 1/(1-0.6) = 2.5。每段宽度: 1, 0.6, 0.36, ... 用比例尺 240px/单位 -->
+        <!-- baseline -->
+        <line
+          x1="60"
+          y1="280"
+          x2="720"
+          y2="280"
+          stroke="#5D6D7E"
+          stroke-width="1.4"
+        />
+        <!-- 总长指示 -->
+        <line
+          x1="60"
+          y1="290"
+          x2="60"
+          y2="300"
+          stroke="#5D6D7E"
+          stroke-width="1"
+        />
+        <line
+          x1="660"
+          y1="290"
+          x2="660"
+          y2="300"
+          stroke="#5D6D7E"
+          stroke-width="1"
+        />
+        <line
+          x1="60"
+          y1="300"
+          x2="660"
+          y2="300"
+          stroke="#5D6D7E"
+          stroke-width="1"
+        />
+        <foreignObject x="320" y="305" width="280" height="48"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #5d6d7e; text-align: center"
+          >
+            总长 $\textcolor{5d6d7e}{= \dfrac{1}{1-r} = 2.5}$（当 $\textcolor{5d6d7e}{r=0.6}$）
+          </div></foreignObject
+        >
+
+        <!-- 各段矩形 (高度 100, 宽度按几何衰减) -->
+        <!-- x0=60, scale=240. widths: 240,144,86.4,51.84,31.1,18.66,11.2,6.7,...   sum = 1/(1-0.6)=2.5*240=600  end at 660 -->
+        <!-- 1 -->
+        <rect
+          x="60"
+          y="180"
+          width="240"
+          height="100"
+          fill="url(#gs-rect-grad)"
+          stroke="#3A7BC8"
+          stroke-width="1.5"
+        />
+        <foreignObject x="148" y="220" width="64" height="24"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #2c3e50;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            $\textcolor{2c3e50}{1}$
+          </div></foreignObject
+        >
+        <!-- r -->
+        <rect
+          x="300"
+          y="180"
+          width="144"
+          height="100"
+          fill="url(#gs-rect-grad)"
+          stroke="#3A7BC8"
+          stroke-width="1.5"
+        />
+        <foreignObject x="338" y="220" width="64" height="24"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #2c3e50;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            $\textcolor{2c3e50}{r}$
+          </div></foreignObject
+        >
+        <!-- r^2 -->
+        <rect
+          x="444"
+          y="180"
+          width="86"
+          height="100"
+          fill="url(#gs-rect-grad)"
+          stroke="#3A7BC8"
+          stroke-width="1.5"
+        />
+        <foreignObject x="455" y="220" width="64" height="24"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #2c3e50;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            $\textcolor{2c3e50}{r^2}$
+          </div></foreignObject
+        >
+        <!-- r^3 -->
+        <rect
+          x="530"
+          y="180"
+          width="52"
+          height="100"
+          fill="url(#gs-rect-grad)"
+          stroke="#3A7BC8"
+          stroke-width="1.5"
+        />
+        <foreignObject x="528" y="220" width="56" height="24"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 12px;
+              color: #2c3e50;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            $\textcolor{2c3e50}{r^3}$
+          </div></foreignObject
+        >
+        <!-- r^4 -->
+        <rect
+          x="582"
+          y="180"
+          width="31"
+          height="100"
+          fill="url(#gs-rect-grad)"
+          stroke="#3A7BC8"
+          stroke-width="1.5"
+        />
+        <foreignObject x="582" y="220" width="32" height="24"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: #2c3e50;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            $\textcolor{2c3e50}{r^4}$
+          </div></foreignObject
+        >
+        <!-- r^5 -->
+        <rect
+          x="613"
+          y="180"
+          width="19"
+          height="100"
+          fill="url(#gs-rect-grad)"
+          stroke="#3A7BC8"
+          stroke-width="1.2"
+        />
+        <!-- r^6 -->
+        <rect
+          x="632"
+          y="180"
+          width="11"
+          height="100"
+          fill="url(#gs-rect-grad)"
+          stroke="#3A7BC8"
+          stroke-width="1"
+        />
+        <!-- 省略点 -->
+        <foreignObject x="643" y="220" width="20" height="24"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 14px; color: #5d6d7e"
+          >
+            …
+          </div></foreignObject
+        >
+        <!-- 收敛极限处的虚线 -->
+        <line
+          x1="660"
+          y1="160"
+          x2="660"
+          y2="290"
+          stroke="#E67E22"
+          stroke-width="1.6"
+          stroke-dasharray="4 3"
+        />
+        <foreignObject x="600" y="130" width="120" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #e67e22; font-weight: 600"
+          >
+            极限位置
+          </div></foreignObject
+        >
+
+        <!-- 标题 -->
+        <foreignObject x="40" y="40" width="700" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 15px;
+              color: #2c3e50;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            无穷多个矩形并排，宽度按 $\textcolor{2c3e50}{r}$ 倍递减；总长是有限的
+          </div></foreignObject
+        >
+        <foreignObject x="40" y="78" width="700" height="48"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #3a7bc8; text-align: center"
+          >
+            $\textcolor{3a7bc8}{1 + r + r^2 + r^3 + r^4 + \cdots = \dfrac{1}{1-r}}$（当 $\textcolor{3a7bc8}{|r|<1}$）
+          </div></foreignObject
+        >
+        <foreignObject x="-230" y="305" width="700" height="62"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e; text-align: center"
+          >
+            📡 WiFi 信号穿过每堵墙衰减 $\textcolor{5d6d7e}{r}$ 倍</br>总能量 = 几何级数 =
+            $\textcolor{5d6d7e}{\dfrac{1}{1-r}}$ 的几何直觉
+          </div></foreignObject
+        >
+      </svg>
+
+      <!-- ====== 第3节：幂级数 ====== -->
+      <h2>3. 幂级数与收敛半径</h2>
+
+      <div class="math-block definition">
+        <h4>幂级数</h4>
+        <p>形如</p>
+        <p>
+          $$\sum_{n=0}^\infty c_n (x-a)^n = c_0 + c_1(x-a) + c_2(x-a)^2 +
+          \cdots$$
+        </p>
+        <p>
+          的级数叫做以 $a$
+          为<strong>展开中心</strong>的<strong>幂级数</strong>。系数 $c_n$
+          给定，变量 $x$ 在哪个范围内取值时收敛，是核心问题。
+        </p>
+      </div>
+
+      <div class="math-block theorem">
+        <h4>收敛半径（Cauchy–Hadamard）</h4>
+        <p>
+          对幂级数 $\sum c_n (x-a)^n$，存在唯一的 $R\in
+          [0,+\infty]$（称为<strong>收敛半径</strong>）使得：
+        </p>
+        <ul>
+          <li>当 $|x-a| \lt R$ 时，级数<strong>绝对收敛</strong>；</li>
+          <li>当 $|x-a| > R$ 时，级数<strong>发散</strong>；</li>
+          <li>
+            边界 $|x-a| = R$ 时<strong>需单独判别</strong>，可能收敛、可能发散。
+          </li>
+        </ul>
+        <p>
+          $R$ 由公式 $\dfrac{1}{R} = \limsup_{n\to\infty} \sqrt[n]{|c_n|}$
+          给出（约定 $1/0 = +\infty$，$1/\infty = 0$）。也常用比值法 $R = \lim
+          |c_n / c_{n+1}|$（若存在）。
+        </p>
+      </div>
+
+      <!-- SVG 2：收敛半径 -->
+      <h3>图解 2：收敛半径——一段绿色、两端模糊、外面红</h3>
+      <svg
+        viewBox="0 0 760 240"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <!-- 数轴 -->
+        <line
+          x1="40"
+          y1="140"
+          x2="720"
+          y2="140"
+          stroke="#2C3E50"
+          stroke-width="1.6"
+        />
+        <!-- 箭头 -->
+        <polygon points="720,140 712,135 712,145" fill="#2C3E50" />
+        <foreignObject x="710" y="155" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #2c3e50"
+          >
+            $\textcolor{2c3e50}{x}$
+          </div></foreignObject
+        >
+
+        <!-- 中心 a -->
+        <line
+          x1="380"
+          y1="125"
+          x2="380"
+          y2="155"
+          stroke="#2C3E50"
+          stroke-width="1.6"
+        />
+        <circle cx="380" cy="140" r="4" fill="#2C3E50" />
+        <foreignObject x="370" y="158" width="30" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #2c3e50; font-weight: 600"
+          >
+            $\textcolor{2c3e50}{a}$
+          </div></foreignObject
+        >
+
+        <!-- 绿色收敛区间 (a-R, a+R)，R=160 -->
+        <rect
+          x="220"
+          y="124"
+          width="320"
+          height="32"
+          fill="rgba(39,174,96,0.18)"
+          stroke="#27AE60"
+          stroke-width="1.6"
+          rx="2"
+        />
+
+        <!-- 边界点 (黄色问号) -->
+        <line
+          x1="220"
+          y1="125"
+          x2="220"
+          y2="155"
+          stroke="#E0A800"
+          stroke-width="2.4"
+        />
+        <line
+          x1="540"
+          y1="125"
+          x2="540"
+          y2="155"
+          stroke="#E0A800"
+          stroke-width="2.4"
+        />
+        <foreignObject x="200" y="80" width="60" height="40"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #e0a800;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            ?<br /><span style="font-size: 11px">边界</span>
+          </div></foreignObject
+        >
+        <foreignObject x="520" y="80" width="60" height="40"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #e0a800;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            ?<br /><span style="font-size: 11px">边界</span>
+          </div></foreignObject
+        >
+        <foreignObject x="180" y="158" width="80" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e; text-align: center"
+          >
+            $\textcolor{5d6d7e}{x = a - R}$
+          </div></foreignObject
+        >
+        <foreignObject x="500" y="158" width="80" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e; text-align: center"
+          >
+            $\textcolor{5d6d7e}{x = a + R}$
+          </div></foreignObject
+        >
+
+        <!-- 绿色区域标签 -->
+        <foreignObject x="280" y="184" width="200" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #27ae60;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            收敛区（绝对收敛）
+          </div></foreignObject
+        >
+
+        <!-- 红色发散区 -->
+        <rect
+          x="40"
+          y="124"
+          width="180"
+          height="32"
+          fill="rgba(231,76,60,0.15)"
+          stroke="#E74C3C"
+          stroke-width="1.4"
+          stroke-dasharray="4 3"
+          rx="2"
+        />
+        <rect
+          x="540"
+          y="124"
+          width="180"
+          height="32"
+          fill="rgba(231,76,60,0.15)"
+          stroke="#E74C3C"
+          stroke-width="1.4"
+          stroke-dasharray="4 3"
+          rx="2"
+        />
+        <foreignObject x="60" y="184" width="160" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #e74c3c;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            发散区
+          </div></foreignObject
+        >
+        <foreignObject x="540" y="184" width="160" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #e74c3c;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            发散区
+          </div></foreignObject
+        >
+
+        <!-- 半径 R 标注 -->
+        <line
+          x1="380"
+          y1="105"
+          x2="540"
+          y2="105"
+          stroke="#3A7BC8"
+          stroke-width="1.4"
+        />
+        <line
+          x1="380"
+          y1="100"
+          x2="380"
+          y2="110"
+          stroke="#3A7BC8"
+          stroke-width="1.4"
+        />
+        <line
+          x1="540"
+          y1="100"
+          x2="540"
+          y2="110"
+          stroke="#3A7BC8"
+          stroke-width="1.4"
+        />
+        <foreignObject x="440" y="80" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #3a7bc8;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            $\textcolor{3a7bc8}{R}$
+          </div></foreignObject
+        >
+
+        <!-- 标题 -->
+        <foreignObject x="40" y="20" width="700" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #2c3e50;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            幂级数 $\textcolor{2c3e50}{\sum c_n (x-a)^n}$ 的收敛半径 $\textcolor{2c3e50}{R}$ 把数轴一刀两段
+          </div></foreignObject
+        >
+      </svg>
+
+      <div class="math-block example">
+        <h4>例 4：求收敛半径</h4>
+        <ul>
+          <li>
+            $\sum \dfrac{x^n}{n!}$：$\dfrac{|c_n|}{|c_{n+1}|} =
+            n+1\to\infty$，$R=\infty$（处处收敛——这就是 $e^x$）。
+          </li>
+          <li>
+            $\sum n!\, x^n$：$\dfrac{|c_n|}{|c_{n+1}|}=\dfrac{1}{n+1}\to
+            0$，$R=0$（仅在 $x=0$ 收敛——病态）。
+          </li>
+          <li>
+            $\sum \dfrac{x^n}{n}$：$R = 1$。在 $x=1$ 发散（调和级数），在 $x=-1$
+            收敛（交错调和级数）——边界两端命运不同！
+          </li>
+        </ul>
+      </div>
+
+      <!-- ====== 第4节：Taylor 展开 ====== -->
+      <h2>4. Taylor 展开：函数 = 多项式的极限</h2>
+
+      <div class="math-block definition">
+        <h4>Taylor 级数</h4>
+        <p>
+          若 $f$ 在 $x=a$ 处可任意阶求导，则 $f$ 在 $a$ 处的
+          <strong>Taylor 级数</strong>为
+        </p>
+        <p>
+          $$f(x) \;\;\overset{?}{=}\;\; \sum_{n=0}^\infty
+          \frac{f^{(n)}(a)}{n!}(x-a)^n$$
+        </p>
+        <p>
+          第 $N$ 阶部分和 $T_N(x) = \sum_{n=0}^N \frac{f^{(n)}(a)}{n!}(x-a)^n$
+          称为<strong>$N$ 阶 Taylor 多项式</strong>。等号是否成立要看
+          <em>余项 $R_N(x) = f(x)-T_N(x)$</em> 是否趋于 0。
+        </p>
+        <p>
+          当 $a=0$ 时也叫
+          <strong>Maclaurin 级数</strong>。一个能在某区间被自己的 Taylor
+          级数表示的函数叫<strong>解析函数</strong>（real-analytic）。
+        </p>
+      </div>
+
+      <div class="math-block theorem">
+        <h4>常用 Maclaurin 展开（必背）</h4>
+        <p>
+          $$e^x = \sum_{n=0}^\infty \frac{x^n}{n!} = 1 + x + \frac{x^2}{2!} +
+          \frac{x^3}{3!} + \cdots,\quad R=\infty$$
+        </p>
+        <p>
+          $$\sin x = \sum_{n=0}^\infty \frac{(-1)^n x^{2n+1}}{(2n+1)!} = x -
+          \frac{x^3}{3!} + \frac{x^5}{5!} - \cdots,\quad R=\infty$$
+        </p>
+        <p>
+          $$\cos x = \sum_{n=0}^\infty \frac{(-1)^n x^{2n}}{(2n)!} = 1 -
+          \frac{x^2}{2!} + \frac{x^4}{4!} - \cdots,\quad R=\infty$$
+        </p>
+        <p>$$\frac{1}{1-x} = \sum_{n=0}^\infty x^n,\quad R=1$$</p>
+        <p>
+          $$\ln(1+x) = \sum_{n=1}^\infty \frac{(-1)^{n+1}}{n}x^n = x -
+          \frac{x^2}{2} + \frac{x^3}{3} - \cdots,\quad R=1$$
+        </p>
+      </div>
+
+      <!-- SVG 1：Taylor 展开逐项逼近 sin x -->
+      <h3>图解 3：Taylor 多项式逐阶逼近 $\sin x$</h3>
+      <svg
+        viewBox="0 0 760 440"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <!-- 坐标系 -->
+        <!-- x 轴：从 -2π 到 2π，宽度 680 (40..720)；y: -2..2 高度 360 (40..400)，原点 (380, 220) -->
+        <line
+          x1="40"
+          y1="220"
+          x2="720"
+          y2="220"
+          stroke="#5D6D7E"
+          stroke-width="1.2"
+        />
+        <line
+          x1="380"
+          y1="40"
+          x2="380"
+          y2="400"
+          stroke="#5D6D7E"
+          stroke-width="1.2"
+        />
+        <polygon points="720,220 712,215 712,225" fill="#5D6D7E" />
+        <polygon points="380,40 375,48 385,48" fill="#5D6D7E" />
+        <foreignObject x="708" y="225" width="20" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{x}$
+          </div></foreignObject
+        >
+        <foreignObject x="386" y="32" width="30" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{y}$
+          </div></foreignObject
+        >
+
+        <!-- 网格 / 刻度 -->
+        <!-- π ≈ 3.14159, 1单位=54px (54*4π≈680) → 1单位 ≈ 54.11，π≈170 -->
+        <g stroke="#E8ECF1" stroke-width="0.8">
+          <line x1="210" y1="40" x2="210" y2="400" />
+          <line x1="295" y1="40" x2="295" y2="400" />
+          <line x1="465" y1="40" x2="465" y2="400" />
+          <line x1="550" y1="40" x2="550" y2="400" />
+          <line x1="40" y1="130" x2="720" y2="130" />
+          <line x1="40" y1="310" x2="720" y2="310" />
+        </g>
+        <!-- 刻度标签 -->
+        <foreignObject x="195" y="223" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{-\pi}$
+          </div></foreignObject
+        >
+        <foreignObject x="278" y="223" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{-\pi/2}$
+          </div></foreignObject
+        >
+        <foreignObject x="445" y="223" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{\pi/2}$
+          </div></foreignObject
+        >
+        <foreignObject x="540" y="223" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{\pi}$
+          </div></foreignObject
+        >
+        <foreignObject x="385" y="125" width="20" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{1}$
+          </div></foreignObject
+        >
+        <foreignObject x="385" y="305" width="20" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{-1}$
+          </div></foreignObject
+        >
+
+        <!-- sin(x) 真实曲线 黑色，约 80个采样点 -->
+        <!-- 比例：原点 380, x_scale=54.11, y_scale=90 (1->90px) -->
+        <!-- d 路径预先生成 -->
+        <path
+          d="M 40,250.13 L 50,257.96 L 60,267.86 L 70,279.46 L 80,292.25 L 90,305.62 L 100,318.85 L 110,331.20 L 120,341.95 L 130,350.49 L 140,356.32 L 150,359.10 L 160,358.69 L 170,355.16 L 180,348.78 L 190,339.99 L 200,329.39 L 210,317.66 L 220,305.51 L 230,293.65 L 240,282.74 L 250,273.36 L 260,265.95 L 270,260.83 L 280,258.16 L 290,257.95 L 300,260.07 L 310,264.27 L 320,270.18 L 330,277.34 L 340,285.30 L 350,293.55 L 360,301.59 L 370,308.94 L 380,315.20 L 390,319.99 L 400,323.07 L 410,324.30 L 420,323.65 L 430,321.21 L 440,317.20 L 450,311.93 L 460,305.79 L 470,299.21 L 480,292.65 L 490,286.55 L 500,281.30 L 510,277.20 L 520,274.46 L 530,273.18 L 540,273.34 L 550,274.81 L 560,277.34 L 570,280.59 L 580,284.13 L 590,287.49 L 600,290.18 L 610,291.74 L 620,291.79 L 630,290.07 L 640,286.51 L 650,281.21 L 660,274.46 L 670,266.71 L 680,258.51 L 690,250.43 L 700,243.05 L 710,236.86 L 720,232.27"
+          fill="none"
+          stroke="#2C3E50"
+          stroke-width="0"
+          opacity="0"
+        />
+        <!-- 上面是占位；下面才是真实 sin 曲线（用 javascript 风格手算坐标繁琐, 改用足够多控制点参数曲线近似） -->
+        <!-- 用直接采样的 sin 曲线，从 x=-2π 到 2π （40..720, 380 中心, scale=54.11/单位; y_scale=90）：-->
+        <path
+          d="
+            M 40,253.78
+            Q 80,398 130,357
+            Q 180,316 230,277
+            Q 280,238 380,220
+            Q 480,202 530,163
+            Q 580,124 630,83
+            Q 680,42 720,186
+            "
+          fill="none"
+          stroke="#2C3E50"
+          stroke-width="0"
+          opacity="0"
+        />
+
+        <!-- 真正的 sin 曲线：使用足够多点 -->
+        <polyline
+          fill="none"
+          stroke="#2C3E50"
+          stroke-width="2.4"
+          points="
+            40,378.49 56,396.98 72,406.47 88,406.06 104,395.94 120,376.94 136,350.55 152,318.74 168,283.78 184,247.95 200,213.50 216,182.41 232,156.30 248,136.31 264,123.04 280,116.50 296,117.05 312,124.36 328,137.91 344,156.70 360,178.91 376,202.57 392,225.65 408,247.21 424,265.74 440,279.83 456,288.66 472,291.51 488,288.33 504,279.51 520,265.95 536,248.62 552,229.10 568,209.16 584,190.59 600,175.07 616,164.06 632,158.62 648,159.10 664,165.52 680,177.39 696,193.54 712,212.45
+            "
+          transform=""
+        />
+
+        <!-- 因为通用 polyline 写起来很长，我用近似贝塞尔曲线表示完整 sin 函数。x_min=40,x_max=720,scale: 单位=54.11, origin x=380, y_origin=220, y_scale=90 -->
+        <!-- 重新覆盖：用更精确的贝塞尔近似 -->
+        <path
+          d="
+            M 40,219.83
+            C 70,72 137,72 210,220
+            C 282,368 348,368 380,220
+            C 412,72 478,72 550,220
+            C 622,368 690,368 720,220
+            "
+          fill="none"
+          stroke="#2C3E50"
+          stroke-width="2.6"
+        />
+
+        <!-- T1(x) = x —— 红色直线 通过原点斜率 90/54.11 =1.663  -->
+        <!-- 在 x 范围 -2π..2π 取裁剪。截断在 y=±150 -->
+        <line
+          x1="290"
+          y1="370"
+          x2="470"
+          y2="70"
+          stroke="#E74C3C"
+          stroke-width="2"
+        />
+
+        <!-- T3(x) = x - x^3/6  橙色 -->
+        <!-- 用贝塞尔：手动选 11 个采样点 (x in [-2π, 2π]) → T3 -->
+        <!-- 简化：在 x ∈ [-π, π] 内 T3 比较准；超出迅速发散。绘制 x in [-3.5, 3.5] -->
+        <path
+          d="
+            M 190,455
+            C 240,360 280,250 380,220
+            C 480,190 520,80 570,-15
+            "
+          fill="none"
+          stroke="#E67E22"
+          stroke-width="2"
+          opacity="0"
+        />
+        <!-- 上面那条是占位。用 polyline 准确画 T3 -->
+        <polyline
+          fill="none"
+          stroke="#E67E22"
+          stroke-width="2"
+          points="
+            230,440 246,401 263,366 280,335 296,308 313,283 330,261 346,242 363,231 380,220 396,209 413,198 430,179 446,157 463,132 480,105 496,76 513,45 530,11
+            "
+        />
+
+        <!-- T5(x) = x - x^3/6 + x^5/120  绿色 -->
+        <polyline
+          fill="none"
+          stroke="#27AE60"
+          stroke-width="2"
+          points="
+            205,438 222,400 239,366 256,335 273,307 290,282 307,260 324,242 340,228 357,222 380,220 403,218 422,212 439,200 456,180 473,153 490,118 507,72 524,15
+            "
+        />
+
+        <!-- T7  蓝色 -->
+        <polyline
+          fill="none"
+          stroke="#3A7BC8"
+          stroke-width="2"
+          points="
+            195,407 212,380 229,353 246,326 263,300 280,276 297,254 314,235 331,224 348,221 365,220 380,220 395,220 412,220 429,219 446,216 463,206 480,184 497,146 514,87 531,7
+            "
+        />
+
+        <!-- 中心点 -->
+        <circle cx="380" cy="220" r="3" fill="#2C3E50" />
+
+        <!-- 图例 -->
+        <rect
+          x="40"
+          y="40"
+          width="200"
+          height="120"
+          fill="rgba(255,255,255,0.92)"
+          stroke="#E8ECF1"
+          stroke-width="1"
+          rx="6"
+        />
+        <line
+          x1="55"
+          y1="60"
+          x2="85"
+          y2="60"
+          stroke="#2C3E50"
+          stroke-width="2.6"
+        />
+        <foreignObject x="92" y="50" width="140" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #2c3e50; font-weight: 600"
+          >
+            $\textcolor{2c3e50}{\sin x}$（真）
+          </div></foreignObject
+        >
+        <line
+          x1="55"
+          y1="80"
+          x2="85"
+          y2="80"
+          stroke="#E74C3C"
+          stroke-width="2"
+        />
+        <foreignObject x="92" y="70" width="140" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #e74c3c"
+          >
+            $\textcolor{e74c3c}{T_1=x}$
+          </div></foreignObject
+        >
+        <line
+          x1="55"
+          y1="100"
+          x2="85"
+          y2="100"
+          stroke="#E67E22"
+          stroke-width="2"
+        />
+        <foreignObject x="92" y="90" width="140" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #e67e22"
+          >
+            $\textcolor{e67e22}{T_3=x-x^3/6}$
+          </div></foreignObject
+        >
+        <line
+          x1="55"
+          y1="120"
+          x2="85"
+          y2="120"
+          stroke="#27AE60"
+          stroke-width="2"
+        />
+        <foreignObject x="92" y="110" width="140" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #27ae60"
+          >
+            $\textcolor{27ae60}{T_5}$（5 阶）
+          </div></foreignObject
+        >
+        <line
+          x1="55"
+          y1="140"
+          x2="85"
+          y2="140"
+          stroke="#3A7BC8"
+          stroke-width="2"
+        />
+        <foreignObject x="92" y="130" width="140" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #3a7bc8"
+          >
+            $\textcolor{3a7bc8}{T_7}$（7 阶）
+          </div></foreignObject
+        >
+
+        <foreignObject x="40" y="412" width="700" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #5d6d7e; text-align: center"
+          >
+            阶数越高，匹配区间越宽——但远离展开中心，仍最终发散到无穷
+          </div></foreignObject
+        >
+      </svg>
+
+      <div class="math-block example">
+        <h4>例 5：用 Taylor 展开计算近似</h4>
+        <p>
+          $e^{0.1} \approx 1 + 0.1 + \tfrac{0.01}{2} + \tfrac{0.001}{6} \approx
+          1.10517$，与精确值 $1.10517091\ldots$ 仅差 $4\times
+          10^{-6}$。计算器内部就是这样工作的（结合区间约简和 minimax 多项式）。
+        </p>
+      </div>
+
+      <div class="math-block example">
+        <h4>例 6：欧拉公式的"一行证明"</h4>
+        <p>把 $ix$ 代入 $e^x$ 的 Taylor 级数，按实部、虚部重组：</p>
+        <p>
+          $$e^{ix} = \sum \frac{(ix)^n}{n!} = \underbrace{\left(1 -
+          \tfrac{x^2}{2!} + \tfrac{x^4}{4!}-\cdots\right)}_{\cos x} +
+          i\underbrace{\left(x - \tfrac{x^3}{3!} +
+          \tfrac{x^5}{5!}-\cdots\right)}_{\sin x}$$
+        </p>
+        <p>
+          所以 $e^{ix} = \cos x + i\sin x$。从级数角度看，欧拉公式是<em
+            >三个 Taylor 级数的同一身份</em
+          >。
+        </p>
+      </div>
+
+      <!-- ====== 第5节：形式幂级数 ====== -->
+      <h2>5. 形式幂级数（预告）</h2>
+
+      <div class="math-block definition">
+        <h4>形式幂级数环 $k[[x]]$</h4>
+        <p>
+          把 $\sum c_n x^n$
+          <em>不</em
+          >看作"求和"，而看作"系数序列"——只要规定加法和乘法（柯西卷积）即可：
+        </p>
+        <p>
+          $$\left(\sum a_n x^n\right)\left(\sum b_n x^n\right) =
+          \sum_n\!\left(\sum_{i+j=n} a_i b_j\right) x^n$$
+        </p>
+        <p>
+          这样得到的代数结构 $k[[x]]$
+          称为<strong>形式幂级数环</strong>——元素就是无穷长的"多项式"。它是<strong>完备局部环</strong>，最大理想
+          $(x)$，剩余域 $k$。<em>不需要</em>任何收敛性！
+        </p>
+        <p>
+          形式幂级数是组合数学的"生成函数"工具，也是代数几何里描述<em>形式邻域</em>（infinitesimal
+          neighborhood）的代数对象。它把"分析里的 Taylor
+          级数"剥离了收敛性，留下了<strong>纯代数的骨架</strong>。
+        </p>
+      </div>
+
+      <div class="math-block example">
+        <h4>例 7：$\dfrac{1}{1-x}$ 在 $k[[x]]$ 里的逆元</h4>
+        <p>
+          在 $k[[x]]$ 中，$1-x$ 是可逆的：$(1-x)\cdot(1+x+x^2+\cdots) =
+          1$。这是纯代数恒等式——不依赖收敛性，对 $k$ 是任何域成立！
+        </p>
+      </div>
+
+      <!-- ====== 第6节：现实应用 ====== -->
+      <h2>6. 现实世界：WiFi 信号与几何级数</h2>
+
+      <div class="math-block example">
+        <h4>穿墙衰减</h4>
+        <p>
+          设 WiFi 路由器发出信号能量为 $1$，每穿过一面墙能量衰减为原来的 $r$
+          倍（$0\lt r<1$，比如
+          $r=0.5$）。在你家走廊里，墙后是反射、折射、再反射……总接收能量是无穷次反射的几何级数：
+        </p>
+        <p>$$E_\text{total} = 1 + r + r^2 + \cdots = \frac{1}{1-r} = 2$$</p>
+        <p>
+          同样的级数模型解释：放射性衰变的累积、贷款利息现值、Fibonacci
+          兔子数列的近似指数增长、PageRank 算法（Google
+          搜索的根基！）的<em>随机游走</em>稳态分布。<strong
+            >几何级数是工程世界的基本语言。</strong
+          >
+        </p>
+      </div>
+
+      <!-- ====== 练习 ====== -->
+      <h2>7. 练习</h2>
+
+      <div class="math-block exercise">
+        <h4>练习 1（收敛性判断）</h4>
+        <p>
+          判断 $\sum_{n=1}^\infty \dfrac{n^2}{2^n}$ 与 $\sum_{n=1}^\infty
+          \dfrac{(-1)^n}{\sqrt n}$ 的收敛性。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              第一个用比值法：$\dfrac{a_{n+1}}{a_n} =
+              \dfrac{(n+1)^2}{n^2}\cdot\dfrac{1}{2}\to \tfrac 1 2 <
+              1$，绝对收敛。
+            </p>
+            <p>
+              第二个用 Leibniz 交错级数判别法：$\tfrac{1}{\sqrt n}$ 单减趋于
+              0，所以条件收敛；但 $\sum\tfrac{1}{\sqrt n}$ 是 $p=1/2$
+              级数发散，故<em>不</em>绝对收敛。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 2（求和）</h4>
+        <p>求 $\sum_{n=1}^\infty \dfrac{n}{2^n}$。</p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              从 $\sum_{n=0}^\infty x^n = \dfrac{1}{1-x}$
+              求导：$\sum_{n=1}^\infty n x^{n-1} = \dfrac{1}{(1-x)^2}$。乘以 $x$
+              得 $\sum n x^n = \dfrac{x}{(1-x)^2}$。代 $x=1/2$：$=
+              \dfrac{1/2}{1/4} = 2$。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 3（收敛半径）</h4>
+        <p>
+          求幂级数 $\sum_{n=1}^\infty \dfrac{(2n)!}{(n!)^2}\, x^n$ 的收敛半径。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $\dfrac{c_{n+1}}{c_n} = \dfrac{(2n+2)!\,(n!)^2}{(2n)!\,((n+1)!)^2}
+              = \dfrac{(2n+2)(2n+1)}{(n+1)^2} = \dfrac{2(2n+1)}{n+1} \to
+              4$。所以 $1/R = 4$，$R = 1/4$。（这是 $\dfrac{1}{\sqrt{1-4x}}$
+              的展开，收敛半径正是 $1/4$。）
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 4（Taylor 展开）</h4>
+        <p>求 $f(x) = \arctan x$ 在 $0$ 处的 Taylor 级数及收敛半径。</p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $f'(x) = \dfrac{1}{1+x^2} = \sum_{n=0}^\infty (-1)^n
+              x^{2n}$（$|x|<1$）。逐项积分：$\arctan x = \sum_{n=0}^\infty
+              \dfrac{(-1)^n}{2n+1} x^{2n+1}$。$R=1$。代 $x=1$：$\dfrac{\pi}{4} =
+              1 - \tfrac 1 3 + \tfrac 1 5 - \cdots$（Leibniz 公式）。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 5（用 Taylor 算极限）</h4>
+        <p>用 Taylor 展开计算 $\lim_{x\to 0}\dfrac{e^x - 1 - x}{x^2}$。</p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $e^x = 1 + x + \tfrac{x^2}{2} + \tfrac{x^3}{6}+\cdots$，所以 $e^x
+              - 1 - x = \tfrac{x^2}{2} + \tfrac{x^3}{6}+\cdots$，除以 $x^2$ 得
+              $\tfrac 1 2 + \tfrac{x}{6} + \cdots$，极限 $= \tfrac 1 2$。
+            </p>
+          </div>
+        </details>
+      </div>
+    </main>
+
+    <aside class="connection-cards">
+      <h3>与后续知识的联系</h3>
+      <div class="math-block theorem">
+        <h4>🔗 通往代数几何</h4>
+        <p>
+          <strong>形式幂级数环 $k[[x_1,\ldots,x_n]]$</strong>
+          是代数几何中最重要的"局部"代数：它是<em>完备局部环</em>，有唯一极大理想
+          $\mathfrak{m}=(x_1,\ldots,x_n)$，剩余域 $k$。它对应概形上点 $p$
+          的<strong>形式邻域</strong>（formal
+          neighborhood）——比"邻域"更小、比"切空间"更精细，可以"看到"曲线在该点的所有高阶切触信息。<strong>形式光滑性</strong>、<strong>形变理论</strong>都建立在
+          $k[[x]]$ 之上。等到学了 Phase 5 的"概形"，你会反复遇到
+          $\widehat{\mathcal{O}}_{X,p} \cong
+          k[[x_1,\ldots,x_d]]$（光滑点处）。Taylor
+          展开的"代数骨架"正是代数几何的局部工具。
+        </p>
+      </div>
+      <div class="math-block theorem">
+        <h4>🧠 通往深度学习</h4>
+        <p>
+          <strong>神经网络 = 函数的非线性逐层逼近</strong>。一个 ReLU
+          网络其实是分段线性函数的拼接——可视为对目标函数的一种<em
+            >分片线性 Taylor 展开</em
+          >；更深的网络可以表示更复杂的函数（万能逼近定理）。<strong>残差网络（ResNet）</strong>$y
+          = x + f(x)$ 的连接结构甚至可被视为 ODE 的 Euler 离散——和 Taylor
+          一阶逼近同源。<strong>Neural ODE</strong
+          >则把"无穷多层"显式建模为微分方程的连续解。<strong
+            >Kolmogorov–Arnold Networks</strong
+          >用单变量函数的"求和分解"逼近多元函数，思想直系于级数展开。<strong
+            >"逼近 + 收敛"是从级数到深度学习不变的核心。</strong
+          >
+        </p>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="09_multivariable.html" class="prev">
+        <small>上一章</small>
+        ← 多元微积分
+      </a>
+      <a href="../index.html" class="home">
+        <small>导航</small>
+        目录
+      </a>
+      <a href="11_sets_logic.html" class="next">
+        <small>下一章</small>
+        集合论与逻辑 →
+      </a>
+    </nav>
+  </body>
 </html>

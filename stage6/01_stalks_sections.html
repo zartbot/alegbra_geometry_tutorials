@@ -1,403 +1,440 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>茎与截面 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
-
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段6</a><span>›</span>茎与截面
-</div>
-
-<h1>6.2 茎与截面</h1>
-
-<div class="prerequisites">
-  <strong>前置知识：</strong><a href="00_presheaves_sheaves.html">6.1 预层与层</a>，<a href="../stage3.5/03_limits_colimits.html">3.5.4 极限与余极限</a>（滤过余极限）。
-</div>
-
-<div class="toc"><h4>本章目录</h4><ol>
-  <li><a href="#stalks">茎的定义</a></li>
-  <li><a href="#germs">芽的直觉</a></li>
-  <li><a href="#sections">截面与全局截面</a></li>
-  <li><a href="#morphisms">层的态射</a></li>
-  <li><a href="#exactness">茎上的正合性判定</a></li>
-  <li><a href="#exercises">练习</a></li>
-</ol></div>
-
-<main>
-
-<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
-  <strong>一点处的放大镜。</strong>茎是层论中最重要的工具之一。它让我们可以在"一个点的无穷小邻域"上研究层的行为。许多层的性质——特别是正合性——可以在茎上逐点判定，这极大地简化了论证。
-</p>
-
-<!-- ========== 1. 茎的定义 ========== -->
-<h2 id="stalks">茎的定义</h2>
-
-<p>设 $\mathcal{F}$ 是拓扑空间 $X$ 上的预层，$x \in X$ 是一个点。我们想收集"在 $x$ 点附近的所有局部信息"。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 6.2.1（茎 / Stalk）</div>
-  <p>$\mathcal{F}$ 在 $x$ 点的<strong>茎</strong>（Stalk）定义为滤过余极限（Filtered Colimit）：</p>
-  $$\mathcal{F}_x = \varinjlim_{U \ni x} \mathcal{F}(U)$$
-  <p>其中余极限取遍所有包含 $x$ 的开集 $U$（按包含关系的反向排列构成滤过范畴）。</p>
-  <p>具体地，$\mathcal{F}_x$ 的元素是等价类 $[(U, s)]$，其中 $U$ 是包含 $x$ 的开集，$s \in \mathcal{F}(U)$。等价关系为：</p>
-  $$(U, s) \sim (V, t) \iff \exists\, W \subseteq U \cap V,\; x \in W,\; s|_W = t|_W$$
-</div>
-
-<p>换句话说，两个截面在茎中相同，当且仅当它们在 $x$ 的某个（可能很小的）邻域上一致。</p>
-
-<!-- SVG 1: 茎作为"放大镜" -->
-<div class="svg-container">
-<svg viewBox="0 0 700 380" style="width:100%; max-width:700px; display:block; margin:1.5em auto;" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <marker id="arr-st" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-      <path d="M0,0 L8,3 L0,6" fill="none" stroke="#333" stroke-width="1.2"/>
-    </marker>
-  </defs>
-  <text x="350" y="25" text-anchor="middle" font-size="16" fill="#333" font-weight="bold">茎：一点处的"放大镜"</text>
-
-  <!-- 底空间 -->
-  <ellipse cx="200" cy="250" rx="170" ry="100" fill="#EAF2F8" stroke="#2980B9" stroke-width="1.5" opacity="0.5"/>
-  <text x="200" y="370" text-anchor="middle" font-size="14" fill="#2980B9">空间 X</text>
-
-  <!-- 嵌套开集 -->
-  <ellipse cx="200" cy="250" rx="140" ry="80" fill="none" stroke="#27AE60" stroke-width="1.2" stroke-dasharray="4,3"/>
-  <text x="340" y="200" font-size="12" fill="#27AE60">U₁</text>
-  <ellipse cx="200" cy="250" rx="100" ry="55" fill="none" stroke="#E67E22" stroke-width="1.2" stroke-dasharray="4,3"/>
-  <text x="300" y="220" font-size="12" fill="#E67E22">U₂</text>
-  <ellipse cx="200" cy="250" rx="60" ry="33" fill="none" stroke="#C0392B" stroke-width="1.2" stroke-dasharray="4,3"/>
-  <text x="260" y="237" font-size="12" fill="#C0392B">U₃</text>
-
-  <!-- 点 x -->
-  <circle cx="200" cy="250" r="4" fill="#C0392B"/>
-  <text x="210" y="258" font-size="14" fill="#C0392B" font-weight="bold">x</text>
-
-  <!-- 右侧：对应的截面 -->
-  <rect x="430" y="140" width="110" height="35" rx="6" fill="#D5E8D4" stroke="#27AE60" stroke-width="1.2"/>
-  <foreignObject x="435" y="145" width="100" height="28">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center;">$$\mathcal{F}(U_1)$$</div>
-  </foreignObject>
-
-  <rect x="430" y="195" width="110" height="35" rx="6" fill="#FDE8D0" stroke="#E67E22" stroke-width="1.2"/>
-  <foreignObject x="435" y="200" width="100" height="28">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center;">$$\mathcal{F}(U_2)$$</div>
-  </foreignObject>
-
-  <rect x="430" y="250" width="110" height="35" rx="6" fill="#FDEDEC" stroke="#C0392B" stroke-width="1.2"/>
-  <foreignObject x="435" y="255" width="100" height="28">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center;">$$\mathcal{F}(U_3)$$</div>
-  </foreignObject>
-
-  <!-- 箭头到茎 -->
-  <line x1="540" y1="157" x2="595" y2="200" stroke="#27AE60" stroke-width="1.2" marker-end="url(#arr-st)"/>
-  <line x1="540" y1="212" x2="595" y2="212" stroke="#E67E22" stroke-width="1.2" marker-end="url(#arr-st)"/>
-  <line x1="540" y1="267" x2="595" y2="225" stroke="#C0392B" stroke-width="1.2" marker-end="url(#arr-st)"/>
-
-  <!-- 茎 -->
-  <rect x="600" y="190" width="80" height="45" rx="8" fill="#F5EEF8" stroke="#8E44AD" stroke-width="2"/>
-  <foreignObject x="605" y="197" width="70" height="32">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px; text-align:center; color:#8E44AD; font-weight:bold;">$$\mathcal{F}_x$$</div>
-  </foreignObject>
-
-  <!-- 注释 -->
-  <foreignObject x="420" y="310" width="270" height="60">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; color:#555; text-align:center;">
-      $$\mathcal{F}_x = \varinjlim_{U \ni x} \mathcal{F}(U)$$<br/>取遍所有包含 x 的开集
-    </div>
-  </foreignObject>
-
-  <!-- 省略号 -->
-  <text x="485" y="305" text-anchor="middle" font-size="16" fill="#999">⋮</text>
-</svg>
-</div><p class="svg-caption">图 6.2.1 — 茎作为"放大镜"：取遍包含 x 的所有开集上的截面的滤过余极限</p>
-
-<!-- ========== 2. 芽 ========== -->
-<h2 id="germs">芽的直觉</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 6.2.2（芽 / Germ）</div>
-  <p>茎 $\mathcal{F}_x$ 的元素称为 $\mathcal{F}$ 在 $x$ 点的<strong>芽</strong>（Germ）。对 $s \in \mathcal{F}(U)$（$x \in U$），它在 $\mathcal{F}_x$ 中的像记为 $s_x$，称为 $s$ 在 $x$ 的芽。</p>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 6.2.1（函数的芽）</div>
-  <p>设 $X = \mathbb{R}$，$\mathcal{F} = \mathcal{C}^\infty$。在 $x = 0$ 处：</p>
-  <ul>
-    <li>$f(t) = t^2$ 和 $g(t) = t^2 + e^{-1/t^2}$（对 $t \neq 0$），$g(0) = 0$，是不同的光滑函数，但在 $0$ 点有不同的芽。</li>
-    <li>$f(t) = \sin t$ 和 $g(t) = t - t^3/6 + t^5/120 - \cdots$ 在 $0$ 附近相同，因此有相同的芽。</li>
-    <li>$\mathcal{C}^\infty_0$ 的芽比 Taylor 级数记录了更多信息，因为不同的光滑函数可以有相同的 Taylor 展开（平坦函数）。</li>
-  </ul>
-</div>
-
-<div class="side-note ag-link">
-  <strong>代数几何联系：</strong>对仿射概形 $X = \mathrm{Spec}(R)$，结构层在素理想 $\mathfrak{p}$ 处的茎恰好是局部化 $R_\mathfrak{p}$——这就是"局部环"！这就是为什么概形的结构层被称为"局部赋环空间"。
-</div>
-
-<!-- ========== 3. 截面 ========== -->
-<h2 id="sections">截面与全局截面</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 6.2.3（截面与全局截面 / Section & Global Section）</div>
-  <p>设 $\mathcal{F}$ 是 $X$ 上的层。</p>
-  <ul>
-    <li>$\mathcal{F}(U)$ 的元素 $s$ 称为 $\mathcal{F}$ 在 $U$ 上的<strong>截面</strong>（Section）。</li>
-    <li>$\mathcal{F}(X)$ 的元素称为<strong>全局截面</strong>（Global Section），常记为 $\Gamma(X, \mathcal{F})$。</li>
-  </ul>
-  <p>记号 $\Gamma$ 将在层上同调中扮演核心角色——全局截面函子 $\Gamma(X, -)$ 是一个左正合函子。</p>
-</div>
-
-<!-- SVG 2: 截面的几何图示 -->
-<div class="svg-container">
-<svg viewBox="0 0 650 340" style="width:100%; max-width:650px; display:block; margin:1.5em auto;" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <marker id="arr-sec" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-      <path d="M0,0 L8,3 L0,6" fill="none" stroke="#333" stroke-width="1.2"/>
-    </marker>
-  </defs>
-  <text x="325" y="25" text-anchor="middle" font-size="16" fill="#333" font-weight="bold">截面的几何图像</text>
-
-  <!-- 底空间 U -->
-  <line x1="80" y1="280" x2="570" y2="280" stroke="#2980B9" stroke-width="2.5"/>
-  <text x="325" y="310" text-anchor="middle" font-size="14" fill="#2980B9" font-weight="bold">开集 U</text>
-
-  <!-- 纤维（竖线） -->
-  <line x1="120" y1="80" x2="120" y2="280" stroke="#DDD" stroke-width="1" stroke-dasharray="3,3"/>
-  <line x1="220" y1="80" x2="220" y2="280" stroke="#DDD" stroke-width="1" stroke-dasharray="3,3"/>
-  <line x1="325" y1="80" x2="325" y2="280" stroke="#DDD" stroke-width="1" stroke-dasharray="3,3"/>
-  <line x1="430" y1="80" x2="430" y2="280" stroke="#DDD" stroke-width="1" stroke-dasharray="3,3"/>
-  <line x1="530" y1="80" x2="530" y2="280" stroke="#DDD" stroke-width="1" stroke-dasharray="3,3"/>
-
-  <!-- 茎标注 -->
-  <foreignObject x="95" y="55" width="50" height="25">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; text-align:center; color:#888;">$$\mathcal{F}_x$$</div>
-  </foreignObject>
-
-  <!-- 截面（曲线） -->
-  <path d="M80,200 C150,160 200,180 250,140 S350,100 400,130 S480,190 570,150" fill="none" stroke="#8E44AD" stroke-width="2.5"/>
-  <text x="580" y="155" font-size="14" fill="#8E44AD" font-weight="bold">s</text>
-
-  <!-- 另一个截面 -->
-  <path d="M80,240 C150,220 200,200 250,210 S350,230 400,200 S480,160 570,190" fill="none" stroke="#27AE60" stroke-width="2" stroke-dasharray="6,3"/>
-  <text x="580" y="195" font-size="14" fill="#27AE60" font-weight="bold">t</text>
-
-  <!-- 注释 -->
-  <foreignObject x="30" y="320" width="600" height="30">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center; color:#555;">
-      截面 $$s \in \mathcal{F}(U)$$ 可视为"在每个纤维 $$\mathcal{F}_x$$ 中选取一个元素"，且选取随 $$x$$ "连续变化"
-    </div>
-  </foreignObject>
-</svg>
-</div><p class="svg-caption">图 6.2.2 — 截面的几何图像：截面在每个纤维中选取元素，随底空间点连续变化</p>
-
-<div class="math-block example">
-  <div class="block-title">例 6.2.2（全局截面不总是丰富的）</div>
-  <p>在紧 Riemann 面 $X$ 上，全纯函数层 $\mathcal{O}$ 的全局截面只有常数：$\Gamma(X, \mathcal{O}) = \mathbb{C}$（Liouville 定理的推广）。但局部截面非常丰富——每个小开集上都有大量全纯函数。这种"全局截面稀少、局部截面丰富"的现象是层上同调存在的根源。</p>
-</div>
-
-<!-- ========== 4. 层的态射 ========== -->
-<h2 id="morphisms">层的态射</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 6.2.4（层的态射 / Morphism of Sheaves）</div>
-  <p>设 $\mathcal{F}, \mathcal{G}$ 是 $X$ 上的层（取值于 $\mathbf{Ab}$）。<strong>层态射</strong> $\varphi: \mathcal{F} \to \mathcal{G}$ 是一族映射</p>
-  $$\varphi(U): \mathcal{F}(U) \to \mathcal{G}(U), \quad \text{对每个开集 } U$$
-  <p>与限制映射相容：对 $V \subseteq U$，下图交换：</p>
-</div>
-
-<!-- SVG 3: 层态射的交换图 -->
-<div class="svg-container">
-<svg viewBox="0 0 500 250" style="width:100%; max-width:500px; display:block; margin:1.5em auto;" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <marker id="arr-mor" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-      <path d="M0,0 L8,3 L0,6" fill="none" stroke="#333" stroke-width="1.2"/>
-    </marker>
-  </defs>
-  <text x="250" y="25" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">层态射的相容性</text>
-
-  <!-- 四个节点 -->
-  <foreignObject x="60" y="55" width="100" height="35">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px; text-align:center;">$$\mathcal{F}(U)$$</div>
-  </foreignObject>
-  <foreignObject x="320" y="55" width="100" height="35">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px; text-align:center;">$$\mathcal{G}(U)$$</div>
-  </foreignObject>
-  <foreignObject x="60" y="165" width="100" height="35">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px; text-align:center;">$$\mathcal{F}(V)$$</div>
-  </foreignObject>
-  <foreignObject x="320" y="165" width="100" height="35">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px; text-align:center;">$$\mathcal{G}(V)$$</div>
-  </foreignObject>
-
-  <!-- 水平箭头 -->
-  <line x1="155" y1="72" x2="320" y2="72" stroke="#8E44AD" stroke-width="1.8" marker-end="url(#arr-mor)"/>
-  <foreignObject x="210" y="45" width="70" height="25">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center; color:#8E44AD;">$$\varphi(U)$$</div>
-  </foreignObject>
-
-  <line x1="155" y1="182" x2="320" y2="182" stroke="#8E44AD" stroke-width="1.8" marker-end="url(#arr-mor)"/>
-  <foreignObject x="210" y="188" width="70" height="25">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center; color:#8E44AD;">$$\varphi(V)$$</div>
-  </foreignObject>
-
-  <!-- 竖直箭头 -->
-  <line x1="105" y1="92" x2="105" y2="162" stroke="#C0392B" stroke-width="1.5" marker-end="url(#arr-mor)"/>
-  <foreignObject x="30" y="115" width="70" height="25">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:center; color:#C0392B;">$$\mathrm{res}^{\mathcal{F}}$$</div>
-  </foreignObject>
-
-  <line x1="375" y1="92" x2="375" y2="162" stroke="#C0392B" stroke-width="1.5" marker-end="url(#arr-mor)"/>
-  <foreignObject x="385" y="115" width="70" height="25">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:center; color:#C0392B;">$$\mathrm{res}^{\mathcal{G}}$$</div>
-  </foreignObject>
-</svg>
-</div><p class="svg-caption">图 6.2.3 — 层态射的交换图：态射在每个开集上的分量与限制映射相容</p>
-
-<p>层态射 $\varphi$ 在每个点 $x \in X$ 诱导茎上的映射 $\varphi_x: \mathcal{F}_x \to \mathcal{G}_x$。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 6.2.5（核、像、余核）</div>
-  <p>对交换群层的态射 $\varphi: \mathcal{F} \to \mathcal{G}$：</p>
-  <ul>
-    <li><strong>核层</strong>（Kernel Sheaf）$\ker\varphi$：$(\ker\varphi)(U) = \ker(\varphi(U))$。这自动是层。</li>
-    <li><strong>像预层</strong>：$U \mapsto \mathrm{im}(\varphi(U))$。这一般<strong>只是预层</strong>，不是层！</li>
-    <li><strong>像层</strong>（Image Sheaf）$\mathrm{im}\,\varphi$：像预层的<strong>层化</strong>。</li>
-    <li><strong>余核层</strong>（Cokernel Sheaf）$\mathrm{coker}\,\varphi$：预层 $U \mapsto \mathcal{G}(U)/\mathrm{im}(\varphi(U))$ 的层化。</li>
-  </ul>
-</div>
-
-<p>像预层不是层这个事实是层论中许多微妙之处的根源。一个经典的例子来自复分析：</p>
-
-<div class="math-block example">
-  <div class="block-title">例 6.2.3（指数层序列）</div>
-  <p>在复流形 $X$ 上，指数映射 $\exp: \mathcal{O} \to \mathcal{O}^*$（$f \mapsto e^{2\pi i f}$）的像预层不等于像层。在每个足够小的开集上 $\exp$ 是满射（可以取对数），但在全局上可能不是（例如 $X = \mathbb{C}^*$ 上 $z$ 没有全局对数）。</p>
-</div>
-
-<!-- ========== 5. 正合性判定 ========== -->
-<h2 id="exactness">茎上的正合性判定</h2>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 6.2.1（茎上判定正合性）</div>
-  <p>设 $\mathcal{F} \xrightarrow{\varphi} \mathcal{G} \xrightarrow{\psi} \mathcal{H}$ 是交换群层的序列。则以下等价：</p>
-  <ol>
-    <li>序列在 $\mathcal{G}$ 处<strong>正合</strong>（即 $\mathrm{im}\,\varphi = \ker\psi$ 作为 $\mathcal{G}$ 的子层）；</li>
-    <li>对每个 $x \in X$，茎上的序列 $\mathcal{F}_x \xrightarrow{\varphi_x} \mathcal{G}_x \xrightarrow{\psi_x} \mathcal{H}_x$ 正合。</li>
-  </ol>
-  <details><summary>展开证明思路</summary><div>
-    <p>关键在于滤过余极限是正合的（在 $\mathbf{Ab}$ 中）。层的态射是同构当且仅当在每个茎上是同构（因为层由其茎决定）。由此可以将正合性从茎提升到层。</p>
-  </div></details>
-</div>
-
-<!-- SVG 4: 正合列在茎上判定 -->
-<div class="svg-container">
-<svg viewBox="0 0 700 300" style="width:100%; max-width:700px; display:block; margin:1.5em auto;" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <marker id="arr-ex" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-      <path d="M0,0 L8,3 L0,6" fill="none" stroke="#333" stroke-width="1.2"/>
-    </marker>
-    <marker id="arr-ex-iff" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-      <path d="M0,0 L8,3 L0,6" fill="none" stroke="#8E44AD" stroke-width="1.5"/>
-    </marker>
-  </defs>
-  <text x="350" y="25" text-anchor="middle" font-size="16" fill="#333" font-weight="bold">层的正合 ⟺ 茎上正合</text>
-
-  <!-- 层的序列 -->
-  <text x="50" y="55" font-size="13" fill="#888">层的层面：</text>
-  <foreignObject x="120" y="55" width="80" height="30">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px; text-align:center;">$$\mathcal{F}$$</div>
-  </foreignObject>
-  <line x1="200" y1="70" x2="270" y2="70" stroke="#333" stroke-width="1.5" marker-end="url(#arr-ex)"/>
-  <foreignObject x="220" y="45" width="40" height="22">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:center;">$$\varphi$$</div>
-  </foreignObject>
-  <foreignObject x="275" y="55" width="80" height="30">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px; text-align:center;">$$\mathcal{G}$$</div>
-  </foreignObject>
-  <line x1="355" y1="70" x2="425" y2="70" stroke="#333" stroke-width="1.5" marker-end="url(#arr-ex)"/>
-  <foreignObject x="375" y="45" width="40" height="22">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:center;">$$\psi$$</div>
-  </foreignObject>
-  <foreignObject x="430" y="55" width="80" height="30">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px; text-align:center;">$$\mathcal{H}$$</div>
-  </foreignObject>
-  <text x="560" y="75" font-size="14" fill="#C0392B">正合？</text>
-
-  <!-- 双向箭头 -->
-  <line x1="350" y1="100" x2="350" y2="150" stroke="#8E44AD" stroke-width="2.5" marker-end="url(#arr-ex-iff)"/>
-  <line x1="350" y1="150" x2="350" y2="100" stroke="#8E44AD" stroke-width="2.5" marker-end="url(#arr-ex-iff)"/>
-  <text x="380" y="130" font-size="15" fill="#8E44AD" font-weight="bold">⟺</text>
-
-  <!-- 茎的序列 -->
-  <text x="50" y="185" font-size="13" fill="#888">茎的层面：</text>
-  <text x="100" y="205" font-size="13" fill="#555">对每个 x ∈ X：</text>
-  <foreignObject x="120" y="210" width="80" height="30">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px; text-align:center;">$$\mathcal{F}_x$$</div>
-  </foreignObject>
-  <line x1="200" y1="225" x2="270" y2="225" stroke="#333" stroke-width="1.5" marker-end="url(#arr-ex)"/>
-  <foreignObject x="275" y="210" width="80" height="30">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px; text-align:center;">$$\mathcal{G}_x$$</div>
-  </foreignObject>
-  <line x1="355" y1="225" x2="425" y2="225" stroke="#333" stroke-width="1.5" marker-end="url(#arr-ex)"/>
-  <foreignObject x="430" y="210" width="80" height="30">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px; text-align:center;">$$\mathcal{H}_x$$</div>
-  </foreignObject>
-  <text x="560" y="230" font-size="14" fill="#27AE60">正合！</text>
-
-  <!-- 注释 -->
-  <foreignObject x="100" y="260" width="500" height="35">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center; color:#555;">
-      关键原理：滤过余极限在 $$\mathbf{Ab}$$ 中是正合函子
-    </div>
-  </foreignObject>
-</svg>
-</div><p class="svg-caption">图 6.2.4 — 层序列的正合性等价于逐茎正合：滤过余极限的正合性是关键</p>
-
-<div class="side-note dl-link">
-  <strong>深层联系：</strong>定理 6.2.1 说明层的范畴 $\mathbf{Sh}(X)$ 是一个<strong>Abel 范畴</strong>，正合性可以"逐茎"检验。这是层上同调理论的基础——它保证了导出函子的良定义性。
-</div>
-
-<div class="math-block theorem">
-  <div class="block-title">推论 6.2.1</div>
-  <p>层的态射 $\varphi: \mathcal{F} \to \mathcal{G}$ 是同构，当且仅当对每个 $x \in X$，$\varphi_x: \mathcal{F}_x \to \mathcal{G}_x$ 是同构。</p>
-</div>
-
-<!-- ========== 6. 练习 ========== -->
-<h2 id="exercises">练习</h2>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 6.2.1</div>
-  <p>设 $X = \mathbb{R}$，$\mathcal{C}^\infty$ 是光滑函数层。计算茎 $\mathcal{C}^\infty_0$（$0$ 处的茎）。它是一个什么样的环？（提示：它是一个局部环。极大理想是什么？）</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 6.2.2</div>
-  <p>设 $\underline{\mathbb{Z}}$ 是 $X$ 上的常值层。证明 $\underline{\mathbb{Z}}_x \cong \mathbb{Z}$ 对所有 $x \in X$。</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 6.2.3</div>
-  <p>设 $\varphi: \mathcal{F} \to \mathcal{G}$ 是层态射，$\varphi(U)$ 对每个 $U$ 都是满射。$\varphi$ 是否必然是层的满态射（即 $\mathrm{coker}\,\varphi = 0$）？给出证明或反例。</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 6.2.4</div>
-  <p>证明：层态射 $\varphi: \mathcal{F} \to \mathcal{G}$ 是单态射（$\ker\varphi = 0$）当且仅当 $\varphi(U)$ 对每个开集 $U$ 都是单射。对比：层的满态射<strong>不</strong>要求每个 $\varphi(U)$ 都是满射。</p>
-</div>
-
-</main>
-
-<div class="chapter-nav">
-  <a href="00_presheaves_sheaves.html">&larr; 上一章: 预层与层</a>
-  <a href="02_affine_schemes.html">下一章: 仿射概形 &rarr;</a>
-</div>
-
-</div>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>茎与截面 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a><span class="breadcrumb__sep">›</span>
+      阶段6: 现代代数几何<span class="breadcrumb__sep">›</span>
+      茎与截面
+    </nav>
+
+    <header>
+      <h1>茎与截面</h1>
+      <p class="chapter-meta">阶段6 · 层论与概形 | 难度: 🔴 高阶</p>
+    </header>
+
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>预层与层的定义（本阶段 00 章）</li>
+        <li>滤过余极限（范畴论 Phase 7-8）</li>
+        <li>局部环与局部化（Phase 9）</li>
+      </ul>
+    </section>
+
+    <main>
+      <p>
+        层给出的是"开集级别"的数据。但代数几何中我们常需要<em>点级别</em>的信息——比如一个函数在某点 $x$ 的"芽"（germ）。<strong>茎</strong>（stalk）$\mathcal{F}_x$ 把所有包含 $x$ 的开集上的截面"压缩"到一个代数对象中，记录了 $x$ 的<em>无穷小邻域</em>上的全部信息。
+      </p>
+
+      <blockquote style="border-left:3px solid var(--color-primary-light);padding-left:1em;color:var(--color-text-light);font-style:italic;margin:1em 0">
+        "茎 = 在一个点看到的所有局部信息的'极限浓缩'。"
+      </blockquote>
+
+      <!-- ===== 第1节：茎的定义 ===== -->
+      <h2>1. 茎（Stalk）的定义</h2>
+
+      <div class="math-block definition">
+        <h4>茎作为滤过余极限</h4>
+        <p>
+          设 $\mathcal{F}$ 是拓扑空间 $X$ 上的层，$x \in X$。$\mathcal{F}$ 在 $x$ 处的<strong>茎</strong>定义为：
+          $$ \mathcal{F}_x \;:=\; \varinjlim_{U \ni x} \mathcal{F}(U), $$
+          其中余极限取遍所有包含 $x$ 的开集 $U$，按包含关系 $V \subseteq U$ 构成<em>滤过</em>（filtered）系。
+        </p>
+        <p>
+          具体地：$\mathcal{F}_x$ 的元素称为 $x$ 处的<strong>芽</strong>（germ），记为 $(U, s)$ 的等价类 $[U, s]_x$（或简写 $s_x$），其中两个芽 $(U, s) \sim (V, t)$ 当且仅当存在更小的开集 $W \subseteq U \cap V$（$x \in W$）使得 $s|_W = t|_W$。
+        </p>
+      </div>
+
+      <p>
+        <strong>生活比喻</strong>：设你站在城市中心 $x$，有很多不同半径的"观测圆"围绕你。每个圆内你有一份温度分布数据。茎 $\mathcal{F}_x$ 就是所有这些数据的"等价类极限"——两份数据等价只要它们在 $x$ 附近<em>足够小</em>的范围内完全一致。你关心的只是"$x$ 附近"的行为，不管那个"附近"有多大。
+      </p>
+
+      <!-- ===== SVG 1：茎作为滤过余极限 ===== -->
+      <h3>图解 1：茎——递缩开集链 → 等价类</h3>
+
+      <svg viewBox="0 0 760 400" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;display:block;margin:1.5em auto">
+        <foreignObject x="0" y="6" width="760" height="24">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#5d6d7e;text-align:center;letter-spacing:0.05em">
+            茎 $\textcolor{5d6d7e}{\mathcal{F}_x = \varinjlim_{U \ni x} \mathcal{F}(U)}$：递缩邻域上的截面→等价类
+          </div>
+        </foreignObject>
+
+        <!-- 左侧：拓扑空间中递缩的开集 -->
+        <g transform="translate(30,50)">
+          <rect x="0" y="0" width="320" height="320" rx="10" fill="rgba(74,144,217,0.03)" stroke="#3A7BC8" stroke-width="1.2" />
+          <foreignObject x="0" y="8" width="320" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#1e5fa8;font-weight:700;text-align:center">拓扑空间 $\textcolor{1e5fa8}{X}$ 中包含 $\textcolor{1e5fa8}{x}$ 的开集链</div>
+          </foreignObject>
+
+          <!-- Nested open sets -->
+          <ellipse cx="160" cy="180" rx="130" ry="100" fill="rgba(74,144,217,0.06)" stroke="#4a90d9" stroke-width="1.4" stroke-dasharray="5 3" />
+          <foreignObject x="240" y="86" width="50" height="20">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#4a90d9;font-weight:600">$\textcolor{4a90d9}{U_1}$</div>
+          </foreignObject>
+
+          <ellipse cx="160" cy="180" rx="90" ry="70" fill="rgba(39,174,96,0.08)" stroke="#27AE60" stroke-width="1.4" stroke-dasharray="5 3" />
+          <foreignObject x="210" y="116" width="50" height="20">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#27AE60;font-weight:600">$\textcolor{27AE60}{U_2}$</div>
+          </foreignObject>
+
+          <ellipse cx="160" cy="180" rx="55" ry="42" fill="rgba(231,126,34,0.10)" stroke="#E67E22" stroke-width="1.4" stroke-dasharray="5 3" />
+          <foreignObject x="186" y="144" width="50" height="20">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#E67E22;font-weight:600">$\textcolor{E67E22}{U_3}$</div>
+          </foreignObject>
+
+          <ellipse cx="160" cy="180" rx="25" ry="18" fill="rgba(142,68,173,0.12)" stroke="#8E44AD" stroke-width="1.6" />
+          <foreignObject x="168" y="164" width="40" height="20">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#8E44AD;font-weight:600">$\textcolor{8E44AD}{U_4}$</div>
+          </foreignObject>
+
+          <!-- Point x -->
+          <circle cx="160" cy="180" r="5" fill="#C0392B" stroke="#7c2418" stroke-width="1.4" />
+          <foreignObject x="138" y="186" width="30" height="18">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#C0392B;font-weight:700">$\textcolor{C0392B}{x}$</div>
+          </foreignObject>
+
+          <!-- Direction arrows (shrinking) -->
+          <foreignObject x="40" y="280" width="240" height="40">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#5d6d7e;text-align:center;line-height:1.5">
+              $\textcolor{5d6d7e}{U_1 \supseteq U_2 \supseteq U_3 \supseteq U_4 \supseteq \cdots \ni x}$<br/>
+              递缩的开邻域系
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- 右侧：对应的截面空间 & 余极限 -->
+        <g transform="translate(390,50)">
+          <rect x="0" y="0" width="340" height="320" rx="10" fill="rgba(142,68,173,0.03)" stroke="#8E44AD" stroke-width="1.2" />
+          <foreignObject x="0" y="8" width="340" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#6b3d8a;font-weight:700;text-align:center">对应截面空间的余极限</div>
+          </foreignObject>
+
+          <!-- Section spaces stacked -->
+          <rect x="30" y="50" width="120" height="32" rx="6" fill="rgba(74,144,217,0.10)" stroke="#4a90d9" stroke-width="1.2" />
+          <foreignObject x="35" y="55" width="110" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#4a90d9;font-weight:600;text-align:center">$\textcolor{4a90d9}{\mathcal{F}(U_1)}$</div>
+          </foreignObject>
+
+          <rect x="30" y="100" width="120" height="32" rx="6" fill="rgba(39,174,96,0.10)" stroke="#27AE60" stroke-width="1.2" />
+          <foreignObject x="35" y="105" width="110" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#27AE60;font-weight:600;text-align:center">$\textcolor{27AE60}{\mathcal{F}(U_2)}$</div>
+          </foreignObject>
+
+          <rect x="30" y="150" width="120" height="32" rx="6" fill="rgba(231,126,34,0.10)" stroke="#E67E22" stroke-width="1.2" />
+          <foreignObject x="35" y="155" width="110" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#E67E22;font-weight:600;text-align:center">$\textcolor{E67E22}{\mathcal{F}(U_3)}$</div>
+          </foreignObject>
+
+          <rect x="30" y="200" width="120" height="32" rx="6" fill="rgba(142,68,173,0.10)" stroke="#8E44AD" stroke-width="1.2" />
+          <foreignObject x="35" y="205" width="110" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#8E44AD;font-weight:600;text-align:center">$\textcolor{8E44AD}{\mathcal{F}(U_4)}$</div>
+          </foreignObject>
+
+          <!-- Restriction arrows between them -->
+          <line x1="90" y1="82" x2="90" y2="98" stroke="#5d6d7e" stroke-width="1.2" marker-end="url(#arrowSm)" />
+          <line x1="90" y1="132" x2="90" y2="148" stroke="#5d6d7e" stroke-width="1.2" marker-end="url(#arrowSm)" />
+          <line x1="90" y1="182" x2="90" y2="198" stroke="#5d6d7e" stroke-width="1.2" marker-end="url(#arrowSm)" />
+
+          <!-- Colimit target -->
+          <rect x="200" y="140" width="120" height="50" rx="10" fill="rgba(192,57,43,0.08)" stroke="#C0392B" stroke-width="2" />
+          <foreignObject x="210" y="150" width="100" height="30">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;color:#C0392B;font-weight:700;text-align:center">$\textcolor{C0392B}{\mathcal{F}_x}$</div>
+          </foreignObject>
+
+          <!-- Arrows converging to stalk -->
+          <path d="M 150,66 Q 180,80 200,155" fill="none" stroke="#C0392B" stroke-width="1.4" marker-end="url(#arrowR2)" />
+          <path d="M 150,116 Q 180,130 200,160" fill="none" stroke="#C0392B" stroke-width="1.4" marker-end="url(#arrowR2)" />
+          <path d="M 150,166 L 200,166" fill="none" stroke="#C0392B" stroke-width="1.4" marker-end="url(#arrowR2)" />
+          <path d="M 150,216 Q 180,200 200,172" fill="none" stroke="#C0392B" stroke-width="1.4" marker-end="url(#arrowR2)" />
+
+          <!-- Label -->
+          <foreignObject x="170" y="250" width="160" height="50">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#5d6d7e;text-align:center;line-height:1.5">
+              滤过余极限<br/>$\textcolor{5d6d7e}{\mathcal{F}_x = \varinjlim \mathcal{F}(U_i)}$
+            </div>
+          </foreignObject>
+        </g>
+
+        <defs>
+          <marker id="arrowSm" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+            <path d="M 0,0 L 6,3 L 0,6 Z" fill="#5d6d7e" />
+          </marker>
+          <marker id="arrowR2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+            <path d="M 0,0 L 7,3.5 L 0,7 Z" fill="#C0392B" />
+          </marker>
+        </defs>
+      </svg>
+
+      <!-- ===== 第2节：截面与限制 ===== -->
+      <h2>2. 截面的"局部到整体"</h2>
+
+      <p>
+        给定层 $\mathcal{F}$ 和开集 $U$，截面 $s \in \mathcal{F}(U)$ 在每个点 $x \in U$ 有一个<strong>芽</strong> $s_x \in \mathcal{F}_x$。关键性质：
+      </p>
+
+      <div class="math-block theorem">
+        <h4>截面由茎上的值决定</h4>
+        <p>
+          层的截面 $s \in \mathcal{F}(U)$ 由其在每个点的芽 $\{s_x\}_{x \in U}$ <strong>唯一</strong>决定。即：若 $s_x = t_x$（$\forall x \in U$），则 $s = t$。
+        </p>
+        <p>这正是层条件（locality）的点级别翻译。</p>
+      </div>
+
+      <!-- ===== SVG 2：截面的限制映射 ===== -->
+      <h3>图解 2：截面与限制映射</h3>
+
+      <svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;display:block;margin:1.5em auto">
+        <foreignObject x="0" y="6" width="760" height="24">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#5d6d7e;text-align:center;letter-spacing:0.05em">
+            截面 $\textcolor{5d6d7e}{s}$ 在每个点产生一个芽 $\textcolor{5d6d7e}{s_x}$；限制映射兼容茎的映射
+          </div>
+        </foreignObject>
+
+        <!-- Left: section over U -->
+        <g transform="translate(30,50)">
+          <rect x="0" y="0" width="320" height="220" rx="10" fill="rgba(74,144,217,0.04)" stroke="#3A7BC8" stroke-width="1.2" />
+
+          <!-- Open set U -->
+          <ellipse cx="160" cy="110" rx="130" ry="70" fill="rgba(74,144,217,0.08)" stroke="#4a90d9" stroke-width="1.4" />
+          <foreignObject x="240" y="44" width="40" height="20">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#4a90d9;font-weight:700">$\textcolor{4a90d9}{U}$</div>
+          </foreignObject>
+
+          <!-- A smooth "section curve" over U -->
+          <path d="M 50,120 Q 100,80 160,100 Q 220,120 270,90" fill="none" stroke="#27AE60" stroke-width="2.8" />
+          <foreignObject x="130" y="72" width="80" height="20">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#27AE60;font-weight:700;text-align:center">$\textcolor{27AE60}{s}$</div>
+          </foreignObject>
+
+          <!-- Points x1, x2, x3 on the section -->
+          <circle cx="80" cy="108" r="5" fill="#C0392B" stroke="#7c2418" stroke-width="1.2" />
+          <circle cx="160" cy="100" r="5" fill="#C0392B" stroke="#7c2418" stroke-width="1.2" />
+          <circle cx="240" cy="96" r="5" fill="#C0392B" stroke="#7c2418" stroke-width="1.2" />
+
+          <foreignObject x="65" y="114" width="30" height="16">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#C0392B;font-weight:700">$\textcolor{C0392B}{x_1}$</div>
+          </foreignObject>
+          <foreignObject x="148" y="104" width="30" height="16">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#C0392B;font-weight:700">$\textcolor{C0392B}{x_2}$</div>
+          </foreignObject>
+          <foreignObject x="228" y="100" width="30" height="16">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#C0392B;font-weight:700">$\textcolor{C0392B}{x_3}$</div>
+          </foreignObject>
+
+          <foreignObject x="40" y="190" width="240" height="24">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#5d6d7e;text-align:center">截面 $\textcolor{5d6d7e}{s}$ 经过每个点</div>
+          </foreignObject>
+        </g>
+
+        <!-- Right: stalks -->
+        <g transform="translate(400,50)">
+          <rect x="0" y="0" width="330" height="220" rx="10" fill="rgba(192,57,43,0.03)" stroke="#C0392B" stroke-width="1.2" />
+          <foreignObject x="0" y="8" width="330" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#C0392B;font-weight:700;text-align:center">各点的茎</div>
+          </foreignObject>
+
+          <!-- Stalk at x1 -->
+          <rect x="20" y="60" width="80" height="55" rx="6" fill="rgba(192,57,43,0.06)" stroke="#C0392B" stroke-width="1.2" />
+          <foreignObject x="25" y="68" width="70" height="38">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#C0392B;font-weight:600;text-align:center;line-height:1.5">$\textcolor{C0392B}{\mathcal{F}_{x_1}}$<br/><span style="font-size:9px;color:#5d6d7e">芽 $\textcolor{C0392B}{s_{x_1}}$</span></div>
+          </foreignObject>
+
+          <!-- Stalk at x2 -->
+          <rect x="120" y="60" width="80" height="55" rx="6" fill="rgba(192,57,43,0.06)" stroke="#C0392B" stroke-width="1.2" />
+          <foreignObject x="125" y="68" width="70" height="38">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#C0392B;font-weight:600;text-align:center;line-height:1.5">$\textcolor{C0392B}{\mathcal{F}_{x_2}}$<br/><span style="font-size:9px;color:#5d6d7e">芽 $\textcolor{C0392B}{s_{x_2}}$</span></div>
+          </foreignObject>
+
+          <!-- Stalk at x3 -->
+          <rect x="220" y="60" width="80" height="55" rx="6" fill="rgba(192,57,43,0.06)" stroke="#C0392B" stroke-width="1.2" />
+          <foreignObject x="225" y="68" width="70" height="38">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#C0392B;font-weight:600;text-align:center;line-height:1.5">$\textcolor{C0392B}{\mathcal{F}_{x_3}}$<br/><span style="font-size:9px;color:#5d6d7e">芽 $\textcolor{C0392B}{s_{x_3}}$</span></div>
+          </foreignObject>
+
+          <foreignObject x="20" y="140" width="280" height="60">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#5d6d7e;text-align:center;line-height:1.6">
+              若 $\textcolor{5d6d7e}{s_x = t_x}$ 在所有 $\textcolor{5d6d7e}{x \in U}$ 上成立<br/>
+              ⇒ $\textcolor{5d6d7e}{s = t}$（层的相容性条件）
+            </div>
+          </foreignObject>
+        </g>
+      </svg>
+
+      <!-- ===== 第3节：茎的几何意义 ===== -->
+      <h2>3. 茎的几何意义</h2>
+
+      <p>
+        在代数几何中，结构层 $\mathcal{O}_X$ 的茎 $\mathcal{O}_{X,x}$ 就是 $X$ 在 $x$ 处的<strong>局部环</strong>——它记录了"$x$ 附近正则函数的全部代数行为"。极大理想 $\mathfrak{m}_x$ 对应"在 $x$ 处取值为 0"的函数，剩余域 $\kappa(x) = \mathcal{O}_{X,x}/\mathfrak{m}_x$ 是 $x$ 的"坐标域"。
+      </p>
+
+      <div class="math-block definition">
+        <h4>环化空间与局部环化空间</h4>
+        <p>
+          一个<strong>环化空间</strong>（ringed space）$(X, \mathcal{O}_X)$ 是拓扑空间 $X$ 配一个环层 $\mathcal{O}_X$。如果每个茎 $\mathcal{O}_{X,x}$ 都是<strong>局部环</strong>（有唯一极大理想），就称之为<strong>局部环化空间</strong>（locally ringed space）。概形正是一类特殊的局部环化空间。
+        </p>
+      </div>
+
+      <!-- ===== 第4节：层态射与茎 ===== -->
+      <h2>4. 层态射由茎上的态射决定</h2>
+
+      <div class="math-block theorem">
+        <h4>层态射的茎判据</h4>
+        <p>
+          层态射 $\varphi: \mathcal{F} \to \mathcal{G}$ 诱导每个茎上的映射 $\varphi_x: \mathcal{F}_x \to \mathcal{G}_x$。反之：
+        </p>
+        <ul>
+          <li>$\varphi$ 是<strong>单射</strong> ⟺ 每个 $\varphi_x$ 是单射。</li>
+          <li>$\varphi$ 是<strong>满射</strong> ⟺ 每个 $\varphi_x$ 是满射。</li>
+          <li>$\varphi$ 是<strong>同构</strong> ⟺ 每个 $\varphi_x$ 是同构。</li>
+        </ul>
+        <p>这就是"层的性质可在茎上逐点检验"的核心定理。</p>
+      </div>
+
+      <!-- ===== SVG 3：茎诱导层态射 ===== -->
+      <h3>图解 3：层态射与茎上的态射</h3>
+
+      <svg viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;display:block;margin:1.5em auto">
+        <foreignObject x="0" y="6" width="760" height="24">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#5d6d7e;text-align:center;letter-spacing:0.05em">
+            层态射 $\textcolor{5d6d7e}{\varphi}$ 在每个茎上诱导映射 $\textcolor{5d6d7e}{\varphi_x}$；层的性质逐点检验
+          </div>
+        </foreignObject>
+
+        <!-- Top level: sheaf morphism -->
+        <rect x="80" y="50" width="160" height="60" rx="10" fill="rgba(74,144,217,0.08)" stroke="#4a90d9" stroke-width="1.6" />
+        <foreignObject x="90" y="65" width="140" height="30">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;color:#4a90d9;font-weight:700;text-align:center">层 $\textcolor{4a90d9}{\mathcal{F}}$</div>
+        </foreignObject>
+
+        <rect x="420" y="50" width="160" height="60" rx="10" fill="rgba(39,174,96,0.08)" stroke="#27AE60" stroke-width="1.6" />
+        <foreignObject x="430" y="65" width="140" height="30">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;color:#27AE60;font-weight:700;text-align:center">层 $\textcolor{27AE60}{\mathcal{G}}$</div>
+        </foreignObject>
+
+        <!-- Arrow between sheaves -->
+        <line x1="240" y1="80" x2="418" y2="80" stroke="#2c3e50" stroke-width="2.4" marker-end="url(#arrBlk3)" />
+        <foreignObject x="290" y="56" width="80" height="20">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#2c3e50;font-weight:700;text-align:center">$\textcolor{2c3e50}{\varphi}$</div>
+        </foreignObject>
+
+        <!-- Bottom level: stalks -->
+        <rect x="60" y="200" width="100" height="50" rx="8" fill="rgba(192,57,43,0.06)" stroke="#C0392B" stroke-width="1.4" />
+        <foreignObject x="65" y="212" width="90" height="26">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#C0392B;font-weight:700;text-align:center">$\textcolor{C0392B}{\mathcal{F}_x}$</div>
+        </foreignObject>
+
+        <rect x="440" y="200" width="100" height="50" rx="8" fill="rgba(192,57,43,0.06)" stroke="#C0392B" stroke-width="1.4" />
+        <foreignObject x="445" y="212" width="90" height="26">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#C0392B;font-weight:700;text-align:center">$\textcolor{C0392B}{\mathcal{G}_x}$</div>
+        </foreignObject>
+
+        <!-- Arrow between stalks -->
+        <line x1="160" y1="225" x2="438" y2="225" stroke="#C0392B" stroke-width="2" marker-end="url(#arrRed3)" />
+        <foreignObject x="260" y="230" width="80" height="20">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#C0392B;font-weight:700;text-align:center">$\textcolor{C0392B}{\varphi_x}$</div>
+        </foreignObject>
+
+        <!-- Vertical arrows (induced) -->
+        <line x1="110" y1="110" x2="110" y2="198" stroke="#8E44AD" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrPurp3)" />
+        <line x1="490" y1="110" x2="490" y2="198" stroke="#8E44AD" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrPurp3)" />
+
+        <!-- Right side: key insight -->
+        <foreignObject x="560" y="130" width="180" height="100">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#5d6d7e;line-height:1.6">
+            <strong style="color:#C0392B">逐点判据：</strong><br/>
+            $\textcolor{5d6d7e}{\varphi}$ 是同构<br/>
+            ⟺ $\textcolor{5d6d7e}{\varphi_x}$ 对每个 $\textcolor{5d6d7e}{x}$ 是同构<br/>
+            <br/>
+            <em>"层的全局性质由茎决定"</em>
+          </div>
+        </foreignObject>
+
+        <defs>
+          <marker id="arrBlk3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M 0,0 L 8,4 L 0,8 Z" fill="#2c3e50" />
+          </marker>
+          <marker id="arrRed3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M 0,0 L 8,4 L 0,8 Z" fill="#C0392B" />
+          </marker>
+          <marker id="arrPurp3" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+            <path d="M 0,0 L 7,3.5 L 0,7 Z" fill="#8E44AD" />
+          </marker>
+        </defs>
+      </svg>
+
+      <div class="math-block example">
+        <h4>例：$\exp: \mathcal{O}_{\mathbb{C}} \to \mathcal{O}_{\mathbb{C}}^*$</h4>
+        <p>
+          指数映射 $f \mapsto e^f$ 给出全纯函数层到非零全纯函数层的层态射。在每个茎上，这是局部环间的同态。虽然<em>茎上</em>指数映射是满射（每个非零全纯函数局部有对数），但<em>全局截面上</em>可能不满射（如 $\mathbb{C}^*$ 上的 $z$ 没有全局对数）。这个"局部满射 vs 全局不满射"的现象正是<strong>层上同调</strong>存在的原因预告！
+        </p>
+      </div>
+
+      <!-- ===== 第5节：练习 ===== -->
+      <h2>5. 练习</h2>
+
+      <div class="math-block exercise">
+        <h4>练习 1：计算茎</h4>
+        <p>设 $X = \mathbb{R}$，$\mathcal{F} = \mathcal{C}_X$（连续函数层）。计算 $\mathcal{F}_0$（0 处的茎）。描述其中的等价关系。</p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>$\mathcal{C}_{X,0}$ = 所有在 0 附近定义的连续函数的芽。$(U, f) \sim (V, g)$ ⟺ 存在 $W \ni 0$，$W \subseteq U \cap V$ 使得 $f|_W = g|_W$。这就是"0 处的连续函数芽环"。</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 2：茎与局部化</h4>
+        <p>设 $X = \mathrm{Spec}(R)$（仿射概形），$\mathcal{O}_X$ 为结构层。证明对素理想 $\mathfrak{p} \in X$，有 $\mathcal{O}_{X,\mathfrak{p}} \cong R_\mathfrak{p}$（$R$ 关于 $\mathfrak{p}$ 的局部化）。</p>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 3：茎上满射 vs 截面上不满射</h4>
+        <p>给出一个层态射 $\varphi: \mathcal{F} \to \mathcal{G}$ 的例子，使得 $\varphi_x$ 对所有 $x$ 满射，但 $\varphi(X): \mathcal{F}(X) \to \mathcal{G}(X)$ 不满射。这说明了什么？</p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>经典例子：$X = \mathbb{C}^*$，$\exp: \mathcal{O} \to \mathcal{O}^*$。全局截面上 $z \in \mathcal{O}^*(\mathbb{C}^*)$ 没有全局对数。这揭示了 $H^1(X, \mathbb{Z}) \neq 0$ 的上同调障碍。</p>
+          </div>
+        </details>
+      </div>
+    </main>
+
+    <aside class="connection-cards">
+      <h3>知识联系</h3>
+      <div class="math-block theorem">
+        <h4>🔬 生活联想：全息照片</h4>
+        <p>
+          全息照片的每一小块都包含完整图像的信息（只是分辨率较低）。这类似于茎：$\mathcal{F}_x$ 在"点 $x$ 处"浓缩了整个层的局部信息。把底片越切越小，信息越来越模糊但始终<em>完整</em>——这就是滤过余极限的直觉。
+        </p>
+      </div>
+      <div class="math-block theorem">
+        <h4>🔗 通往下一节：仿射概形 $\mathrm{Spec}(R)$</h4>
+        <p>
+          下一节把环 $R$ 变成带有 Zariski 拓扑的空间 $\mathrm{Spec}(R)$，并在其上构造<strong>结构层</strong> $\mathcal{O}_{\mathrm{Spec}(R)}$。茎 = 局部化，这将把代数与几何彻底统一。
+        </p>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="00_presheaves_sheaves.html" class="prev">
+        <small>上一节</small>
+        ← 预层与层
+      </a>
+      <a href="02_affine_schemes.html" class="next">
+        <small>下一节</small>
+        仿射概形 Spec(R) →
+      </a>
+    </nav>
+  </body>
 </html>

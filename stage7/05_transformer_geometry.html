@@ -1,520 +1,1082 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Transformer 的几何理解 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Transformer 的几何理解 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段7: DL/LLM 应用<span
+        class="breadcrumb__sep"
+        >›</span
+      >
+      LLM 篇<span class="breadcrumb__sep">›</span>
+      Transformer 的几何理解
+    </nav>
 
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="../index.html#stage7">阶段7</a><span>›</span>Transformer 的几何理解
-</div>
+    <header>
+      <h1>Transformer 的几何理解</h1>
+      <p class="chapter-meta">阶段7 · LLM 应用 | 难度: 🟡 进阶</p>
+    </header>
 
-<h1>7.6 Transformer 的几何理解</h1>
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>Phase 14 理论篇（流形假设、张量分解）</li>
+        <li>
+          Transformer 基础理解（self-attention, multi-head, position encoding）
+        </li>
+        <li>
+          射影空间 $\mathbb{P}^n$ 与 Grassmann 流形 $\mathrm{Gr}(k,
+          n)$（阶段5、Phase 14）
+        </li>
+        <li>正交群 $\mathrm{SO}(d)$ 与群作用（阶段2）</li>
+      </ul>
+    </section>
 
-<div class="prerequisites">
-  <strong>前置知识：</strong>阶段5（射影几何），<a href="04_manifold_representation.html">7.5 流形与表示</a>，线性代数基础（阶段1）。
-</div>
+    <main>
+      <!-- ===== 导言 ===== -->
+      <p>
+        2017 年 "Attention Is All You Need" 论文之后，Transformer
+        几乎统治了自然语言处理。但它的内在几何到底是什么？本章我们用<strong>射影几何</strong>、<strong
+          >Grassmann 流形</strong
+        >与<strong>李群作用</strong>这三把钥匙，一层层拆开 self-attention
+        的黑箱。核心一句话：<em
+          >Transformer 不是在向量上工作，而是在向量的"方向"上工作。</em
+        >
+      </p>
 
-<div class="toc"><h4>本章目录</h4><ol>
-  <li><a href="#attention">Self-Attention 的数学公式</a></li>
-  <li><a href="#projective">Attention 作为射影空间中的操作</a></li>
-  <li><a href="#grassmann">Attention 矩阵与 Grassmann 流形</a></li>
-  <li><a href="#positional">位置编码的几何解释</a></li>
-  <li><a href="#multihead">Multi-head Attention 的几何解释</a></li>
-  <li><a href="#exercises">练习</a></li>
-</ol></div>
+      <!-- ===== 第1节 ===== -->
+      <h2>1. Self-attention：射影空间中的方向相似度</h2>
 
-<main>
-
-<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
-  <strong>Transformer 是现代大语言模型的核心架构。</strong>它的每一个组件——Attention、位置编码、多头机制——都有自然的几何解释。当我们用射影几何和 Grassmann 流形的语言重新理解 Transformer 时，许多看似"工程直觉"的设计选择获得了深刻的数学基础。
-</p>
-
-<!-- ========== 1. Self-Attention ========== -->
-<h2 id="attention">Self-Attention 的数学公式</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 7.6.1（Scaled Dot-Product Attention）</div>
-  <p>给定查询矩阵 $Q \in \mathbb{R}^{n \times d_k}$，键矩阵 $K \in \mathbb{R}^{n \times d_k}$，值矩阵 $V \in \mathbb{R}^{n \times d_v}$，<strong>缩放点积注意力</strong>（Scaled Dot-Product Attention）定义为：</p>
-  $$\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{QK^T}{\sqrt{d_k}}\right) V$$
-  <p>其中 $\mathrm{softmax}$ 按行作用，将每行映射到概率单纯形 $\Delta^{n-1}$ 上。</p>
-</div>
-
-<p>将这个公式拆解为三个几何步骤：</p>
-<ol>
-  <li><strong>相似度计算</strong>：$S = QK^T / \sqrt{d_k}$，计算每对 query-key 的内积（余弦相似度的变体）</li>
-  <li><strong>归一化</strong>：$A = \mathrm{softmax}(S)$，将相似度转化为概率权重</li>
-  <li><strong>加权聚合</strong>：$\mathrm{Output} = AV$，用概率权重对 value 向量加权求和</li>
-</ol>
-
-<div class="math-block example">
-  <div class="block-title">例 7.6.1（最简 Attention）</div>
-  <p>设 $n = 3, d_k = 2$，三个 token 的 query/key 为：</p>
-  $$Q = K = \begin{pmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{pmatrix}$$
-  <p>则 $QK^T = \begin{pmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 1 & 1 & 2 \end{pmatrix}$。第三个 token 与所有 token 的相似度最高，它将获得来自所有 token 的信息。</p>
-</div>
-
-<!-- SVG 1: Attention 的射影几何解释 -->
-<div class="svg-container">
-  <svg width="700" height="380" viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arr1" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <path d="M0,0 L8,3 L0,6" fill="none" stroke="#2C3E50" stroke-width="1"/>
-      </marker>
-    </defs>
-    <rect x="5" y="5" width="690" height="370" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="350" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Attention 的三步几何流程</text>
-
-    <!-- Step 1: 射影空间中的角度 -->
-    <rect x="20" y="50" width="200" height="260" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="120" y="72" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">① 射影空间中的角度</text>
-    <!-- 坐标轴 -->
-    <line x1="60" y1="270" x2="200" y2="270" stroke="#2C3E50" stroke-width="1" marker-end="url(#arr1)"/>
-    <line x1="60" y1="270" x2="60" y2="100" stroke="#2C3E50" stroke-width="1" marker-end="url(#arr1)"/>
-    <!-- q 向量 -->
-    <line x1="60" y1="270" x2="170" y2="160" stroke="#E74C3C" stroke-width="2"/>
-    <circle cx="170" cy="160" r="4" fill="#E74C3C"/>
-    <text x="175" y="155" font-size="11" fill="#E74C3C" font-weight="bold">q</text>
-    <!-- k1 向量 -->
-    <line x1="60" y1="270" x2="180" y2="230" stroke="#4A90D9" stroke-width="2"/>
-    <circle cx="180" cy="230" r="4" fill="#4A90D9"/>
-    <text x="185" y="228" font-size="11" fill="#4A90D9" font-weight="bold">k₁</text>
-    <!-- k2 向量 -->
-    <line x1="60" y1="270" x2="100" y2="120" stroke="#27AE60" stroke-width="2"/>
-    <circle cx="100" cy="120" r="4" fill="#27AE60"/>
-    <text x="105" y="115" font-size="11" fill="#27AE60" font-weight="bold">k₂</text>
-    <!-- 角度弧 -->
-    <path d="M 90,250 A 30,30 0 0,0 78,240" fill="none" stroke="#8E44AD" stroke-width="1.5"/>
-    <foreignObject x="30" y="278" width="180" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#2C3E50;text-align:center;">$q \cdot k_i$ = 射影角度度量</div>
-    </foreignObject>
-
-    <!-- Step 2: Softmax → 单纯形 -->
-    <rect x="240" y="50" width="200" height="260" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="340" y="72" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">② Softmax → 概率单纯形</text>
-    <!-- 三角形 (simplex) -->
-    <polygon points="340,100 260,280 420,280" fill="#E8FEF0" stroke="#2C3E50" stroke-width="1.5"/>
-    <text x="340" y="94" text-anchor="middle" font-size="10" fill="#2C3E50">$\Delta^2$</text>
-    <circle cx="340" cy="100" r="3" fill="#2C3E50"/>
-    <circle cx="260" cy="280" r="3" fill="#2C3E50"/>
-    <circle cx="420" cy="280" r="3" fill="#2C3E50"/>
-    <text x="340" y="88" text-anchor="middle" font-size="9" fill="#95A5A6">(0,0,1)</text>
-    <text x="248" y="296" text-anchor="middle" font-size="9" fill="#95A5A6">(1,0,0)</text>
-    <text x="432" y="296" text-anchor="middle" font-size="9" fill="#95A5A6">(0,1,0)</text>
-    <!-- softmax 输出点 -->
-    <circle cx="330" cy="220" r="6" fill="#E74C3C" stroke="#fff" stroke-width="1.5"/>
-    <text x="348" y="218" font-size="10" fill="#E74C3C">softmax(s)</text>
-    <foreignObject x="245" y="300" width="190" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#2C3E50;text-align:center;">$\sum_i \alpha_i = 1,\; \alpha_i \ge 0$</div>
-    </foreignObject>
-
-    <!-- Step 3: 加权聚合 -->
-    <rect x="460" y="50" width="220" height="260" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1"/>
-    <text x="570" y="72" text-anchor="middle" font-size="12" fill="#8E44AD" font-weight="bold">③ 加权聚合（凸组合）</text>
-    <!-- v 向量们 -->
-    <line x1="500" y1="250" x2="580" y2="130" stroke="#4A90D9" stroke-width="1.5"/>
-    <circle cx="580" cy="130" r="3" fill="#4A90D9"/>
-    <text x="588" y="128" font-size="10" fill="#4A90D9">v₁</text>
-    <line x1="500" y1="250" x2="640" y2="180" stroke="#27AE60" stroke-width="1.5"/>
-    <circle cx="640" cy="180" r="3" fill="#27AE60"/>
-    <text x="648" y="178" font-size="10" fill="#27AE60">v₂</text>
-    <line x1="500" y1="250" x2="540" y2="100" stroke="#E67E22" stroke-width="1.5"/>
-    <circle cx="540" cy="100" r="3" fill="#E67E22"/>
-    <text x="548" y="98" font-size="10" fill="#E67E22">v₃</text>
-    <!-- 输出点 -->
-    <circle cx="575" cy="155" r="6" fill="#E74C3C" stroke="#fff" stroke-width="2"/>
-    <text x="575" y="172" text-anchor="middle" font-size="10" fill="#E74C3C">output</text>
-    <foreignObject x="470" y="300" width="200" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#2C3E50;text-align:center;">$\mathrm{out} = \sum_i \alpha_i v_i$</div>
-    </foreignObject>
-
-    <!-- 箭头连接 -->
-    <line x1="225" y1="180" x2="238" y2="180" stroke="#2C3E50" stroke-width="2" marker-end="url(#arr1)"/>
-    <line x1="445" y1="180" x2="458" y2="180" stroke="#2C3E50" stroke-width="2" marker-end="url(#arr1)"/>
-
-    <foreignObject x="100" y="345" width="500" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#5D6D7E;text-align:center;font-style:italic;">Attention 输出是 value 向量的凸组合，权重由射影空间中的角度决定</div>
-    </foreignObject>
-  </svg>
-</div>
-<div class="svg-caption">图 7.6.1 — Attention 机制的三步几何流程：角度计算、单纯形映射、凸组合</div>
-
-<!-- ========== 2. 射影空间 ========== -->
-<h2 id="projective">Attention 作为射影空间中的操作</h2>
-
-<p>点积 $q \cdot k$ 实质上度量了两个向量在射影空间（Projective Space）$\mathbb{P}^{d_k - 1}$ 中的"角度"。为什么？</p>
-
-<div class="math-block theorem">
-  <div class="block-title">观察 7.6.1（点积与射影等价）</div>
-  <p>对于非零向量 $q, k \in \mathbb{R}^{d_k}$，点积 $q \cdot k$ 与它们的夹角 $\theta$ 之间满足：</p>
-  $$q \cdot k = \|q\| \|k\| \cos\theta$$
-  <p>在射影空间 $\mathbb{P}^{d_k-1}$ 中，$q$ 和 $\lambda q$（$\lambda \neq 0$）代表同一个点。Attention 机制通过 softmax 归一化，本质上只关心方向（射影等价类），而非长度。因此 Attention 自然地定义在射影空间上。</p>
-</div>
-
-<p>Softmax 函数将实数向量映射到<strong>概率单纯形</strong>（Probability Simplex）$\Delta^{n-1}$ 上：</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 7.6.2（概率单纯形）</div>
-  <p><strong>标准 $(n-1)$-单纯形</strong>（Standard Simplex）定义为：</p>
-  $$\Delta^{n-1} = \left\{(\alpha_1, \ldots, \alpha_n) \in \mathbb{R}^n \;\middle|\; \alpha_i \geq 0,\; \sum_{i=1}^n \alpha_i = 1 \right\}$$
-  <p>它是 $\mathbb{R}^n$ 中的 $(n-1)$ 维凸紧集。Softmax 函数 $\sigma: \mathbb{R}^n \to \Delta^{n-1}$ 定义为 $\sigma(z)_i = e^{z_i} / \sum_j e^{z_j}$。</p>
-</div>
-
-<div class="side-note ag-link">
-  <strong>射影空间</strong>在阶段 5.6 中作为代数几何的核心对象引入。在那里，$\mathbb{P}^n$ 是齐次坐标的等价类空间。Attention 中 query/key 的点积运算与射影空间中齐次坐标的度量联系紧密——两者都在"模掉缩放"的意义下工作。
-</div>
-
-<!-- ========== 3. Grassmann 流形 ========== -->
-<h2 id="grassmann">Attention 矩阵与 Grassmann 流形</h2>
-
-<p>Attention 矩阵 $A = \mathrm{softmax}(QK^T/\sqrt{d_k}) \in \mathbb{R}^{n \times n}$ 的秩结构是理解 Transformer 行为的关键。经验上，Attention 矩阵往往是<strong>低秩</strong>的。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 7.6.3（Grassmann 流形）</div>
-  <p><strong>Grassmann 流形</strong>（Grassmannian）$\mathrm{Gr}(k, n)$ 是 $n$ 维向量空间 $\mathbb{R}^n$（或 $\mathbb{C}^n$）中所有 $k$ 维线性子空间的集合。它是一个光滑射影代数簇，维数为：</p>
-  $$\dim \mathrm{Gr}(k, n) = k(n - k)$$
-</div>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 7.6.1（Grassmann 流形的代数结构）</div>
-  <p>$\mathrm{Gr}(k, n)$ 通过 Plucker 嵌入实现为射影空间 $\mathbb{P}^{\binom{n}{k}-1}$ 中的射影代数簇。具体地，$k$ 维子空间 $W$ 由其基向量 $v_1, \ldots, v_k$ 的外积 $v_1 \wedge \cdots \wedge v_k \in \bigwedge^k \mathbb{R}^n$ 表示，Plucker 坐标满足二次方程（Plucker 关系）。</p>
-</div>
-
-<p>低秩 Attention 矩阵与 Grassmann 流形的联系在于：</p>
-<ul>
-  <li>秩为 $k$ 的 Attention 矩阵的列空间是 $\mathbb{R}^n$ 的 $k$ 维子空间</li>
-  <li>这个子空间对应 $\mathrm{Gr}(k, n)$ 上的一个点</li>
-  <li>训练过程中 Attention 模式的演化 = Grassmann 流形上的轨迹</li>
-</ul>
-
-<!-- SVG 2: Grassmann 流形 Gr(2,4) -->
-<div class="svg-container">
-  <svg width="660" height="400" viewBox="0 0 660 400" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="650" height="390" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="330" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Grassmann 流形 Gr(2, 4) 的直觉</text>
-    <foreignObject x="20" y="35" width="620" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#5D6D7E;text-align:center;">4 维空间中所有 2 维平面的集合，dim Gr(2,4) = 2×(4−2) = 4</div>
-    </foreignObject>
-
-    <!-- 4D空间示意（用3D投影） -->
-    <rect x="30" y="70" width="280" height="300" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="170" y="92" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">4 维空间 $\mathbb{R}^4$ 中的平面</text>
-
-    <!-- 坐标系 -->
-    <line x1="100" y1="300" x2="250" y2="300" stroke="#95A5A6" stroke-width="1"/>
-    <line x1="100" y1="300" x2="100" y2="130" stroke="#95A5A6" stroke-width="1"/>
-    <line x1="100" y1="300" x2="50" y2="340" stroke="#95A5A6" stroke-width="1"/>
-
-    <!-- 平面1 (蓝色) -->
-    <polygon points="100,200 200,180 250,240 150,260" fill="#E8F0FE" fill-opacity="0.7" stroke="#4A90D9" stroke-width="1.5"/>
-    <foreignObject x="140" y="210" width="80" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#4A90D9;font-weight:bold;text-align:center;">$W_1$</div>
-    </foreignObject>
-
-    <!-- 平面2 (绿色) -->
-    <polygon points="80,160 180,130 220,200 120,230" fill="#E8FEF0" fill-opacity="0.6" stroke="#27AE60" stroke-width="1.5"/>
-    <foreignObject x="120" y="160" width="80" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#27AE60;font-weight:bold;text-align:center;">$W_2$</div>
-    </foreignObject>
-
-    <!-- 平面3 (紫色) -->
-    <polygon points="120,280 160,160 230,180 190,300" fill="#F0E8FE" fill-opacity="0.5" stroke="#8E44AD" stroke-width="1.5"/>
-    <foreignObject x="155" y="250" width="80" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#8E44AD;font-weight:bold;text-align:center;">$W_3$</div>
-    </foreignObject>
-
-    <!-- Grassmann 流形 -->
-    <rect x="350" y="70" width="280" height="300" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="490" y="92" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">Gr(2, 4) 流形</text>
-
-    <!-- 流形曲面 -->
-    <path d="M 400,320 Q 430,130 490,160 Q 550,190 580,140 Q 610,200 600,320 Z" fill="#E8FEF0" fill-opacity="0.5" stroke="#27AE60" stroke-width="2"/>
-
-    <!-- 对应点 -->
-    <circle cx="445" cy="230" r="6" fill="#4A90D9" stroke="#fff" stroke-width="2"/>
-    <text x="425" y="222" font-size="10" fill="#4A90D9" font-weight="bold">$W_1$</text>
-    <circle cx="510" cy="200" r="6" fill="#27AE60" stroke="#fff" stroke-width="2"/>
-    <text x="520" y="198" font-size="10" fill="#27AE60" font-weight="bold">$W_2$</text>
-    <circle cx="550" cy="260" r="6" fill="#8E44AD" stroke="#fff" stroke-width="2"/>
-    <text x="560" y="258" font-size="10" fill="#8E44AD" font-weight="bold">$W_3$</text>
-
-    <!-- 训练轨迹 -->
-    <path d="M 445,230 Q 470,210 510,200 Q 535,220 550,260" fill="none" stroke="#E74C3C" stroke-width="2" stroke-dasharray="4,3"/>
-    <text x="480" y="248" font-size="9" fill="#E74C3C">训练轨迹</text>
-
-    <!-- 连接箭头 -->
-    <line x1="315" y1="200" x2="345" y2="200" stroke="#2C3E50" stroke-width="2" marker-end="url(#arr1)"/>
-    <text x="325" y="215" font-size="9" fill="#2C3E50">映射</text>
-
-    <foreignObject x="80" y="370" width="500" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#5D6D7E;text-align:center;font-style:italic;">每个 2 维子空间 = Gr(2,4) 上的一个点；训练中 Attention 的列空间在流形上移动</div>
-    </foreignObject>
-  </svg>
-</div>
-<div class="svg-caption">图 7.6.2 — Grassmann 流形 $\mathrm{Gr}(2,4)$：4维空间中的每个2维平面对应流形上的一个点</div>
-
-<div class="math-block example">
-  <div class="block-title">例 7.6.2（$\mathrm{Gr}(1, n) = \mathbb{P}^{n-1}$）</div>
-  <p>当 $k = 1$ 时，$\mathrm{Gr}(1, n)$ 是所有 1 维子空间（即过原点的直线）的集合，这恰好就是射影空间 $\mathbb{P}^{n-1}$。因此 Grassmann 流形是射影空间的自然推广。</p>
-</div>
-
-<div class="side-note ag-link">
-  Grassmann 流形 $\mathrm{Gr}(k,n)$ 通过 Plucker 嵌入成为射影空间中的<strong>射影代数簇</strong>（阶段 5.7）。Plucker 关系提供了定义它的齐次多项式方程。这是代数几何中"用方程定义几何对象"思想的典范。
-</div>
-
-<!-- ========== 4. 位置编码 ========== -->
-<h2 id="positional">位置编码的几何解释</h2>
-
-<p>Transformer 的 Self-Attention 本身是<strong>置换等变</strong>的——它不区分 token 的顺序。位置编码（Positional Encoding）通过引入位置信息打破这种对称性。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 7.6.4（正弦位置编码）</div>
-  <p>原始 Transformer 使用正弦位置编码。对位置 $\mathrm{pos}$ 和维度索引 $i$：</p>
-  $$PE(\mathrm{pos}, 2i) = \sin\!\left(\frac{\mathrm{pos}}{10000^{2i/d}}\right), \quad PE(\mathrm{pos}, 2i+1) = \cos\!\left(\frac{\mathrm{pos}}{10000^{2i/d}}\right)$$
-  <p>每对 $(\sin, \cos)$ 定义了一个不同频率的圆周旋转。</p>
-</div>
-
-<div class="math-block definition">
-  <div class="block-title">定义 7.6.5（旋转位置编码 / RoPE）</div>
-  <p><strong>旋转位置编码</strong>（Rotary Position Embedding, RoPE）将位置信息编码为旋转。对位置 $m$ 处的 $d$ 维向量 $x$，RoPE 将相邻维度配对 $(x_{2i}, x_{2i+1})$ 并施加旋转：</p>
-  $$\begin{pmatrix} x_{2i}' \\ x_{2i+1}' \end{pmatrix} = \begin{pmatrix} \cos m\theta_i & -\sin m\theta_i \\ \sin m\theta_i & \cos m\theta_i \end{pmatrix} \begin{pmatrix} x_{2i} \\ x_{2i+1} \end{pmatrix}$$
-  <p>其中 $\theta_i = 10000^{-2i/d}$。整体变换 $R_m$ 是旋转群 $SO(2)$ 的 $d/2$ 个独立副本的乘积，属于 $SO(d)$ 的子群。</p>
-</div>
-
-<!-- SVG 3: RoPE 旋转编码 -->
-<div class="svg-container">
-  <svg width="660" height="340" viewBox="0 0 660 340" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arr3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <path d="M0,0 L8,3 L0,6" fill="none" stroke="#2C3E50" stroke-width="1"/>
-      </marker>
-    </defs>
-    <rect x="5" y="5" width="650" height="330" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="330" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">RoPE：旋转位置编码的 SO(2) 几何</text>
-
-    <!-- 左图：单个 SO(2) 旋转 -->
-    <rect x="20" y="45" width="290" height="270" rx="8" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="165" y="68" text-anchor="middle" font-size="12" fill="#F39C12" font-weight="bold">单对维度 $(x_{2i}, x_{2i+1})$ 的旋转</text>
-
-    <!-- 圆 -->
-    <circle cx="165" cy="195" r="90" fill="none" stroke="#95A5A6" stroke-width="1" stroke-dasharray="3,3"/>
-    <!-- 原始向量 -->
-    <line x1="165" y1="195" x2="240" y2="145" stroke="#4A90D9" stroke-width="2.5" marker-end="url(#arr3)"/>
-    <text x="245" y="140" font-size="11" fill="#4A90D9" font-weight="bold">pos=0</text>
-    <!-- 旋转后向量 (pos=1) -->
-    <line x1="165" y1="195" x2="210" y2="115" stroke="#27AE60" stroke-width="2.5" marker-end="url(#arr3)"/>
-    <text x="215" y="110" font-size="11" fill="#27AE60" font-weight="bold">pos=1</text>
-    <!-- 旋转后向量 (pos=2) -->
-    <line x1="165" y1="195" x2="160" y2="105" stroke="#E67E22" stroke-width="2.5" marker-end="url(#arr3)"/>
-    <text x="140" y="100" font-size="11" fill="#E67E22" font-weight="bold">pos=2</text>
-    <!-- 旋转后向量 (pos=3) -->
-    <line x1="165" y1="195" x2="100" y2="125" stroke="#E74C3C" stroke-width="2.5" marker-end="url(#arr3)"/>
-    <text x="75" y="120" font-size="11" fill="#E74C3C" font-weight="bold">pos=3</text>
-    <!-- 旋转弧 -->
-    <path d="M 225,155 A 60,60 0 0,0 200,125" fill="none" stroke="#8E44AD" stroke-width="2"/>
-    <foreignObject x="220" y="155" width="30" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#8E44AD;font-weight:bold;">$\theta_i$</div>
-    </foreignObject>
-    <foreignObject x="35" y="290" width="260" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#5D6D7E;text-align:center;">每步旋转角度 $\theta_i$，$SO(2)$ 群作用</div>
-    </foreignObject>
-
-    <!-- 右图：多对维度 = SO(2)^{d/2} -->
-    <rect x="330" y="45" width="310" height="270" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1"/>
-    <text x="485" y="68" text-anchor="middle" font-size="12" fill="#8E44AD" font-weight="bold">整体结构：$SO(2)^{d/2} \subset SO(d)$</text>
-
-    <!-- 多个小圆 -->
-    <circle cx="390" cy="140" r="35" fill="none" stroke="#4A90D9" stroke-width="1.5"/>
-    <line x1="390" y1="140" x2="418" y2="120" stroke="#4A90D9" stroke-width="2"/>
-    <foreignObject x="370" y="178" width="40" height="18">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;color:#4A90D9;text-align:center;">$\theta_1$</div>
-    </foreignObject>
-
-    <circle cx="490" cy="140" r="35" fill="none" stroke="#27AE60" stroke-width="1.5"/>
-    <line x1="490" y1="140" x2="510" y2="112" stroke="#27AE60" stroke-width="2"/>
-    <foreignObject x="470" y="178" width="40" height="18">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;color:#27AE60;text-align:center;">$\theta_2$</div>
-    </foreignObject>
-
-    <circle cx="590" cy="140" r="35" fill="none" stroke="#E67E22" stroke-width="1.5"/>
-    <line x1="590" y1="140" x2="600" y2="108" stroke="#E67E22" stroke-width="2"/>
-    <foreignObject x="570" y="178" width="40" height="18">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;color:#E67E22;text-align:center;">$\theta_3$</div>
-    </foreignObject>
-
-    <text x="485" y="210" text-anchor="middle" font-size="11" fill="#2C3E50">...</text>
-
-    <!-- 分块矩阵 -->
-    <foreignObject x="360" y="220" width="260" height="80">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#2C3E50;text-align:center;">
-        $R_m = \begin{pmatrix} R_{\theta_1}^m & & \\ & R_{\theta_2}^m & \\ & & \ddots \end{pmatrix}$
-        <br/>
-        <span style="font-size:9px;color:#5D6D7E;">$d/2$ 个 $2 \times 2$ 旋转块</span>
+      <div class="math-block definition">
+        <h4>Self-attention（缩放点积注意力）</h4>
+        <p>
+          给定查询 $Q \in \mathbb{R}^{n \times d_k}$、键 $K \in \mathbb{R}^{n
+          \times d_k}$、值 $V \in \mathbb{R}^{n \times d_v}$， $$
+          \mathrm{Attn}(Q,K,V) = \mathrm{softmax}\!\left(\frac{Q
+          K^\top}{\sqrt{d_k}}\right) V. $$ 核心运算是矩阵乘积 $QK^\top$——其元素
+          $\langle q_i, k_j\rangle$ 是两个向量的内积。
+        </p>
       </div>
-    </foreignObject>
 
-    <foreignObject x="100" y="320" width="460" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#5D6D7E;text-align:center;font-style:italic;">RoPE 的关键性质：$q_m^T k_n$ 只依赖于相对位置 $m - n$（平移不变性）</div>
-    </foreignObject>
-  </svg>
-</div>
-<div class="svg-caption">图 7.6.3 — RoPE 的几何：每对维度独立旋转，整体形成 $SO(2)^{d/2}$ 群作用</div>
+      <p>
+        <strong>关键观察</strong>：在层归一化（LayerNorm /
+        RMSNorm）作用下，向量被投影到一个近似的球面 $S^{d-1}$
+        上。也就是说真正参与计算的是<em>方向</em>，而非长度。
+      </p>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 7.6.2（RoPE 的平移不变性）</div>
-  <p>RoPE 编码满足关键性质：经过旋转编码后的内积只依赖于<strong>相对位置</strong>：</p>
-  $$\langle R_m q, R_n k \rangle = \langle R_{m-n} q, k \rangle$$
-  <p>这是因为旋转矩阵满足 $R_m^T R_n = R_{n-m}$（$SO(2)$ 群的性质）。</p>
-</div>
-
-<div class="side-note ag-link">
-  旋转群 $SO(d)$ 是一个李群（Lie Group），它通过群作用（Group Action）作用在向量空间上。群作用的概念在阶段 2.4 中系统引入。RoPE 本质上利用了 $SO(2)$ 的阿贝尔群结构来编码线性的位置关系。
-</div>
-
-<!-- ========== 5. Multi-head Attention ========== -->
-<h2 id="multihead">Multi-head Attention 的几何解释</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 7.6.6（Multi-head Attention）</div>
-  <p>多头注意力（Multi-head Attention）使用 $h$ 个独立的注意力头，每个头有自己的投影矩阵：</p>
-  $$\mathrm{MultiHead}(Q, K, V) = \mathrm{Concat}(\mathrm{head}_1, \ldots, \mathrm{head}_h) W^O$$
-  <p>其中 $\mathrm{head}_i = \mathrm{Attention}(QW_i^Q, KW_i^K, VW_i^V)$，投影矩阵 $W_i^Q, W_i^K \in \mathbb{R}^{d \times d_k}$, $W_i^V \in \mathbb{R}^{d \times d_v}$。</p>
-</div>
-
-<p>几何解释：每个 Attention Head 将输入投影到 $d$ 维空间的不同 $d_k$ 维子空间上进行独立的注意力计算。这等价于从不同"视角"观察数据。</p>
-
-<!-- SVG 4: Multi-head = 多子空间投影 -->
-<div class="svg-container">
-  <svg width="700" height="380" viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arr4" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <path d="M0,0 L8,3 L0,6" fill="none" stroke="#2C3E50" stroke-width="1"/>
-      </marker>
-    </defs>
-    <rect x="5" y="5" width="690" height="370" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="350" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Multi-head Attention = 多个子空间投影的并行</text>
-
-    <!-- 原始高维空间 -->
-    <rect x="250" y="45" width="200" height="80" rx="8" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
-    <foreignObject x="260" y="55" width="180" height="55">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#2C3E50;text-align:center;font-weight:bold;">
-        输入 $x \in \mathbb{R}^d$<br/>
-        <span style="font-size:10px;color:#5D6D7E;">$d = h \cdot d_k$ 维空间</span>
+      <div class="math-block theorem">
+        <h4>射影几何视角</h4>
+        <p>
+          归一化向量 $\hat q = q/\|q\|$ 给出 $S^{d-1}\to
+          \mathbb{P}^{d-1}_{\mathbb{R}}$ 的元素，点积 $$ \langle \hat q_i, \hat
+          k_j\rangle = \cos\theta_{ij} $$
+          正是<strong>射影空间中两个"点"的角距离</strong>。Self-attention
+          的本质，是在 $\mathbb{P}^{d-1}$ 上度量"哪些 token 指向相似的方向"。
+        </p>
       </div>
-    </foreignObject>
 
-    <!-- Head 1 -->
-    <rect x="30" y="190" width="140" height="120" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="100" y="212" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">Head 1</text>
-    <!-- 子空间投影示意 -->
-    <line x1="60" y1="290" x2="140" y2="290" stroke="#4A90D9" stroke-width="1"/>
-    <line x1="60" y1="290" x2="60" y2="230" stroke="#4A90D9" stroke-width="1"/>
-    <line x1="60" y1="290" x2="120" y2="240" stroke="#4A90D9" stroke-width="2"/>
-    <circle cx="120" cy="240" r="3" fill="#4A90D9"/>
-    <foreignObject x="40" y="260" width="120" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;color:#4A90D9;text-align:center;">$W_1^Q x$：语法子空间</div>
-    </foreignObject>
+      <!-- SVG 1: token 向量在高维空间中的方向图 -->
+      <h3>Token 向量：高维球面上的方向</h3>
+      <svg
+        viewBox="0 0 760 320"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <rect x="0" y="0" width="760" height="320" fill="#fafbfd" rx="12" />
 
-    <!-- Head 2 -->
-    <rect x="190" y="190" width="140" height="120" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="260" y="212" text-anchor="middle" font-size="11" fill="#27AE60" font-weight="bold">Head 2</text>
-    <line x1="220" y1="290" x2="300" y2="290" stroke="#27AE60" stroke-width="1"/>
-    <line x1="220" y1="290" x2="220" y2="230" stroke="#27AE60" stroke-width="1"/>
-    <line x1="220" y1="290" x2="250" y2="235" stroke="#27AE60" stroke-width="2"/>
-    <circle cx="250" cy="235" r="3" fill="#27AE60"/>
-    <foreignObject x="200" y="260" width="120" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;color:#27AE60;text-align:center;">$W_2^Q x$：语义子空间</div>
-    </foreignObject>
+        <!-- 球体 -->
+        <ellipse
+          cx="240"
+          cy="170"
+          rx="160"
+          ry="120"
+          fill="none"
+          stroke="#4a90d9"
+          stroke-width="1.6"
+        />
+        <ellipse
+          cx="240"
+          cy="170"
+          rx="160"
+          ry="40"
+          fill="none"
+          stroke="#4a90d9"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+          opacity="0.7"
+        />
+        <ellipse
+          cx="240"
+          cy="170"
+          rx="40"
+          ry="120"
+          fill="none"
+          stroke="#4a90d9"
+          stroke-width="1"
+          stroke-dasharray="4,3"
+          opacity="0.7"
+        />
 
-    <!-- Head 3 -->
-    <rect x="350" y="190" width="140" height="120" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="420" y="212" text-anchor="middle" font-size="11" fill="#E67E22" font-weight="bold">Head 3</text>
-    <line x1="380" y1="290" x2="460" y2="290" stroke="#E67E22" stroke-width="1"/>
-    <line x1="380" y1="290" x2="380" y2="230" stroke="#E67E22" stroke-width="1"/>
-    <line x1="380" y1="290" x2="450" y2="260" stroke="#E67E22" stroke-width="2"/>
-    <circle cx="450" cy="260" r="3" fill="#E67E22"/>
-    <foreignObject x="360" y="260" width="120" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;color:#E67E22;text-align:center;">$W_3^Q x$：位置子空间</div>
-    </foreignObject>
+        <!-- 球心 -->
+        <circle cx="240" cy="170" r="3" fill="#2c3e50" />
+        <foreignObject x="248" y="170" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #2c3e50"
+          >
+            $\textcolor{2c3e50}{0}$
+          </div></foreignObject
+        >
 
-    <!-- Head h -->
-    <rect x="520" y="190" width="140" height="120" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-    <text x="590" y="212" text-anchor="middle" font-size="11" fill="#8E44AD" font-weight="bold">Head $h$</text>
-    <line x1="550" y1="290" x2="630" y2="290" stroke="#8E44AD" stroke-width="1"/>
-    <line x1="550" y1="290" x2="550" y2="230" stroke="#8E44AD" stroke-width="1"/>
-    <line x1="550" y1="290" x2="600" y2="245" stroke="#8E44AD" stroke-width="2"/>
-    <circle cx="600" cy="245" r="3" fill="#8E44AD"/>
-    <foreignObject x="530" y="260" width="120" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;color:#8E44AD;text-align:center;">$W_h^Q x$：其他子空间</div>
-    </foreignObject>
+        <!-- 方向向量 (token) -->
+        <line
+          x1="240"
+          y1="170"
+          x2="370"
+          y2="90"
+          stroke="#e67e22"
+          stroke-width="2"
+          marker-end="url(#arrOr5)"
+        />
+        <line
+          x1="240"
+          y1="170"
+          x2="350"
+          y2="120"
+          stroke="#e67e22"
+          stroke-width="2"
+          marker-end="url(#arrOr5)"
+        />
+        <line
+          x1="240"
+          y1="170"
+          x2="180"
+          y2="60"
+          stroke="#8e44ad"
+          stroke-width="2"
+          marker-end="url(#arrPp5)"
+        />
+        <line
+          x1="240"
+          y1="170"
+          x2="120"
+          y2="220"
+          stroke="#27ae60"
+          stroke-width="2"
+          marker-end="url(#arrGr5)"
+        />
 
-    <!-- 省略号 -->
-    <text x="500" y="250" font-size="16" fill="#95A5A6">...</text>
+        <foreignObject x="370" y="70" width="80" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e67e22"
+          >
+            "猫"
+          </div></foreignObject
+        >
+        <foreignObject x="350" y="105" width="80" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e67e22"
+          >
+            "狗"
+          </div></foreignObject
+        >
+        <foreignObject x="155" y="40" width="80" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #8e44ad"
+          >
+            "飞机"
+          </div></foreignObject
+        >
+        <foreignObject x="80" y="220" width="80" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #27ae60"
+          >
+            "公司"
+          </div></foreignObject
+        >
 
-    <!-- 从输入到各 head 的箭头 -->
-    <line x1="300" y1="125" x2="100" y2="188" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr4)"/>
-    <line x1="330" y1="125" x2="260" y2="188" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr4)"/>
-    <line x1="370" y1="125" x2="420" y2="188" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr4)"/>
-    <line x1="400" y1="125" x2="590" y2="188" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arr4)"/>
+        <!-- 同向方向小圆弧 -->
+        <path
+          d="M 320,135 A 40,40 0 0 1 340,110"
+          fill="none"
+          stroke="#e74c3c"
+          stroke-width="1.4"
+        />
+        <foreignObject x="345" y="120" width="80" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #e74c3c"
+          >
+            $\textcolor{e74c3c}{\theta\to 0}$
+          </div></foreignObject
+        >
 
-    <!-- 输出拼接 -->
-    <rect x="200" y="340" width="300" height="30" rx="6" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
-    <foreignObject x="210" y="342" width="280" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#2C3E50;text-align:center;font-weight:bold;">Concat + $W^O$：汇合所有视角</div>
-    </foreignObject>
+        <!-- 公式说明右栏 -->
+        <foreignObject x="450" y="50" width="280" height="240">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12.5px; color: #2c3e50; line-height: 1.7"
+          >
+            归一化后每个 token 嵌入对应球面 $\textcolor{2c3e50}{S^{d-1}}$ 上一点，等同于射影空间
+            $\textcolor{2c3e50}{\mathbb{P}^{d-1}}$ 中的方向。
+            <br /><br />
+            点积 $\textcolor{2c3e50}{\langle \hat q,\hat k\rangle = \cos\theta}$
+            越大，表示<strong>方向越接近</strong>，attention 权重越大。
+            <br /><br /> <span style="color: #8e44ad">→ 相似含义聚成簇</span
+            ><br />
+            <span style="color: #e74c3c">→ 不同含义指向不同区域</span>
+          </div>
+        </foreignObject>
 
-    <line x1="100" y1="312" x2="270" y2="340" stroke="#2C3E50" stroke-width="1" marker-end="url(#arr4)"/>
-    <line x1="260" y1="312" x2="310" y2="340" stroke="#2C3E50" stroke-width="1" marker-end="url(#arr4)"/>
-    <line x1="420" y1="312" x2="390" y2="340" stroke="#2C3E50" stroke-width="1" marker-end="url(#arr4)"/>
-    <line x1="590" y1="312" x2="430" y2="340" stroke="#2C3E50" stroke-width="1" marker-end="url(#arr4)"/>
-  </svg>
-</div>
-<div class="svg-caption">图 7.6.4 — Multi-head Attention：输入被投影到多个低维子空间，每个头捕捉不同类型的关系</div>
+        <defs>
+          <marker
+            id="arrOr5"
+            markerWidth="7"
+            markerHeight="5"
+            refX="7"
+            refY="2.5"
+            orient="auto"
+          >
+            <path d="M0,0 L7,2.5 L0,5" fill="#e67e22" />
+          </marker>
+          <marker
+            id="arrPp5"
+            markerWidth="7"
+            markerHeight="5"
+            refX="7"
+            refY="2.5"
+            orient="auto"
+          >
+            <path d="M0,0 L7,2.5 L0,5" fill="#8e44ad" />
+          </marker>
+          <marker
+            id="arrGr5"
+            markerWidth="7"
+            markerHeight="5"
+            refX="7"
+            refY="2.5"
+            orient="auto"
+          >
+            <path d="M0,0 L7,2.5 L0,5" fill="#27ae60" />
+          </marker>
+        </defs>
+      </svg>
 
-<div class="math-block theorem">
-  <div class="block-title">观察 7.6.2（Multi-head 与 Grassmann 流形的联系）</div>
-  <p>每个 Attention Head 的投影矩阵 $W_i^Q \in \mathbb{R}^{d \times d_k}$ 的列空间是 $\mathbb{R}^d$ 的一个 $d_k$ 维子空间，对应 $\mathrm{Gr}(d_k, d)$ 上的一个点。$h$ 个头的投影矩阵对应 $\mathrm{Gr}(d_k, d)$ 上的 $h$ 个点。</p>
-  <p>直觉：好的多头注意力需要这 $h$ 个子空间"分散"在 Grassmann 流形上——即从尽量不同的角度观察数据。</p>
-</div>
+      <!-- ===== 第2节 ===== -->
+      <h2>2. Softmax：投影到概率单纯形</h2>
 
-<!-- ========== 6. 练习 ========== -->
-<h2 id="exercises">练习</h2>
+      <p>
+        $\mathrm{softmax}$ 把 $n$ 个实数变成一组合为 $1$
+        的非负权重。它的像集恰好是<strong>概率单纯形</strong>（probability
+        simplex）：
+      </p>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.6.1 <span class="badge basic">基础</span></div>
-  <p>验证：当所有 query 和 key 向量都相同时（即 $q_1 = q_2 = \cdots = q_n$, $k_1 = k_2 = \cdots = k_n$），Attention 矩阵是什么？它对应 $\mathrm{Gr}(k, n)$ 上的哪类特殊点？</p>
-</div>
+      <div class="math-block definition">
+        <h4>概率单纯形 $\Delta^{n-1}$</h4>
+        <p>
+          $$ \Delta^{n-1} = \Big\{ p\in\mathbb{R}^n_{\geq 0} : \sum_{i=1}^n p_i
+          = 1\Big\}. $$ 它是 $\mathbb{R}^n$ 中由超平面 $\sum p_i=1$ 截出的 $n-1$
+          维仿射切片，可视为<strong
+            >射影空间 $\mathbb{P}^{n-1}_{\mathbb{R}_{\geq 0}}$
+            的一个截片</strong
+          >（toric 视角下，恰是 toric 簇的瞬时映射像）。
+        </p>
+      </div>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.6.2 <span class="badge advanced">进阶</span></div>
-  <p>证明 RoPE 的平移不变性：$\langle R_m q, R_n k \rangle = \langle R_{m-n} q, k \rangle$。提示：利用 $SO(2)$ 旋转矩阵的正交性 $R_\theta^T = R_{-\theta}$。</p>
-</div>
+      <!-- SVG 2: Q-K 点积 = 角度计算 + softmax -->
+      <h3>Query–Key 点积与 softmax 的几何</h3>
+      <svg
+        viewBox="0 0 760 300"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <rect x="0" y="0" width="760" height="300" fill="#fafbfd" rx="12" />
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.6.3 <span class="badge advanced">进阶</span></div>
-  <p>计算 $\mathrm{Gr}(2, 4)$ 的 Plucker 嵌入维数。$\mathrm{Gr}(2,4)$ 嵌入到 $\mathbb{P}^{N}$ 中，$N$ 等于多少？写出一个 Plucker 关系。</p>
-</div>
+        <!-- 左：单位圆与角度 -->
+        <circle
+          cx="170"
+          cy="160"
+          r="100"
+          fill="none"
+          stroke="#4a90d9"
+          stroke-width="1.5"
+        />
+        <line
+          x1="170"
+          y1="160"
+          x2="270"
+          y2="160"
+          stroke="#5d6d7e"
+          stroke-width="1"
+          stroke-dasharray="3,3"
+        />
+        <line
+          x1="170"
+          y1="160"
+          x2="240"
+          y2="90"
+          stroke="#e67e22"
+          stroke-width="2.2"
+          marker-end="url(#arrOr5b)"
+        />
+        <line
+          x1="170"
+          y1="160"
+          x2="252"
+          y2="120"
+          stroke="#8e44ad"
+          stroke-width="2.2"
+          marker-end="url(#arrPp5b)"
+        />
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.6.4 <span class="badge challenge">挑战</span></div>
-  <p>考虑 $h$ 个 Attention Head 的投影矩阵 $W_1^Q, \ldots, W_h^Q$。如何用 Grassmann 流形上的度量（例如 principal angles）量化不同 head 之间的"多样性"？设计一个正则化项来促进 head 多样性。</p>
-</div>
+        <path
+          d="M 220,160 A 50,50 0 0 0 235,127"
+          fill="none"
+          stroke="#e74c3c"
+          stroke-width="1.5"
+        />
+        <foreignObject x="225" y="135" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e74c3c"
+          >
+            $\textcolor{e74c3c}{\theta}$
+          </div></foreignObject
+        >
+        <foreignObject x="245" y="78" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e67e22"
+          >
+            $\textcolor{e67e22}{\hat q}$
+          </div></foreignObject
+        >
+        <foreignObject x="258" y="108" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #8e44ad"
+          >
+            $\textcolor{8e44ad}{\hat k}$
+          </div></foreignObject
+        >
+        <foreignObject x="60" y="265" width="220" height="25"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #2c3e50; text-align: center"
+          >
+            $\textcolor{2c3e50}{\langle\hat q,\hat k\rangle = \cos\theta}$
+          </div></foreignObject
+        >
 
-</main>
+        <!-- 中：箭头 softmax -->
+        <foreignObject x="290" y="148" width="80" height="40"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e; text-align: center"
+          >
+            scale + softmax
+          </div></foreignObject
+        >
+        <line
+          x1="290"
+          y1="170"
+          x2="370"
+          y2="170"
+          stroke="#5d6d7e"
+          stroke-width="1.6"
+          marker-end="url(#arrDk5)"
+        />
 
-<div class="chapter-nav">
-  <a href="04_manifold_representation.html">&larr; 7.5 流形与表示</a>
-  <a href="06_embedding_geometry.html">7.7 嵌入空间的几何结构 &rarr;</a>
-</div>
+        <!-- 右：概率单纯形 -->
+        <polygon
+          points="450,250 700,250 575,80"
+          fill="rgba(74,144,217,0.08)"
+          stroke="#4a90d9"
+          stroke-width="1.6"
+        />
+        <circle cx="575" cy="180" r="5" fill="#e67e22" />
+        <foreignObject x="585" y="170" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10.5px; color: #e67e22"
+          >
+            $\textcolor{e67e22}{\mathrm{softmax}(QK^\top/\sqrt{d_k})_i}$
+          </div></foreignObject
+        >
 
-</div>
-</body>
+        <foreignObject x="430" y="252" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #4a90d9"
+          >
+            $\textcolor{4a90d9}{e_1}$
+          </div></foreignObject
+        >
+        <foreignObject x="700" y="252" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #4a90d9"
+          >
+            $\textcolor{4a90d9}{e_2}$
+          </div></foreignObject
+        >
+        <foreignObject x="555" y="58" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #4a90d9"
+          >
+            $\textcolor{4a90d9}{e_3}$
+          </div></foreignObject
+        >
+
+        <foreignObject x="420" y="265" width="280" height="30"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #2c3e50; text-align: center"
+          >
+            概率单纯形 $\textcolor{2c3e50}{\Delta^{n-1}}$（$\textcolor{2c3e50}{n=3}$ 示意）
+          </div></foreignObject
+        >
+
+        <defs>
+          <marker
+            id="arrOr5b"
+            markerWidth="7"
+            markerHeight="5"
+            refX="7"
+            refY="2.5"
+            orient="auto"
+          >
+            <path d="M0,0 L7,2.5 L0,5" fill="#e67e22" />
+          </marker>
+          <marker
+            id="arrPp5b"
+            markerWidth="7"
+            markerHeight="5"
+            refX="7"
+            refY="2.5"
+            orient="auto"
+          >
+            <path d="M0,0 L7,2.5 L0,5" fill="#8e44ad" />
+          </marker>
+          <marker
+            id="arrDk5"
+            markerWidth="7"
+            markerHeight="5"
+            refX="7"
+            refY="2.5"
+            orient="auto"
+          >
+            <path d="M0,0 L7,2.5 L0,5" fill="#5d6d7e" />
+          </marker>
+        </defs>
+      </svg>
+
+      <!-- ===== 第3节 ===== -->
+      <h2>3. Multi-head Attention：Grassmann 子空间分解</h2>
+
+      <p>
+        多头注意力把 $d$ 维隐空间切成 $h$ 个 $d/h$ 维"子空间"，每个 head
+        投影矩阵 $W_Q^{(i)}, W_K^{(i)}, W_V^{(i)}$
+        选择一个不同的<em>子空间</em>来度量相似度。
+      </p>
+
+      <div class="math-block theorem">
+        <h4>Multi-head 的 Grassmann 解释</h4>
+        <p>
+          每个 head 对应 Grassmann 流形 $\mathrm{Gr}(d/h, d)$ 上的一个点（一个
+          $d/h$ 维子空间）。模型训练 = 在 $$ \mathrm{Gr}(d/h, d) \times \cdots
+          \times \mathrm{Gr}(d/h, d) \quad (h\text{ 份}) $$
+          上挑选一组"互补的"子空间，使每个 head
+          抓取不同语义关系（句法、指代、长依赖等）。
+        </p>
+      </div>
+
+      <p>
+        参考论文：Anthropic 的
+        <em>"A Mathematical Framework for Transformer Circuits"</em>（Elhage et
+        al., 2021）就是基于这一视角，把每个 head 看作"读出 + 写入"两个低秩矩阵
+        $W_{OV}$、$W_{QK}$ 在残差流子空间上的几何作用。
+      </p>
+
+      <!-- SVG 3: Multi-head = 多个 Grassmann 子空间并行 -->
+      <h3>多头 = 多子空间并行</h3>
+      <svg
+        viewBox="0 0 780 320"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 780px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <rect x="0" y="0" width="780" height="320" fill="#fafbfd" rx="12" />
+
+        <!-- 残差流 -->
+        <rect
+          x="30"
+          y="130"
+          width="120"
+          height="60"
+          fill="#e8f4fd"
+          stroke="#4a90d9"
+          stroke-width="1.5"
+          rx="8"
+        />
+        <foreignObject x="40" y="140" width="100" height="40"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: #4a90d9;
+              text-align: center;
+              line-height: 1.5;
+            "
+          >
+            残差流<br />$\textcolor{4a90d9}{x\in\mathbb{R}^d}$
+          </div></foreignObject
+        >
+
+        <!-- 4 个 head -->
+        <g>
+          <line
+            x1="150"
+            y1="160"
+            x2="250"
+            y2="60"
+            stroke="#5d6d7e"
+            stroke-width="1.4"
+            marker-end="url(#arrDk5b)"
+          />
+          <line
+            x1="150"
+            y1="160"
+            x2="250"
+            y2="120"
+            stroke="#5d6d7e"
+            stroke-width="1.4"
+            marker-end="url(#arrDk5b)"
+          />
+          <line
+            x1="150"
+            y1="160"
+            x2="250"
+            y2="200"
+            stroke="#5d6d7e"
+            stroke-width="1.4"
+            marker-end="url(#arrDk5b)"
+          />
+          <line
+            x1="150"
+            y1="160"
+            x2="250"
+            y2="260"
+            stroke="#5d6d7e"
+            stroke-width="1.4"
+            marker-end="url(#arrDk5b)"
+          />
+        </g>
+
+        <!-- Grassmann 平面1 -->
+        <g transform="translate(260,30) skewX(-15)">
+          <rect
+            width="170"
+            height="70"
+            fill="rgba(230,126,34,0.14)"
+            stroke="#e67e22"
+            stroke-width="1.6"
+          />
+        </g>
+        <foreignObject x="270" y="40" width="160" height="48"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e67e22"
+          >
+            Head 1：句法子空间<br />$\textcolor{e67e22}{V_1 \in \mathrm{Gr}(d/h, d)}$
+          </div></foreignObject
+        >
+
+        <g transform="translate(260,90) skewX(-15)">
+          <rect
+            width="170"
+            height="70"
+            fill="rgba(142,68,173,0.14)"
+            stroke="#8e44ad"
+            stroke-width="1.6"
+          />
+        </g>
+        <foreignObject x="270" y="100" width="160" height="48"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #8e44ad"
+          >
+            Head 2：指代子空间<br />$\textcolor{8e44ad}{V_2 \in \mathrm{Gr}(d/h, d)}$
+          </div></foreignObject
+        >
+
+        <g transform="translate(260,170) skewX(-15)">
+          <rect
+            width="170"
+            height="70"
+            fill="rgba(39,174,96,0.14)"
+            stroke="#27ae60"
+            stroke-width="1.6"
+          />
+        </g>
+        <foreignObject x="270" y="180" width="160" height="48"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #27ae60"
+          >
+            Head 3：位置子空间<br />$\textcolor{27ae60}{V_3 \in \mathrm{Gr}(d/h, d)}$
+          </div></foreignObject
+        >
+
+        <g transform="translate(260,230) skewX(-15)">
+          <rect
+            width="170"
+            height="70"
+            fill="rgba(231,76,60,0.14)"
+            stroke="#e74c3c"
+            stroke-width="1.6"
+          />
+        </g>
+        <foreignObject x="270" y="240" width="160" height="48"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e74c3c"
+          >
+            Head 4：长依赖子空间<br />$\textcolor{e74c3c}{V_4 \in \mathrm{Gr}(d/h, d)}$
+          </div></foreignObject
+        >
+
+        <!-- 拼合 -->
+        <line
+          x1="450"
+          y1="80"
+          x2="560"
+          y2="160"
+          stroke="#5d6d7e"
+          stroke-width="1.4"
+          marker-end="url(#arrDk5b)"
+        />
+        <line
+          x1="450"
+          y1="140"
+          x2="560"
+          y2="160"
+          stroke="#5d6d7e"
+          stroke-width="1.4"
+          marker-end="url(#arrDk5b)"
+        />
+        <line
+          x1="450"
+          y1="220"
+          x2="560"
+          y2="160"
+          stroke="#5d6d7e"
+          stroke-width="1.4"
+          marker-end="url(#arrDk5b)"
+        />
+        <line
+          x1="450"
+          y1="280"
+          x2="560"
+          y2="160"
+          stroke="#5d6d7e"
+          stroke-width="1.4"
+          marker-end="url(#arrDk5b)"
+        />
+
+        <rect
+          x="565"
+          y="130"
+          width="180"
+          height="60"
+          fill="#e8f4fd"
+          stroke="#4a90d9"
+          stroke-width="1.6"
+          rx="8"
+        />
+        <foreignObject x="575" y="140" width="160" height="48"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: #4a90d9;
+              text-align: center;
+              line-height: 1.5;
+            "
+          >
+            $\textcolor{4a90d9}{\mathrm{Concat}\!\to\! W_O}$<br />回到 $\textcolor{4a90d9}{\mathbb{R}^d}$
+          </div></foreignObject
+        >
+
+        <defs>
+          <marker
+            id="arrDk5b"
+            markerWidth="7"
+            markerHeight="5"
+            refX="7"
+            refY="2.5"
+            orient="auto"
+          >
+            <path d="M0,0 L7,2.5 L0,5" fill="#5d6d7e" />
+          </marker>
+        </defs>
+      </svg>
+
+      <!-- ===== 第4节 ===== -->
+      <h2>4. RoPE：旋转群 $\mathrm{SO}(d)$ 的作用</h2>
+
+      <p>
+        旋转位置编码（Rotary Position Embedding, Su et al.
+        2021）把绝对位置编码替换为<strong>群作用</strong>：位置 $m$
+        处的向量被一个旋转矩阵 $R_m\in\mathrm{SO}(d)$ 作用。
+      </p>
+
+      <div class="math-block definition">
+        <h4>RoPE 的定义</h4>
+        <p>
+          把 $d$ 维向量 $x$ 拆成 $d/2$ 对二维分量 $(x_{2i},
+          x_{2i+1})$，对每对施加旋转角 $m\theta_i$（$\theta_i =
+          10000^{-2i/d}$）： $$ R_m \;=\; \bigoplus_{i=0}^{d/2-1}
+          \begin{pmatrix} \cos m\theta_i & -\sin m\theta_i \\ \sin m\theta_i &
+          \cos m\theta_i \end{pmatrix}. $$ 于是 $\langle R_m q,\, R_n k\rangle =
+          \langle q,\, R_{n-m} k\rangle$——<em>注意力分数只依赖相对位置</em>。
+        </p>
+      </div>
+
+      <div class="math-block theorem">
+        <h4>群论解释</h4>
+        <p>
+          $\{R_m\}_{m\in\mathbb{Z}}$ 是阿贝尔子群 $\subset\mathrm{SO}(d)$。RoPE
+          = $\mathrm{SO}(d)$
+          在嵌入空间上的<strong>正则群作用</strong>，注意力变成<em>等变映射</em>：
+          $$ \mathrm{Attn}(R_m Q, R_m K, V) = \mathrm{Attn}(Q, K, V). $$
+        </p>
+      </div>
+
+      <!-- SVG 4: RoPE 的旋转群作用 -->
+      <h3>RoPE：相对位置 = 角度差</h3>
+      <svg
+        viewBox="0 0 760 300"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <rect x="0" y="0" width="760" height="300" fill="#fafbfd" rx="12" />
+
+        <!-- 圆 1：query at pos m -->
+        <circle
+          cx="170"
+          cy="160"
+          r="90"
+          fill="none"
+          stroke="#4a90d9"
+          stroke-width="1.5"
+        />
+        <line
+          x1="170"
+          y1="160"
+          x2="170"
+          y2="70"
+          stroke="#5d6d7e"
+          stroke-width="1"
+          stroke-dasharray="3,3"
+        />
+        <line
+          x1="170"
+          y1="160"
+          x2="240"
+          y2="100"
+          stroke="#e67e22"
+          stroke-width="2.2"
+          marker-end="url(#arrOr5c)"
+        />
+        <path
+          d="M 170,80 A 90,90 0 0 1 240,108"
+          fill="none"
+          stroke="#e67e22"
+          stroke-width="1.4"
+        />
+        <foreignObject x="200" y="80" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e67e22"
+          >
+            $\textcolor{e67e22}{m\theta}$
+          </div></foreignObject
+        >
+        <foreignObject x="240" y="85" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e67e22"
+          >
+            $\textcolor{e67e22}{R_m q}$
+          </div></foreignObject
+        >
+        <foreignObject x="120" y="260" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #2c3e50; text-align: center"
+          >
+            位置 $\textcolor{2c3e50}{m}$ 处的 $\textcolor{2c3e50}{q}$
+          </div></foreignObject
+        >
+
+        <!-- 圆 2：key at pos n -->
+        <circle
+          cx="430"
+          cy="160"
+          r="90"
+          fill="none"
+          stroke="#4a90d9"
+          stroke-width="1.5"
+        />
+        <line
+          x1="430"
+          y1="160"
+          x2="430"
+          y2="70"
+          stroke="#5d6d7e"
+          stroke-width="1"
+          stroke-dasharray="3,3"
+        />
+        <line
+          x1="430"
+          y1="160"
+          x2="510"
+          y2="120"
+          stroke="#8e44ad"
+          stroke-width="2.2"
+          marker-end="url(#arrPp5c)"
+        />
+        <path
+          d="M 430,80 A 90,90 0 0 1 510,128"
+          fill="none"
+          stroke="#8e44ad"
+          stroke-width="1.4"
+        />
+        <foreignObject x="455" y="80" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #8e44ad"
+          >
+            $\textcolor{8e44ad}{n\theta}$
+          </div></foreignObject
+        >
+        <foreignObject x="510" y="105" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #8e44ad"
+          >
+            $\textcolor{8e44ad}{R_n k}$
+          </div></foreignObject
+        >
+        <foreignObject x="380" y="260" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #2c3e50; text-align: center"
+          >
+            位置 $\textcolor{2c3e50}{n}$ 处的 $\textcolor{2c3e50}{k}$
+          </div></foreignObject
+        >
+
+        <!-- 等价 -->
+        <foreignObject x="585" y="120" width="160" height="80">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #2c3e50; line-height: 1.7"
+          >
+            $\textcolor{2c3e50}{\langle R_m q, R_n k\rangle}$<br /> $\textcolor{2c3e50}{= \langle q,
+            R_{n-m}k\rangle}$<br />
+            <span style="color: #e74c3c">→ 只看角度差</span>
+          </div>
+        </foreignObject>
+
+        <defs>
+          <marker
+            id="arrOr5c"
+            markerWidth="7"
+            markerHeight="5"
+            refX="7"
+            refY="2.5"
+            orient="auto"
+          >
+            <path d="M0,0 L7,2.5 L0,5" fill="#e67e22" />
+          </marker>
+          <marker
+            id="arrPp5c"
+            markerWidth="7"
+            markerHeight="5"
+            refX="7"
+            refY="2.5"
+            orient="auto"
+          >
+            <path d="M0,0 L7,2.5 L0,5" fill="#8e44ad" />
+          </marker>
+        </defs>
+      </svg>
+
+      <!-- ===== 第5节 ===== -->
+      <h2>5. Attention 矩阵的低秩结构</h2>
+
+      <p>
+        $W_{QK} = W_Q W_K^\top$ 与 $W_{OV} = W_V W_O^\top$
+        都是<strong>低秩</strong>矩阵（秩 $\leq d/h$）。这意味着：
+      </p>
+
+      <ul>
+        <li>
+          每个 head 的 attention pattern 矩阵 $A^{(i)} = QK^\top$ 落在<strong
+            >行列式簇</strong
+          >
+          $\mathcal{R}_{d/h}$ 中（秩不超过 $d/h$ 的矩阵代数簇）；
+        </li>
+        <li>
+          训练 = 在 $\mathcal{R}_{d/h}\subset\mathbb{R}^{n\times n}$
+          上做约束优化；
+        </li>
+        <li>
+          这正是 Phase 14
+          学到的<em>奇点结构</em>——低秩矩阵簇是奇异代数簇，奇点恰为更低秩的子簇。
+        </li>
+      </ul>
+
+      <div class="math-block theorem">
+        <h4>低秩 → 行列式簇</h4>
+        <p>
+          矩阵簇 $$ \mathcal{R}_r = \{ M\in\mathbb{R}^{n\times n} :
+          \mathrm{rank}\,M\leq r\} $$ 是由所有 $(r+1)\times(r+1)$ 子式 = $0$
+          切出的<em>行列式簇</em>。它的奇异点集 =
+          $\mathcal{R}_{r-1}$。Transformer 的可压缩性（Phase 15.07
+          章）正源于此。
+        </p>
+      </div>
+
+      <!-- ===== 第6节 ===== -->
+      <h2>6. Anthropic Transformer Circuits 框架</h2>
+
+      <p>
+        Anthropic 团队 2021 年提出"<em
+          >A Mathematical Framework for Transformer Circuits</em
+        >"，把每层视为对<strong>残差流</strong>的读 / 写：
+      </p>
+
+      <ol>
+        <li>
+          <strong>残差流</strong>（residual stream）：高维向量空间
+          $\mathbb{R}^d$，每层都从中读取部分子空间、写回部分子空间。
+        </li>
+        <li>
+          <strong>QK 电路</strong>：决定 attention 模式（哪些位置互相看见）。
+        </li>
+        <li><strong>OV 电路</strong>：决定 attention 已聚焦后写回什么内容。</li>
+        <li>
+          <strong>induction head</strong
+          >（归纳头）：双层组合涌现出"复制粘贴"能力——这是<em>结构性</em>
+          emergence 的最早实例。
+        </li>
+      </ol>
+
+      <p>
+        几何画面：残差流是一个高维向量空间，多个 head 是不同 Grassmann
+        子空间上的"读写头"，整个 Transformer
+        像一台多头并行的<strong>线性代数计算机</strong>，所有非线性都集中在
+        softmax 与 MLP 中。
+      </p>
+
+      <div class="math-block exercise">
+        <h4>练习</h4>
+        <ol>
+          <li>
+            验证：若 $\hat q,\hat k$ 都在 $S^{d-1}$ 上，则 $\|\hat q-\hat k\|^2
+            = 2-2\cos\theta$。说明为什么 attention 用点积而非欧氏距离。
+          </li>
+          <li>
+            设 $h=8$，$d=512$。$W_{QK}$ 的秩上界是多少？写出
+            $W_{QK}\in\mathbb{R}^{d\times d}$ 落在的行列式簇。
+          </li>
+          <li>
+            RoPE 中令 $d=2$、$\theta=\pi/4$。计算 $R_3 R_5^{-1}$，验证仅依赖
+            $5-3=2$。
+          </li>
+          <li>
+            思考：若把 softmax 替换为 ReLU + 归一化，attention
+            的几何会怎么变？（提示：分段线性 → 热带几何，回顾 Phase 14.02）
+          </li>
+        </ol>
+      </div>
+    </main>
+
+    <aside class="connection-cards">
+      <h3>🔗 知识关联</h3>
+      <ul>
+        <li>
+          <strong>向后</strong>：Phase 14.02 热带几何（ReLU 网络）→ 本章 softmax
+          的概率单纯形是其"光滑对偶"。
+        </li>
+        <li>
+          <strong>向前</strong>：下一章嵌入空间几何会进一步揭示 token
+          在球面上聚成的"概念子簇"。
+        </li>
+        <li>
+          <strong>横向</strong>：Grassmann 流形 $\mathrm{Gr}(k,n)$
+          在阶段5（射影几何）有完整代数几何刻画，这里复用其几何直观。
+        </li>
+        <li>
+          <strong>论文</strong>：Vaswani et al. 2017；Su et al. 2021
+          (RoPE)；Elhage et al. 2021 (<em>Transformer Circuits</em>,
+          Anthropic)。
+        </li>
+      </ul>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="04_manifold_representation.html"
+        ><small>上一章</small>流形假设与表示学习</a
+      >
+      <a href="06_embedding_geometry.html" class="next"
+        ><small>下一章</small>嵌入空间的几何结构</a
+      >
+    </nav>
+  </body>
 </html>

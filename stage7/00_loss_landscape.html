@@ -1,419 +1,1145 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>损失函数的几何景观 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>损失函数的几何景观 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+    <style>
+      .connection-cards {
+        margin: 36px 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .connection-card {
+        padding: 18px 20px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--color-border);
+        background: var(--color-bg-tint);
+      }
+      .connection-card h4 {
+        margin: 0 0 6px;
+        font-size: 1rem;
+        color: var(--color-text);
+      }
+      .connection-card.ag-connection {
+        border-left: 4px solid var(--color-theorem);
+      }
+      .connection-card.dl-connection {
+        border-left: 4px solid var(--color-example);
+      }
+      @media (max-width: 768px) {
+        .connection-cards {
+          grid-template-columns: 1fr;
+        }
+      }
+      blockquote.life-quote {
+        border-left: 3px solid var(--color-primary-light);
+        padding: 6px 16px;
+        margin: 1em 0;
+        color: var(--color-text-light);
+        font-style: italic;
+        background: rgba(74, 144, 217, 0.04);
+      }
+      .ref-tag {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: #8e44ad;
+        background: #f5eef8;
+        padding: 1px 8px;
+        border-radius: 100px;
+        margin-right: 4px;
+      }
+      .recall-card {
+        background: linear-gradient(
+          135deg,
+          rgba(230, 126, 34, 0.05),
+          rgba(74, 144, 217, 0.05)
+        );
+        border: 1px dashed var(--color-border-strong);
+        border-radius: var(--radius-md);
+        padding: 14px 18px;
+        margin: 22px 0;
+        font-size: 0.92rem;
+      }
+      .recall-card h4 {
+        margin: 0 0 8px;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--color-text-muted);
+        font-weight: 500;
+      }
+      .chapter-meta {
+        color: var(--color-text-muted);
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        letter-spacing: 0.04em;
+      }
+      .prerequisites {
+        background: var(--color-bg-tint);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        padding: 14px 20px;
+        margin: 22px 0;
+      }
+      .prerequisites h3 {
+        margin: 0 0 8px;
+        font-size: 0.96rem;
+      }
+      .prerequisites ul {
+        margin: 4px 0;
+        padding-left: 1.4em;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段7: DL/LLM应用<span
+        class="breadcrumb__sep"
+        >›</span
+      >
+      理论篇<span class="breadcrumb__sep">›</span>
+      损失函数的几何景观
+    </nav>
 
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段7</a><span>›</span>损失函数的几何景观
-</div>
+    <header>
+      <h1>损失函数的几何景观</h1>
+      <p class="chapter-meta">阶段7 · DL/LLM理论 | 难度: 🟡 进阶</p>
+    </header>
 
-<h1>7.1 损失函数的几何景观</h1>
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>
+          多元微积分：梯度 $\nabla L$、Hessian 矩阵 $\nabla^2 L$（Phase 1）
+        </li>
+        <li>线性代数：特征值、特征向量、对称矩阵的谱分解（Phase 1）</li>
+        <li>
+          仿射簇的"奇点"概念（Phase 10 —
+          <a href="../stage5/04_dimension_singularity.html"
+            >stage5/04 维数与奇点</a
+          >）
+        </li>
+        <li>临界点 = 偏导同时为零的方程组解集 → 这是一个仿射代数簇</li>
+      </ul>
+    </section>
 
-<div class="prerequisites">
-  <strong>前置知识：</strong><a href="../stage1/04_eigenvalues.html">1.5 特征值与特征向量</a>，<a href="../stage1/05_inner_product.html">1.6 内积空间与二次型</a>，<a href="../stage1/09_multivariable.html">1.10 多元微积分</a>。
-</div>
+    <main>
+      <!-- ===== 导言 ===== -->
+      <p>
+        训练一个深度神经网络，本质上是在做一件事：在高维参数空间里，<strong
+          >寻找一个使损失函数 $L(\theta)$ 尽可能小的点 $\theta^*$</strong
+        >。这片"参数空间 + 损失高度"构成的曲面就叫
+        <strong>损失景观（Loss Landscape）</strong>——它是 DL
+        一切训练动力学的几何舞台。
+      </p>
 
-<div class="toc"><h4>本章目录</h4><ol>
-  <li><a href="#param-space">参数空间作为代数簇</a></li>
-  <li><a href="#loss-function">损失函数与景观</a></li>
-  <li><a href="#critical-points">临界点分类</a></li>
-  <li><a href="#morse-theory">Morse 理论简介</a></li>
-  <li><a href="#symmetry">损失景观中的对称性</a></li>
-  <li><a href="#flat-sharp">平坦极小值 vs 尖锐极小值</a></li>
-  <li><a href="#exercises">练习</a></li>
-</ol></div>
+      <blockquote class="life-quote">
+        想象你被空投到一片未知山地，眼睛蒙着布，只能用脚感受脚下的坡度。你的目标是走到海拔最低的山谷。这就是
+        <strong>梯度下降</strong
+        >；山地的等高线、山峰、鞍口、平原——就是损失景观的几何特征。
+      </blockquote>
 
-<main>
+      <!-- ===== 第1节 ===== -->
+      <h2>1. 损失景观：曲面、等高线与梯度</h2>
 
-<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
-  <strong>从代数几何到深度学习。</strong>深度学习中，训练神经网络本质上是在高维参数空间中寻找损失函数的极小值。这个参数空间具有丰富的几何结构——对称性、奇点、各种类型的临界点——这些结构深刻影响着网络的训练动态和泛化性能。本章将用代数几何的语言重新审视这一"景观"。
-</p>
+      <div class="math-block definition">
+        <h4>损失景观（Loss Landscape）</h4>
+        <p>
+          神经网络参数 $\theta \in \mathbb{R}^d$（$d$ 通常达 $10^6 \sim
+          10^{12}$），训练数据 $\mathcal{D} = \{(x_i, y_i)\}$。损失函数 $$ L:
+          \mathbb{R}^d \to \mathbb{R}, \qquad L(\theta) = \frac{1}{N}
+          \sum_{i=1}^N \ell\bigl(f_\theta(x_i), y_i\bigr). $$ 其图像 $\Gamma =
+          \{(\theta, L(\theta)) : \theta \in \mathbb{R}^d\} \subset
+          \mathbb{R}^{d+1}$ 即"损失景观"。
+        </p>
+      </div>
 
-<!-- ========== 1. 参数空间 ========== -->
-<h2 id="param-space">参数空间作为代数簇</h2>
+      <p>
+        <strong>梯度 $\nabla L$</strong> 给出最陡上升方向；梯度下降沿 $-\nabla
+        L$ 滑动： $$ \theta_{t+1} = \theta_t - \eta \nabla L(\theta_t). $$
+      </p>
 
-<p>一个神经网络 $f_\theta: \mathbb{R}^d \to \mathbb{R}^k$ 由参数 $\theta = (W_1, b_1, W_2, b_2, \ldots, W_L, b_L)$ 决定，其中 $W_i$ 是权重矩阵，$b_i$ 是偏置向量。将所有参数展平后，得到参数向量 $\theta \in \mathbb{R}^N$，其中 $N$ 是参数总数（现代大模型中可达数十亿）。</p>
+      <!-- SVG 1: 损失曲面 3D 透视图（含等高线） -->
+      <h3>SVG · 损失曲面的 3D 透视（含等高线投影）</h3>
+      <svg
+        viewBox="0 0 760 360"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <linearGradient id="surfGrad" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="#fdf2f2" />
+            <stop offset="50%" stop-color="#fef5e7" />
+            <stop offset="100%" stop-color="#e8f4fd" />
+          </linearGradient>
+          <marker
+            id="arrLossA"
+            markerWidth="8"
+            markerHeight="6"
+            refX="8"
+            refY="3"
+            orient="auto"
+          >
+            <path d="M0,0 L8,3 L0,6" fill="#e74c3c" />
+          </marker>
+          <marker
+            id="arrLossB"
+            markerWidth="8"
+            markerHeight="6"
+            refX="8"
+            refY="3"
+            orient="auto"
+          >
+            <path d="M0,0 L8,3 L0,6" fill="#27ae60" />
+          </marker>
+        </defs>
 
-<div class="math-block definition">
-  <div class="block-title">定义 7.1.1（参数空间）</div>
-  <p>神经网络的<strong>参数空间</strong>（Parameter Space）$\Theta \subseteq \mathbb{R}^N$ 是所有可能参数值构成的集合。在无约束情况下 $\Theta = \mathbb{R}^N$；若有结构约束（如正交权重、低秩约束），则 $\Theta$ 是 $\mathbb{R}^N$ 中的代数子簇或半代数集。</p>
-</div>
+        <rect x="0" y="0" width="760" height="360" fill="#fafbfd" rx="12" />
 
-<p>当我们对参数施加多项式约束时，参数空间自然成为一个<strong>代数簇</strong>（Algebraic Variety）。例如：</p>
-<ul>
-  <li><strong>低秩约束：</strong>要求权重矩阵 $W$ 的秩不超过 $r$，等价于所有 $(r+1) \times (r+1)$ 子式为零——这是多项式方程组。</li>
-  <li><strong>正交约束：</strong>$W^T W = I$ 构成 Stiefel 流形（Stiefel Manifold），可用多项式方程描述。</li>
-  <li><strong>对称约束：</strong>$W = W^T$ 也是线性（特别地，多项式）约束。</li>
-</ul>
+        <!-- 3D 坐标轴 -->
+        <line
+          x1="80"
+          y1="300"
+          x2="380"
+          y2="300"
+          stroke="#5d6d7e"
+          stroke-width="1.4"
+          marker-end="url(#arrLossA)"
+        />
+        <line
+          x1="80"
+          y1="300"
+          x2="80"
+          y2="60"
+          stroke="#5d6d7e"
+          stroke-width="1.4"
+          marker-end="url(#arrLossA)"
+        />
+        <line
+          x1="80"
+          y1="300"
+          x2="200"
+          y2="220"
+          stroke="#5d6d7e"
+          stroke-width="1.4"
+          stroke-dasharray="4,3"
+        />
 
-<div class="side-note ag-link">
-  <strong>代数几何回链：代数簇</strong>
-  <p>回忆阶段5中学过的内容：<strong>仿射代数簇</strong>是 $\mathbb{R}^N$（或 $k^N$）中由多项式方程组 $f_1 = \cdots = f_m = 0$ 定义的子集。参数空间在施加结构约束后恰好就是这样的簇。即使没有显式约束，某些特殊的参数子集（如使网络退化为低复杂度函数的参数集合）也自然形成簇。</p>
-</div>
+        <foreignObject x="370" y="300" width="60" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{\theta_1}$
+          </div>
+        </foreignObject>
+        <foreignObject x="60" y="40" width="60" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{L(\theta)}$
+          </div>
+        </foreignObject>
+        <foreignObject x="200" y="200" width="60" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{\theta_2}$
+          </div>
+        </foreignObject>
 
-<!-- ========== 2. 损失函数 ========== -->
-<h2 id="loss-function">损失函数与景观</h2>
+        <!-- 损失曲面（多条等高曲线模拟 3D） -->
+        <path
+          d="M 100,250 C 160,180 230,260 300,210 C 360,170 320,120 280,140 C 230,165 200,90 150,160 Q 110,210 100,250 Z"
+          fill="url(#surfGrad)"
+          stroke="#e67e22"
+          stroke-width="1.5"
+        />
+        <path
+          d="M 130,235 C 180,190 230,240 290,205 C 320,180 290,150 270,165 Q 220,200 180,160 Q 145,200 130,235 Z"
+          fill="none"
+          stroke="#e67e22"
+          stroke-width="1"
+          stroke-dasharray="3,3"
+          opacity="0.7"
+        />
+        <path
+          d="M 160,225 C 200,200 240,225 275,200 C 290,185 275,170 260,180 Q 230,205 200,180 Q 175,205 160,225 Z"
+          fill="none"
+          stroke="#e67e22"
+          stroke-width="1"
+          stroke-dasharray="3,3"
+          opacity="0.6"
+        />
 
-<div class="math-block definition">
-  <div class="block-title">定义 7.1.2（损失函数）</div>
-  <p>给定训练数据 $\{(x_i, y_i)\}_{i=1}^n$，<strong>损失函数</strong>（Loss Function）$L: \Theta \to \mathbb{R}$ 定义为：</p>
-  $$L(\theta) = \frac{1}{n} \sum_{i=1}^n \ell(f_\theta(x_i), y_i)$$
-  <p>其中 $\ell$ 是单样本损失（如均方误差 $\ell(\hat{y}, y) = \|\hat{y} - y\|^2$ 或交叉熵）。$L(\theta)$ 在参数空间上定义了一个"<strong>景观</strong>"（Landscape）——一个高维曲面。</p>
-</div>
+        <!-- 局部极小 -->
+        <circle
+          cx="222"
+          cy="206"
+          r="5"
+          fill="#27ae60"
+          stroke="#1e8449"
+          stroke-width="1.4"
+        />
+        <foreignObject x="200" y="170" width="120" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #27ae60; font-weight: 600"
+          >
+            局部极小 $\textcolor{27ae60}{\theta^*_1}$
+          </div>
+        </foreignObject>
 
-<p>对于具有多项式或分段多项式激活函数的网络，$L(\theta)$ 是参数 $\theta$ 的（分段）多项式函数。因此，$L(\theta)$ 的等值面 $\{L(\theta) = c\}$ 构成（半）代数集。</p>
+        <!-- 鞍点 -->
+        <circle
+          cx="265"
+          cy="172"
+          r="5"
+          fill="#e67e22"
+          stroke="#a0530b"
+          stroke-width="1.4"
+        />
+        <foreignObject x="270" y="140" width="100" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e67e22; font-weight: 600"
+          >
+            鞍点 saddle
+          </div>
+        </foreignObject>
 
-<div class="svg-container">
-  <svg width="680" height="340" viewBox="0 0 680 340" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="670" height="330" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="340" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">损失曲面的3D透视图</text>
-    <!-- 坐标轴 -->
-    <line x1="80" y1="280" x2="350" y2="310" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrLS)"/>
-    <text x="360" y="315" font-size="11" fill="#2C3E50">$$\theta_1$$</text>
-    <line x1="80" y1="280" x2="500" y2="240" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrLS)"/>
-    <text x="510" y="240" font-size="11" fill="#2C3E50">$$\theta_2$$</text>
-    <line x1="80" y1="280" x2="80" y2="40" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrLS)"/>
-    <text x="60" y="35" font-size="11" fill="#2C3E50">$$L(\theta)$$</text>
-    <defs>
-      <marker id="arrLS" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <polygon points="0 0, 8 3, 0 6" fill="#2C3E50"/>
-      </marker>
-    </defs>
-    <!-- 损失曲面轮廓 - 简化的山丘和谷地 -->
-    <path d="M 120,220 Q 160,90 220,180 Q 250,230 280,160 Q 310,100 340,170 Q 380,240 420,150 Q 460,80 500,190 Q 530,250 560,200"
-          fill="none" stroke="#4A90D9" stroke-width="2.5"/>
-    <path d="M 150,240 Q 190,130 250,200 Q 280,245 310,180 Q 340,120 370,190 Q 410,260 440,170 Q 480,100 520,210 Q 550,260 580,220"
-          fill="none" stroke="#4A90D9" stroke-width="1.5" opacity="0.5"/>
-    <path d="M 100,235 Q 140,110 200,190 Q 240,240 270,170 Q 300,110 330,175 Q 370,245 410,155 Q 450,85 490,195 Q 520,252 550,210"
-          fill="none" stroke="#6BA3E0" stroke-width="1.5" opacity="0.4"/>
-    <!-- 标注关键点 -->
-    <!-- 局部极小值 -->
-    <circle cx="220" cy="180" r="5" fill="#27AE60" stroke="#2C3E50" stroke-width="1"/>
-    <text x="220" y="200" text-anchor="middle" font-size="10" fill="#27AE60" font-weight="bold">局部极小</text>
-    <!-- 全局极小值 -->
-    <circle cx="460" cy="80" r="6" fill="#E74C3C" stroke="#2C3E50" stroke-width="1.5"/>
-    <text x="460" y="68" text-anchor="middle" font-size="10" fill="#E74C3C" font-weight="bold">全局极小</text>
-    <!-- 鞍点 -->
-    <circle cx="340" cy="170" r="5" fill="#E67E22" stroke="#2C3E50" stroke-width="1"/>
-    <text x="340" y="155" text-anchor="middle" font-size="10" fill="#E67E22" font-weight="bold">鞍点</text>
-    <!-- 局部极大值 -->
-    <circle cx="160" cy="90" r="5" fill="#8E44AD" stroke="#2C3E50" stroke-width="1"/>
-    <text x="160" y="78" text-anchor="middle" font-size="10" fill="#8E44AD" font-weight="bold">局部极大</text>
-  </svg>
-  <p class="svg-caption">图1: 损失曲面示意图——参数空间上的"地形"，包含局部极小、鞍点和局部极大值</p>
-</div>
+        <!-- 局部极大 -->
+        <circle
+          cx="155"
+          cy="148"
+          r="5"
+          fill="#e74c3c"
+          stroke="#922b21"
+          stroke-width="1.4"
+        />
+        <foreignObject x="80" y="120" width="80" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e74c3c; font-weight: 600"
+          >
+            局部极大
+          </div>
+        </foreignObject>
 
-<!-- ========== 3. 临界点分类 ========== -->
-<h2 id="critical-points">临界点分类</h2>
+        <!-- 梯度下降轨迹 -->
+        <path
+          d="M 155,148 Q 200,168 222,206"
+          fill="none"
+          stroke="#27ae60"
+          stroke-width="2"
+          stroke-dasharray="5,3"
+          marker-end="url(#arrLossB)"
+        />
+        <foreignObject x="180" y="178" width="60" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #27ae60"
+          >
+            $\textcolor{27ae60}{-\nabla L}$
+          </div>
+        </foreignObject>
 
-<div class="math-block definition">
-  <div class="block-title">定义 7.1.3（临界点）</div>
-  <p>$\theta^*$ 是损失函数 $L$ 的<strong>临界点</strong>（Critical Point），若梯度为零：</p>
-  $$\nabla L(\theta^*) = 0$$
-  <p>临界点按 Hessian 矩阵 $H = \nabla^2 L(\theta^*)$ 的特征值分类：</p>
-  <ul>
-    <li><strong>局部极小值</strong>（Local Minimum）：$H$ 正定——所有特征值 $> 0$</li>
-    <li><strong>局部极大值</strong>（Local Maximum）：$H$ 负定——所有特征值 $< 0$</li>
-    <li><strong>鞍点</strong>（Saddle Point）：$H$ 不定——特征值有正有负</li>
-    <li><strong>退化临界点</strong>（Degenerate Critical Point）：$H$ 奇异——至少一个特征值为 $0$</li>
-  </ul>
-</div>
+        <!-- 右侧底部等高线投影 -->
+        <g transform="translate(440,40)">
+          <rect
+            x="0"
+            y="0"
+            width="280"
+            height="280"
+            fill="#ffffff"
+            stroke="#d5dbe3"
+            stroke-width="1"
+            rx="8"
+          />
+          <text
+            x="140"
+            y="20"
+            text-anchor="middle"
+            font-family="JetBrains Mono"
+            font-size="11"
+            fill="#5d6d7e"
+          >
+            等高线（俯视）
+          </text>
 
-<div class="side-note ag-link">
-  <strong>代数几何回链：二次型与 Hessian</strong>
-  <p>Hessian 矩阵定义的二次型 $Q(v) = v^T H v$ 正是我们在<a href="../stage1/05_inner_product.html">阶段1.6</a>中学过的<strong>二次型</strong>（Quadratic Form）。二次型的正定性分类由 Sylvester 惯性定理决定：符号特征 $(p, q)$（$p$ 个正特征值，$q$ 个负特征值）是二次型的不变量。鞍点对应 $p \geq 1$ 且 $q \geq 1$ 的情况。</p>
-</div>
+          <!-- contours -->
+          <ellipse
+            cx="120"
+            cy="160"
+            rx="80"
+            ry="55"
+            fill="none"
+            stroke="#fadbd8"
+            stroke-width="1.4"
+          />
+          <ellipse
+            cx="120"
+            cy="160"
+            rx="60"
+            ry="42"
+            fill="none"
+            stroke="#f5cba7"
+            stroke-width="1.4"
+          />
+          <ellipse
+            cx="120"
+            cy="160"
+            rx="40"
+            ry="28"
+            fill="none"
+            stroke="#f9e79f"
+            stroke-width="1.4"
+          />
+          <ellipse
+            cx="120"
+            cy="160"
+            rx="22"
+            ry="14"
+            fill="none"
+            stroke="#a9dfbf"
+            stroke-width="1.4"
+          />
+          <circle cx="120" cy="160" r="4" fill="#27ae60" />
 
-<div class="svg-container">
-  <svg width="680" height="280" viewBox="0 0 680 280" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="670" height="270" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="340" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">鞍点处的 Hessian 特征值分析</text>
-    <!-- 鞍面 -->
-    <g transform="translate(120, 50)">
-      <text x="80" y="0" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">鞍面 z = x^2 - y^2</text>
-      <!-- 简化鞍面 -->
-      <path d="M 10,120 Q 40,50 80,80 Q 120,110 160,40" fill="none" stroke="#E67E22" stroke-width="2"/>
-      <path d="M 10,60 Q 40,130 80,100 Q 120,70 160,140" fill="none" stroke="#4A90D9" stroke-width="2" stroke-dasharray="4,3"/>
-      <circle cx="80" cy="90" r="5" fill="#E74C3C" stroke="#2C3E50" stroke-width="1.5"/>
-      <text x="80" y="115" text-anchor="middle" font-size="10" fill="#E74C3C">鞍点</text>
-      <text x="165" y="35" font-size="10" fill="#E67E22">上升方向 ($$\lambda > 0$$)</text>
-      <text x="165" y="145" font-size="10" fill="#4A90D9">下降方向 ($$\lambda < 0$$)</text>
-    </g>
-    <!-- 特征值谱 -->
-    <g transform="translate(380, 50)">
-      <text x="130" y="0" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">Hessian 特征值谱</text>
-      <!-- 数轴 -->
-      <line x1="10" y1="100" x2="260" y2="100" stroke="#2C3E50" stroke-width="1.5"/>
-      <line x1="130" y1="85" x2="130" y2="115" stroke="#2C3E50" stroke-width="1.5"/>
-      <text x="130" y="130" text-anchor="middle" font-size="10" fill="#2C3E50">0</text>
-      <!-- 负特征值 -->
-      <circle cx="40" cy="100" r="6" fill="#4A90D9"/>
-      <circle cx="70" cy="100" r="6" fill="#4A90D9"/>
-      <circle cx="95" cy="100" r="6" fill="#4A90D9"/>
-      <text x="68" y="80" text-anchor="middle" font-size="10" fill="#4A90D9">负特征值</text>
-      <!-- 正特征值 -->
-      <circle cx="165" cy="100" r="6" fill="#E67E22"/>
-      <circle cx="195" cy="100" r="6" fill="#E67E22"/>
-      <circle cx="220" cy="100" r="6" fill="#E67E22"/>
-      <circle cx="240" cy="100" r="6" fill="#E67E22"/>
-      <text x="200" y="80" text-anchor="middle" font-size="10" fill="#E67E22">正特征值</text>
-      <!-- 指数 -->
-      <text x="130" y="160" text-anchor="middle" font-size="11" fill="#2C3E50">Morse 指数 = 负特征值个数 = 3</text>
-      <text x="130" y="180" text-anchor="middle" font-size="10" fill="#7F8C8D">鞍点：沿3个方向下降，沿4个方向上升</text>
-    </g>
-  </svg>
-  <p class="svg-caption">图2: 鞍点处 Hessian 矩阵的特征值——负特征值对应下降方向，正特征值对应上升方向</p>
-</div>
+          <!-- 鞍点等高线（双曲形状） -->
+          <path
+            d="M 200,80 C 215,100 215,130 200,150 M 200,80 C 235,100 245,130 230,150"
+            fill="none"
+            stroke="#e67e22"
+            stroke-width="1.4"
+          />
+          <circle cx="216" cy="115" r="4" fill="#e67e22" />
 
-<div class="math-block theorem">
-  <div class="block-title">定理 7.1.1（高维中鞍点占主导）</div>
-  <p>对于具有 $N$ 个参数的典型神经网络，随机临界点是鞍点的概率随 $N$ 增长趋近于 $1$。直觉：每个特征值独立地有约 $1/2$ 的概率为正或负，全正（极小值）的概率约为 $2^{-N}$，这在 $N$ 很大时趋近于 $0$。</p>
-  <p>更精确地，对于高斯随机矩阵模型，Morse 指数（负特征值的个数）$k$ 满足：</p>
-  $$\mathbb{P}[\text{指数} = k] \approx \binom{N}{k} 2^{-N}$$
-  <p>因此，典型的临界点有约 $N/2$ 个负特征值方向和 $N/2$ 个正特征值方向。</p>
-</div>
+          <foreignObject x="80" y="200" width="100" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #27ae60"
+            >
+              极小=同心椭圆
+            </div>
+          </foreignObject>
+          <foreignObject x="180" y="160" width="100" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #e67e22"
+            >
+              鞍点=双曲
+            </div>
+          </foreignObject>
+        </g>
+      </svg>
 
-<!-- ========== 4. Morse 理论 ========== -->
-<h2 id="morse-theory">Morse 理论简介</h2>
+      <p>
+        高维实战中，<strong>鞍点远比极小值常见</strong>（$d$
+        越大，所有方向都是极小的概率越低）—— 这是 Dauphin et al. 2014
+        的关键观察。
+      </p>
 
-<div class="math-block definition">
-  <div class="block-title">定义 7.1.4（Morse 函数）</div>
-  <p>光滑函数 $f: M \to \mathbb{R}$（$M$ 是光滑流形）称为 <strong>Morse 函数</strong>（Morse Function），若它的所有临界点都是<strong>非退化的</strong>——即每个临界点处 Hessian 矩阵可逆（没有零特征值）。</p>
-</div>
+      <!-- ===== 第2节 ===== -->
+      <h2>2. 临界点的代数分类：Hessian 与 Morse 理论</h2>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 7.1.2（Morse 引理）</div>
-  <p>若 $\theta^*$ 是 Morse 函数 $L$ 的非退化临界点，Hessian 有 $k$ 个负特征值（<strong>Morse 指数</strong>为 $k$），则存在 $\theta^*$ 附近的坐标变换 $(u_1, \ldots, u_N)$ 使得：</p>
-  $$L = L(\theta^*) - u_1^2 - \cdots - u_k^2 + u_{k+1}^2 + \cdots + u_N^2$$
-  <p>即在适当坐标下，$L$ 局部看起来像一个标准二次型。</p>
-</div>
+      <div class="math-block definition">
+        <h4>临界点（Critical Point）</h4>
+        <p>
+          点 $\theta_0$ 称为损失函数 $L$ 的临界点，当且仅当 $\nabla L(\theta_0)
+          = 0$。临界点集合 $$ \mathrm{Crit}(L) := \{\theta : \partial_1 L =
+          \cdots = \partial_d L = 0\} $$ 是 $\mathbb{R}^d$ 中由 $d$
+          个方程定义的<strong>仿射簇</strong>（algebraic variety）！
+        </p>
+      </div>
 
-<p>Morse 理论的核心思想是：流形的<strong>拓扑</strong>可以通过函数的<strong>临界点</strong>来理解。具体地：</p>
-<ul>
-  <li>下水平集 $L^{-1}(-\infty, c]$ 的拓扑在 $c$ 穿越临界值时发生变化。</li>
-  <li>穿越指数为 $k$ 的临界点时，拓扑上等价于粘上一个 $k$-胞腔（$k$-cell）。</li>
-  <li><strong>Morse 不等式</strong>：设 $c_k$ 是指数为 $k$ 的临界点个数，$\beta_k$ 是 Betti 数，则 $c_k \geq \beta_k$。</li>
-</ul>
+      <p>
+        换句话说，<em>所有梯度下降的"驻点"，恰好是一组多项式方程的零点集</em>——这是
+        DL 与代数几何的第一个明确接口。
+      </p>
 
-<div class="side-note ag-link">
-  <strong>代数几何回链：奇点理论</strong>
-  <p>Morse 函数要求所有临界点<strong>非退化</strong>——即 Hessian 不奇异。退化临界点对应代数几何中的<strong>奇点</strong>（Singularity），我们将在下一章（7.2 代数学习理论）看到，神经网络的损失景观天然包含退化临界点（奇点），这正是 Watanabe 奇异学习理论的出发点。Hessian 为零的方向形成一个子空间，类似于奇点处的切锥退化。</p>
-</div>
+      <div class="math-block theorem">
+        <h4>Hessian 谱分类（Morse 引理初步）</h4>
+        <p>
+          设 $H = \nabla^2 L(\theta_0)$ 是临界点处的 Hessian（对称 $d \times d$
+          矩阵），其特征值为 $\lambda_1, \lambda_2, \ldots,
+          \lambda_d$。则按符号分布对临界点分类：
+        </p>
+        <ul>
+          <li>
+            <strong>局部极小</strong>：$\lambda_i &gt; 0$（$\forall i$）—— $H$
+            正定
+          </li>
+          <li>
+            <strong>局部极大</strong>：$\lambda_i &lt; 0$（$\forall i$）—— $H$
+            负定
+          </li>
+          <li><strong>鞍点</strong>：$\lambda_i$ 有正有负</li>
+          <li>
+            <strong>退化临界点</strong>：存在 $\lambda_i = 0$ ——
+            这是<em>奇点</em>，Morse 理论失效，需要奇异学习理论（下一章）
+          </li>
+        </ul>
+      </div>
 
-<!-- ========== 5. 对称性 ========== -->
-<h2 id="symmetry">损失景观中的对称性</h2>
+      <!-- SVG 2: Hessian 特征值分类 -->
+      <h3>SVG · Hessian 特征值的几何分类</h3>
+      <svg
+        viewBox="0 0 760 320"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <rect x="0" y="0" width="760" height="320" fill="#fafbfd" rx="12" />
 
-<p>神经网络具有大量内在对称性，这使得损失函数景观远非"一般位置"的函数。</p>
+        <!-- 极小 -->
+        <g transform="translate(20,30)">
+          <rect
+            x="0"
+            y="0"
+            width="170"
+            height="240"
+            fill="#eafaf1"
+            stroke="#27ae60"
+            stroke-width="1.5"
+            rx="10"
+          />
+          <text
+            x="85"
+            y="22"
+            text-anchor="middle"
+            font-family="Noto Sans SC"
+            font-size="13"
+            font-weight="600"
+            fill="#27ae60"
+          >
+            局部极小
+          </text>
 
-<div class="math-block definition">
-  <div class="block-title">定义 7.1.5（权重置换对称性）</div>
-  <p>考虑一个两层全连接网络 $f(x) = W_2 \sigma(W_1 x + b_1) + b_2$，其中 $\sigma$ 是逐元素激活函数。设隐藏层有 $m$ 个神经元。对于任意置换 $\pi \in S_m$（$m$ 元对称群），定义参数变换：</p>
-  $$W_1 \mapsto P_\pi W_1, \quad b_1 \mapsto P_\pi b_1, \quad W_2 \mapsto W_2 P_\pi^{-1}$$
-  <p>其中 $P_\pi$ 是 $\pi$ 对应的置换矩阵。则变换后的网络计算完全相同的函数 $f$，因此 $L(\theta) = L(\pi \cdot \theta)$。</p>
-  <p>这意味着：损失函数在对称群 $G = S_{m_1} \times S_{m_2} \times \cdots \times S_{m_{L-1}}$ 的作用下不变（$m_l$ 是第 $l$ 层的宽度）。</p>
-</div>
+          <!-- 抛物面：碗 -->
+          <path
+            d="M 30,140 Q 85,80 140,140 L 140,180 Q 85,200 30,180 Z"
+            fill="#abebc6"
+            stroke="#27ae60"
+            stroke-width="1.4"
+          />
+          <ellipse
+            cx="85"
+            cy="180"
+            rx="55"
+            ry="10"
+            fill="none"
+            stroke="#27ae60"
+            stroke-width="1"
+            stroke-dasharray="3,2"
+          />
 
-<div class="svg-container">
-  <svg width="650" height="280" viewBox="0 0 650 280" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="640" height="270" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-    <text x="325" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">权重置换对称性：交换神经元不改变函数</text>
-    <!-- 原始网络 -->
-    <g transform="translate(30, 50)">
-      <text x="120" y="0" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">原始网络</text>
-      <!-- 输入层 -->
-      <circle cx="30" cy="60" r="15" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-      <text x="30" y="64" text-anchor="middle" font-size="10" fill="#4A90D9">x</text>
-      <!-- 隐藏层 -->
-      <circle cx="120" cy="30" r="15" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-      <text x="120" y="34" text-anchor="middle" font-size="10" fill="#27AE60">h1</text>
-      <circle cx="120" cy="90" r="15" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-      <text x="120" y="94" text-anchor="middle" font-size="10" fill="#E67E22">h2</text>
-      <!-- 输出层 -->
-      <circle cx="210" cy="60" r="15" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-      <text x="210" y="64" text-anchor="middle" font-size="10" fill="#8E44AD">y</text>
-      <!-- 连接 -->
-      <line x1="45" y1="50" x2="105" y2="35" stroke="#27AE60" stroke-width="1.5"/>
-      <text x="68" y="36" font-size="9" fill="#27AE60">w1</text>
-      <line x1="45" y1="70" x2="105" y2="85" stroke="#E67E22" stroke-width="1.5"/>
-      <text x="68" y="88" font-size="9" fill="#E67E22">w2</text>
-      <line x1="135" y1="35" x2="195" y2="55" stroke="#27AE60" stroke-width="1.5"/>
-      <text x="170" y="38" font-size="9" fill="#27AE60">v1</text>
-      <line x1="135" y1="85" x2="195" y2="65" stroke="#E67E22" stroke-width="1.5"/>
-      <text x="170" y="88" font-size="9" fill="#E67E22">v2</text>
-      <text x="120" y="130" text-anchor="middle" font-size="11" fill="#2C3E50">$$f(x) = v_1 \sigma(w_1 x) + v_2 \sigma(w_2 x)$$</text>
-    </g>
-    <!-- 箭头 -->
-    <text x="310" y="110" text-anchor="middle" font-size="24" fill="#8E44AD">$$\xrightarrow{\pi = (1\;2)}$$</text>
-    <text x="310" y="135" text-anchor="middle" font-size="10" fill="#8E44AD">交换 h1 ↔ h2</text>
-    <!-- 置换后网络 -->
-    <g transform="translate(370, 50)">
-      <text x="120" y="0" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">置换后网络</text>
-      <!-- 输入层 -->
-      <circle cx="30" cy="60" r="15" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-      <text x="30" y="64" text-anchor="middle" font-size="10" fill="#4A90D9">x</text>
-      <!-- 隐藏层 (交换颜色) -->
-      <circle cx="120" cy="30" r="15" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-      <text x="120" y="34" text-anchor="middle" font-size="10" fill="#E67E22">h2</text>
-      <circle cx="120" cy="90" r="15" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-      <text x="120" y="94" text-anchor="middle" font-size="10" fill="#27AE60">h1</text>
-      <!-- 输出层 -->
-      <circle cx="210" cy="60" r="15" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-      <text x="210" y="64" text-anchor="middle" font-size="10" fill="#8E44AD">y</text>
-      <!-- 连接 (交换) -->
-      <line x1="45" y1="50" x2="105" y2="35" stroke="#E67E22" stroke-width="1.5"/>
-      <text x="68" y="36" font-size="9" fill="#E67E22">w2</text>
-      <line x1="45" y1="70" x2="105" y2="85" stroke="#27AE60" stroke-width="1.5"/>
-      <text x="68" y="88" font-size="9" fill="#27AE60">w1</text>
-      <line x1="135" y1="35" x2="195" y2="55" stroke="#E67E22" stroke-width="1.5"/>
-      <text x="170" y="38" font-size="9" fill="#E67E22">v2</text>
-      <line x1="135" y1="85" x2="195" y2="65" stroke="#27AE60" stroke-width="1.5"/>
-      <text x="170" y="88" font-size="9" fill="#27AE60">v1</text>
-      <text x="120" y="130" text-anchor="middle" font-size="11" fill="#2C3E50">$$f(x) = v_2 \sigma(w_2 x) + v_1 \sigma(w_1 x)$$</text>
-    </g>
-    <!-- 结论 -->
-    <text x="325" y="210" text-anchor="middle" font-size="12" fill="#E74C3C" font-weight="bold">完全相同的函数！$$L(\theta) = L(\pi \cdot \theta)$$</text>
-    <text x="325" y="235" text-anchor="middle" font-size="11" fill="#7F8C8D">宽度为 m 的单隐藏层网络有 m! 个等价参数</text>
-    <text x="325" y="255" text-anchor="middle" font-size="11" fill="#7F8C8D">每个极小值至少有 |G| = m₁! · m₂! · ··· 个"拷贝"</text>
-  </svg>
-  <p class="svg-caption">图3: 置换隐藏层神经元不改变网络函数——每个极小值有大量对称拷贝</p>
-</div>
+          <foreignObject x="20" y="195" width="135" height="25">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #27ae60; text-align: center"
+            >
+              $\textcolor{27ae60}{\lambda_1, \lambda_2 &gt; 0}$
+            </div>
+          </foreignObject>
+          <foreignObject x="20" y="215" width="135" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #5d6d7e; text-align: center"
+            >
+              所有方向都"凹陷"
+            </div>
+          </foreignObject>
+        </g>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 7.1.3（对称性与临界流形）</div>
-  <p>若群 $G$ 作用在参数空间 $\Theta$ 上且 $L$ 是 $G$-不变的，则：</p>
-  <ol>
-    <li>若 $\theta^*$ 是临界点，则其 $G$-轨道 $G \cdot \theta^*$ 上每一点都是临界点。</li>
-    <li>连续对称性群 $G$ 导致临界点处 Hessian 必然有零特征值——沿轨道的切方向 $L$ 不变，因此这些方向上二阶导数为零。</li>
-    <li>有效的参数空间应视为商空间 $\Theta / G$。</li>
-  </ol>
-</div>
+        <!-- 鞍点 -->
+        <g transform="translate(210,30)">
+          <rect
+            x="0"
+            y="0"
+            width="170"
+            height="240"
+            fill="#fef5e7"
+            stroke="#e67e22"
+            stroke-width="1.5"
+            rx="10"
+          />
+          <text
+            x="85"
+            y="22"
+            text-anchor="middle"
+            font-family="Noto Sans SC"
+            font-size="13"
+            font-weight="600"
+            fill="#e67e22"
+          >
+            鞍点
+          </text>
 
-<div class="side-note ag-link">
-  <strong>代数几何回链：群作用与商</strong>
-  <p>群作用在参数空间上产生轨道空间 $\Theta / G$——这正是我们在<a href="../stage2/03_group_actions.html">阶段2.4 群作用</a>中学过的概念。在代数几何中，商空间的构造（GIT 商、几何商）需要仔细处理"坏轨道"，这与神经网络中某些对称性导致的退化参数（如两个神经元完全相同时的增强对称性）密切相关。</p>
-</div>
+          <!-- 鞍 -->
+          <path
+            d="M 30,100 Q 85,140 140,100 Q 140,180 85,140 Q 30,180 30,100 Z"
+            fill="#fadbd8"
+            stroke="#e67e22"
+            stroke-width="1.4"
+          />
+          <path
+            d="M 30,140 Q 85,100 140,140"
+            fill="none"
+            stroke="#27ae60"
+            stroke-width="1.5"
+          />
+          <path
+            d="M 85,80 Q 85,140 85,200"
+            fill="none"
+            stroke="#e74c3c"
+            stroke-width="1.5"
+            stroke-dasharray="3,2"
+          />
 
-<!-- ========== 6. 平坦 vs 尖锐极小值 ========== -->
-<h2 id="flat-sharp">平坦极小值 vs 尖锐极小值</h2>
+          <foreignObject x="15" y="195" width="145" height="25">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #e67e22; text-align: center"
+            >
+              $\textcolor{e67e22}{\lambda_1 &gt; 0,\, \lambda_2 &lt; 0}$
+            </div>
+          </foreignObject>
+          <foreignObject x="15" y="215" width="145" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #5d6d7e; text-align: center"
+            >
+              一向凹一向凸
+            </div>
+          </foreignObject>
+        </g>
 
-<p>在过参数化（Over-parameterized）的现代神经网络中，损失函数有大量全局极小值（通常整个连通的极小值流形）。然而，这些极小值的<strong>泛化性能</strong>可能截然不同。</p>
+        <!-- 极大 -->
+        <g transform="translate(400,30)">
+          <rect
+            x="0"
+            y="0"
+            width="170"
+            height="240"
+            fill="#fdf2f2"
+            stroke="#e74c3c"
+            stroke-width="1.5"
+            rx="10"
+          />
+          <text
+            x="85"
+            y="22"
+            text-anchor="middle"
+            font-family="Noto Sans SC"
+            font-size="13"
+            font-weight="600"
+            fill="#e74c3c"
+          >
+            局部极大
+          </text>
 
-<div class="math-block definition">
-  <div class="block-title">定义 7.1.6（平坦度的 Hessian 刻画）</div>
-  <p>极小值 $\theta^*$ 的<strong>平坦度</strong>（Flatness）可以用 Hessian 矩阵的特征值来度量：</p>
-  <ul>
-    <li><strong>平坦极小值</strong>（Flat Minimum）：Hessian 特征值普遍较小（损失曲面弯曲小）。</li>
-    <li><strong>尖锐极小值</strong>（Sharp Minimum）：Hessian 有大特征值（损失曲面弯曲大）。</li>
-  </ul>
-  <p>常用度量包括 Hessian 的迹 $\text{tr}(H)$、谱范数 $\|H\|$、或 Hessian 特征值的分布。</p>
-</div>
+          <!-- 倒碗 -->
+          <ellipse
+            cx="85"
+            cy="100"
+            rx="55"
+            ry="10"
+            fill="none"
+            stroke="#e74c3c"
+            stroke-width="1"
+            stroke-dasharray="3,2"
+          />
+          <path
+            d="M 30,100 Q 85,180 140,100 L 140,140 Q 85,160 30,140 Z"
+            fill="#fadbd8"
+            stroke="#e74c3c"
+            stroke-width="1.4"
+          />
 
-<div class="svg-container">
-  <svg width="650" height="260" viewBox="0 0 650 260" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="640" height="250" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="325" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">平坦极小值 vs 尖锐极小值：泛化性能差异</text>
-    <!-- 平坦极小值 -->
-    <g transform="translate(30, 45)">
-      <text x="135" y="0" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">平坦极小值</text>
-      <path d="M 20,150 Q 50,145 80,130 Q 110,100 135,95 Q 160,100 190,130 Q 220,145 250,150"
-            fill="none" stroke="#27AE60" stroke-width="2.5"/>
-      <!-- 训练损失 -->
-      <path d="M 20,145 Q 50,138 80,122 Q 110,90 135,84 Q 160,90 190,122 Q 220,138 250,145"
-            fill="none" stroke="#4A90D9" stroke-width="1.5" stroke-dasharray="5,3"/>
-      <circle cx="135" cy="95" r="5" fill="#27AE60" stroke="#2C3E50" stroke-width="1"/>
-      <text x="135" y="115" text-anchor="middle" font-size="9" fill="#2C3E50">$$\theta^*$$</text>
-      <!-- 扰动范围 -->
-      <rect x="85" y="88" width="100" height="20" rx="3" fill="#E8FEF0" fill-opacity="0.5" stroke="#27AE60" stroke-width="1" stroke-dasharray="3,2"/>
-      <text x="135" y="80" text-anchor="middle" font-size="9" fill="#27AE60">扰动后损失变化小</text>
-      <text x="135" y="175" text-anchor="middle" font-size="10" fill="#27AE60">Hessian 特征值小</text>
-      <text x="135" y="190" text-anchor="middle" font-size="10" fill="#27AE60" font-weight="bold">泛化好 !</text>
-      <!-- 图例 -->
-      <line x1="40" y1="200" x2="70" y2="200" stroke="#27AE60" stroke-width="2.5"/>
-      <text x="80" y="204" font-size="9" fill="#2C3E50">测试损失</text>
-      <line x1="140" y1="200" x2="170" y2="200" stroke="#4A90D9" stroke-width="1.5" stroke-dasharray="5,3"/>
-      <text x="180" y="204" font-size="9" fill="#2C3E50">训练损失</text>
-    </g>
-    <!-- 尖锐极小值 -->
-    <g transform="translate(350, 45)">
-      <text x="135" y="0" text-anchor="middle" font-size="12" fill="#E74C3C" font-weight="bold">尖锐极小值</text>
-      <path d="M 20,120 Q 50,115 100,110 Q 120,60 135,30 Q 150,60 170,110 Q 220,115 250,120"
-            fill="none" stroke="#E74C3C" stroke-width="2.5"/>
-      <!-- 训练损失 -->
-      <path d="M 20,115 Q 50,105 100,95 Q 120,45 135,20 Q 150,45 170,95 Q 220,105 250,115"
-            fill="none" stroke="#4A90D9" stroke-width="1.5" stroke-dasharray="5,3"/>
-      <circle cx="135" cy="30" r="5" fill="#E74C3C" stroke="#2C3E50" stroke-width="1"/>
-      <text x="135" y="50" text-anchor="middle" font-size="9" fill="#2C3E50">$$\theta^*$$</text>
-      <!-- 扰动范围 -->
-      <rect x="120" y="23" width="30" height="20" rx="3" fill="#FEF3E8" fill-opacity="0.5" stroke="#E74C3C" stroke-width="1" stroke-dasharray="3,2"/>
-      <text x="135" y="18" text-anchor="middle" font-size="9" fill="#E74C3C">微小扰动即大变</text>
-      <text x="135" y="175" text-anchor="middle" font-size="10" fill="#E74C3C">Hessian 特征值大</text>
-      <text x="135" y="190" text-anchor="middle" font-size="10" fill="#E74C3C" font-weight="bold">泛化差 !</text>
-    </g>
-  </svg>
-  <p class="svg-caption">图4: 平坦极小值对参数扰动鲁棒，泛化性能好；尖锐极小值对扰动敏感，泛化差</p>
-</div>
+          <foreignObject x="20" y="195" width="135" height="25">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #e74c3c; text-align: center"
+            >
+              $\textcolor{e74c3c}{\lambda_1, \lambda_2 &lt; 0}$
+            </div>
+          </foreignObject>
+          <foreignObject x="20" y="215" width="135" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #5d6d7e; text-align: center"
+            >
+              所有方向都"凸起"
+            </div>
+          </foreignObject>
+        </g>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 7.1.4（PAC-Bayes 泛化界与平坦度）</div>
-  <p>PAC-Bayes 框架给出的泛化误差上界与极小值的平坦度直接相关：</p>
-  $$\mathbb{E}_{\theta \sim \mathcal{N}(\theta^*, \sigma^2 I)}[L_{\text{test}}(\theta)] \leq \mathbb{E}_{\theta \sim \mathcal{N}(\theta^*, \sigma^2 I)}[L_{\text{train}}(\theta)] + \sqrt{\frac{D_{KL}(\mathcal{N}(\theta^*, \sigma^2 I) \| \pi) + \ln(n/\delta)}{2n}}$$
-  <p>当极小值平坦时，$\sigma$ 可以取得较大（扰动后训练损失变化小），KL 散度项较小，从而泛化界更紧。</p>
-</div>
+        <!-- 退化 -->
+        <g transform="translate(590,30)">
+          <rect
+            x="0"
+            y="0"
+            width="150"
+            height="240"
+            fill="#f5eef8"
+            stroke="#8e44ad"
+            stroke-width="1.5"
+            stroke-dasharray="5,4"
+            rx="10"
+          />
+          <text
+            x="75"
+            y="22"
+            text-anchor="middle"
+            font-family="Noto Sans SC"
+            font-size="13"
+            font-weight="600"
+            fill="#8e44ad"
+          >
+            退化（奇点）
+          </text>
 
-<div class="math-block example">
-  <div class="block-title">例 7.1.1（SGD 偏好平坦极小值）</div>
-  <p>随机梯度下降（SGD）的梯度噪声可以被视为一种隐式正则化。噪声的协方差矩阵近似为 $\Sigma \approx \frac{\eta}{B} H$（$\eta$ 是学习率，$B$ 是批大小）。在尖锐极小值处（$H$ 的特征值大），噪声更剧烈，SGD 更容易"逃逸"出去；在平坦极小值处（$H$ 的特征值小），噪声温和，SGD 倾向于停留。因此，较大的学习率和较小的批大小有助于找到平坦极小值，这解释了它们改善泛化的实验现象。</p>
-</div>
+          <!-- 平的山谷 -->
+          <path
+            d="M 25,140 Q 75,135 125,140 L 125,170 Q 75,178 25,170 Z"
+            fill="#e8daef"
+            stroke="#8e44ad"
+            stroke-width="1.4"
+          />
+          <line
+            x1="25"
+            y1="155"
+            x2="125"
+            y2="155"
+            stroke="#8e44ad"
+            stroke-width="1"
+            stroke-dasharray="2,2"
+          />
 
-<!-- ========== 7. 练习 ========== -->
-<h2 id="exercises">练习</h2>
+          <foreignObject x="10" y="195" width="130" height="25">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #8e44ad; text-align: center"
+            >
+              $\textcolor{8e44ad}{\exists\, \lambda_i = 0}$
+            </div>
+          </foreignObject>
+          <foreignObject x="10" y="215" width="130" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #5d6d7e; text-align: center"
+            >
+              "平坦谷地"
+            </div>
+          </foreignObject>
+        </g>
+      </svg>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.1.1</div>
-  <p>考虑单个 ReLU 神经元 $f(x; a, b) = \max(0, ax + b)$，损失函数 $L(a, b) = (f(1; a, b) - 1)^2$。</p>
-  <ol>
-    <li>找出所有临界点。</li>
-    <li>对每个临界点，计算 Hessian 并分类（极小、极大、鞍点）。</li>
-    <li>画出损失景观的等值线。</li>
-  </ol>
-</div>
+      <p>
+        <strong>关键代数视角</strong>：临界点的"类型"由 Hessian
+        矩阵的<em>谱不变量</em>决定，而谱不变量是矩阵的代数函数（特征多项式系数）。整个分类系统是纯代数的。
+      </p>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.1.2</div>
-  <p>考虑两层线性网络 $f(x) = W_2 W_1 x$，其中 $W_1 \in \mathbb{R}^{k \times d}$，$W_2 \in \mathbb{R}^{1 \times k}$，损失 $L = \frac{1}{2}\|W_2 W_1 - w^*\|_F^2$。</p>
-  <ol>
-    <li>证明 $\theta = 0$（$W_1 = 0, W_2 = 0$）是鞍点而非局部极小。</li>
-    <li>证明参数空间具有 $GL(k)$ 对称性：$W_1 \mapsto AW_1, W_2 \mapsto W_2 A^{-1}$。</li>
-  </ol>
-</div>
+      <div class="math-block example">
+        <h4>例 · 二维玩具损失</h4>
+        <p>
+          设 $L(x, y) = x^2 - y^2$。则 $\nabla L = (2x, -2y)$，临界点仅
+          $(0,0)$；Hessian $$ H = \begin{pmatrix} 2 &amp; 0 \\ 0 &amp; -2
+          \end{pmatrix},\quad \lambda = 2, -2. $$ 一正一负 → 标准鞍点。这正是 $z
+          = x^2 - y^2$ 的"马鞍面"。
+        </p>
+      </div>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.1.3</div>
-  <p>设 $f: \mathbb{R}^2 \to \mathbb{R}$ 的临界点 $p$ 处 Hessian 为 $H = \begin{pmatrix} a & b \\ b & c \end{pmatrix}$。用 $ac - b^2$ 和 $a + c$ 的符号完全分类 $p$ 的类型。将结论与 Sylvester 惯性定理联系。</p>
-</div>
+      <!-- ===== 第3节 ===== -->
+      <h2>3. Morse 理论的拓扑视角</h2>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.1.4</div>
-  <p>证明：若神经网络的隐藏层宽度为 $m$，则权重置换对称群 $S_m$ 使得每个极小值至少有 $m!$ 个参数空间中的等价拷贝。对于 $m = 10$，计算等价拷贝数 $10!$。这对优化有什么影响？</p>
-</div>
+      <p>
+        Morse 理论（Marston Morse, 1925）告诉我们：<em
+          >函数的临界点结构决定了流形的拓扑！</em
+        >
+        这是 20 世纪最深刻的几何思想之一，也是连接代数几何与拓扑的桥梁。
+      </p>
 
-</main>
+      <div class="math-block theorem">
+        <h4>Morse 引理</h4>
+        <p>
+          设 $\theta_0$ 为<strong>非退化</strong>临界点（即 Hessian 可逆），其
+          Morse 指标 $\mu(\theta_0) = $ 负特征值的个数。则在 $\theta_0$
+          邻域，可选合适坐标 $u_1, \ldots, u_d$ 使得 $$ L(\theta) = L(\theta_0)
+          - u_1^2 - \cdots - u_\mu^2 + u_{\mu+1}^2 + \cdots + u_d^2. $$
+        </p>
+        <p>
+          这意味着：<em>非退化临界点的局部几何由 Morse 指标完全确定</em
+          >，与高阶项无关。
+        </p>
+      </div>
 
-<div class="chapter-nav">
-  <a href="../stage6/07_riemann_roch.html">&larr; 上一章: Riemann-Roch 定理</a>
-  <a href="01_algebraic_learning_theory.html">下一章: 代数学习理论 &rarr;</a>
-</div>
+      <p>
+        在 DL 中，<strong>低指标的临界点（小 $\mu$）通常对应"好"局部极小</strong
+        >——附近损失低且训练稳定。 Choromanska et al. (2015)
+        的"球面自旋玻璃模型"显示：随机神经网络中，低指标临界点的损失值集中在一个狭窄区间，构成"训练宜居带"。
+      </p>
 
-</div>
-</body>
+      <!-- ===== 第4节 ===== -->
+      <h2>4. 临界点的连通性与"模式连接"</h2>
+
+      <p>
+        当代 DL 的一个惊人发现（Garipov et al. 2018, Draxler et al. 2018）：
+      </p>
+      <blockquote class="life-quote">
+        <strong
+          >大型神经网络中，许多看似独立的"局部极小"实际上由一条几乎水平的弯曲路径连接</strong
+        >——这就是<em>模式连接（Mode Connectivity）</em>。
+      </blockquote>
+
+      <!-- SVG 3: 临界点连通性图 -->
+      <h3>SVG · 临界点连通性图（Mode Connectivity）</h3>
+      <svg
+        viewBox="0 0 760 300"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="arrLandM"
+            markerWidth="8"
+            markerHeight="6"
+            refX="8"
+            refY="3"
+            orient="auto"
+          >
+            <path d="M0,0 L8,3 L0,6" fill="#5d6d7e" />
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="760" height="300" fill="#fafbfd" rx="12" />
+
+        <!-- 等高线背景 -->
+        <ellipse
+          cx="200"
+          cy="180"
+          rx="120"
+          ry="65"
+          fill="#fef5e7"
+          opacity="0.5"
+        />
+        <ellipse
+          cx="200"
+          cy="180"
+          rx="80"
+          ry="42"
+          fill="#fadbd8"
+          opacity="0.5"
+        />
+        <ellipse
+          cx="540"
+          cy="180"
+          rx="120"
+          ry="65"
+          fill="#fef5e7"
+          opacity="0.5"
+        />
+        <ellipse
+          cx="540"
+          cy="180"
+          rx="80"
+          ry="42"
+          fill="#fadbd8"
+          opacity="0.5"
+        />
+
+        <!-- 两个极小 -->
+        <circle
+          cx="200"
+          cy="180"
+          r="7"
+          fill="#27ae60"
+          stroke="#1e8449"
+          stroke-width="1.5"
+        />
+        <circle
+          cx="540"
+          cy="180"
+          r="7"
+          fill="#27ae60"
+          stroke="#1e8449"
+          stroke-width="1.5"
+        />
+
+        <!-- 朴素直线（高损失壁垒） -->
+        <path
+          d="M 200,180 L 540,180"
+          fill="none"
+          stroke="#e74c3c"
+          stroke-width="2"
+          stroke-dasharray="6,4"
+        />
+        <foreignObject x="280" y="190" width="200" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e74c3c"
+          >
+            直线插值：高损失壁垒
+          </div>
+        </foreignObject>
+        <path
+          d="M 360,180 L 360,140"
+          fill="none"
+          stroke="#e74c3c"
+          stroke-width="1.4"
+          marker-end="url(#arrLandM)"
+        />
+        <foreignObject x="320" y="115" width="100" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #e74c3c"
+          >
+            高 $\textcolor{e74c3c}{L}$
+          </div>
+        </foreignObject>
+
+        <!-- 弯曲低损路径 -->
+        <path
+          d="M 200,180 Q 370,80 540,180"
+          fill="none"
+          stroke="#27ae60"
+          stroke-width="2.5"
+        />
+        <foreignObject x="290" y="60" width="220" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #27ae60; font-weight: 600"
+          >
+            弯曲路径：损失保持低位
+          </div>
+        </foreignObject>
+
+        <!-- 标签 -->
+        <foreignObject x="170" y="210" width="100" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #27ae60"
+          >
+            $\textcolor{27ae60}{\theta_A^*}$
+          </div>
+        </foreignObject>
+        <foreignObject x="510" y="210" width="100" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #27ae60"
+          >
+            $\textcolor{27ae60}{\theta_B^*}$
+          </div>
+        </foreignObject>
+
+        <foreignObject x="60" y="245" width="640" height="40">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e; text-align: center"
+          >
+            两个独立训练得到的极小 $\textcolor{5d6d7e}{\theta_A^*, \theta_B^*}$
+            之间，存在低损连接路径——损失景观的"低洼带"是连通的。
+          </div>
+        </foreignObject>
+      </svg>
+
+      <p>
+        这一现象的代数几何解释：神经网络的损失下水平集 $\{L \leq c\}$
+        通常是<em>连通簇的并</em>，而非孤立点。这与代数簇的<strong>不可约分量</strong>理论密切相关（参见
+        <a href="../stage5/00_affine_varieties.html">stage5/00 仿射簇</a>）。
+      </p>
+
+      <!-- ===== 第5节 ===== -->
+      <h2>5. 损失曲面的代数几何结构</h2>
+
+      <p>
+        对于一类常见模型，损失景观恰是<strong>多项式函数</strong>，于是
+        $\mathrm{Crit}(L)$ 直接是仿射代数簇：
+      </p>
+
+      <div class="math-block example">
+        <h4>例 · 矩阵分解（线性 autoencoder）</h4>
+        <p>
+          设 $X \in \mathbb{R}^{n \times m}$ 为数据矩阵，模型 $f_\theta(x) = U
+          V^\top x$，参数 $\theta = (U, V)$，平方损失 $$ L(U, V) = \|X - U
+          V^\top X\|_F^2. $$ 这是 $U, V$ 的<em>多项式</em>函数，$\nabla L = 0$
+          给出 $$ U V^\top X X^\top - X X^\top = 0 \quad \text{（在 } V \text{
+          方向）}. $$ 临界点集是一个仿射代数簇——可用<em>消元理论</em>（Phase
+          9）求解。
+        </p>
+        <p>
+          Baldi-Hornik (1989)
+          证明：所有局部极小都是<strong>全局极小</strong>，所有其他临界点都是鞍点！这是
+          DL 损失景观"良性"的最早实例。
+        </p>
+      </div>
+
+      <div class="math-block theorem">
+        <h4>过参数化（Overparameterization）的几何含义</h4>
+        <p>
+          当参数数 $d &gt; $ 数据数 $N$ 时（现代 LLM 的常规情形），$\nabla L =
+          0$ 给出 $d$ 个方程在 $\mathbb{R}^d$ 中的解集，期望维数 $d - d =
+          0$，但因方程间有<strong>线性相关性</strong>，实际维数 $\geq d - N \gg
+          0$：
+        </p>
+        <p>
+          →
+          临界点集是一个<strong>正维代数簇</strong>，包含大量"零损失流形"。这与训练
+          LLM 时观察到的"几乎处处都能拟合训练集"完全吻合（Zhang et al. 2017，<em
+            >Understanding deep learning requires rethinking generalization</em
+          >）。
+        </p>
+      </div>
+
+      <!-- ===== 第6节 ===== -->
+      <h2>6. 高维几何的"诡异"特征</h2>
+
+      <p>$d \to \infty$ 时，损失景观会发生奇特的几何转变：</p>
+
+      <ul>
+        <li>
+          <strong>鞍点主导</strong>：随机生成的临界点几乎必然是鞍点（Bray-Dean
+          2007 自旋玻璃理论）。
+        </li>
+        <li>
+          <strong>球面集中</strong
+          >：高维下，体积集中于细窄的"赤道带"——损失值的分布也极度集中。
+        </li>
+        <li>
+          <strong>"几乎处处" 平坦</strong>：大部分体积上 $\|\nabla L\|$
+          很小，但梯度方向几乎随机——SGD 的噪声反而成为正则化器。
+        </li>
+      </ul>
+
+      <div class="recall-card">
+        <h4>↩ 回链：代数几何工具如何切入</h4>
+        <p>
+          1) 临界点集 $\mathrm{Crit}(L)$ = 由多项式方程定义的仿射簇 → 用
+          <a href="../stage5/00_affine_varieties.html">仿射簇 (stage5/00)</a> 与
+          <a href="../stage4/04_nullstellensatz.html"
+            >Nullstellensatz (stage4/04)</a
+          >
+          分析其结构。<br />
+          2) 退化临界点 = 簇的<em>奇点</em>（Hessian 不可逆）→ 需
+          <a href="../stage5/04_dimension_singularity.html"
+            >维数与奇点理论 (stage5/04)</a
+          >。<br />
+          3) 这些<strong>奇点几何</strong>正是 Watanabe
+          奇异学习理论（下章）的入口。
+        </p>
+      </div>
+
+      <!-- ===== 练习 ===== -->
+      <div class="math-block exercise">
+        <h4>练习</h4>
+        <ol>
+          <li>
+            对 $L(x,y) = x^2 + y^4$，求临界点并讨论 Morse
+            引理是否适用（提示：检查 Hessian 是否退化）。
+          </li>
+          <li>
+            设 $L(\theta) = \|A\theta - b\|^2$（线性回归）。证明：(a)
+            损失是二次型；(b) 临界点集是仿射子空间；(c) 当 $A$
+            列满秩时唯一极小。
+          </li>
+          <li>
+            对单层 ReLU 网络 $f(x) = \max(0, w^\top x)$，讨论损失函数在 $w$
+            处的可微性——为何标准 Morse
+            理论不适用？这正是后续奇异学习理论的动机。
+          </li>
+          <li>
+            $d = 1000$ 维高斯随机函数的临界点中，期望"鞍点 :
+            极小"比例约为多少？（提示：参考 Bray-Dean 公式）
+          </li>
+        </ol>
+      </div>
+
+      <!-- ===== 关键论文 ===== -->
+      <h2>关键文献</h2>
+      <ul>
+        <li>
+          <span class="ref-tag">Dauphin 2014</span> Identifying and Attacking
+          the Saddle Point Problem.
+        </li>
+        <li>
+          <span class="ref-tag">Choromanska 2015</span> The Loss Surfaces of
+          Multilayer Networks.
+        </li>
+        <li>
+          <span class="ref-tag">Zhang 2017</span> Understanding deep learning
+          requires rethinking generalization.
+        </li>
+        <li>
+          <span class="ref-tag">Garipov 2018</span> Loss Surfaces, Mode
+          Connectivity, and Fast Ensembling.
+        </li>
+        <li>
+          <span class="ref-tag">Draxler 2018</span> Essentially No Barriers in
+          Neural Network Energy Landscape.
+        </li>
+      </ul>
+    </main>
+
+    <aside class="connection-cards">
+      <div class="connection-card ag-connection">
+        <h4>🔗 使用的代数几何工具</h4>
+        <p>
+          仿射代数簇（$\mathrm{Crit}(L)$ 的本体）、奇点理论（退化
+          Hessian）、维数理论（过参数化下的零损失流形）、消元理论（求解临界点方程）。
+        </p>
+      </div>
+      <div class="connection-card dl-connection">
+        <h4>🧠 深度学习应用</h4>
+        <p>
+          理解 SGD
+          训练动力学、解释鞍点逃逸、分析过参数化网络的"良性"景观、模式连接与模型集成（SWA、Stochastic
+          Weight Averaging）。
+        </p>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="../stage6/07_riemann_roch.html"
+        ><small>上一章</small>Riemann-Roch 定理</a
+      >
+      <a href="01_algebraic_learning_theory.html" class="next"
+        ><small>下一章</small>代数学习理论 (SLT)</a
+      >
+    </nav>
+  </body>
 </html>

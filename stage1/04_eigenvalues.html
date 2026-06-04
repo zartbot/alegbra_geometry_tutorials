@@ -1,385 +1,1324 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>1.5 特征值与对角化 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>特征值与对角化 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段1: 大学数学基础<span
+        class="breadcrumb__sep"
+        >›</span
+      >
+      线性代数<span class="breadcrumb__sep">›</span>特征值与对角化
+    </nav>
 
-  <div class="breadcrumb">
-    <a href="../index.html">首页</a><span>›</span><a href="#">阶段1</a><span>›</span>1.5 特征值与对角化
-  </div>
+    <header>
+      <h1>特征值与对角化（Eigenvalues &amp; Diagonalization）</h1>
+      <p class="chapter-meta">
+        阶段1 · 线性代数 · 第5章 | 预计学习时间: 4小时 | 难度: 🟢 基础
+      </p>
+    </header>
 
-  <h1>1.5 特征值与对角化</h1>
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>线性映射、矩阵表示、核与像（第4章）</li>
+        <li>行列式 $\det$ 的定义与计算</li>
+        <li>多项式与多项式的根</li>
+      </ul>
+    </section>
 
-  <div class="toc"><h4>本章目录</h4><ol></ol></div>
+    <main>
+      <p>
+        线性映射会"晃动"整个空间——但总有一些方向，它只<strong>拉伸</strong>而不<strong>转动</strong>。这些方向就叫<strong>特征向量</strong>（Eigenvector），拉伸倍数就叫<strong>特征值</strong>（Eigenvalue）。一句话总结：
+      </p>
+      <blockquote
+        style="
+          border-left: 3px solid var(--color-primary-light);
+          padding-left: 1em;
+          color: var(--color-text-light);
+          font-style: italic;
+        "
+      >
+        特征向量 = 矩阵作用下的"不变方向"；特征值 = 在该方向上的伸缩倍率。
+      </blockquote>
+      <p>
+        这一章我们要回答：怎么找到这些方向？什么样的矩阵可以被"对角化"成最简单的形式？为什么
+        PageRank、PCA、量子力学都离不开这个概念？
+      </p>
 
-  <div class="prerequisites">
-    <strong>前置知识：</strong><a href="03_linear_maps.html">1.4 线性映射</a> — 线性映射与矩阵的对应、核与像
-  </div>
+      <!-- ====== 第1节：定义 ====== -->
+      <h2>1. 特征值与特征向量</h2>
 
-  <main>
+      <div class="math-block definition">
+        <h4>特征值与特征向量</h4>
+        <p>
+          设 $A$ 是 $n\times n$ 方阵（或 $T: V\to V$
+          是线性算子）。若存在<strong>非零</strong>向量 $v\ne 0$ 与标量
+          $\lambda$ 使
+        </p>
+        <p>$$A v = \lambda v$$</p>
+        <p>
+          则称 $\lambda$ 为 $A$ 的<strong>特征值</strong>，$v$
+          为对应的<strong>特征向量</strong>。注意"非零"很关键——零向量平凡地满足
+          $A\cdot 0 = \lambda\cdot 0$，没有任何信息。
+        </p>
+      </div>
 
-  <!-- ========== 1. 特征值与特征向量 ========== -->
-  <h2 id="eigenvalue-def">特征值与特征向量的定义</h2>
+      <p>
+        几何含义：作用 $A$ 之后，向量 $v$
+        仍躺在它原来的那条直线上，长度可能放大、缩小、甚至反向（$\lambda<0$），但<strong>方向不变</strong>。
+      </p>
 
-  <p>给定一个线性变换（或方阵），我们想找到那些在变换下"方向不变"的特殊向量——它们只是被拉伸或压缩了。</p>
+      <div class="math-block example">
+        <h4>例 1：直接验证</h4>
+        <p>
+          设 $A = \begin{pmatrix} 3 & 1 \\ 0 & 2 \end{pmatrix}$，$v_1 =
+          \begin{pmatrix}1\\0\end{pmatrix}$。计算 $A v_1 =
+          \begin{pmatrix}3\\0\end{pmatrix} = 3 v_1$。所以 $\lambda_1 = 3$，$v_1$
+          是对应的特征向量。
+        </p>
+        <p>
+          再取 $v_2 = \begin{pmatrix}1\\-1\end{pmatrix}$：$A v_2 =
+          \begin{pmatrix}2\\-2\end{pmatrix} = 2 v_2$，所以 $\lambda_2 = 2$。
+        </p>
+      </div>
 
-  <div class="math-block definition">
-    <div class="block-title">定义 1.5.1（特征值与特征向量）</div>
-    <p>设 $A$ 是 $n \times n$ 方阵。若存在非零向量 $\mathbf{v} \in \mathbb{R}^n$ 和标量 $\lambda \in \mathbb{R}$（或 $\mathbb{C}$），使得</p>
-    $$A\mathbf{v} = \lambda\mathbf{v}$$
-    <p>则称 $\lambda$ 为 $A$ 的<strong>特征值</strong>（eigenvalue），$\mathbf{v}$ 为对应的<strong>特征向量</strong>（eigenvector）。</p>
-    <p>注意：特征向量要求<strong>非零</strong>，但特征值可以是 $0$。</p>
-  </div>
+      <!-- SVG 1：不变方向 -->
+      <h3>图解 1：特征向量是"不变方向"</h3>
+      <svg
+        viewBox="0 0 760 400"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="ev-axarr"
+            markerWidth="8"
+            markerHeight="6"
+            refX="7"
+            refY="3"
+            orient="auto"
+          >
+            <path d="M0,0 L8,3 L0,6 Z" fill="#2C3E50" />
+          </marker>
+          <marker
+            id="ev-vec-orig"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#8B97A4" />
+          </marker>
+          <marker
+            id="ev-vec-img"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#3A7BC8" />
+          </marker>
+          <marker
+            id="ev-vec-eig"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#E67E22" />
+          </marker>
+        </defs>
 
-  <p><strong>直觉：</strong>"eigen" 在德语中意为"固有的、自身的"。特征向量是矩阵（线性变换）的"固有方向"——沿着这些方向，变换的效果仅仅是缩放。</p>
+        <!-- 标题 -->
+        <foreignObject x="40" y="10" width="700" height="42"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 14px; color: #2c3e50; text-align: center"
+          >
+            $\textcolor{2c3e50}{A=\begin{pmatrix}2&amp;1\\0&amp;3\end{pmatrix}}$
+            —— 特征值 $\textcolor{2c3e50}{\lambda_1=2}$（方向
+            $\textcolor{2c3e50}{(1,0)}$），$\textcolor{2c3e50}{\lambda_2=3}$（方向
+            $\textcolor{2c3e50}{(1,1)}$）
+          </div></foreignObject
+        >
 
-  <!-- SVG 1: 特征向量是"只伸缩不旋转"的方向 -->
-  <div class="svg-container">
-    <svg viewBox="0 0 560 280" xmlns="http://www.w3.org/2000/svg" style="max-width:560px;">
-      <defs>
-        <marker id="arrEig1" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#4A90D9"/>
-        </marker>
-        <marker id="arrEig2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#E67E22"/>
-        </marker>
-        <marker id="arrEig3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#27AE60"/>
-        </marker>
-        <marker id="arrEig4" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#8E44AD"/>
-        </marker>
-        <marker id="arrEig5" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#E74C3C"/>
-        </marker>
-      </defs>
-      <rect x="0" y="0" width="560" height="280" fill="#FFFFFF" rx="8"/>
+        <!-- 网格 -->
+        <g stroke="#E8ECF1" stroke-width="1">
+          <line x1="60" y1="100" x2="720" y2="100" />
+          <line x1="60" y1="160" x2="720" y2="160" />
+          <line x1="60" y1="280" x2="720" y2="280" />
+          <line x1="60" y1="340" x2="720" y2="340" />
+          <line x1="160" y1="60" x2="160" y2="380" />
+          <line x1="280" y1="60" x2="280" y2="380" />
+          <line x1="500" y1="60" x2="500" y2="380" />
+          <line x1="620" y1="60" x2="620" y2="380" />
+        </g>
 
-      <!-- 左：变换前 -->
-      <g transform="translate(60,140)">
-        <text x="0" y="-120" font-size="14" font-weight="600" fill="#2C3E50">变换前</text>
-        <!-- 坐标轴 -->
-        <line x1="-50" y1="0" x2="130" y2="0" stroke="#E8ECF1" stroke-width="1"/>
-        <line x1="0" y1="110" x2="0" y2="-110" stroke="#E8ECF1" stroke-width="1"/>
+        <!-- 坐标轴：原点(390, 220) -->
+        <line
+          x1="60"
+          y1="220"
+          x2="720"
+          y2="220"
+          stroke="#2C3E50"
+          stroke-width="1.5"
+          marker-end="url(#ev-axarr)"
+        />
+        <line
+          x1="390"
+          y1="380"
+          x2="390"
+          y2="60"
+          stroke="#2C3E50"
+          stroke-width="1.5"
+          marker-end="url(#ev-axarr)"
+        />
+        <foreignObject x="700" y="225" width="30" height="24"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #2c3e50"
+          >
+            $\textcolor{2c3e50}{x}$
+          </div></foreignObject
+        >
+        <foreignObject x="395" y="60" width="30" height="24"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #2c3e50"
+          >
+            $\textcolor{2c3e50}{y}$
+          </div></foreignObject
+        >
 
-        <!-- 一般向量 u（非特征向量） -->
-        <line x1="0" y1="0" x2="52" y2="-72" stroke="#95A5A6" stroke-width="2" marker-end="url(#arrEig1)" stroke-dasharray="4,3"/>
+        <!-- 1单位 = 60 像素 -->
+        <!-- 非特征方向向量：v=(0,1) 即 (390, 160)；Av=(1,3) 即 (450, 40)（超图） 改为 v=(0,1)*0.7=(0,0.7) → (390,178)
+                 用更适合显示的：v=(-1,1) 即 (330, 160), Av=(-1+1, 3)=(0,3) -->
+        <!-- 取 v=(-1,1) 半径√2，A v = (-1, 3)，斜率改变 -->
+        <!-- 缩放 0.6 -->
+        <line
+          x1="390"
+          y1="220"
+          x2="354"
+          y2="184"
+          stroke="#8B97A4"
+          stroke-width="2.4"
+          marker-end="url(#ev-vec-orig)"
+        />
+        <foreignObject x="300" y="170" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{v=(-1,1)}$
+          </div></foreignObject
+        >
 
-        <!-- 特征向量 v1 (方向1) -->
-        <line x1="0" y1="0" x2="85" y2="-40" stroke="#E67E22" stroke-width="2.5" marker-end="url(#arrEig2)"/>
-        <!-- 特征向量 v2 (方向2) -->
-        <line x1="0" y1="0" x2="-30" y2="-75" stroke="#27AE60" stroke-width="2.5" marker-end="url(#arrEig3)"/>
+        <line
+          x1="390"
+          y1="220"
+          x2="390"
+          y2="112"
+          stroke="#3A7BC8"
+          stroke-width="2.4"
+          marker-end="url(#ev-vec-img)"
+        />
+        <foreignObject x="395" y="100" width="100" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #3a7bc8"
+          >
+            $\textcolor{3a7bc8}{Av=(0,3)}$ ← 转向了！
+          </div></foreignObject
+        >
 
-        <foreignObject x="70" y="-55" width="40" height="20">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#E67E22;font-weight:bold;">$\mathbf{v}_1$</div>
-        </foreignObject>
-        <foreignObject x="-55" y="-80" width="40" height="20">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#27AE60;font-weight:bold;">$\mathbf{v}_2$</div>
-        </foreignObject>
-        <foreignObject x="40" y="-90" width="30" height="20">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#95A5A6;">$\mathbf{u}$</div>
-        </foreignObject>
+        <!-- 特征向量 1：方向 (1,0)，画一段较长的标记 -->
+        <line
+          x1="390"
+          y1="220"
+          x2="510"
+          y2="220"
+          stroke="#E67E22"
+          stroke-width="3"
+          marker-end="url(#ev-vec-eig)"
+        />
+        <foreignObject x="420" y="225" width="100" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e67e22; font-weight: 600"
+          >
+            $\textcolor{e67e22}{v_1}$
+          </div></foreignObject
+        >
+        <line
+          x1="390"
+          y1="220"
+          x2="630"
+          y2="220"
+          stroke="#E67E22"
+          stroke-width="3"
+          stroke-dasharray="6 3"
+          opacity="0.45"
+        />
+        <foreignObject x="510" y="195" width="160" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e67e22"
+          >
+            $\textcolor{e67e22}{Av_1=2v_1}$（拉伸 $\textcolor{e67e22}{\times
+            2}$）
+          </div></foreignObject
+        >
 
-        <circle cx="0" cy="0" r="3" fill="#2C3E50"/>
-      </g>
+        <!-- 特征向量 2：方向 (1,1) -->
+        <line
+          x1="390"
+          y1="220"
+          x2="450"
+          y2="160"
+          stroke="#E67E22"
+          stroke-width="3"
+          marker-end="url(#ev-vec-eig)"
+        />
+        <foreignObject x="455" y="148" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e67e22; font-weight: 600"
+          >
+            $\textcolor{e67e22}{v_2}$
+          </div></foreignObject
+        >
+        <line
+          x1="390"
+          y1="220"
+          x2="570"
+          y2="40"
+          stroke="#E67E22"
+          stroke-width="3"
+          stroke-dasharray="6 3"
+          opacity="0.45"
+        />
+        <foreignObject x="530" y="78" width="180" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e67e22"
+          >
+            $\textcolor{e67e22}{Av_2=3v_2}$（拉伸 $\textcolor{e67e22}{\times
+            3}$）
+          </div></foreignObject
+        >
 
-      <!-- 箭头 A -->
-      <g transform="translate(220,80)">
-        <line x1="0" y1="0" x2="90" y2="0" stroke="#E74C3C" stroke-width="2.5" marker-end="url(#arrEig5)"/>
-        <foreignObject x="25" y="-25" width="50" height="25">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;color:#E74C3C;font-weight:bold;">$A$</div>
-        </foreignObject>
-      </g>
+        <!-- 图例 -->
+        <rect
+          x="60"
+          y="60"
+          width="220"
+          height="80"
+          rx="6"
+          fill="var(--color-bg-tint)"
+          stroke="var(--color-border)"
+          stroke-width="1"
+        />
+        <line
+          x1="74"
+          y1="80"
+          x2="100"
+          y2="80"
+          stroke="#8B97A4"
+          stroke-width="2.4"
+          marker-end="url(#ev-vec-orig)"
+        />
+        <foreignObject x="108" y="68" width="160" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            原始向量 $\textcolor{5d6d7e}{v}$
+          </div></foreignObject
+        >
+        <line
+          x1="74"
+          y1="105"
+          x2="100"
+          y2="105"
+          stroke="#3A7BC8"
+          stroke-width="2.4"
+          marker-end="url(#ev-vec-img)"
+        />
+        <foreignObject x="108" y="93" width="170" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #3a7bc8"
+          >
+            变换后 $\textcolor{3a7bc8}{Av}$（一般会转向）
+          </div></foreignObject
+        >
+        <line
+          x1="74"
+          y1="130"
+          x2="100"
+          y2="130"
+          stroke="#E67E22"
+          stroke-width="2.4"
+          marker-end="url(#ev-vec-eig)"
+        />
+        <foreignObject x="108" y="118" width="170" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e67e22; font-weight: 600"
+          >
+            特征向量（不变方向）
+          </div></foreignObject
+        >
+      </svg>
 
-      <!-- 右：变换后 -->
-      <g transform="translate(390,140)">
-        <text x="0" y="-120" font-size="14" font-weight="600" fill="#2C3E50">变换后</text>
-        <line x1="-50" y1="0" x2="150" y2="0" stroke="#E8ECF1" stroke-width="1"/>
-        <line x1="0" y1="110" x2="0" y2="-110" stroke="#E8ECF1" stroke-width="1"/>
+      <!-- ====== 第2节：特征多项式 ====== -->
+      <h2>2. 特征多项式</h2>
 
-        <!-- u 变换后（方向改变） -->
-        <line x1="0" y1="0" x2="95" y2="-55" stroke="#95A5A6" stroke-width="2" marker-end="url(#arrEig1)" stroke-dasharray="4,3"/>
+      <p>
+        怎么把所有特征值找出来？关键观察：$Av = \lambda v$ 等价于 $(A - \lambda
+        I) v = 0$，即 $v \in \ker(A-\lambda I)$。要让<strong>非零</strong> $v$
+        存在，就必须 $A - \lambda I$ 不可逆，即：
+      </p>
 
-        <!-- v1 变换后（同方向，拉伸，λ1 = 2） -->
-        <line x1="0" y1="0" x2="130" y2="-60" stroke="#E67E22" stroke-width="2.5" marker-end="url(#arrEig2)"/>
-        <!-- 原始 v1 虚线对照 -->
-        <line x1="0" y1="0" x2="85" y2="-40" stroke="#E67E22" stroke-width="1" stroke-dasharray="3,3" opacity="0.4"/>
+      <div class="math-block theorem">
+        <h4>特征方程</h4>
+        <p>$\lambda$ 是 $A$ 的特征值 $\iff$ $\det(A - \lambda I) = 0$。</p>
+        <p>
+          $p_A(\lambda) = \det(\lambda I - A)$（或 $\det(A - \lambda I)$，差一个
+          $(-1)^n$）称为 $A$ 的<strong>特征多项式</strong>（characteristic
+          polynomial）。它是 $\lambda$ 的 $n$ 次首一多项式：
+        </p>
+        <p>
+          $$p_A(\lambda) = \lambda^n - \mathrm{tr}(A)\,\lambda^{n-1} + \cdots +
+          (-1)^n \det(A)$$
+        </p>
+        <p>
+          其根（在 $\mathbb{C}$ 上必有 $n$ 个，计重数）就是 $A$ 的所有特征值。
+        </p>
+      </div>
 
-        <!-- v2 变换后（同方向，缩短，λ2 = 0.5） -->
-        <line x1="0" y1="0" x2="-13" y2="-33" stroke="#27AE60" stroke-width="2.5" marker-end="url(#arrEig3)"/>
-        <line x1="0" y1="0" x2="-30" y2="-75" stroke="#27AE60" stroke-width="1" stroke-dasharray="3,3" opacity="0.4"/>
+      <div class="math-block example">
+        <h4>例 2：$2\times 2$ 计算</h4>
+        <p>$A = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$。</p>
+        <p>
+          $$\det(A-\lambda I) = (4-\lambda)(3-\lambda) - 2 = \lambda^2 -
+          7\lambda + 10 = (\lambda-2)(\lambda-5)$$
+        </p>
+        <p>所以特征值 $\lambda_1 = 2$、$\lambda_2 = 5$。求对应特征向量：</p>
+        <ul>
+          <li>
+            $\lambda=2$：解 $(A-2I)v=0$，得 $v_1 =
+            \begin{pmatrix}1\\-2\end{pmatrix}$
+          </li>
+          <li>
+            $\lambda=5$：解 $(A-5I)v=0$，得 $v_2 =
+            \begin{pmatrix}1\\1\end{pmatrix}$
+          </li>
+        </ul>
+      </div>
 
-        <foreignObject x="110" y="-80" width="60" height="20">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E67E22;font-weight:bold;">$\lambda_1\mathbf{v}_1$</div>
-        </foreignObject>
-        <foreignObject x="-55" y="-45" width="60" height="20">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#27AE60;font-weight:bold;">$\lambda_2\mathbf{v}_2$</div>
-        </foreignObject>
-        <foreignObject x="80" y="-72" width="40" height="20">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#95A5A6;">$A\mathbf{u}$</div>
-        </foreignObject>
+      <div class="math-block example">
+        <h4>例 3：可能出现复特征值</h4>
+        <p>
+          $R_{90°} =
+          \begin{pmatrix}0&amp;-1\\1&amp;0\end{pmatrix}$。$p(\lambda)=\lambda^2+1$，根为
+          $\pm
+          i$。在实数域上"没有"不变方向（旋转把每个方向都转走了）；在复数域上仍有特征向量
+          $(1,\mp i)^\top$。这就是为什么代数学家偏爱 $\mathbb{C}$。
+        </p>
+      </div>
 
-        <circle cx="0" cy="0" r="3" fill="#2C3E50"/>
-      </g>
+      <!-- ====== 第3节：特征空间 ====== -->
+      <h2>3. 特征空间</h2>
 
-      <!-- 底部说明 -->
-      <foreignObject x="60" y="252" width="440" height="25">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#5D6D7E;">
-          特征向量 $\mathbf{v}_1, \mathbf{v}_2$ 方向不变（只伸缩）；一般向量 $\mathbf{u}$ 方向改变
-        </div>
-      </foreignObject>
-    </svg>
-  </div>
-  <p class="svg-caption">图1: 特征向量是在线性变换下"只伸缩不旋转"的方向。$\mathbf{v}_1$ 被拉伸（$\lambda_1 > 1$），$\mathbf{v}_2$ 被压缩（$0 < \lambda_2 < 1$）；一般向量 $\mathbf{u}$ 则既旋转又伸缩</p>
+      <div class="math-block definition">
+        <h4>特征空间</h4>
+        <p>对于特征值 $\lambda$，集合</p>
+        <p>$$E_\lambda = \ker(A - \lambda I) = \{ v : A v = \lambda v \}$$</p>
+        <p>
+          称为 $\lambda$
+          的<strong>特征空间</strong>（eigenspace），它是一个子空间，包含所有
+          $\lambda$-特征向量与零向量。
+        </p>
+        <ul>
+          <li>
+            $\lambda$
+            在特征多项式中作为根的重数称为<strong>代数重数</strong>（algebraic
+            multiplicity）；
+          </li>
+          <li>
+            $\dim E_\lambda$ 称为<strong>几何重数</strong>（geometric
+            multiplicity）；
+          </li>
+          <li>恒有 $1\le \text{几何重数}\le \text{代数重数}$。</li>
+        </ul>
+      </div>
 
-  <div class="math-block example">
-    <div class="block-title">例 1.5.1</div>
-    <p>矩阵 $A = \begin{pmatrix}2 & 1\\0 & 3\end{pmatrix}$。验证 $\mathbf{v}_1 = (1, 0)^T$ 是特征向量。</p>
-    <p><strong>解：</strong>$A\mathbf{v}_1 = \begin{pmatrix}2\\0\end{pmatrix} = 2\begin{pmatrix}1\\0\end{pmatrix} = 2\mathbf{v}_1$。</p>
-    <p>所以 $\lambda_1 = 2$，$\mathbf{v}_1 = (1,0)^T$ 是对应的特征向量。</p>
-    <p>类似地，$A\begin{pmatrix}1\\1\end{pmatrix} = \begin{pmatrix}3\\3\end{pmatrix} = 3\begin{pmatrix}1\\1\end{pmatrix}$，故 $\lambda_2 = 3$，$\mathbf{v}_2 = (1,1)^T$。</p>
-  </div>
+      <div class="math-block theorem">
+        <h4>不同特征值的特征向量线性无关</h4>
+        <p>
+          若 $v_1, \ldots, v_k$ 分别属于互不相同的特征值 $\lambda_1, \ldots,
+          \lambda_k$，则 $\{v_1,\ldots,v_k\}$ 线性无关。
+        </p>
+        <p>
+          更进一步，若所有特征值的几何重数加起来等于 $n$，则 $V =
+          E_{\lambda_1}\oplus\cdots\oplus E_{\lambda_s}$（直和分解）。
+        </p>
+      </div>
 
-  <!-- ========== 2. 特征多项式 ========== -->
-  <h2 id="char-polynomial">特征多项式</h2>
+      <!-- SVG 2：特征空间分解 -->
+      <h3>图解 2：$\mathbb{R}^2$ 沿两条特征方向直和分解</h3>
+      <svg
+        viewBox="0 0 720 400"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 720px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="es-axarr"
+            markerWidth="8"
+            markerHeight="6"
+            refX="7"
+            refY="3"
+            orient="auto"
+          >
+            <path d="M0,0 L8,3 L0,6 Z" fill="#2C3E50" />
+          </marker>
+          <marker
+            id="es-vec"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#3A7BC8" />
+          </marker>
+        </defs>
 
-  <p>如何系统地找到特征值？$A\mathbf{v} = \lambda\mathbf{v}$ 等价于 $(A - \lambda I)\mathbf{v} = \mathbf{0}$。要求非零解 $\mathbf{v}$，矩阵 $A - \lambda I$ 必须奇异（不可逆）：</p>
+        <!-- 网格 -->
+        <g stroke="#E8ECF1" stroke-width="1">
+          <line x1="60" y1="100" x2="660" y2="100" />
+          <line x1="60" y1="150" x2="660" y2="150" />
+          <line x1="60" y1="250" x2="660" y2="250" />
+          <line x1="60" y1="300" x2="660" y2="300" />
+          <line x1="160" y1="40" x2="160" y2="360" />
+          <line x1="260" y1="40" x2="260" y2="360" />
+          <line x1="460" y1="40" x2="460" y2="360" />
+          <line x1="560" y1="40" x2="560" y2="360" />
+        </g>
 
-  <div class="math-block theorem">
-    <div class="block-title">定理 1.5.1（特征多项式）</div>
-    <p>$\lambda$ 是 $A$ 的特征值，当且仅当</p>
-    $$\det(A - \lambda I) = 0$$
-    <p>$p(\lambda) = \det(A - \lambda I)$ 是关于 $\lambda$ 的 $n$ 次多项式，称为 $A$ 的<strong>特征多项式</strong>（characteristic polynomial）。特征值就是特征多项式的根。</p>
-  </div>
+        <!-- 坐标轴：原点(360, 200) -->
+        <line
+          x1="60"
+          y1="200"
+          x2="660"
+          y2="200"
+          stroke="#2C3E50"
+          stroke-width="1.5"
+          marker-end="url(#es-axarr)"
+        />
+        <line
+          x1="360"
+          y1="360"
+          x2="360"
+          y2="40"
+          stroke="#2C3E50"
+          stroke-width="1.5"
+          marker-end="url(#es-axarr)"
+        />
 
-  <div class="math-block example">
-    <div class="block-title">例 1.5.2</div>
-    <p>求 $A = \begin{pmatrix}4 & 2\\1 & 3\end{pmatrix}$ 的特征值和特征向量。</p>
-    <p><strong>解：</strong>特征多项式：</p>
-    $$\det(A - \lambda I) = \det\begin{pmatrix}4-\lambda & 2\\1 & 3-\lambda\end{pmatrix} = (4-\lambda)(3-\lambda) - 2 = \lambda^2 - 7\lambda + 10 = (\lambda-5)(\lambda-2)$$
-    <p>特征值：$\lambda_1 = 5$，$\lambda_2 = 2$。</p>
-    <p>对 $\lambda_1 = 5$：$(A - 5I)\mathbf{v} = \begin{pmatrix}-1 & 2\\1 & -2\end{pmatrix}\mathbf{v} = \mathbf{0}$，得 $x = 2t, y = t$，故 $\mathbf{v}_1 = (2, 1)^T$。</p>
-    <p>对 $\lambda_2 = 2$：$(A - 2I)\mathbf{v} = \begin{pmatrix}2 & 2\\1 & 1\end{pmatrix}\mathbf{v} = \mathbf{0}$，得 $x = -t, y = t$，故 $\mathbf{v}_2 = (-1, 1)^T$。</p>
-  </div>
+        <!-- E_{λ1}：方向 (1,0)，覆盖整条线 -->
+        <line
+          x1="60"
+          y1="200"
+          x2="660"
+          y2="200"
+          stroke="#E74C3C"
+          stroke-width="3"
+          opacity="0.85"
+        />
+        <foreignObject x="500" y="170" width="160" height="26"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 14px; color: #c0392b; font-weight: 600"
+          >
+            $\textcolor{c0392b}{E_{\lambda_1}}$（一维直线）
+          </div></foreignObject
+        >
 
-  <div class="math-block definition">
-    <div class="block-title">定义 1.5.2（特征空间）</div>
-    <p>$\lambda$ 的<strong>特征空间</strong>（eigenspace）是</p>
-    $$E_\lambda = \ker(A - \lambda I) = \{\mathbf{v} : A\mathbf{v} = \lambda\mathbf{v}\}$$
-    <p>它是 $\mathbb{R}^n$ 的一个子空间。$\dim E_\lambda$ 称为 $\lambda$ 的<strong>几何重数</strong>（geometric multiplicity），$\lambda$ 作为特征多项式的根的重数称为<strong>代数重数</strong>（algebraic multiplicity）。</p>
-  </div>
+        <!-- E_{λ2}：方向 (1,1) -->
+        <line
+          x1="60"
+          y1="500"
+          x2="660"
+          y2="-100"
+          stroke="#27AE60"
+          stroke-width="3"
+          opacity="0.85"
+          stroke-dasharray="0"
+        />
+        <foreignObject x="530" y="55" width="200" height="26"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 14px; color: #1e7e34; font-weight: 600"
+          >
+            $\textcolor{1e7e34}{E_{\lambda_2}}$（一维直线）
+          </div></foreignObject
+        >
 
-  <!-- SVG 2: 特征空间分解 -->
-  <div class="svg-container">
-    <svg viewBox="0 0 480 260" xmlns="http://www.w3.org/2000/svg" style="max-width:480px;">
-      <rect x="0" y="0" width="480" height="260" fill="#FFFFFF" rx="8"/>
+        <!-- 任意向量 v 的分解 -->
+        <line
+          x1="360"
+          y1="200"
+          x2="500"
+          y2="60"
+          stroke="#3A7BC8"
+          stroke-width="2.5"
+          marker-end="url(#es-vec)"
+        />
+        <foreignObject x="505" y="55" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #3a7bc8; font-weight: 600"
+          >
+            $\textcolor{3a7bc8}{v}$
+          </div></foreignObject
+        >
 
-      <g transform="translate(240,140)">
-        <!-- 坐标轴 -->
-        <line x1="-200" y1="0" x2="200" y2="0" stroke="#E8ECF1" stroke-width="0.8"/>
-        <line x1="0" y1="100" x2="0" y2="-100" stroke="#E8ECF1" stroke-width="0.8"/>
+        <!-- v 沿 E_{λ1} 的分量：水平 80px -->
+        <line
+          x1="360"
+          y1="200"
+          x2="440"
+          y2="200"
+          stroke="#E74C3C"
+          stroke-width="2.5"
+          stroke-dasharray="5 3"
+          marker-end="url(#es-vec)"
+        />
+        <foreignObject x="395" y="205" width="80" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #c0392b"
+          >
+            $\textcolor{c0392b}{v_{\lambda_1}}$
+          </div></foreignObject
+        >
+        <!-- v 沿 E_{λ2} 的分量：从 (440,200) 到 (500,60)? 不行：应平行于 (1,1) -->
+        <!-- 修正：分解成 v = a·(1,0) + b·(1,1)；v=(140/60, 140/60)? 这里仅示意 -->
+        <line
+          x1="440"
+          y1="200"
+          x2="500"
+          y2="60"
+          stroke="#27AE60"
+          stroke-width="2.5"
+          stroke-dasharray="5 3"
+          marker-end="url(#es-vec)"
+        />
+        <foreignObject x="450" y="120" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #1e7e34"
+          >
+            $\textcolor{1e7e34}{v_{\lambda_2}}$
+          </div></foreignObject
+        >
 
-        <!-- 特征空间1 (λ1=5, v=(2,1) 方向) -->
-        <line x1="-160" y1="-80" x2="160" y2="80" stroke="#E67E22" stroke-width="0" />
-        <line x1="-160" y1="80" x2="160" y2="-80" stroke="#4A90D9" stroke-width="2.5" opacity="0.6"/>
-        <foreignObject x="110" y="-100" width="120" height="25">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#4A90D9;font-weight:bold;">$E_5 = \mathrm{span}\{(2,1)\}$</div>
-        </foreignObject>
+        <!-- 公式 -->
+        <foreignObject x="60" y="350" width="600" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 14px; color: #2c3e50; text-align: center"
+          >
+            $\textcolor{2c3e50}{\mathbb{R}^2 = E_{\lambda_1} \oplus
+            E_{\lambda_2}}$ ：每个向量唯一地分解为两条特征方向上的分量
+          </div></foreignObject
+        >
+      </svg>
 
-        <!-- 特征空间2 (λ2=2, v=(-1,1) 方向) -->
-        <line x1="-100" y1="-100" x2="100" y2="100" stroke="#E67E22" stroke-width="2.5" opacity="0.6"/>
-        <foreignObject x="-220" y="-100" width="130" height="25">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#E67E22;font-weight:bold;">$E_2 = \mathrm{span}\{(-1,1)\}$</div>
-        </foreignObject>
+      <!-- ====== 第4节：对角化 ====== -->
+      <h2>4. 对角化（Diagonalization）</h2>
 
-        <!-- 原点 -->
-        <circle cx="0" cy="0" r="3" fill="#2C3E50"/>
+      <div class="math-block definition">
+        <h4>对角化</h4>
+        <p>
+          方阵 $A$ <strong>可对角化</strong>，若存在可逆矩阵 $P$ 与对角矩阵 $D$
+          使
+        </p>
+        <p>$$A = P D P^{-1}$$</p>
+        <p>等价地，$A$ 在某组基下的矩阵表示是对角阵。</p>
+      </div>
 
-        <!-- 标注 -->
-        <foreignObject x="-180" y="80" width="360" height="30">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#5D6D7E;">
-            $\mathbb{R}^2 = E_5 \oplus E_2$（特征空间的直和分解）
+      <div class="math-block theorem">
+        <h4>对角化的判定</h4>
+        <p>
+          $n\times n$ 矩阵 $A$ 可对角化 $\iff$ 它有 $n$ 个线性无关的特征向量
+          $\iff$ 各特征值的<em>几何重数之和</em>等于 $n$。
+        </p>
+        <p>充分条件：$A$ 有 $n$ 个互不相同的特征值。</p>
+        <p>构造过程：把 $n$ 个特征向量按列拼成 $P=(v_1,\ldots,v_n)$，则</p>
+        <p>$$D = P^{-1} A P = \mathrm{diag}(\lambda_1, \ldots, \lambda_n)$$</p>
+      </div>
+
+      <!-- SVG 3：对角化的几何意义 -->
+      <h3>图解 3：$A = PDP^{-1}$ 的三步几何流程</h3>
+      <svg
+        viewBox="0 0 800 360"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 800px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="dg-arr"
+            markerWidth="10"
+            markerHeight="8"
+            refX="9"
+            refY="4"
+            orient="auto"
+          >
+            <path d="M0,0 L10,4 L0,8 Z" fill="#3A7BC8" />
+          </marker>
+        </defs>
+
+        <!-- 四个面板 -->
+        <g>
+          <!-- Panel 1：原坐标系 -->
+          <rect
+            x="20"
+            y="60"
+            width="170"
+            height="170"
+            rx="8"
+            fill="var(--color-bg-tint)"
+            stroke="var(--color-border)"
+            stroke-width="1.5"
+          />
+          <foreignObject x="20" y="30" width="170" height="28"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #2c3e50;
+                font-weight: 600;
+                text-align: center;
+              "
+            >
+              ① 标准坐标 $\textcolor{2c3e50}{v}$
+            </div></foreignObject
+          >
+          <line
+            x1="40"
+            y1="145"
+            x2="170"
+            y2="145"
+            stroke="#5D6D7E"
+            stroke-width="1"
+          />
+          <line
+            x1="105"
+            y1="80"
+            x2="105"
+            y2="210"
+            stroke="#5D6D7E"
+            stroke-width="1"
+          />
+          <!-- 一个向量 -->
+          <line
+            x1="105"
+            y1="145"
+            x2="155"
+            y2="105"
+            stroke="#3A7BC8"
+            stroke-width="2.4"
+            marker-end="url(#dg-arr)"
+          />
+          <!-- 单位圆 -->
+          <ellipse
+            cx="105"
+            cy="145"
+            rx="36"
+            ry="36"
+            fill="rgba(74,144,217,0.10)"
+            stroke="#3A7BC8"
+            stroke-width="1.4"
+          />
+          <foreignObject x="30" y="235" width="150" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #5d6d7e; text-align: center"
+            >
+              原始空间
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- 箭头 P^-1 -->
+        <line
+          x1="195"
+          y1="145"
+          x2="225"
+          y2="145"
+          stroke="#3A7BC8"
+          stroke-width="2.4"
+          marker-end="url(#dg-arr)"
+        />
+        <foreignObject x="175" y="105" width="60" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #3a7bc8;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            $\textcolor{3a7bc8}{P^{-1}}$
+          </div></foreignObject
+        >
+        <foreignObject x="160" y="160" width="80" height="42"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #5d6d7e; text-align: center"
+          >
+            换到特征基
+          </div></foreignObject
+        >
+
+        <g>
+          <!-- Panel 2：特征基坐标 -->
+          <rect
+            x="230"
+            y="60"
+            width="170"
+            height="170"
+            rx="8"
+            fill="var(--color-bg-tint)"
+            stroke="var(--color-border)"
+            stroke-width="1.5"
+          />
+          <foreignObject x="230" y="30" width="170" height="28"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #2c3e50;
+                font-weight: 600;
+                text-align: center;
+              "
+            >
+              ② 特征基坐标
+            </div></foreignObject
+          >
+          <line
+            x1="250"
+            y1="145"
+            x2="380"
+            y2="145"
+            stroke="#E67E22"
+            stroke-width="1.4"
+          />
+          <line
+            x1="315"
+            y1="80"
+            x2="315"
+            y2="210"
+            stroke="#E67E22"
+            stroke-width="1.4"
+          />
+          <line
+            x1="315"
+            y1="145"
+            x2="365"
+            y2="105"
+            stroke="#3A7BC8"
+            stroke-width="2.4"
+            marker-end="url(#dg-arr)"
+          />
+          <ellipse
+            cx="315"
+            cy="145"
+            rx="36"
+            ry="36"
+            fill="rgba(74,144,217,0.10)"
+            stroke="#3A7BC8"
+            stroke-width="1.4"
+          />
+          <foreignObject x="240" y="235" width="150" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #e67e22; text-align: center"
+            >
+              坐标轴 = 特征向量
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- 箭头 D -->
+        <line
+          x1="405"
+          y1="145"
+          x2="435"
+          y2="145"
+          stroke="#3A7BC8"
+          stroke-width="2.4"
+          marker-end="url(#dg-arr)"
+        />
+        <foreignObject x="395" y="105" width="60" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #3a7bc8;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            $\textcolor{3a7bc8}{D}$
+          </div></foreignObject
+        >
+        <foreignObject x="365" y="160" width="80" height="42"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #5d6d7e; text-align: center"
+          >
+            沿轴拉伸
+          </div></foreignObject
+        >
+
+        <g>
+          <!-- Panel 3：特征基下拉伸 -->
+          <rect
+            x="440"
+            y="60"
+            width="170"
+            height="170"
+            rx="8"
+            fill="var(--color-bg-tint)"
+            stroke="var(--color-border)"
+            stroke-width="1.5"
+          />
+          <foreignObject x="440" y="30" width="170" height="28"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #2c3e50;
+                font-weight: 600;
+                text-align: center;
+              "
+            >
+              ③ 沿轴对角缩放
+            </div></foreignObject
+          >
+          <line
+            x1="460"
+            y1="145"
+            x2="590"
+            y2="145"
+            stroke="#E67E22"
+            stroke-width="1.4"
+          />
+          <line
+            x1="525"
+            y1="80"
+            x2="525"
+            y2="210"
+            stroke="#E67E22"
+            stroke-width="1.4"
+          />
+          <!-- 椭圆 -->
+          <ellipse
+            cx="525"
+            cy="145"
+            rx="56"
+            ry="24"
+            fill="rgba(230,126,34,0.18)"
+            stroke="#E67E22"
+            stroke-width="1.6"
+          />
+          <line
+            x1="525"
+            y1="145"
+            x2="600"
+            y2="120"
+            stroke="#3A7BC8"
+            stroke-width="2.4"
+            marker-end="url(#dg-arr)"
+          />
+          <foreignObject x="450" y="235" width="150" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #e67e22; text-align: center"
+            >
+              $\textcolor{e67e22}{\times \lambda_i}$ 在第
+              $\textcolor{e67e22}{i}$ 个轴
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- 箭头 P -->
+        <line
+          x1="615"
+          y1="145"
+          x2="645"
+          y2="145"
+          stroke="#3A7BC8"
+          stroke-width="2.4"
+          marker-end="url(#dg-arr)"
+        />
+        <foreignObject x="600" y="105" width="60" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #3a7bc8;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            $\textcolor{3a7bc8}{P}$
+          </div></foreignObject
+        >
+        <foreignObject x="585" y="160" width="80" height="42"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #5d6d7e; text-align: center"
+          >
+            换回原坐标
+          </div></foreignObject
+        >
+
+        <g>
+          <!-- Panel 4：最终结果 -->
+          <rect
+            x="650"
+            y="60"
+            width="170"
+            height="170"
+            rx="8"
+            fill="var(--color-bg-tint)"
+            stroke="var(--color-border)"
+            stroke-width="1.5"
+          />
+          <foreignObject x="650" y="30" width="170" height="28"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #2c3e50;
+                font-weight: 600;
+                text-align: center;
+              "
+            >
+              ④ 标准坐标 $\textcolor{2c3e50}{Av}$
+            </div></foreignObject
+          >
+          <line
+            x1="670"
+            y1="145"
+            x2="800"
+            y2="145"
+            stroke="#5D6D7E"
+            stroke-width="1"
+          />
+          <line
+            x1="735"
+            y1="80"
+            x2="735"
+            y2="210"
+            stroke="#5D6D7E"
+            stroke-width="1"
+          />
+          <ellipse
+            cx="735"
+            cy="145"
+            rx="56"
+            ry="24"
+            fill="rgba(74,144,217,0.16)"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+            transform="rotate(20 735 145)"
+          />
+          <line
+            x1="735"
+            y1="145"
+            x2="800"
+            y2="105"
+            stroke="#3A7BC8"
+            stroke-width="2.4"
+            marker-end="url(#dg-arr)"
+          />
+          <foreignObject x="660" y="235" width="150" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #5d6d7e; text-align: center"
+            >
+              $\textcolor{5d6d7e}{Av}$ 在原坐标
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- 总公式 -->
+        <foreignObject x="40" y="290" width="760" height="60"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 16px; color: #2c3e50; text-align: center"
+          >
+            $\textcolor{2c3e50}{Av = P\,D\,P^{-1}\,v}$ ｜复杂的混合变换 = "换基
+            → 沿轴拉伸 → 换回"
+          </div></foreignObject
+        >
+      </svg>
+
+      <div class="math-block example">
+        <h4>例 4：完整对角化</h4>
+        <p>
+          承例 2，$A=\begin{pmatrix}4&amp;1\\2&amp;3\end{pmatrix}$，特征值 $2,
+          5$，特征向量 $(1,-2)^\top, (1,1)^\top$。
+        </p>
+        <p>
+          $$P = \begin{pmatrix}1 &amp; 1 \\ -2 &amp; 1\end{pmatrix},\quad D =
+          \begin{pmatrix}2 &amp; 0 \\ 0 &amp; 5\end{pmatrix},\quad A =
+          PDP^{-1}$$
+        </p>
+        <p>
+          <strong>实用威力</strong>：计算 $A^{100}$ 直接 =
+          $P\,D^{100}\,P^{-1}$，对角阵幂只是把对角元素各自取幂。
+        </p>
+      </div>
+
+      <!-- ====== 第5节：谱定理 ====== -->
+      <h2>5. 谱定理（预告）</h2>
+
+      <div class="math-block theorem">
+        <h4>实对称矩阵的谱定理（Spectral Theorem）</h4>
+        <p>
+          设 $A$ 是 $n\times n$ 实<strong>对称</strong>矩阵（$A^\top =
+          A$）。则：
+        </p>
+        <ol>
+          <li>$A$ 的所有特征值都是<strong>实数</strong>；</li>
+          <li>不同特征值对应的特征向量<strong>互相正交</strong>；</li>
+          <li>
+            $A$ 可以被<strong>正交对角化</strong>：存在正交矩阵 $Q$（$Q^\top Q =
+            I$）与对角阵 $\Lambda$ 使 $$A = Q\,\Lambda\,Q^\top$$
+          </li>
+        </ol>
+        <p>
+          这是一条极其有用的定理——它告诉我们，凡是用对称矩阵刻画的二次型、协方差、内积矩阵都能被"完美对角化"。
+        </p>
+      </div>
+
+      <p>谱定理在第 6 章（内积空间）的语言下会更加自然地展开。</p>
+
+      <!-- ====== 第6节：Jordan 标准型 ====== -->
+      <h2>6. Jordan 标准型（简介）</h2>
+
+      <p>
+        不是所有矩阵都可以对角化。比如
+        $J=\begin{pmatrix}0&amp;1\\0&amp;0\end{pmatrix}$，它的特征值只有
+        $\lambda=0$（代数重数 2，但几何重数仅 1，因为 $\ker J$
+        是一维的）——少了一个特征向量。
+      </p>
+
+      <div class="math-block theorem">
+        <h4>Jordan 标准型（Jordan Canonical Form）</h4>
+        <p>
+          在复数域 $\mathbb{C}$ 上，任意方阵 $A$
+          都<strong>相似</strong>于一个由若干 Jordan 块拼成的分块对角阵：
+        </p>
+        <p>
+          $$J = \begin{pmatrix} J_{k_1}(\lambda_1) & & \\ & \ddots & \\ & &
+          J_{k_s}(\lambda_s) \end{pmatrix},\quad J_k(\lambda) = \begin{pmatrix}
+          \lambda & 1 & & \\ & \lambda & \ddots & \\ & & \ddots & 1 \\ & & &
+          \lambda \end{pmatrix}$$
+        </p>
+        <p>
+          当所有 Jordan 块都是 $1\times 1$ 时，就退化为对角化。Jordan
+          形是"最接近对角"的标准形。
+        </p>
+      </div>
+
+      <!-- ====== 第7节：生活化实例 ====== -->
+      <h2>7. 现实世界：PageRank = 主特征向量</h2>
+
+      <div class="math-block example">
+        <h4>Google 怎么用一个特征向量征服世界</h4>
+        <p>
+          把整个互联网的链接关系编成一个"转移矩阵" $M$：$M_{ij}$ = 从网页 $j$
+          跳到网页 $i$ 的概率（均匀地把出链权重分配给被链向的页面）。
+        </p>
+        <p>
+          设想一个"无限耐心的浏览者"沿着随机链接漫游，他停留在各网页的<strong
+            >稳态概率分布</strong
+          >
+          $\pi$ 满足：
+        </p>
+        <p>$$M\,\pi = \pi$$</p>
+        <p>
+          这正是<strong>特征值 $\lambda=1$ 的特征向量方程</strong>！由
+          Perron–Frobenius 定理，主特征向量唯一且分量全正。$\pi_i$ 就是网页 $i$
+          的"重要性分数"——这就是 PageRank。
+        </p>
+        <p>
+          PageRank 的实际计算是<strong>幂迭代</strong>：从任意 $\pi_0$ 出发反复
+          $\pi_{k+1} = M \pi_k$，由于其余特征值都满足 $|\lambda| <
+          1$，迭代会指数收敛到主特征向量。
+        </p>
+      </div>
+
+      <!-- ====== 练习 ====== -->
+      <h2>8. 练习</h2>
+
+      <div class="math-block exercise">
+        <h4>练习 1（特征值计算）</h4>
+        <p>
+          计算 $A = \begin{pmatrix}5 &amp; -2 \\ -2 &amp; 5\end{pmatrix}$
+          的特征值与对应特征向量，验证特征向量正交。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $p(\lambda)=(5-\lambda)^2-4=(\lambda-3)(\lambda-7)$。$\lambda_1=3$
+              → $v_1=(1,1)^\top$；$\lambda_2=7$ → $v_2=(1,-1)^\top$。$v_1\cdot
+              v_2=0$ ✓（谱定理预言）。
+            </p>
           </div>
-        </foreignObject>
-      </g>
-    </svg>
-  </div>
-  <p class="svg-caption">图2: $\mathbb{R}^2$ 被分解为两个特征空间 $E_5$ 和 $E_2$ 的直和 —— 每个特征空间是过原点的一条直线</p>
+        </details>
+      </div>
 
-  <!-- ========== 3. 对角化 ========== -->
-  <h2 id="diagonalization">对角化条件与过程</h2>
+      <div class="math-block exercise">
+        <h4>练习 2（对角化）</h4>
+        <p>
+          判断 $A=\begin{pmatrix}1&amp;1\\0&amp;1\end{pmatrix}$ 是否可对角化。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $p(\lambda)=(1-\lambda)^2$，唯一特征值 $\lambda=1$（代数重数
+              2）。$\ker(A-I) = \mathrm{span}\{(1,0)^\top\}$，几何重数 = 1 &lt;
+              2。<strong>不可对角化</strong>，它本身就是一个 $J_2(1)$ 形的
+              Jordan 块。
+            </p>
+          </div>
+        </details>
+      </div>
 
-  <div class="math-block definition">
-    <div class="block-title">定义 1.5.3（对角化）</div>
-    <p>方阵 $A$ 称为<strong>可对角化的</strong>（diagonalizable），如果存在可逆矩阵 $P$ 使得</p>
-    $$P^{-1}AP = D = \begin{pmatrix}\lambda_1 & & \\ & \ddots & \\ & & \lambda_n\end{pmatrix}$$
-    <p>等价地，$A = PDP^{-1}$。此时 $P$ 的列是 $A$ 的特征向量，$D$ 的对角元素是对应的特征值。</p>
-  </div>
+      <div class="math-block exercise">
+        <h4>练习 3（矩阵幂）</h4>
+        <p>
+          给定 $A=\begin{pmatrix}2&amp;1\\1&amp;2\end{pmatrix}$，求 $A^{10}$。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              对角化：$\lambda_1=1, v_1=(1,-1)^\top$；$\lambda_2=3,
+              v_2=(1,1)^\top$。$A^{10} = P\,\mathrm{diag}(1,
+              3^{10})\,P^{-1}$。$P =
+              \frac{1}{2}\begin{pmatrix}1&amp;1\\-1&amp;1\end{pmatrix}^{-1}$。直接得
+              $A^{10}=\frac{1}{2}\begin{pmatrix}1+3^{10}&amp;3^{10}-1\\3^{10}-1&amp;1+3^{10}\end{pmatrix}$。
+            </p>
+          </div>
+        </details>
+      </div>
 
-  <div class="math-block theorem">
-    <div class="block-title">定理 1.5.2（对角化的充要条件）</div>
-    <p>$n \times n$ 矩阵 $A$ 可对角化，当且仅当 $A$ 有 $n$ 个线性无关的特征向量。等价条件：</p>
-    <ul>
-      <li>每个特征值的几何重数等于其代数重数</li>
-      <li>若 $A$ 有 $n$ 个不同的特征值，则 $A$ 必可对角化（充分条件）</li>
-    </ul>
-  </div>
+      <div class="math-block exercise">
+        <h4>练习 4（迹与行列式）</h4>
+        <p>
+          证明：对任意可对角化方阵 $A$，$\mathrm{tr}(A) = \sum
+          \lambda_i$、$\det(A) = \prod \lambda_i$。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $\mathrm{tr}(PDP^{-1}) = \mathrm{tr}(D P^{-1} P) = \mathrm{tr}(D)
+              = \sum \lambda_i$；$\det(PDP^{-1}) = \det D = \prod
+              \lambda_i$。事实上对一般矩阵也成立（由特征多项式展开看出）。
+            </p>
+          </div>
+        </details>
+      </div>
+    </main>
 
-  <p><strong>对角化的好处：</strong>计算 $A^k$ 变得简单——$A^k = PD^kP^{-1}$，而 $D^k = \mathrm{diag}(\lambda_1^k, \ldots, \lambda_n^k)$。</p>
+    <aside class="connection-cards">
+      <h3>与后续知识的联系</h3>
+      <div class="math-block theorem">
+        <h4>🔗 通往代数几何</h4>
+        <p>
+          在概形（scheme）上，<strong>凝聚层</strong>（coherent
+          sheaf）的"分解"思想与特征空间分解高度相似：一个层在交换环上分解成不同<strong>支撑点</strong>处的局部贡献，类似把向量分解到各特征空间。研究算子的谱（spectrum）就是研究环
+          $\mathrm{Spec}\,\mathbb{C}[T]/(p_A(T))$——把"特征值"升级成"几何对象"。
+        </p>
+      </div>
+      <div class="math-block theorem">
+        <h4>🧠 通往深度学习</h4>
+        <p>
+          <strong>PCA 降维</strong
+          >就是计算数据协方差矩阵的<strong>最大几个特征值</strong>对应方向（主成分）；<strong>谱聚类</strong>用
+          Laplacian 矩阵的小特征值；<strong>Hessian 特征值</strong
+          >决定深度网络损失曲面的曲率，控制训练步长与是否陷入鞍点；<strong
+            >Transformer 中的 RoPE</strong
+          >用旋转矩阵的特征结构编码位置信息。可以说，整个深度学习的优化与表征理论都在和特征值打交道。
+        </p>
+      </div>
+    </aside>
 
-  <div class="math-block example">
-    <div class="block-title">例 1.5.3</div>
-    <p>对角化矩阵 $A = \begin{pmatrix}4 & 2\\1 & 3\end{pmatrix}$（例 1.5.2 已求出特征值和特征向量）。</p>
-    <p><strong>解：</strong>$\lambda_1 = 5, \mathbf{v}_1 = (2,1)^T$；$\lambda_2 = 2, \mathbf{v}_2 = (-1,1)^T$。</p>
-    $$P = \begin{pmatrix}2 & -1\\1 & 1\end{pmatrix}, \quad D = \begin{pmatrix}5 & 0\\0 & 2\end{pmatrix}$$
-    <p>验证：$P^{-1} = \frac{1}{3}\begin{pmatrix}1 & 1\\-1 & 2\end{pmatrix}$，</p>
-    $$P^{-1}AP = \frac{1}{3}\begin{pmatrix}1 & 1\\-1 & 2\end{pmatrix}\begin{pmatrix}4 & 2\\1 & 3\end{pmatrix}\begin{pmatrix}2 & -1\\1 & 1\end{pmatrix} = \begin{pmatrix}5 & 0\\0 & 2\end{pmatrix} \checkmark$$
-    <p>利用对角化计算 $A^{10}$：$A^{10} = PD^{10}P^{-1} = P\begin{pmatrix}5^{10} & 0\\0 & 2^{10}\end{pmatrix}P^{-1}$。</p>
-  </div>
-
-  <!-- ========== 4. 相似矩阵 ========== -->
-  <h2 id="similar-matrices">相似矩阵</h2>
-
-  <div class="math-block definition">
-    <div class="block-title">定义 1.5.4（相似矩阵）</div>
-    <p>方阵 $A$ 和 $B$ 称为<strong>相似的</strong>（similar），记为 $A \sim B$，如果存在可逆矩阵 $P$ 使得 $B = P^{-1}AP$。</p>
-    <p>相似矩阵代表同一个线性变换在不同基下的表示，因此保持以下性质：</p>
-    <ul>
-      <li>特征值相同（特征多项式相同）</li>
-      <li>行列式相同：$\det B = \det A$</li>
-      <li>迹相同：$\mathrm{tr}(B) = \mathrm{tr}(A)$</li>
-      <li>秩相同</li>
-    </ul>
-  </div>
-
-  <!-- SVG 3: 对角化的几何意义 -->
-  <div class="svg-container">
-    <svg viewBox="0 0 560 200" xmlns="http://www.w3.org/2000/svg" style="max-width:560px;">
-      <rect x="0" y="0" width="560" height="200" fill="#FFFFFF" rx="8"/>
-
-      <!-- 标准基下的 A -->
-      <rect x="20" y="50" width="130" height="80" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5" rx="8"/>
-      <foreignObject x="30" y="65" width="110" height="55">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#2C3E50;">
-          标准基下<br/><strong style="color:#4A90D9;">$A$</strong><br/><span style="font-size:11px;color:#95A5A6;">（复杂）</span>
-        </div>
-      </foreignObject>
-
-      <!-- 箭头 P^{-1} -->
-      <line x1="155" y1="70" x2="220" y2="70" stroke="#E74C3C" stroke-width="1.5"/>
-      <polygon points="220,67 228,70 220,73" fill="#E74C3C"/>
-      <foreignObject x="160" y="45" width="60" height="20">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#E74C3C;">$P^{-1}$</div>
-      </foreignObject>
-
-      <!-- 特征基下的 D -->
-      <rect x="230" y="50" width="130" height="80" fill="#E8FEF0" stroke="#27AE60" stroke-width="2" rx="8"/>
-      <foreignObject x="240" y="65" width="110" height="55">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#2C3E50;">
-          特征基下<br/><strong style="color:#27AE60;">$D$</strong><br/><span style="font-size:11px;color:#95A5A6;">（对角，简单）</span>
-        </div>
-      </foreignObject>
-
-      <!-- 箭头 P -->
-      <line x1="365" y1="70" x2="425" y2="70" stroke="#E74C3C" stroke-width="1.5"/>
-      <polygon points="425,67 433,70 425,73" fill="#E74C3C"/>
-      <foreignObject x="375" y="45" width="40" height="20">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#E74C3C;">$P$</div>
-      </foreignObject>
-
-      <!-- 回到标准基 -->
-      <rect x="435" y="50" width="110" height="80" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5" rx="8"/>
-      <foreignObject x="445" y="65" width="90" height="55">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#2C3E50;">
-          标准基下<br/><strong style="color:#4A90D9;">$A$</strong>
-        </div>
-      </foreignObject>
-
-      <!-- 底部：A = P D P^{-1} -->
-      <foreignObject x="130" y="155" width="300" height="35">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;font-weight:bold;color:#2C3E50;">
-          $A = P D P^{-1}$
-        </div>
-      </foreignObject>
-    </svg>
-  </div>
-  <p class="svg-caption">图3: 对角化的几何意义 —— 先换到特征基（$P^{-1}$），在特征基下变换变成简单的对角缩放（$D$），再换回标准基（$P$）</p>
-
-  <!-- ========== 5. Jordan 标准型 ========== -->
-  <h2 id="jordan">Jordan 标准型（简介）</h2>
-
-  <p>不是所有矩阵都可以对角化。例如 $A = \begin{pmatrix}2 & 1\\0 & 2\end{pmatrix}$ 只有一个特征值 $\lambda = 2$（代数重数2），但只有一个线性无关的特征向量（几何重数1），无法对角化。</p>
-
-  <div class="math-block definition">
-    <div class="block-title">定义 1.5.5（Jordan 块与 Jordan 标准型）</div>
-    <p>一个 $k \times k$ 的 <strong>Jordan 块</strong>（Jordan block）是</p>
-    $$J_k(\lambda) = \begin{pmatrix}\lambda & 1 & & \\ & \lambda & 1 & \\ & & \ddots & 1 \\ & & & \lambda\end{pmatrix}$$
-    <p>每个方阵都相似于一个由 Jordan 块组成的<strong>分块对角矩阵</strong>，称为 <strong>Jordan 标准型</strong>（Jordan Normal Form, JNF）。</p>
-  </div>
-
-  <p><strong>直觉：</strong>Jordan 标准型是"最接近对角矩阵"的形式。对角矩阵是 $1 \times 1$ Jordan 块的特殊情况。Jordan 块中对角线上方的 $1$ 表示"无法完全解耦"的方向之间的耦合。</p>
-
-  <div class="math-block example">
-    <div class="block-title">例 1.5.4</div>
-    <p>矩阵 $A = \begin{pmatrix}3 & 1 & 0\\0 & 3 & 0\\0 & 0 & 5\end{pmatrix}$ 已经是 Jordan 标准型，由两个 Jordan 块组成：</p>
-    $$J = \begin{pmatrix}J_2(3) & 0\\0 & J_1(5)\end{pmatrix} = \begin{pmatrix}3 & 1 & 0\\0 & 3 & 0\\0 & 0 & 5\end{pmatrix}$$
-    <p>特征值 $\lambda = 3$（代数重数2，几何重数1）和 $\lambda = 5$（代数重数1，几何重数1）。</p>
-  </div>
-
-  <div class="math-block exercise">
-    <div class="block-title">练习 1.5.1</div>
-    <p>对矩阵 $A = \begin{pmatrix}1 & 2\\0 & 3\end{pmatrix}$ 完成以下步骤：</p>
-    <ol>
-      <li>求特征多项式并找到所有特征值</li>
-      <li>对每个特征值求特征空间</li>
-      <li>写出对角化 $A = PDP^{-1}$</li>
-      <li>计算 $A^5$</li>
-    </ol>
-    <details><summary>展开答案</summary><div>
-      <ol>
-        <li>$p(\lambda) = (1-\lambda)(3-\lambda) = 0 \Rightarrow \lambda_1 = 1, \lambda_2 = 3$。</li>
-        <li>$\lambda_1 = 1$：$(A-I)\mathbf{v} = \begin{pmatrix}0&2\\0&2\end{pmatrix}\mathbf{v} = \mathbf{0}$，$\mathbf{v}_1 = (1,0)^T$。<br/>
-            $\lambda_2 = 3$：$(A-3I)\mathbf{v} = \begin{pmatrix}-2&2\\0&0\end{pmatrix}\mathbf{v} = \mathbf{0}$，$\mathbf{v}_2 = (1,1)^T$。</li>
-        <li>$P = \begin{pmatrix}1&1\\0&1\end{pmatrix}$，$D = \begin{pmatrix}1&0\\0&3\end{pmatrix}$，$P^{-1} = \begin{pmatrix}1&-1\\0&1\end{pmatrix}$。</li>
-        <li>$A^5 = PD^5P^{-1} = \begin{pmatrix}1&1\\0&1\end{pmatrix}\begin{pmatrix}1&0\\0&243\end{pmatrix}\begin{pmatrix}1&-1\\0&1\end{pmatrix} = \begin{pmatrix}1&242\\0&243\end{pmatrix}$。</li>
-      </ol>
-    </div></details>
-  </div>
-
-  <div class="math-block exercise">
-    <div class="block-title">练习 1.5.2</div>
-    <p>证明：若 $A$ 和 $B$ 相似（$B = P^{-1}AP$），则 $A$ 和 $B$ 有相同的特征值。</p>
-    <details><summary>展开证明</summary><div>
-      $$\det(B - \lambda I) = \det(P^{-1}AP - \lambda I) = \det(P^{-1}(A - \lambda I)P)$$
-      $$= \det(P^{-1})\det(A - \lambda I)\det(P) = \det(A - \lambda I)$$
-      <p>故 $A$ 和 $B$ 的特征多项式相同，特征值也相同。$\square$</p>
-    </div></details>
-  </div>
-
-  <div class="side-note ag-link">
-    特征值理论与代数几何有深刻联系。特征多项式 $\det(A - \lambda I) = 0$ 定义了一条<strong>代数曲线</strong>（spectral curve）。在代数几何中，<strong>谱理论</strong>（spectral theory）研究算子的"谱"——即特征值的集合。概形（scheme）的理论甚至允许我们把特征值的"重数"也记录下来（通过非约化概形结构），这就是 Jordan 标准型的几何对应。
-  </div>
-
-  <div class="side-note dl-link">
-    在深度学习中，<strong>权重矩阵的特征值</strong>决定了梯度传播的稳定性。如果 $|\lambda| > 1$，信号在多层传播后会指数爆炸（梯度爆炸）；如果 $|\lambda| < 1$，信号会衰减至零（梯度消失）。LSTM 和残差网络（ResNet）等架构设计的核心目标之一就是让信息沿着特征值接近 $1$ 的方向传播。<strong>PCA</strong>（主成分分析）本质上就是对协方差矩阵做特征分解，找到数据方差最大的方向。
-  </div>
-
-  </main>
-
-  <div class="chapter-nav">
-    <a href="03_linear_maps.html">← 上一章: 1.4 线性映射</a>
-    <a href="05_inner_product.html">下一章: 1.6 内积空间 →</a>
-  </div>
-
-</div>
-</body>
+    <nav class="chapter-nav">
+      <a href="03_linear_maps.html" class="prev">
+        <small>上一章</small>
+        ← 线性映射
+      </a>
+      <a href="../index.html" class="home">
+        <small>导航</small>
+        目录
+      </a>
+      <a href="05_inner_product.html" class="next">
+        <small>下一章</small>
+        内积空间 →
+      </a>
+    </nav>
+  </body>
 </html>

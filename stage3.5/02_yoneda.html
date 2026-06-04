@@ -1,678 +1,1966 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Yoneda 引理与泛性质 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
-
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段3.5</a><span>›</span>Yoneda 引理与泛性质
-</div>
-
-<h1>3.5.3 Yoneda 引理与泛性质</h1>
-
-<div class="prerequisites">
-  <strong>前置知识：</strong>3.5.2（函子、自然变换、Hom 函子、可表函子、预层）。
-</div>
-
-<div class="toc"><h4>本章目录</h4><ol></ol></div>
-
-<main>
-
-<!-- ============================================================ -->
-<h2 id="yoneda-motivation">为什么 Yoneda 引理重要？</h2>
-
-<p>在前两章中，我们构建了范畴论的基本语言：范畴、函子、自然变换。本章将学习范畴论中最深刻、最有用的定理——<strong>Yoneda 引理</strong>（Yoneda Lemma）。</p>
-
-<p>Yoneda 引理的哲学含义极为深远：<em>一个对象完全由它与所有其他对象的关系决定</em>。你不需要"打开"一个对象看它内部是什么——只需要知道从其他对象到它的所有态射（或从它到其他对象的所有态射），就能完全确定这个对象（在同构意义下）。</p>
-
-<p>这个思想直接导向了<strong>泛性质</strong>——用"与外部的关系"来定义对象，而非直接构造对象。</p>
-
-<!-- ============================================================ -->
-<h2 id="yoneda-embedding">Yoneda 嵌入</h2>
-
-<p>首先回忆：对一个局部小范畴 $\mathcal{C}$ 和对象 $A \in \mathcal{C}$，协变 Hom 函子 $h^A = \mathrm{Hom}(A, -): \mathcal{C} \to \mathbf{Set}$ 是一个函子。</p>
-
-<p>类似地，反变 Hom 函子 $h_A = \mathrm{Hom}(-, A): \mathcal{C}^{\mathrm{op}} \to \mathbf{Set}$ 也是一个函子（即 $\mathcal{C}$ 上的一个预层）。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 3.5.3.1（Yoneda 嵌入）</div>
-  <p><strong>Yoneda 嵌入</strong>（Yoneda Embedding）是函子：</p>
-  $$\mathbf{y}: \mathcal{C} \to [\mathcal{C}^{\mathrm{op}}, \mathbf{Set}], \quad A \mapsto h_A = \mathrm{Hom}(-, A)$$
-  <p>对态射 $f: A \to B$，$\mathbf{y}(f): h_A \Rightarrow h_B$ 是自然变换，其分量为：</p>
-  $$\mathbf{y}(f)_C: \mathrm{Hom}(C, A) \to \mathrm{Hom}(C, B), \quad g \mapsto f \circ g$$
-  <p>（即后复合 $f$。）</p>
-</div>
-
-<p>Yoneda 嵌入将 $\mathcal{C}$ 的每个对象 $A$ 映射到它所"代表"的预层 $h_A$。直觉上，$h_A$ 编码了"所有指向 $A$ 的箭头"的完整信息。</p>
-
-<div class="svg-container">
-  <svg width="650" height="300" viewBox="0 0 650 300" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arrY" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
-      <marker id="arrY-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#4A90D9"/></marker>
-    </defs>
-    <rect x="5" y="5" width="640" height="290" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="325" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Yoneda 嵌入：将范畴嵌入到预层范畴</text>
-
-    <!-- C -->
-    <rect x="25" y="50" width="200" height="225" rx="8" fill="#FFF9E8" stroke="#E67E22" stroke-width="1.5"/>
-    <foreignObject x="25" y="55" width="200" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;font-weight:bold;color:#E67E22;">$\mathcal{C}$</div></foreignObject>
-
-    <circle cx="80" cy="140" r="20" fill="white" stroke="#2C3E50" stroke-width="2"/>
-    <foreignObject x="68" y="128" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;">$A$</div></foreignObject>
-
-    <circle cx="180" cy="110" r="20" fill="white" stroke="#2C3E50" stroke-width="2"/>
-    <foreignObject x="168" y="98" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;">$B$</div></foreignObject>
-
-    <circle cx="180" cy="210" r="20" fill="white" stroke="#2C3E50" stroke-width="2"/>
-    <foreignObject x="168" y="198" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;">$C$</div></foreignObject>
-
-    <line x1="98" y1="130" x2="160" y2="116" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrY)"/>
-    <line x1="98" y1="155" x2="162" y2="200" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrY)"/>
-    <line x1="180" y1="132" x2="180" y2="188" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrY)"/>
-
-    <!-- y 大箭头 -->
-    <line x1="240" y1="155" x2="310" y2="155" stroke="#4A90D9" stroke-width="3" marker-end="url(#arrY-blue)"/>
-    <foreignObject x="252" y="128" width="40" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;color:#4A90D9;font-weight:bold;">$\mathbf{y}$</div></foreignObject>
-
-    <!-- [C^op, Set] -->
-    <rect x="320" y="50" width="310" height="225" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-    <foreignObject x="320" y="55" width="310" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;font-weight:bold;color:#8E44AD;">预层范畴 $[\mathcal{C}^{\mathrm{op}}, \mathbf{Set}]$</div></foreignObject>
-
-    <!-- h_A -->
-    <rect x="345" y="95" width="100" height="40" rx="5" fill="#FFF9E8" stroke="#E67E22" stroke-width="1.5"/>
-    <foreignObject x="345" y="98" width="100" height="35"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$h_A = \mathrm{Hom}(-,A)$</div></foreignObject>
-
-    <!-- h_B -->
-    <rect x="500" y="95" width="100" height="40" rx="5" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <foreignObject x="500" y="98" width="100" height="35"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$h_B = \mathrm{Hom}(-,B)$</div></foreignObject>
-
-    <!-- h_C -->
-    <rect x="500" y="195" width="100" height="40" rx="5" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <foreignObject x="500" y="198" width="100" height="35"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$h_C = \mathrm{Hom}(-,C)$</div></foreignObject>
-
-    <!-- 自然变换箭头 -->
-    <line x1="447" y1="110" x2="498" y2="110" stroke="#8E44AD" stroke-width="1.5" marker-end="url(#arrY)"/>
-    <line x1="447" y1="130" x2="498" y2="200" stroke="#8E44AD" stroke-width="1.5" marker-end="url(#arrY)"/>
-    <line x1="550" y1="137" x2="550" y2="193" stroke="#8E44AD" stroke-width="1.5" marker-end="url(#arrY)"/>
-
-    <!-- 标注 -->
-    <foreignObject x="340" y="240" width="290" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#8E44AD;">态射 $f: A \to B$ 映射为自然变换 $\mathbf{y}(f): h_A \Rightarrow h_B$</div></foreignObject>
-  </svg>
-  <p class="svg-caption">图1: Yoneda 嵌入将范畴 $\mathcal{C}$ 全忠实地嵌入到预层范畴 $[\mathcal{C}^{\mathrm{op}}, \mathbf{Set}]$ 中</p>
-</div>
-
-<!-- ============================================================ -->
-<h2 id="yoneda-lemma">Yoneda 引理</h2>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 3.5.3.1（Yoneda 引理）</div>
-  <p>设 $\mathcal{C}$ 是局部小范畴，$F: \mathcal{C}^{\mathrm{op}} \to \mathbf{Set}$ 是预层（反变函子），$A \in \mathcal{C}$。则存在自然双射：</p>
-  $$\mathrm{Nat}(h_A, F) \cong F(A)$$
-  <p>其中 $\mathrm{Nat}(h_A, F)$ 是从 $h_A = \mathrm{Hom}(-, A)$ 到 $F$ 的所有自然变换的集合。</p>
-  <p>具体地，双射为：</p>
-  $$\Phi: \mathrm{Nat}(h_A, F) \to F(A), \quad \eta \mapsto \eta_A(\mathrm{id}_A)$$
-  <p>即：<strong>自然变换 $\eta$ 完全由它在恒等态射 $\mathrm{id}_A$ 上的值决定。</strong></p>
-</div>
-
-<details><summary>展开证明</summary><div>
-  <p><strong>第一步</strong>：定义映射 $\Phi: \mathrm{Nat}(h_A, F) \to F(A)$。</p>
-  <p>给定自然变换 $\eta: h_A \Rightarrow F$，定义 $\Phi(\eta) = \eta_A(\mathrm{id}_A) \in F(A)$。</p>
-
-  <p><strong>第二步</strong>：构造逆映射 $\Psi: F(A) \to \mathrm{Nat}(h_A, F)$。</p>
-  <p>给定 $x \in F(A)$，需要构造自然变换 $\eta^x: h_A \Rightarrow F$。对每个 $C \in \mathcal{C}$ 和 $f \in h_A(C) = \mathrm{Hom}(C, A)$，定义：</p>
-  $$\eta^x_C(f) = F(f)(x) \in F(C)$$
-  <p>（这里 $F(f): F(A) \to F(C)$ 是反变函子 $F$ 在态射 $f: C \to A$ 上的作用。）</p>
-
-  <p><strong>第三步</strong>：验证 $\eta^x$ 是自然变换。</p>
-  <p>对态射 $g: C' \to C$，需要验证 $\eta^x_C \circ h_A(g) = F(g) \circ \eta^x_{C'}$。</p>
-  <p>左侧：$\eta^x_C(h_A(g)(f')) = \eta^x_C(f' \circ g) = F(f' \circ g)(x)$（对于 $f' \in \mathrm{Hom}(C', A)$，注意这里 $h_A$ 也是反变的，所以 $h_A(g)(f') = f' \circ g$...实际上让我们仔细处理反变性）。</p>
-  <p>准确地说：$h_A = \mathrm{Hom}(-, A)$ 是反变函子。对于 $g: C' \to C$，$h_A(g): h_A(C) \to h_A(C')$，$f \mapsto f \circ g$。</p>
-  <p>自然性要求：对 $f \in \mathrm{Hom}(C, A)$，$F(g)(\eta^x_C(f)) = \eta^x_{C'}(h_A(g)(f))$。</p>
-  <p>左侧：$F(g)(F(f)(x)) = F(f \circ g)(x)$（$F$ 反变，$F(g) \circ F(f) = F(f \circ g)$）。</p>
-  <p>右侧：$\eta^x_{C'}(f \circ g) = F(f \circ g)(x)$。两边相等。</p>
-
-  <p><strong>第四步</strong>：验证 $\Phi$ 和 $\Psi$ 互逆。</p>
-  <p>$\Phi(\Psi(x)) = \Phi(\eta^x) = \eta^x_A(\mathrm{id}_A) = F(\mathrm{id}_A)(x) = \mathrm{id}_{F(A)}(x) = x$。 ✓</p>
-  <p>$\Psi(\Phi(\eta))$：设 $x = \eta_A(\mathrm{id}_A)$，则 $\Psi(x) = \eta^x$。需验证 $\eta^x = \eta$。对 $f \in \mathrm{Hom}(C, A)$：</p>
-  <p>$\eta^x_C(f) = F(f)(x) = F(f)(\eta_A(\mathrm{id}_A))$。</p>
-  <p>由 $\eta$ 的自然性（取态射 $f: C \to A$），有 $F(f) \circ \eta_A = \eta_C \circ h_A(f)$，因此 $F(f)(\eta_A(\mathrm{id}_A)) = \eta_C(h_A(f)(\mathrm{id}_A)) = \eta_C(\mathrm{id}_A \circ f) = \eta_C(f)$。</p>
-  <p>故 $\eta^x_C(f) = \eta_C(f)$，即 $\eta^x = \eta$。 ✓</p>
-
-  <p><strong>自然性</strong>：双射 $\Phi$ 在 $A$ 和 $F$ 两个变量上都是自然的（验证留作练习）。</p>
-</div></details>
-
-<div class="svg-container">
-  <svg width="600" height="320" viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arrYL" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
-      <marker id="arrYL-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#4A90D9"/></marker>
-      <marker id="arrYL-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#E74C3C"/></marker>
-    </defs>
-    <rect x="5" y="5" width="590" height="310" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="300" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Yoneda 引理的核心：η 完全由 η_A(id_A) 决定</text>
-
-    <!-- 自然变换 η 的分量 -->
-    <!-- h_A(A) = Hom(A,A) -->
-    <rect x="30" y="60" width="130" height="50" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <foreignObject x="30" y="65" width="130" height="40"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;">$h_A(A) = \mathrm{Hom}(A,A)$<br/><span style="font-size:11px;color:#E74C3C;">包含 $\mathrm{id}_A$!</span></div></foreignObject>
-
-    <!-- F(A) -->
-    <rect x="30" y="160" width="130" height="50" rx="5" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <foreignObject x="30" y="168" width="130" height="35"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$F(A)$<br/><span style="font-size:11px;color:#E74C3C;">包含 $\eta_A(\mathrm{id}_A)$!</span></div></foreignObject>
-
-    <!-- η_A -->
-    <line x1="95" y1="112" x2="95" y2="158" stroke="#E74C3C" stroke-width="2.5" marker-end="url(#arrYL-red)"/>
-    <foreignObject x="100" y="125" width="30" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#E74C3C;font-weight:bold;">$\eta_A$</div></foreignObject>
-
-    <!-- h_A(C) = Hom(C,A) -->
-    <rect x="300" y="60" width="130" height="50" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <foreignObject x="300" y="65" width="130" height="40"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;">$h_A(C) = \mathrm{Hom}(C,A)$<br/><span style="font-size:11px;color:#5D6D7E;">包含 $f: C \to A$</span></div></foreignObject>
-
-    <!-- F(C) -->
-    <rect x="300" y="160" width="130" height="50" rx="5" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <foreignObject x="300" y="168" width="130" height="35"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$F(C)$<br/><span style="font-size:11px;color:#5D6D7E;">$\eta_C(f) = F(f)(\eta_A(\mathrm{id}_A))$</span></div></foreignObject>
-
-    <!-- η_C -->
-    <line x1="365" y1="112" x2="365" y2="158" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrYL-blue)"/>
-    <foreignObject x="370" y="125" width="30" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#4A90D9;">$\eta_C$</div></foreignObject>
-
-    <!-- 水平箭头 h_A(f) -->
-    <line x1="162" y1="80" x2="298" y2="80" stroke="#95A5A6" stroke-width="1.5" marker-end="url(#arrYL)"/>
-    <foreignObject x="200" y="57" width="60" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#95A5A6;">$h_A(f)$</div></foreignObject>
-
-    <!-- 水平箭头 F(f) -->
-    <line x1="162" y1="185" x2="298" y2="185" stroke="#95A5A6" stroke-width="1.5" marker-end="url(#arrYL)"/>
-    <foreignObject x="210" y="190" width="40" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#95A5A6;">$F(f)$</div></foreignObject>
-
-    <!-- 关键洞见 -->
-    <rect x="50" y="240" width="500" height="60" rx="6" fill="#FFF9E8" stroke="#E67E22" stroke-width="1.5"/>
-    <foreignObject x="55" y="245" width="490" height="55"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#2C3E50;"><strong>关键洞见</strong>：一旦确定了 $\eta_A(\mathrm{id}_A) \in F(A)$，自然性条件迫使<br/>$\eta_C(f) = F(f)(\eta_A(\mathrm{id}_A))$ 对所有 $C$ 和 $f: C \to A$。<br/>因此 $\eta$ <strong>完全由一个元素 $\eta_A(\mathrm{id}_A) \in F(A)$ 决定</strong>。</div></foreignObject>
-  </svg>
-  <p class="svg-caption">图2: Yoneda 引理的核心——自然变换 $\eta: h_A \Rightarrow F$ 由单个元素 $\eta_A(\mathrm{id}_A) \in F(A)$ 完全确定</p>
-</div>
-
-<p><strong>直觉解读</strong>：想象 $h_A = \mathrm{Hom}(-, A)$ 是"从 $A$ 的视角看世界"。Yoneda 引理说：要定义从"$A$ 的视角"到任何函子 $F$ 的系统性映射，只需在 $F(A)$ 中选一个元素。这个元素通过自然性条件"传播"到所有分量。</p>
-
-<!-- ============================================================ -->
-<h2 id="yoneda-set-example">Yoneda 引理在 $\mathbf{Set}$ 中的具体例子</h2>
-
-<div class="math-block example">
-  <div class="block-title">例 3.5.3.1（$\mathbf{Set}$ 中的 Yoneda 引理）</div>
-  <p>考虑 $\mathcal{C} = \mathbf{Set}$，取 $A = \{*\}$（单点集）。</p>
-  <p>$h_A = \mathrm{Hom}(-, \{*\})$：对每个集合 $S$，$\mathrm{Hom}(S, \{*\})$ 恰好有一个元素（常值映射）。因此 $h_A$ 是常值函子，将每个集合映射到单点集 $\{*\}$。</p>
-  <p>设 $F: \mathbf{Set}^{\mathrm{op}} \to \mathbf{Set}$ 是任意预层。Yoneda 引理说：</p>
-  $$\mathrm{Nat}(h_{\{*\}}, F) \cong F(\{*\})$$
-  <p>由于 $h_{\{*\}}$ 基本上是常值函子，自然变换的选择就是选 $F(\{*\})$ 中的一个元素。</p>
-  <p>一个更有启发性的例子：取 $A = \{1, 2\}$（两元素集）。</p>
-  <p>$\mathrm{Hom}(S, \{1,2\})$ 就是 $S$ 的所有子集——因为每个映射 $f: S \to \{1,2\}$ 对应子集 $f^{-1}(1) \subseteq S$。因此 $h_{\{1,2\}} \cong \mathcal{P}$（反变幂集函子）！</p>
-  <p>Yoneda 引理给出：$\mathrm{Nat}(\mathcal{P}, F) \cong F(\{1,2\})$ 对任意预层 $F$。</p>
-</div>
-
-<!-- ============================================================ -->
-<h2 id="yoneda-corollary">Yoneda 引理的推论</h2>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 3.5.3.2（Yoneda 嵌入是全忠实的）</div>
-  <p>Yoneda 嵌入 $\mathbf{y}: \mathcal{C} \to [\mathcal{C}^{\mathrm{op}}, \mathbf{Set}]$ 是<strong>全忠实函子</strong>。</p>
-  <p>即：对任意 $A, B \in \mathcal{C}$，映射</p>
-  $$\mathrm{Hom}_{\mathcal{C}}(A, B) \xrightarrow{\sim} \mathrm{Nat}(h_A, h_B)$$
-  <p>是双射。</p>
-</div>
-
-<details><summary>展开证明</summary><div>
-  <p>这是 Yoneda 引理取 $F = h_B$ 的特殊情形：</p>
-  $$\mathrm{Nat}(h_A, h_B) \cong h_B(A) = \mathrm{Hom}(A, B)$$
-  <p>双射将自然变换 $\eta: h_A \Rightarrow h_B$ 映射到 $\eta_A(\mathrm{id}_A) \in \mathrm{Hom}(A, B)$。逆映射将态射 $f: A \to B$ 映射到"后复合 $f$"的自然变换 $\mathbf{y}(f)$。</p>
-</div></details>
-
-<p>这个推论的含义极为深刻：</p>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 3.5.3.3（对象由其表示函子决定）</div>
-  <p>如果 $h_A \cong h_B$（作为预层自然同构），则 $A \cong B$。</p>
-  <p>换言之：<strong>一个对象完全由它与所有其他对象的关系决定</strong>（在同构意义下）。</p>
-</div>
-
-<details><summary>展开证明</summary><div>
-  <p>设 $\eta: h_A \xRightarrow{\sim} h_B$ 是自然同构。由 Yoneda 引理，$\eta$ 对应 $f = \eta_A(\mathrm{id}_A) \in \mathrm{Hom}(A, B)$。逆自然变换 $\eta^{-1}: h_B \xRightarrow{\sim} h_A$ 对应 $g = \eta^{-1}_B(\mathrm{id}_B) \in \mathrm{Hom}(B, A)$。</p>
-  <p>由 $\eta^{-1} \circ \eta = \mathrm{id}_{h_A}$，Yoneda 引理给出 $g \circ f = \mathrm{id}_A$。类似地 $f \circ g = \mathrm{id}_B$。故 $f$ 是同构。</p>
-</div></details>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 3.5.3.1</div>
-  <p>陈述并证明 Yoneda 引理的<strong>协变版本</strong>：对于协变函子 $F: \mathcal{C} \to \mathbf{Set}$，有</p>
-  $$\mathrm{Nat}(h^A, F) \cong F(A)$$
-  <p>其中 $h^A = \mathrm{Hom}(A, -)$。</p>
-</div>
-
-<!-- ============================================================ -->
-<h2 id="universal-property">泛性质</h2>
-
-<p>Yoneda 引理为我们理解<strong>泛性质</strong>（Universal Property）提供了坚实的基础。泛性质是范畴论中定义对象的核心方法。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 3.5.3.2（泛性质的非正式描述）</div>
-  <p>一个对象 $U$ 满足<strong>泛性质</strong>，如果它在某种意义下是"最优的"或"最通用的"：对任何满足类似条件的对象 $X$，存在<strong>唯一</strong>的态射将 $X$ 与 $U$ 联系起来，使得相关图表交换。</p>
-  <p>更精确地说，泛性质就是要求某个函子是可表的——$U$ 就是表示对象。</p>
-</div>
-
-<p>泛性质的关键模式是 <strong>"存在唯一的态射使得...交换"</strong>。让我们看几个重要例子。</p>
-
-<div class="svg-container">
-  <svg width="500" height="280" viewBox="0 0 500 280" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arrUP" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
-      <marker id="arrUP-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#4A90D9"/></marker>
-    </defs>
-    <rect x="5" y="5" width="490" height="270" rx="8" fill="#FFF9E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="250" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">泛性质的通用模式</text>
-
-    <!-- 泛对象 U -->
-    <circle cx="250" cy="90" r="30" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2.5"/>
-    <foreignObject x="235" y="77" width="30" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:18px;color:#4A90D9;font-weight:bold;">$U$</div></foreignObject>
-    <foreignObject x="190" y="55" width="120" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;color:#4A90D9;">"泛"对象</div></foreignObject>
-
-    <!-- 任意 X -->
-    <circle cx="250" cy="220" r="25" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
-    <foreignObject x="238" y="208" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:16px;color:#8E44AD;">$X$</div></foreignObject>
-    <foreignObject x="195" y="245" width="110" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;color:#8E44AD;">任意满足条件的对象</div></foreignObject>
-
-    <!-- 已知结构 -->
-    <circle cx="80" cy="160" r="20" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <foreignObject x="68" y="150" width="25" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$A$</div></foreignObject>
-    <circle cx="420" cy="160" r="20" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <foreignObject x="408" y="150" width="25" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$B$</div></foreignObject>
-
-    <!-- U 的结构态射 -->
-    <line x1="222" y1="100" x2="98" y2="150" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrUP)"/>
-    <line x1="278" y1="100" x2="402" y2="150" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrUP)"/>
-
-    <!-- X 的态射 -->
-    <line x1="230" y1="228" x2="98" y2="172" stroke="#95A5A6" stroke-width="1.5" marker-end="url(#arrUP)"/>
-    <line x1="270" y1="228" x2="402" y2="172" stroke="#95A5A6" stroke-width="1.5" marker-end="url(#arrUP)"/>
-
-    <!-- 唯一态射 X → U -->
-    <line x1="250" y1="193" x2="250" y2="122" stroke="#4A90D9" stroke-width="2.5" stroke-dasharray="6,3" marker-end="url(#arrUP-blue)"/>
-    <foreignObject x="255" y="145" width="60" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#4A90D9;font-weight:bold;">$\exists !$<br/><span style="font-size:11px;">唯一!</span></div></foreignObject>
-  </svg>
-  <p class="svg-caption">图3: 泛性质的通用模式——对任意满足条件的 $X$，存在唯一态射 $X \to U$ 使图交换</p>
-</div>
-
-<!-- ============================================================ -->
-<h2 id="product-revisited">积的泛性质（重新审视）</h2>
-
-<p>我们在 3.5.1 中已经看过积的定义。现在用 Yoneda 引理的视角重新理解。</p>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 3.5.3.4（积作为可表函子）</div>
-  <p>$A$ 和 $B$ 的积 $A \times B$ 存在，当且仅当函子 $X \mapsto \mathrm{Hom}(X, A) \times \mathrm{Hom}(X, B)$ 是可表的。表示对象就是 $A \times B$：</p>
-  $$\mathrm{Hom}(X, A \times B) \cong \mathrm{Hom}(X, A) \times \mathrm{Hom}(X, B)$$
-  <p>自然地关于 $X$。</p>
-</div>
-
-<p>这说明积的泛性质本质上是一个<strong>可表性</strong>条件。这种视角将在代数几何中大放异彩——纤维积、概形的存在性等问题都可以归结为可表性问题。</p>
-
-<!-- ============================================================ -->
-<h2 id="free-objects">自由对象的泛性质</h2>
-
-<h3 id="free-group">自由群</h3>
-
-<div class="math-block definition">
-  <div class="block-title">定义 3.5.3.3（自由群的泛性质）</div>
-  <p>集合 $S$ 上的<strong>自由群</strong>（Free Group）$F(S)$ 是一个群，配有映射 $\iota: S \to F(S)$（将生成元嵌入），满足以下泛性质：</p>
-  <p>对任意群 $G$ 和任意映射 $f: S \to G$（不要求保持运算，因为 $S$ 只是集合），存在<strong>唯一</strong>的群同态 $\tilde{f}: F(S) \to G$ 使得 $\tilde{f} \circ \iota = f$。</p>
-</div>
-
-<div class="svg-container">
-  <svg width="450" height="280" viewBox="0 0 450 280" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arrFG" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
-      <marker id="arrFG-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#4A90D9"/></marker>
-    </defs>
-    <rect x="5" y="5" width="440" height="270" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="225" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">自由群 F(S) 的泛性质</text>
-
-    <!-- S -->
-    <rect x="50" y="65" width="80" height="45" rx="5" fill="#FFF9E8" stroke="#E67E22" stroke-width="1.5"/>
-    <foreignObject x="50" y="70" width="80" height="35"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$S$<br/><span style="font-size:10px;color:#5D6D7E;">(集合)</span></div></foreignObject>
-
-    <!-- F(S) -->
-    <rect x="260" y="65" width="120" height="45" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-    <foreignObject x="260" y="70" width="120" height="35"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#4A90D9;font-weight:bold;">$F(S)$<br/><span style="font-size:10px;color:#5D6D7E;">(自由群)</span></div></foreignObject>
-
-    <!-- G -->
-    <rect x="260" y="190" width="120" height="45" rx="5" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-    <foreignObject x="260" y="195" width="120" height="35"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$G$<br/><span style="font-size:10px;color:#5D6D7E;">(任意群)</span></div></foreignObject>
-
-    <!-- ι: S → F(S) -->
-    <line x1="132" y1="85" x2="258" y2="85" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrFG)"/>
-    <foreignObject x="175" y="62" width="40" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$\iota$</div></foreignObject>
-
-    <!-- f: S → G -->
-    <line x1="120" y1="112" x2="268" y2="195" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrFG)"/>
-    <foreignObject x="155" y="160" width="40" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$f$</div></foreignObject>
-    <foreignObject x="125" y="130" width="70" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:10px;color:#5D6D7E;">(集合映射)</div></foreignObject>
-
-    <!-- f~: F(S) → G (唯一群同态) -->
-    <line x1="320" y1="112" x2="320" y2="188" stroke="#4A90D9" stroke-width="2.5" stroke-dasharray="6,3" marker-end="url(#arrFG-blue)"/>
-    <foreignObject x="328" y="140" width="60" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#4A90D9;font-weight:bold;">$\exists!\,\tilde{f}$</div></foreignObject>
-    <foreignObject x="330" y="162" width="90" height="20"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:10px;color:#4A90D9;">(群同态)</div></foreignObject>
-
-    <!-- 交换说明 -->
-    <foreignObject x="80" y="245" width="300" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#2C3E50;">$\tilde{f} \circ \iota = f$（图表交换）</div></foreignObject>
-  </svg>
-  <p class="svg-caption">图4: 自由群的泛性质——任何集合映射 $f: S \to G$ 唯一提升为群同态 $\tilde{f}: F(S) \to G$</p>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 3.5.3.2（自由群的泛性质在各范畴中的类比）</div>
-  <table style="width:100%; border-collapse:collapse; margin:10px 0;">
-    <thead>
-      <tr style="border-bottom:2px solid #2C3E50;">
-        <th style="text-align:left; padding:6px;">自由对象</th>
-        <th style="text-align:left; padding:6px;">泛性质</th>
-        <th style="text-align:left; padding:6px;">范畴</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr style="border-bottom:1px solid #E8ECF1;">
-        <td style="padding:6px;">自由群 $F(S)$</td>
-        <td style="padding:6px;">集合映射 $S \to G$ $\leftrightarrow$ 群同态 $F(S) \to G$</td>
-        <td style="padding:6px;">$\mathbf{Grp}$</td>
-      </tr>
-      <tr style="border-bottom:1px solid #E8ECF1;">
-        <td style="padding:6px;">自由交换群 $\mathbb{Z}^{(S)}$</td>
-        <td style="padding:6px;">集合映射 $S \to A$ $\leftrightarrow$ 群同态 $\mathbb{Z}^{(S)} \to A$</td>
-        <td style="padding:6px;">$\mathbf{Ab}$</td>
-      </tr>
-      <tr style="border-bottom:1px solid #E8ECF1;">
-        <td style="padding:6px;">自由 $R$-模 $R^{(S)}$</td>
-        <td style="padding:6px;">集合映射 $S \to M$ $\leftrightarrow$ 模同态 $R^{(S)} \to M$</td>
-        <td style="padding:6px;">$R\text{-}\mathbf{Mod}$</td>
-      </tr>
-      <tr style="border-bottom:1px solid #E8ECF1;">
-        <td style="padding:6px;">自由向量空间 $k^{(S)}$</td>
-        <td style="padding:6px;">集合映射 $S \to V$ $\leftrightarrow$ 线性映射 $k^{(S)} \to V$</td>
-        <td style="padding:6px;">$\mathbf{Vect}_k$</td>
-      </tr>
-      <tr>
-        <td style="padding:6px;">多项式环 $k[x_1,\ldots,x_n]$</td>
-        <td style="padding:6px;">选取 $n$ 个元素 $(a_1,\ldots,a_n) \in A^n$ $\leftrightarrow$ $k$-代数同态 $k[x_1,\ldots,x_n] \to A$</td>
-        <td style="padding:6px;">$k\text{-}\mathbf{Alg}$</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-<h3 id="polynomial-ring">多项式环作为自由代数</h3>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 3.5.3.5（多项式环的泛性质）</div>
-  <p>$n$ 元多项式环 $k[x_1, \ldots, x_n]$ 是 $n$ 个生成元上的<strong>自由交换 $k$-代数</strong>。即：对任意交换 $k$-代数 $A$ 和任意 $n$ 个元素 $a_1, \ldots, a_n \in A$，存在唯一的 $k$-代数同态</p>
-  $$\mathrm{ev}_a: k[x_1, \ldots, x_n] \to A, \quad x_i \mapsto a_i$$
-  <p>（即"代入"同态。）</p>
-  <p>等价地：</p>
-  $$\mathrm{Hom}_{k\text{-}\mathbf{Alg}}(k[x_1, \ldots, x_n], A) \cong A^n$$
-</div>
-
-<div class="svg-container">
-  <svg width="500" height="280" viewBox="0 0 500 280" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arrPR" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
-      <marker id="arrPR-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#4A90D9"/></marker>
-    </defs>
-    <rect x="5" y="5" width="490" height="270" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="250" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">多项式环 k[x₁,...,xₙ] 的泛性质</text>
-
-    <!-- {x_1,...,x_n} -->
-    <rect x="40" y="70" width="110" height="45" rx="5" fill="#FFF9E8" stroke="#E67E22" stroke-width="1.5"/>
-    <foreignObject x="40" y="73" width="110" height="38"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$\{x_1,\ldots,x_n\}$<br/><span style="font-size:10px;color:#5D6D7E;">(生成元集合)</span></div></foreignObject>
-
-    <!-- k[x_1,...,x_n] -->
-    <rect x="260" y="55" width="170" height="55" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-    <foreignObject x="260" y="58" width="170" height="48"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#4A90D9;font-weight:bold;">$k[x_1,\ldots,x_n]$<br/><span style="font-size:10px;color:#5D6D7E;">(自由交换 $k$-代数)</span></div></foreignObject>
-
-    <!-- A -->
-    <rect x="260" y="185" width="170" height="55" rx="5" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-    <foreignObject x="260" y="190" width="170" height="45"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$A$<br/><span style="font-size:10px;color:#5D6D7E;">(任意交换 $k$-代数)</span></div></foreignObject>
-
-    <!-- 嵌入 -->
-    <line x1="152" y1="88" x2="258" y2="80" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrPR)"/>
-    <foreignObject x="185" y="64" width="40" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;">$\iota$</div></foreignObject>
-
-    <!-- 选取元素 -->
-    <line x1="140" y1="117" x2="270" y2="192" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrPR)"/>
-    <foreignObject x="140" y="155" width="110" height="35"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;color:#5D6D7E;">选取<br/>$(a_1,\ldots,a_n) \in A^n$</div></foreignObject>
-
-    <!-- 代入同态 -->
-    <line x1="345" y1="112" x2="345" y2="183" stroke="#4A90D9" stroke-width="2.5" stroke-dasharray="6,3" marker-end="url(#arrPR-blue)"/>
-    <foreignObject x="355" y="133" width="90" height="35"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;color:#4A90D9;font-weight:bold;">$\exists!\,\mathrm{ev}_a$<br/><span style="font-size:10px;">$x_i \mapsto a_i$</span></div></foreignObject>
-
-    <!-- 等式 -->
-    <foreignObject x="50" y="245" width="400" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:13px;color:#2C3E50;">$\mathrm{Hom}_{k\text{-}\mathbf{Alg}}(k[x_1,\ldots,x_n], A) \cong A^n$</div></foreignObject>
-  </svg>
-  <p class="svg-caption">图5: 多项式环的泛性质——$k$-代数同态就是"代入"，由 $n$ 个元素的选取完全决定</p>
-</div>
-
-<p>这个泛性质在代数几何中有深刻的几何含义（见下方联系提示）。</p>
-
-<!-- ============================================================ -->
-<h2 id="product-coproduct-duality">积与余积的泛性质对比</h2>
-
-<div class="svg-container">
-  <svg width="700" height="370" viewBox="0 0 700 370" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arrPC" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#2C3E50"/></marker>
-      <marker id="arrPC-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#4A90D9"/></marker>
-      <marker id="arrPC-green" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#27AE60"/></marker>
-    </defs>
-    <rect x="5" y="5" width="690" height="360" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="350" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">积与余积的对偶：翻转所有箭头</text>
-
-    <!-- 左边：积 -->
-    <rect x="20" y="45" width="315" height="300" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <foreignObject x="20" y="50" width="315" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;font-weight:bold;color:#E67E22;">积（Product）</div></foreignObject>
-
-    <!-- X -->
-    <circle cx="175" cy="100" r="20" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-    <foreignObject x="163" y="88" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$X$</div></foreignObject>
-
-    <!-- A -->
-    <circle cx="65" cy="260" r="18" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <foreignObject x="53" y="248" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$A$</div></foreignObject>
-
-    <!-- A×B -->
-    <circle cx="175" cy="200" r="25" fill="#FFF9E8" stroke="#2C3E50" stroke-width="2"/>
-    <foreignObject x="150" y="187" width="50" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;">$A\!\times\!B$</div></foreignObject>
-
-    <!-- B -->
-    <circle cx="285" cy="260" r="18" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <foreignObject x="273" y="248" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$B$</div></foreignObject>
-
-    <!-- π₁, π₂ -->
-    <line x1="154" y1="217" x2="82" y2="250" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrPC)"/>
-    <foreignObject x="95" y="225" width="30" height="20"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;">$\pi_1$</div></foreignObject>
-    <line x1="196" y1="217" x2="268" y2="250" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrPC)"/>
-    <foreignObject x="225" y="225" width="30" height="20"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;">$\pi_2$</div></foreignObject>
-
-    <!-- f, g -->
-    <line x1="160" y1="116" x2="80" y2="244" stroke="#95A5A6" stroke-width="1.2" marker-end="url(#arrPC)"/>
-    <foreignObject x="95" y="160" width="30" height="20"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;color:#95A5A6;">$f$</div></foreignObject>
-    <line x1="190" y1="116" x2="270" y2="244" stroke="#95A5A6" stroke-width="1.2" marker-end="url(#arrPC)"/>
-    <foreignObject x="225" y="160" width="30" height="20"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;color:#95A5A6;">$g$</div></foreignObject>
-
-    <!-- ⟨f,g⟩ 虚线 -->
-    <line x1="175" y1="122" x2="175" y2="173" stroke="#4A90D9" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrPC-blue)"/>
-    <foreignObject x="182" y="135" width="55" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;color:#4A90D9;">$\exists!\,\langle f,g\rangle$</div></foreignObject>
-
-    <!-- 右边：余积 -->
-    <rect x="365" y="45" width="315" height="300" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <foreignObject x="365" y="50" width="315" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;font-weight:bold;color:#27AE60;">余积（Coproduct）</div></foreignObject>
-
-    <!-- X -->
-    <circle cx="520" cy="260" r="20" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-    <foreignObject x="508" y="248" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$X$</div></foreignObject>
-
-    <!-- A -->
-    <circle cx="410" cy="100" r="18" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <foreignObject x="398" y="88" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$A$</div></foreignObject>
-
-    <!-- A⊔B -->
-    <circle cx="520" cy="160" r="25" fill="#FFF9E8" stroke="#2C3E50" stroke-width="2"/>
-    <foreignObject x="496" y="147" width="48" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:12px;">$A\!\sqcup\!B$</div></foreignObject>
-
-    <!-- B -->
-    <circle cx="630" cy="100" r="18" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <foreignObject x="618" y="88" width="25" height="25"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;">$B$</div></foreignObject>
-
-    <!-- ι₁, ι₂ (箭头反向！从 A,B 到 A⊔B) -->
-    <line x1="425" y1="113" x2="499" y2="147" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrPC)"/>
-    <foreignObject x="440" y="120" width="30" height="20"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;">$\iota_1$</div></foreignObject>
-    <line x1="615" y1="113" x2="541" y2="147" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrPC)"/>
-    <foreignObject x="565" y="120" width="30" height="20"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;">$\iota_2$</div></foreignObject>
-
-    <!-- f, g -->
-    <line x1="425" y1="113" x2="505" y2="245" stroke="#95A5A6" stroke-width="1.2" marker-end="url(#arrPC)"/>
-    <foreignObject x="440" y="195" width="30" height="20"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;color:#95A5A6;">$f$</div></foreignObject>
-    <line x1="615" y1="113" x2="535" y2="245" stroke="#95A5A6" stroke-width="1.2" marker-end="url(#arrPC)"/>
-    <foreignObject x="565" y="195" width="30" height="20"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;color:#95A5A6;">$g$</div></foreignObject>
-
-    <!-- [f,g] 虚线 -->
-    <line x1="520" y1="187" x2="520" y2="238" stroke="#27AE60" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrPC-green)"/>
-    <foreignObject x="527" y="198" width="55" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:11px;color:#27AE60;">$\exists!\,[f,g]$</div></foreignObject>
-
-    <!-- 对偶标注 -->
-    <foreignObject x="240" y="170" width="220" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:18px;color:#4A90D9;">⟵ <strong>对偶</strong> ⟶</div></foreignObject>
-  </svg>
-  <p class="svg-caption">图6: 积与余积是对偶概念——将积的泛性质图中所有箭头反转，就得到余积的泛性质</p>
-</div>
-
-<p>对偶关系可以用 Yoneda 引理的语言更精确地表述：</p>
-<ul>
-  <li><strong>积</strong>：$\mathrm{Hom}(X, A \times B) \cong \mathrm{Hom}(X, A) \times \mathrm{Hom}(X, B)$（对 $X$ 自然）</li>
-  <li><strong>余积</strong>：$\mathrm{Hom}(A \sqcup B, X) \cong \mathrm{Hom}(A, X) \times \mathrm{Hom}(B, X)$（对 $X$ 自然）</li>
-</ul>
-
-<!-- ============================================================ -->
-<h2 id="universal-examples">泛性质的更多例子</h2>
-
-<div class="math-block example">
-  <div class="block-title">例 3.5.3.3（各范畴中的泛性质对照）</div>
-  <table style="width:100%; border-collapse:collapse; margin:10px 0;">
-    <thead>
-      <tr style="border-bottom:2px solid #2C3E50;">
-        <th style="text-align:left; padding:6px;">构造</th>
-        <th style="text-align:left; padding:6px;">泛性质</th>
-        <th style="text-align:left; padding:6px;">$\mathbf{Set}$ 中</th>
-        <th style="text-align:left; padding:6px;">$\mathbf{Grp}$ 中</th>
-        <th style="text-align:left; padding:6px;">$\mathbf{Vect}_k$ 中</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr style="border-bottom:1px solid #E8ECF1;">
-        <td style="padding:6px;">积</td>
-        <td style="padding:6px;font-size:12px;">$\mathrm{Hom}(X, A\!\times\!B) \cong \mathrm{Hom}(X,A) \times \mathrm{Hom}(X,B)$</td>
-        <td style="padding:6px;">笛卡尔积</td>
-        <td style="padding:6px;">直积</td>
-        <td style="padding:6px;">直和</td>
-      </tr>
-      <tr style="border-bottom:1px solid #E8ECF1;">
-        <td style="padding:6px;">余积</td>
-        <td style="padding:6px;font-size:12px;">$\mathrm{Hom}(A\!\sqcup\!B, X) \cong \mathrm{Hom}(A,X) \times \mathrm{Hom}(B,X)$</td>
-        <td style="padding:6px;">不交并</td>
-        <td style="padding:6px;">自由积</td>
-        <td style="padding:6px;">直和</td>
-      </tr>
-      <tr style="border-bottom:1px solid #E8ECF1;">
-        <td style="padding:6px;">初始对象</td>
-        <td style="padding:6px;font-size:12px;">$|\mathrm{Hom}(I, X)| = 1$ 对所有 $X$</td>
-        <td style="padding:6px;">$\emptyset$</td>
-        <td style="padding:6px;">$\{e\}$</td>
-        <td style="padding:6px;">$\{0\}$</td>
-      </tr>
-      <tr>
-        <td style="padding:6px;">终对象</td>
-        <td style="padding:6px;font-size:12px;">$|\mathrm{Hom}(X, T)| = 1$ 对所有 $X$</td>
-        <td style="padding:6px;">$\{*\}$</td>
-        <td style="padding:6px;">$\{e\}$</td>
-        <td style="padding:6px;">$\{0\}$</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 3.5.3.2</div>
-  <p>用泛性质证明：在 $\mathbf{Vect}_k$ 中，有限积和有限余积同构（即有限直和既是积也是余积）。</p>
-  <p>（提示：构造嵌入 $\iota_i$ 和投影 $\pi_j$，验证它们满足两种泛性质。）</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 3.5.3.3</div>
-  <p>设 $R$ 是交换环。利用泛性质证明张量积（Tensor Product）$M \otimes_R N$ 的唯一性（在同构意义下）。</p>
-  <p>回忆：$M \otimes_R N$ 的泛性质是对任何 $R$-双线性映射 $\beta: M \times N \to P$，存在唯一的 $R$-线性映射 $\tilde\beta: M \otimes_R N \to P$ 使得 $\tilde\beta(m \otimes n) = \beta(m, n)$。</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 3.5.3.4</div>
-  <p>设 $\mathcal{C}$ 是局部小范畴。利用 Yoneda 引理证明：如果 $F: \mathcal{C}^{\mathrm{op}} \to \mathbf{Set}$ 是可表函子，则表示对象在同构意义下唯一。</p>
-  <p>（提示：若 $h_A \cong F \cong h_B$，由全忠实性得 $A \cong B$。）</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 3.5.3.5</div>
-  <p>（综合练习）考虑 $\mathbf{CRing}$（交换环范畴）中的张量积 $R \otimes_\mathbb{Z} S$。</p>
-  <ol>
-    <li>写出 $R \otimes_\mathbb{Z} S$ 在 $\mathbf{CRing}$ 中作为余积的泛性质。</li>
-    <li>用 Yoneda 的语言表述：$\mathrm{Hom}(R \otimes_\mathbb{Z} S, T) \cong \mathrm{Hom}(R, T) \times \mathrm{Hom}(S, T)$。</li>
-    <li>解释为什么这对应于仿射概形的纤维积 $\mathrm{Spec}(R) \times_{\mathrm{Spec}(\mathbb{Z})} \mathrm{Spec}(S)$。</li>
-  </ol>
-</div>
-
-<!-- ============================================================ -->
-<h2 id="summary">本章小结</h2>
-
-<p>本章学习了范畴论中最深刻的定理——Yoneda 引理，以及由此引出的泛性质思想。</p>
-
-<ol>
-  <li><strong>Yoneda 引理</strong>：$\mathrm{Nat}(h_A, F) \cong F(A)$——自然变换由单个元素完全决定。</li>
-  <li><strong>Yoneda 嵌入</strong>是全忠实的——对象由其与所有其他对象的关系完全决定。</li>
-  <li><strong>泛性质</strong>是用"存在唯一态射使图表交换"来定义对象的方法。积、余积、自由对象、张量积等都通过泛性质定义。</li>
-  <li>泛性质定义的对象在同构意义下<strong>唯一</strong>（由 Yoneda 引理保证）。</li>
-  <li><strong>对偶原理</strong>将积↔余积、初始↔终等概念联系起来。</li>
-</ol>
-
-<div class="side-note ag-link">
-  <strong>代数几何联系</strong>：Yoneda 引理是概形<strong>函子视角</strong>（Functor of Points）的理论基础。一个概形 $X$ 可以完全由函子 $h_X = \mathrm{Hom}(-, X): \mathbf{Sch}^{\mathrm{op}} \to \mathbf{Set}$ 决定（由 Yoneda 嵌入的全忠实性保证）。这个函子将每个概形 $S$ 映射到 $X$ 的"$S$-值点"集合 $X(S) = \mathrm{Hom}(S, X)$。
-
-  <br/><br/>具体地，多项式环 $k[x_1,\ldots,x_n]$ 的泛性质
-
-  $$\mathrm{Hom}_{k\text{-}\mathbf{Alg}}(k[x_1,\ldots,x_n], A) \cong A^n$$
-
-  在几何上对应仿射空间 $\mathbb{A}^n_k = \mathrm{Spec}(k[x_1,\ldots,x_n])$ 的函子定义：$\mathbb{A}^n_k(S) = \mathcal{O}_S(S)^n$（$S$ 上 $n$ 个正则函数的选取）。这就是为什么 $\mathbb{A}^n$ 被称为"$n$ 维仿射空间"——它的函子恰好给出 $n$ 个坐标的选取。
-</div>
-
-<div class="side-note dl-link">
-  <strong>深度学习联系</strong>：泛性质的思想在深度学习架构设计中也有回响。Attention 机制可以理解为一种"泛映射"——Query-Key-Value 结构通过 softmax 加权给出了从输入到输出的最优线性组合。Transformer 架构中的多头注意力可以类比于积的投影——每个头关注不同方面，最终通过拼接和线性变换组合。虽然这种类比是非形式化的，但范畴论的思维方式——关注"接口"（态射）而非"实现"（内部结构）——与现代模块化深度学习设计高度一致。
-</div>
-
-</main>
-
-<div class="chapter-nav">
-  <a href="01_functors.html">← 上一章: 函子与自然变换</a>
-  <a href="03_limits_colimits.html">下一章: 极限与余极限 →</a>
-</div>
-
-</div>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yoneda 引理与泛性质 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+    <style>
+      .cat-svg {
+        width: 100%;
+        max-width: 760px;
+        display: block;
+        margin: 1.6em auto;
+      }
+      .prerequisites {
+        background: var(--color-bg-tint);
+        border: 1px dashed var(--color-border-strong);
+        border-radius: var(--radius-md);
+        padding: 14px 20px;
+        margin: 18px 0 28px;
+      }
+      .prerequisites h3 {
+        margin: 0 0 6px;
+        font-size: 0.92rem;
+        font-family: var(--font-mono);
+        letter-spacing: 0.06em;
+        color: var(--color-text-muted);
+        text-transform: uppercase;
+      }
+      .prerequisites ul {
+        margin: 0;
+      }
+      .connection-cards {
+        margin: 36px 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .connection-card {
+        padding: 18px 20px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--color-border);
+        background: var(--color-bg-tint);
+      }
+      .connection-card h4 {
+        margin: 0 0 6px;
+        font-size: 1rem;
+        color: var(--color-text);
+      }
+      .connection-card.ag-connection {
+        border-left: 4px solid var(--color-theorem);
+      }
+      .connection-card.dl-connection {
+        border-left: 4px solid var(--color-example);
+      }
+      @media (max-width: 768px) {
+        .connection-cards {
+          grid-template-columns: 1fr;
+        }
+      }
+      blockquote.life-quote {
+        border-left: 3px solid var(--color-primary-light);
+        padding: 6px 16px;
+        margin: 1em 0;
+        color: var(--color-text-light);
+        font-style: italic;
+        background: rgba(74, 144, 217, 0.04);
+      }
+      .yoneda-quote {
+        font-family: var(--font-display);
+        font-style: italic;
+        font-size: 1.1rem;
+        text-align: center;
+        color: var(--color-primary-dark);
+        background: linear-gradient(180deg, #eff5fc, #ffffff);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        padding: 18px 22px;
+        margin: 22px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段3.5: 范畴论<span
+        class="breadcrumb__sep"
+        >›</span
+      >Yoneda 引理与泛性质
+    </nav>
+
+    <header>
+      <h1>Yoneda 引理与泛性质（Yoneda Lemma & Universal Properties）</h1>
+      <p class="chapter-meta">
+        阶段3.5 · 范畴论基础 · 第3章 | 预计学习时间: 5小时 | 难度: 🔴 困难
+      </p>
+    </header>
+
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>范畴的定义、初始 / 终对象（本阶段第1章）</li>
+        <li>函子、Hom 函子、自然变换、函子范畴（本阶段第2章）</li>
+        <li>自由群、商群、张量积（阶段2 · 群与环）</li>
+      </ul>
+    </section>
+
+    <main>
+      <p>
+        本章是范畴论<em>第一座顶峰</em>。我们要证明一条乍看玄秘、实则贯穿现代数学的引理：
+      </p>
+
+      <p class="yoneda-quote">
+        "<strong>一个对象由它'<em>看上去像什么</em>'完全决定</strong>。"<br />
+        — Yoneda 引理 (米田引理), 1954
+      </p>
+
+      <p>
+        换成数学语言：<strong
+          >$A$ 这个对象的全部信息，等价于一切对象 $X$ 与 $A$ 之间的态射集
+          $\mathrm{Hom}(X, A)$ 加上它们的相互关系</strong
+        >。如果两个对象在<em>所有 Hom</em> 上看起来一样，那它们就是同构。
+      </p>
+
+      <p>
+        Yoneda 的伟大之处在于：它给了我们一种<strong
+          >用"测试 / 探针"代替"内部结构"</strong
+        >的视角。Grothendieck
+        把这条引理用到极致，重写了整套代数几何——概形被定义为它<em>对所有环表现出来的样子</em>。
+      </p>
+
+      <!-- ===== 第1节：可表函子 ===== -->
+      <h2>1. 可表函子 $h^A, h_A$</h2>
+
+      <div class="math-block definition">
+        <h4>可表函子（Representable Functor）</h4>
+        <p>固定 $A\in\mathcal{C}$。回忆第2章的两个 Hom 函子：</p>
+        <ul>
+          <li>
+            $h^A := \mathrm{Hom}(A, -):\mathcal{C}\to \mathbf{Set}$
+            &nbsp;（协变，"<em>从 $A$ 出发的态射</em>"）；
+          </li>
+          <li>
+            $h_A := \mathrm{Hom}(-, A):\mathcal{C}^{\mathrm{op}}\to
+            \mathbf{Set}$ &nbsp;（反变，"<em>射入 $A$ 的态射</em>"）。
+          </li>
+        </ul>
+        <p>
+          凡形如 $h^A$ 或 $h_A$ 的函子称为<strong>可表函子</strong>，$A$
+          称为<em>表示对象</em>（representing object）。
+        </p>
+      </div>
+
+      <p>
+        换言之，每个对象 $A$ 给出两个"探针函子"：站在 $A$ 这一侧观察整个范畴。
+      </p>
+
+      <!-- ===== 第2节：Yoneda 引理 ===== -->
+      <h2>2. Yoneda 引理（声明）</h2>
+
+      <div class="math-block theorem">
+        <h4>Yoneda 引理（核心定理）</h4>
+        <p>
+          设 $\mathcal{C}$ 是局部小范畴，$A\in\mathcal{C}$，$F: \mathcal{C}\to
+          \mathbf{Set}$ 是任意函子。则存在自然双射 $$
+          \boxed{\;\mathrm{Nat}(h^A,\, F)\;\;\xrightarrow{\;\cong\;}\;\;F(A)\;}
+          $$ 由 $\alpha\mapsto \alpha_A(\mathrm{id}_A)$ 给出。其逆映射把 $a\in
+          F(A)$ 送到自然变换 $\hat a$，分量为 $$ \hat a_X: h^A(X) =
+          \mathrm{Hom}(A, X)\to F(X),\quad f\mapsto F(f)(a). $$
+          反变版本：$\mathrm{Nat}(h_A, G)\cong G(A)$ 对反变 $G$ 成立。
+        </p>
+      </div>
+
+      <p>
+        这是<em>令人惊讶的压缩</em>：左侧是<strong>一族</strong>
+        $\{\alpha_X\}_{X}$（关于<em>所有</em>对象），右侧只是 $F(A)$
+        中的<strong>一个元素</strong>。
+      </p>
+
+      <!-- SVG 1: Yoneda 压缩图 -->
+      <h3>图解 1：Yoneda 引理 = 一族箭头被一个元素决定</h3>
+      <svg
+        viewBox="0 0 760 380"
+        xmlns="http://www.w3.org/2000/svg"
+        class="cat-svg"
+      >
+        <defs>
+          <marker
+            id="yon1-arr"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3A7BC8" />
+          </marker>
+          <marker
+            id="yon1-arr-a"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#E67E22" />
+          </marker>
+          <marker
+            id="yon1-arr-r"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="9"
+            markerHeight="9"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#C0392B" />
+          </marker>
+        </defs>
+
+        <foreignObject x="0" y="6" width="760" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            一个 $\textcolor{5d6d7e}{\alpha\in\mathrm{Nat}(h^A, F)}$
+            看似有无穷多分量，其实只由
+            $\textcolor{5d6d7e}{\alpha_A(\mathrm{id}_A)\in F(A)}$ 唯一决定
+          </div>
+        </foreignObject>
+
+        <!-- 左：自然变换 α 的分量族 -->
+        <g transform="translate(40,60)">
+          <foreignObject x="0" y="-10" width="320" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1e5fa8}{\mathrm{Nat}(h^A, F)}$ — 一族分量
+            </div>
+          </foreignObject>
+
+          <!-- 多个 α_X 框 -->
+          <g font-family="Noto Sans SC">
+            <rect
+              x="0"
+              y="20"
+              width="280"
+              height="40"
+              fill="#dceaff"
+              stroke="#3A7BC8"
+              stroke-width="1.4"
+              rx="6"
+            />
+            <foreignObject x="10" y="28" width="260" height="28"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #1e5fa8; text-align: center"
+              >
+                $\textcolor{1e5fa8}{\alpha_{X_1}: \mathrm{Hom}(A, X_1)\to
+                F(X_1)}$
+              </div></foreignObject
+            >
+
+            <rect
+              x="0"
+              y="68"
+              width="280"
+              height="40"
+              fill="#dceaff"
+              stroke="#3A7BC8"
+              stroke-width="1.4"
+              rx="6"
+            />
+            <foreignObject x="10" y="76" width="260" height="28"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #1e5fa8; text-align: center"
+              >
+                $\textcolor{1e5fa8}{\alpha_{X_2}: \mathrm{Hom}(A, X_2)\to
+                F(X_2)}$
+              </div></foreignObject
+            >
+
+            <rect
+              x="0"
+              y="116"
+              width="280"
+              height="40"
+              fill="#fce5d4"
+              stroke="#E67E22"
+              stroke-width="2"
+              rx="6"
+            />
+            <foreignObject x="10" y="124" width="260" height="28"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="
+                  font-size: 12px;
+                  color: #b85c10;
+                  font-weight: 700;
+                  text-align: center;
+                "
+              >
+                $\textcolor{b85c10}{\alpha_{A}: \mathrm{Hom}(A, A)\to F(A)}$ ⭐
+              </div></foreignObject
+            >
+
+            <rect
+              x="0"
+              y="164"
+              width="280"
+              height="40"
+              fill="#dceaff"
+              stroke="#3A7BC8"
+              stroke-width="1.4"
+              rx="6"
+            />
+            <foreignObject x="10" y="172" width="260" height="28"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #1e5fa8; text-align: center"
+              >
+                $\textcolor{1e5fa8}{\alpha_{X_3}: \mathrm{Hom}(A, X_3)\to
+                F(X_3)}$
+              </div></foreignObject
+            >
+
+            <rect
+              x="0"
+              y="212"
+              width="280"
+              height="40"
+              fill="#dceaff"
+              stroke="#3A7BC8"
+              stroke-width="1.4"
+              rx="6"
+            />
+            <foreignObject x="10" y="220" width="260" height="28"
+              ><div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 12px; color: #1e5fa8; text-align: center"
+              >
+                $\textcolor{1e5fa8}{\alpha_{X_4}, \alpha_{X_5},
+                \dots}$（无穷多）
+              </div></foreignObject
+            >
+          </g>
+        </g>
+
+        <!-- 大箭头：压缩 -->
+        <line
+          x1="340"
+          y1="200"
+          x2="450"
+          y2="200"
+          stroke="#C0392B"
+          stroke-width="3"
+          marker-end="url(#yon1-arr-r)"
+        />
+        <foreignObject x="320" y="160" width="160" height="34">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #c0392b;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            取 $\textcolor{c0392b}{\mathrm{id}_A}$ 处的值
+          </div>
+        </foreignObject>
+
+        <!-- 右：F(A) 一个元素 -->
+        <g transform="translate(470,60)">
+          <foreignObject x="0" y="-10" width="280" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #1d7a45;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1d7a45}{F(A)}$ — 单个元素
+            </div>
+          </foreignObject>
+          <ellipse
+            cx="140"
+            cy="140"
+            rx="120"
+            ry="80"
+            fill="#e6f6ec"
+            stroke="#1d7a45"
+            stroke-width="1.6"
+          />
+          <foreignObject x="40" y="66" width="200" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #1d7a45;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1d7a45}{F(A)}$
+            </div>
+          </foreignObject>
+          <circle cx="140" cy="160" r="8" fill="#E67E22" />
+          <foreignObject x="105" y="180" width="80" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #b85c10;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{b85c10}{a := \alpha_A \mathrm{id}_A}$
+            </div>
+          </foreignObject>
+        </g>
+
+        <foreignObject x="20" y="350" width="720" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12.5px; color: #5d6d7e; text-align: center"
+          >
+            重建公式：$\textcolor{5d6d7e}{\alpha_X(f) = F(f)(a)}$，对一切
+            $\textcolor{5d6d7e}{f: A\to X}$
+          </div>
+        </foreignObject>
+      </svg>
+
+      <div class="math-block lemma">
+        <h4>证明（双向构造）</h4>
+        <p>
+          <strong>$\Rightarrow$ 方向：</strong>给定 $\alpha\in\mathrm{Nat}(h^A,
+          F)$，定义 $\Phi(\alpha) := \alpha_A(\mathrm{id}_A)\in F(A)$。
+        </p>
+        <p>
+          <strong>$\Leftarrow$ 方向：</strong>给定 $a\in F(A)$，定义 $\hat
+          a_X(f) := F(f)(a)$ 对所有 $f: A\to X$。验证它确实是自然变换：对 $g:
+          X\to Y$，需证 $F(g)\circ \hat a_X = \hat a_Y\circ h^A(g)$。两侧作用于
+          $f\in\mathrm{Hom}(A, X)$： $$ F(g)(\hat a_X(f)) = F(g)(F(f)(a)) =
+          F(g\circ f)(a),\qquad \hat a_Y(g\circ f) = F(g\circ f)(a). $$ 相等！✓
+        </p>
+        <p>
+          <strong>互逆：</strong>$\Phi(\hat a) = \hat a_A(\mathrm{id}_A) =
+          F(\mathrm{id}_A)(a) = \mathrm{id}_{F(A)}(a) =
+          a$。反过来：由自然性，对任意 $f: A\to X$， $$ \alpha_X(f) =
+          \alpha_X(h^A(f)(\mathrm{id}_A)) = F(f)(\alpha_A(\mathrm{id}_A)) =
+          F(f)(\Phi(\alpha)) = \widehat{\Phi(\alpha)}_X(f). \;\;\square $$
+        </p>
+      </div>
+
+      <!-- ===== 第3节：Yoneda 嵌入 ===== -->
+      <h2>3. Yoneda 嵌入：每个对象都有"画像"</h2>
+
+      <div class="math-block theorem">
+        <h4>Yoneda 嵌入</h4>
+        <p>
+          函子 $h_{(-)}: \mathcal{C}\to [\mathcal{C}^{\mathrm{op}},
+          \mathbf{Set}]$，$A\mapsto h_A$，是<strong
+            >全忠实的（fully faithful）</strong
+          >。即对每对 $A, B\in\mathcal{C}$， $$ \mathrm{Hom}_{\mathcal{C}}(A,
+          B)\;\;\xrightarrow{\;\cong\;}\;\;\mathrm{Nat}(h_A, h_B). $$
+        </p>
+      </div>
+
+      <div class="math-block lemma">
+        <h4>推论：$A\cong B$ $\Leftrightarrow$ $h_A\cong h_B$</h4>
+        <p>一个对象由它的"<em>探针视图</em>"完全决定（直到同构）。</p>
+      </div>
+
+      <!-- SVG 2: Yoneda 嵌入 -->
+      <h3>
+        图解 2：Yoneda 嵌入 $\mathcal{C}\hookrightarrow
+        [\mathcal{C}^{\mathrm{op}}, \mathbf{Set}]$
+      </h3>
+      <svg
+        viewBox="0 0 760 340"
+        xmlns="http://www.w3.org/2000/svg"
+        class="cat-svg"
+      >
+        <defs>
+          <marker
+            id="yon2-arr"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="9"
+            markerHeight="9"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#E67E22" />
+          </marker>
+          <marker
+            id="yon2-thin"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3A7BC8" />
+          </marker>
+        </defs>
+
+        <foreignObject x="0" y="6" width="760" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            把 $\textcolor{5d6d7e}{\mathcal{C}}$ 的每个对象
+            $\textcolor{5d6d7e}{A}$ 画成它的"探针函子"
+            $\textcolor{5d6d7e}{h_A}$；嵌入是<em>全忠实</em>
+          </div>
+        </foreignObject>
+
+        <!-- 左：C -->
+        <g transform="translate(40,60)">
+          <rect
+            x="0"
+            y="0"
+            width="240"
+            height="220"
+            fill="#fafbfd"
+            stroke="#3A7BC8"
+            stroke-width="1.4"
+            stroke-dasharray="6 4"
+            rx="14"
+          />
+          <foreignObject x="0" y="-20" width="240" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              范畴 $\textcolor{1e5fa8}{\mathcal{C}}$
+            </div>
+          </foreignObject>
+          <circle cx="60" cy="80" r="22" fill="#dceaff" stroke="#3A7BC8" />
+          <foreignObject x="48" y="72" width="30" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1e5fa8}{A}$
+            </div></foreignObject
+          >
+          <circle cx="180" cy="80" r="22" fill="#dceaff" stroke="#3A7BC8" />
+          <foreignObject x="168" y="72" width="30" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1e5fa8}{B}$
+            </div></foreignObject
+          >
+          <circle cx="120" cy="170" r="22" fill="#dceaff" stroke="#3A7BC8" />
+          <foreignObject x="108" y="162" width="30" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1e5fa8}{C}$
+            </div></foreignObject
+          >
+
+          <line
+            x1="82"
+            y1="80"
+            x2="158"
+            y2="80"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+            marker-end="url(#yon2-thin)"
+          />
+          <foreignObject x="100" y="50" width="40" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 13px; color: #1e5fa8; text-align: center"
+            >
+              $\textcolor{1e5fa8}{f}$
+            </div></foreignObject
+          >
+          <line
+            x1="170"
+            y1="100"
+            x2="138"
+            y2="156"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+            marker-end="url(#yon2-thin)"
+          />
+          <line
+            x1="70"
+            y1="100"
+            x2="106"
+            y2="158"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+            marker-end="url(#yon2-thin)"
+          />
+        </g>
+
+        <!-- 大箭头 -->
+        <line
+          x1="300"
+          y1="180"
+          x2="430"
+          y2="180"
+          stroke="#E67E22"
+          stroke-width="3"
+          marker-end="url(#yon2-arr)"
+        />
+        <foreignObject x="280" y="138" width="180" height="36">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #b85c10;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{b85c10}{h_{(-)}: A\mapsto h_A}$
+          </div>
+        </foreignObject>
+        <foreignObject x="280" y="200" width="180" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #b85c10; text-align: center"
+          >
+            全忠实嵌入
+          </div>
+        </foreignObject>
+
+        <!-- 右：函子范畴 -->
+        <g transform="translate(450,60)">
+          <rect
+            x="0"
+            y="0"
+            width="270"
+            height="220"
+            fill="#f3e5f8"
+            stroke="#8E44AD"
+            stroke-width="1.4"
+            stroke-dasharray="6 4"
+            rx="14"
+          />
+          <foreignObject x="0" y="-20" width="270" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #6a2e8b;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{6a2e8b}{[\mathcal{C}^{\mathrm{op}}, \mathbf{Set}]}$ —
+              "预层之海"
+            </div>
+          </foreignObject>
+          <ellipse
+            cx="80"
+            cy="80"
+            rx="50"
+            ry="22"
+            fill="#dccfe6"
+            stroke="#8E44AD"
+          />
+          <foreignObject x="50" y="72" width="60" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #6a2e8b;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{6a2e8b}{h_A}$
+            </div></foreignObject
+          >
+          <ellipse
+            cx="200"
+            cy="80"
+            rx="50"
+            ry="22"
+            fill="#dccfe6"
+            stroke="#8E44AD"
+          />
+          <foreignObject x="170" y="72" width="60" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #6a2e8b;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{6a2e8b}{h_B}$
+            </div></foreignObject
+          >
+          <ellipse
+            cx="140"
+            cy="170"
+            rx="50"
+            ry="22"
+            fill="#dccfe6"
+            stroke="#8E44AD"
+          />
+          <foreignObject x="110" y="162" width="60" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #6a2e8b;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{6a2e8b}{h_C}$
+            </div></foreignObject
+          >
+
+          <line
+            x1="130"
+            y1="80"
+            x2="150"
+            y2="80"
+            stroke="#8E44AD"
+            stroke-width="1.6"
+            marker-end="url(#yon2-thin)"
+          />
+          <foreignObject x="100" y="50" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #6a2e8b; text-align: center"
+            >
+              $\textcolor{6a2e8b}{f_*}$
+            </div></foreignObject
+          >
+          <!-- 散布的其他预层 -->
+          <ellipse
+            cx="40"
+            cy="180"
+            rx="14"
+            ry="8"
+            fill="rgba(142,68,173,0.12)"
+            stroke="#8E44AD"
+            stroke-dasharray="3 2"
+          />
+          <ellipse
+            cx="240"
+            cy="180"
+            rx="14"
+            ry="8"
+            fill="rgba(142,68,173,0.12)"
+            stroke="#8E44AD"
+            stroke-dasharray="3 2"
+          />
+          <ellipse
+            cx="40"
+            cy="40"
+            rx="14"
+            ry="8"
+            fill="rgba(142,68,173,0.12)"
+            stroke="#8E44AD"
+            stroke-dasharray="3 2"
+          />
+        </g>
+
+        <foreignObject x="20" y="290" width="720" height="54">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 12px;
+              color: #5d6d7e;
+              text-align: center;
+              line-height: 1.7;
+            "
+          >
+            "全忠实" =
+            不丢失也不创造态射：&nbsp;$\textcolor{5d6d7e}{\mathrm{Hom}_{\mathcal{C}}(A,
+            B)\cong \mathrm{Nat}(h_A, h_B)}$<br />
+            $\textcolor{5d6d7e}{\mathcal{C}}$ 干净地坐在更大的预层范畴里
+          </div>
+        </foreignObject>
+      </svg>
+
+      <!-- ===== 第4节：Yoneda 在 Set 中的实算 ===== -->
+      <h2>4. 实算：在 $\mathbf{FinSet}$ 中验证 Yoneda</h2>
+
+      <p>
+        抽象证明已经完成，下面用一个<em>具体的小例子</em>把双射"打开"看，每一步都数清楚。
+      </p>
+
+      <div class="math-block example">
+        <h4>
+          例 1：$\mathrm{Nat}(\mathrm{Hom}(\{*\}, -), \mathcal{P})\cong
+          \mathcal{P}(\{*\})$
+        </h4>
+        <p>
+          取 $\mathcal{C} = \mathbf{FinSet}$（有限集范畴），$A =
+          \{*\}$（单点集），$F = \mathcal{P}$（协变幂集函子，$f\mapsto f_*$
+          像）。Yoneda 引理给出 $$ \mathrm{Nat}(h^{\{*\}}, \mathcal{P})
+          \;\cong\; \mathcal{P}(\{*\}) = \{\emptyset, \{*\}\}. $$
+          <em>左侧</em>本来是个无穷无尽的对象（一族遍历所有有限集 $X$ 的函数
+          $\alpha_X$），<em>右侧</em>只是 2 个元素的集合。让我们逐步验证：
+        </p>
+      </div>
+
+      <!-- SVG 5: Yoneda 在 Set 中的具体计算 -->
+      <h3>图解 3：双射的两个具体情形</h3>
+      <svg
+        viewBox="0 0 760 460"
+        xmlns="http://www.w3.org/2000/svg"
+        class="cat-svg"
+      >
+        <defs>
+          <marker
+            id="yon5-arr"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3A7BC8" />
+          </marker>
+          <marker
+            id="yon5-arr-r"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="9"
+            markerHeight="9"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#C0392B" />
+          </marker>
+        </defs>
+
+        <foreignObject x="0" y="6" width="760" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            注意 $\textcolor{5d6d7e}{h^{\{*\}}(X) = \mathrm{Hom}(\{*\}, X)\cong
+            X}$（指出一个元素），所以 $\textcolor{5d6d7e}{\alpha_X: X\to
+            \mathcal{P}(X)}$
+          </div>
+        </foreignObject>
+
+        <!-- 情形 1: a = {*} -->
+        <g transform="translate(40,50)">
+          <rect
+            x="0"
+            y="0"
+            width="320"
+            height="180"
+            fill="#e6f6ec"
+            stroke="#1d7a45"
+            stroke-width="1.4"
+            rx="10"
+          />
+          <foreignObject x="6" y="8" width="308" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #1d7a45;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              情形 ①：$\textcolor{1d7a45}{a = \{*\}\in \mathcal{P}(\{*\})}$
+            </div>
+          </foreignObject>
+          <foreignObject x="10" y="36" width="300" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #1d7a45; text-align: center"
+            >
+              恢复公式：$\textcolor{1d7a45}{\hat a_X(x) = \mathcal{P}(x)(\{*\})
+              = \{x\}}$
+            </div>
+          </foreignObject>
+          <foreignObject x="10" y="64" width="300" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #2c3e50; text-align: center"
+            >
+              ($\textcolor{2c3e50}{x: \{*\}\to X}$ 把
+              $\textcolor{2c3e50}{*\mapsto x}$，像是
+              $\textcolor{2c3e50}{\{x\}}$)
+            </div>
+          </foreignObject>
+          <foreignObject x="10" y="100" width="300" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12.5px;
+                color: #1d7a45;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              ⇒ $\textcolor{1d7a45}{\hat a_X = }$
+              "把每个点变成它自己的<em>单点子集</em>"
+            </div>
+          </foreignObject>
+          <foreignObject x="10" y="128" width="300" height="44">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #2c3e50;
+                text-align: center;
+                line-height: 1.7;
+              "
+            >
+              $\textcolor{2c3e50}{\hat a_{\{1,2\}}: 1\mapsto \{1\},\
+              2\mapsto\{2\}}$<br />
+              $\textcolor{2c3e50}{\hat a_{\{1,2,3\}}: 1\mapsto \{1\},\
+              2\mapsto\{2\},\ 3\mapsto\{3\}}$
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- 情形 2: a = ∅ -->
+        <g transform="translate(400,50)">
+          <rect
+            x="0"
+            y="0"
+            width="320"
+            height="180"
+            fill="#fde8e8"
+            stroke="#C0392B"
+            stroke-width="1.4"
+            rx="10"
+          />
+          <foreignObject x="6" y="8" width="308" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #c0392b;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              情形 ②：$\textcolor{c0392b}{a = \emptyset\in \mathcal{P}(\{*\})}$
+            </div>
+          </foreignObject>
+          <foreignObject x="10" y="36" width="300" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #c0392b; text-align: center"
+            >
+              恢复公式：$\textcolor{c0392b}{\hat a_X(x) =
+              \mathcal{P}(x)(\emptyset) = \emptyset}$
+            </div>
+          </foreignObject>
+          <foreignObject x="10" y="64" width="300" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #2c3e50; text-align: center"
+            >
+              (空集的像还是空集)
+            </div>
+          </foreignObject>
+          <foreignObject x="10" y="100" width="300" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12.5px;
+                color: #c0392b;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              ⇒ $\textcolor{c0392b}{\hat a_X = }$ 常值映射
+              "$\textcolor{c0392b}{x\mapsto \emptyset}$"
+            </div>
+          </foreignObject>
+          <foreignObject x="10" y="128" width="300" height="44">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #2c3e50;
+                text-align: center;
+                line-height: 1.7;
+              "
+            >
+              $\textcolor{2c3e50}{\hat a_{\{1,2\}}: 1\mapsto \emptyset,\
+              2\mapsto\emptyset}$<br />
+              $\textcolor{2c3e50}{\hat a_{\{1,2,3\}}: 1\mapsto\emptyset,\
+              2\mapsto\emptyset,\ 3\mapsto\emptyset}$
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- 反向：从 α 取出 a -->
+        <g transform="translate(40,250)">
+          <rect
+            x="0"
+            y="0"
+            width="680"
+            height="180"
+            fill="#fafbfd"
+            stroke="#3A7BC8"
+            stroke-width="1.4"
+            rx="10"
+          />
+          <foreignObject x="6" y="8" width="668" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              反方向：从任意 $\textcolor{1e5fa8}{\alpha}$ 取出
+              $\textcolor{1e5fa8}{a := \alpha_{\{*\}}(\mathrm{id}_{\{*\}})}$
+            </div>
+          </foreignObject>
+          <foreignObject x="10" y="40" width="660" height="44">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #2c3e50;
+                line-height: 1.8;
+                text-align: center;
+              "
+            >
+              $\textcolor{2c3e50}{\alpha_{\{*\}}: \mathrm{Hom}(\{*\},\{*\})\to
+              \mathcal{P}(\{*\})}$，&nbsp;只有 1 个输入
+              $\textcolor{2c3e50}{\mathrm{id}_{\{*\}}}$
+            </div>
+          </foreignObject>
+          <foreignObject x="10" y="86" width="660" height="44">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #2c3e50;
+                line-height: 1.8;
+                text-align: center;
+              "
+            >
+              输出只能是 $\textcolor{2c3e50}{\emptyset}$ 或
+              $\textcolor{2c3e50}{\{*\}}$ —— 这恰好是
+              $\textcolor{2c3e50}{\mathcal{P}(\{*\})}$ 中两种选择
+            </div>
+          </foreignObject>
+          <foreignObject x="10" y="132" width="660" height="44">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #b85c10;
+                font-weight: 700;
+                line-height: 1.8;
+                text-align: center;
+              "
+            >
+              ⇒ $\textcolor{b85c10}{\mathrm{Nat}(h^{\{*\}}, \mathcal{P})}$ 恰有
+              2 个元素，与 $\textcolor{b85c10}{\mathcal{P}(\{*\})}$ 一一对应 ✓
+            </div>
+          </foreignObject>
+        </g>
+      </svg>
+
+      <!-- ===== 第5节：泛性质 ===== -->
+      <h2>5. 泛性质：用 Yoneda 的眼睛看世界</h2>
+
+      <p>
+        Yoneda
+        给我们一种强大方法来<strong>定义对象</strong>：与其描述对象的内部结构，不如描述<em>它对所有"测试对象"看上去什么样</em>。这就是<strong
+          >泛性质（universal property）</strong
+        >。
+      </p>
+
+      <div class="math-block definition">
+        <h4>积（Product）的泛性质</h4>
+        <p>
+          范畴 $\mathcal{C}$ 中两对象 $A, B$ 的<strong>积</strong>是一个对象
+          $A\times B$ 配两个投影 $\pi_1: A\times B\to A,\ \pi_2: A\times B\to
+          B$，使得对任意对象 $C$ 与态射 $f: C\to A,\ g: C\to B$，存在<strong
+            >唯一</strong
+          >
+          $h: C\to A\times B$ 满足 $$ \pi_1\circ h = f,\qquad \pi_2\circ h = g.
+          $$
+        </p>
+      </div>
+
+      <!-- SVG 3: 积的泛性质 -->
+      <h3>图解 4：积 $A\times B$ 的泛性质</h3>
+      <svg
+        viewBox="0 0 760 360"
+        xmlns="http://www.w3.org/2000/svg"
+        class="cat-svg"
+      >
+        <defs>
+          <marker
+            id="yon3-arr"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3A7BC8" />
+          </marker>
+          <marker
+            id="yon3-arr-d"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#C0392B" />
+          </marker>
+        </defs>
+
+        <foreignObject x="0" y="6" width="760" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            "对任何 $\textcolor{5d6d7e}{C}$ 都存在<em>唯一</em>箭头
+            $\textcolor{5d6d7e}{h}$"——这种"$\textcolor{5d6d7e}{\exists
+            !}$"是泛性质的特征签名
+          </div>
+        </foreignObject>
+
+        <!-- A x B 中央 -->
+        <circle
+          cx="380"
+          cy="160"
+          r="34"
+          fill="#fce5d4"
+          stroke="#b85c10"
+          stroke-width="2"
+        />
+        <foreignObject x="350" y="148" width="60" height="28">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #b85c10;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{b85c10}{A\times B}$
+          </div>
+        </foreignObject>
+
+        <!-- A 左 -->
+        <circle
+          cx="180"
+          cy="80"
+          r="28"
+          fill="#dceaff"
+          stroke="#3A7BC8"
+          stroke-width="1.6"
+        />
+        <foreignObject x="166" y="70" width="30" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 16px;
+              color: #1e5fa8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{1e5fa8}{A}$
+          </div>
+        </foreignObject>
+
+        <!-- B 右 -->
+        <circle
+          cx="580"
+          cy="80"
+          r="28"
+          fill="#dceaff"
+          stroke="#3A7BC8"
+          stroke-width="1.6"
+        />
+        <foreignObject x="566" y="70" width="30" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 16px;
+              color: #1e5fa8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{1e5fa8}{B}$
+          </div>
+        </foreignObject>
+
+        <!-- π_1 -->
+        <line
+          x1="354"
+          y1="142"
+          x2="204"
+          y2="92"
+          stroke="#b85c10"
+          stroke-width="1.8"
+          marker-end="url(#yon3-arr)"
+        />
+        <foreignObject x="240" y="90" width="60" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #b85c10; text-align: center"
+          >
+            $\textcolor{b85c10}{\pi_1}$
+          </div>
+        </foreignObject>
+        <!-- π_2 -->
+        <line
+          x1="406"
+          y1="142"
+          x2="556"
+          y2="92"
+          stroke="#b85c10"
+          stroke-width="1.8"
+          marker-end="url(#yon3-arr)"
+        />
+        <foreignObject x="460" y="90" width="60" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #b85c10; text-align: center"
+          >
+            $\textcolor{b85c10}{\pi_2}$
+          </div>
+        </foreignObject>
+
+        <!-- C 下 -->
+        <circle
+          cx="380"
+          cy="300"
+          r="28"
+          fill="#fde8e8"
+          stroke="#C0392B"
+          stroke-width="1.8"
+        />
+        <foreignObject x="366" y="290" width="30" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 16px;
+              color: #c0392b;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{c0392b}{C}$
+          </div>
+        </foreignObject>
+
+        <!-- f: C → A -->
+        <line
+          x1="358"
+          y1="290"
+          x2="200"
+          y2="100"
+          stroke="#3A7BC8"
+          stroke-width="1.6"
+          marker-end="url(#yon3-arr)"
+        />
+        <foreignObject x="240" y="200" width="40" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #1e5fa8; text-align: center"
+          >
+            $\textcolor{1e5fa8}{f}$
+          </div>
+        </foreignObject>
+
+        <!-- g: C → B -->
+        <line
+          x1="402"
+          y1="290"
+          x2="560"
+          y2="100"
+          stroke="#3A7BC8"
+          stroke-width="1.6"
+          marker-end="url(#yon3-arr)"
+        />
+        <foreignObject x="490" y="200" width="40" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #1e5fa8; text-align: center"
+          >
+            $\textcolor{1e5fa8}{g}$
+          </div>
+        </foreignObject>
+
+        <!-- h: C → A×B (虚线) -->
+        <line
+          x1="380"
+          y1="272"
+          x2="380"
+          y2="198"
+          stroke="#C0392B"
+          stroke-width="2"
+          stroke-dasharray="6 4"
+          marker-end="url(#yon3-arr-d)"
+        />
+        <foreignObject x="394" y="222" width="100" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 14px; color: #c0392b; font-weight: 700"
+          >
+            $\textcolor{c0392b}{\exists ! h}$
+          </div>
+        </foreignObject>
+
+        <!-- 交换标记 -->
+        <foreignObject x="280" y="130" width="40" height="62">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 54px; color: #b85c10; text-align: center"
+          >
+            ⟲
+          </div>
+        </foreignObject>
+        <foreignObject x="440" y="130" width="40" height="62">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 54px; color: #b85c10; text-align: center"
+          >
+            ⟲
+          </div>
+        </foreignObject>
+
+        <foreignObject x="20" y="334" width="720" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #5d6d7e; text-align: center"
+          >
+            泛性质等价于：函子 $\textcolor{5d6d7e}{h_{A\times B}\;\cong\;
+            h_A\times h_B}$（在 $\textcolor{5d6d7e}{\mathbf{Set}}$
+            值预层范畴中的积）
+          </div>
+        </foreignObject>
+      </svg>
+
+      <div class="math-block example">
+        <h4>例 2：积在不同范畴中的样子</h4>
+        <ul>
+          <li><strong>$\mathbf{Set}$</strong>：$A\times B$ = 笛卡尔积。</li>
+          <li><strong>$\mathbf{Grp}$</strong>：$G\times H$ = 直积群。</li>
+          <li><strong>$\mathbf{Top}$</strong>：$X\times Y$ 配积拓扑。</li>
+          <li><strong>$\mathbf{CRing}$</strong>：$R\times S$ = 直积环。</li>
+          <li>
+            <strong>偏序集 $(P,\le)$</strong>：$a\times b$ = $\inf(a,
+            b)$（最大下界）。
+          </li>
+        </ul>
+        <p>
+          <em>同一条泛性质，在不同范畴中具体化为不同的熟悉结构</em>——
+          这就是范畴论的"统一力"。
+        </p>
+      </div>
+
+      <!-- ===== 第6节：自由对象 ===== -->
+      <h2>6. 自由对象的泛性质</h2>
+
+      <div class="math-block definition">
+        <h4>自由群 $F(S)$ 的泛性质</h4>
+        <p>
+          固定集合 $S$。<strong>自由群</strong> $F(S)$ 配单射 $\eta:
+          S\hookrightarrow U(F(S))$ 满足：对任意群 $G$ 与函数 $f: S\to
+          U(G)$，存在<em>唯一</em>群同态 $\bar f: F(S)\to G$ 使 $$ U(\bar
+          f)\circ \eta = f. $$
+        </p>
+      </div>
+
+      <!-- SVG 4: 自由群泛性质 -->
+      <h3>图解 5：自由群的泛性质</h3>
+      <svg
+        viewBox="0 0 760 320"
+        xmlns="http://www.w3.org/2000/svg"
+        class="cat-svg"
+      >
+        <defs>
+          <marker
+            id="yon4-arr"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3A7BC8" />
+          </marker>
+          <marker
+            id="yon4-arr-d"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#C0392B" />
+          </marker>
+          <marker
+            id="yon4-arr-g"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#1d7a45" />
+          </marker>
+        </defs>
+
+        <foreignObject x="0" y="6" width="760" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            "在生成元上选定取值 = 唯一确定群同态"——自由群的核心
+          </div>
+        </foreignObject>
+
+        <!-- Set 区 -->
+        <g transform="translate(60,80)">
+          <rect
+            x="0"
+            y="0"
+            width="280"
+            height="180"
+            fill="#fafbfd"
+            stroke="#3A7BC8"
+            stroke-width="1.4"
+            stroke-dasharray="6 4"
+            rx="14"
+          />
+          <foreignObject x="0" y="-20" width="280" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1e5fa8}{\mathbf{Set}}$
+            </div>
+          </foreignObject>
+          <ellipse
+            cx="80"
+            cy="60"
+            rx="42"
+            ry="22"
+            fill="#dceaff"
+            stroke="#3A7BC8"
+          />
+          <foreignObject x="58" y="52" width="44" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1e5fa8}{S}$
+            </div></foreignObject
+          >
+          <ellipse
+            cx="200"
+            cy="140"
+            rx="60"
+            ry="22"
+            fill="#dceaff"
+            stroke="#3A7BC8"
+          />
+          <foreignObject x="146" y="132" width="108" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1e5fa8}{U(G)}$
+            </div></foreignObject
+          >
+
+          <line
+            x1="100"
+            y1="76"
+            x2="158"
+            y2="128"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+            marker-end="url(#yon4-arr)"
+          />
+          <foreignObject x="118" y="84" width="40" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 13px; color: #1e5fa8; text-align: center"
+            >
+              $\textcolor{1e5fa8}{f}$
+            </div></foreignObject
+          >
+
+          <!-- η: S → U(F(S)) -->
+          <line
+            x1="100"
+            y1="44"
+            x2="220"
+            y2="-10"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+            marker-end="url(#yon4-arr)"
+          />
+          <foreignObject x="160" y="12" width="100" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #1e5fa8"
+            >
+              $\textcolor{1e5fa8}{\eta:\;\eta(s) = s}$
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- Grp 区 -->
+        <g transform="translate(420,80)">
+          <rect
+            x="0"
+            y="0"
+            width="280"
+            height="180"
+            fill="#f0fbf3"
+            stroke="#1d7a45"
+            stroke-width="1.4"
+            stroke-dasharray="6 4"
+            rx="14"
+          />
+          <foreignObject x="0" y="-20" width="280" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #1d7a45;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1d7a45}{\mathbf{Grp}}$
+            </div>
+          </foreignObject>
+          <ellipse
+            cx="80"
+            cy="60"
+            rx="50"
+            ry="22"
+            fill="#d5f0de"
+            stroke="#1d7a45"
+          />
+          <foreignObject x="32" y="52" width="96" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #1d7a45;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1d7a45}{F(S)}$
+            </div></foreignObject
+          >
+          <ellipse
+            cx="200"
+            cy="140"
+            rx="42"
+            ry="22"
+            fill="#d5f0de"
+            stroke="#1d7a45"
+          />
+          <foreignObject x="180" y="132" width="44" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 14px;
+                color: #1d7a45;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1d7a45}{G}$
+            </div></foreignObject
+          >
+
+          <line
+            x1="100"
+            y1="76"
+            x2="170"
+            y2="128"
+            stroke="#C0392B"
+            stroke-width="2"
+            stroke-dasharray="6 4"
+            marker-end="url(#yon4-arr-d)"
+          />
+          <foreignObject x="100" y="96" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 13px; color: #c0392b; font-weight: 700"
+            >
+              $\textcolor{c0392b}{\exists !\,\bar f}$
+            </div></foreignObject
+          >
+        </g>
+
+        <foreignObject x="20" y="280" width="720" height="54">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 12px;
+              color: #5d6d7e;
+              text-align: center;
+              line-height: 1.7;
+            "
+          >
+            $\textcolor{5d6d7e}{\bar f(s_1^{\pm 1}\cdots s_n^{\pm 1}) :=
+            f(s_1)^{\pm 1}\cdots f(s_n)^{\pm 1}}$<br /> "<em
+              >把 $\textcolor{5d6d7e}{f}$ 在生成元上的赋值，沿群结构唯一延拓</em
+            >"
+          </div>
+        </foreignObject>
+      </svg>
+
+      <div class="math-block example">
+        <h4>例 3：泛性质构造的"自由家族"</h4>
+        <ul>
+          <li>
+            <strong>自由群</strong> $F(S)$（左伴随于 $U:
+            \mathbf{Grp}\to\mathbf{Set}$）；
+          </li>
+          <li>
+            <strong>自由阿贝尔群</strong> $\mathbb{Z}^{(S)}$（左伴随于 $U:
+            \mathbf{Ab}\to\mathbf{Set}$）；
+          </li>
+          <li>
+            <strong>自由模</strong> $R^{(S)}$（左伴随于 $U:
+            R\text{-}\mathbf{Mod}\to \mathbf{Set}$）；
+          </li>
+          <li>
+            <strong>多项式环</strong> $R[x_1,\dots,x_n]$（自由 $R$-代数）；
+          </li>
+          <li>
+            <strong>张量积</strong> $V\otimes W$（"双线性映射的泛接收器"）；
+          </li>
+          <li>
+            <strong>商群 / 商环</strong>（"使某些元素变成 $0$
+            的最小映射"——余泛对象）。
+          </li>
+        </ul>
+        <p>
+          <em>所有"自由 / 商"构造都是某个伴随的左 / 右伴随</em>。Yoneda
+          引理告诉我们：若伴随存在，必由泛性质<em>唯一确定</em>。
+        </p>
+      </div>
+
+      <div class="math-block theorem">
+        <h4>泛性质 ⇒ 同构唯一</h4>
+        <p>
+          满足同一条泛性质的两个对象必通过<em>唯一</em>同构对应。证明：把 Yoneda
+          引理用到 $\mathrm{id}$ 上。
+        </p>
+        <p>
+          这就是为什么数学家说"<em>积是<strong>那个</strong>积</em>"——尽管表达式可以千变万化，本质上只有一个。
+        </p>
+      </div>
+
+      <!-- ===== 第7节：练习 ===== -->
+      <div class="math-block exercise">
+        <h4>练习 1（Yoneda 在群上的解读）</h4>
+        <p>
+          把群 $G$ 看作单对象范畴 $\mathbf{B}G$。证明：协变函子 $F:
+          \mathbf{B}G\to \mathbf{Set}$ = 带 $G$-作用的集合 $X$；自然变换 =
+          $G$-等变映射。这时 $h^{\bullet} = G$（$G$ 通过左乘作用于自身），Yoneda
+          给出 $\mathrm{Nat}(h^{\bullet}, F)\cong F(\bullet) = X$ —— 即<strong
+            >$G$-等变映射 $G\to X$ 等同于 $X$ 中元素的选择</strong
+          >。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              一个等变映射 $\varphi: G\to X$ 完全由 $\varphi(e)\in X$
+              决定（$\varphi(g) = g\cdot\varphi(e)$）。这是 Yoneda
+              的"群论翻译"。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 2（余积 = 余泛对象）</h4>
+        <p>
+          写出<strong>余积</strong>（coproduct）$A\sqcup B$
+          的泛性质（提示：把积的图所有箭头反过来）。 然后验证：$\mathbf{Set}$
+          中余积 = 不交并，$\mathbf{Grp}$ 中余积 = 自由积，$\mathbf{Ab}$ 中余积
+          = 直和，$\mathbf{CRing}$ 中余积 = 张量积 $R\otimes_{\mathbb{Z}} S$。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              余积配两个<strong>余投影</strong> $\iota_1: A\to A\sqcup B,\
+              \iota_2: B\to A\sqcup B$，满足：对任意 $C$ 与 $f: A\to C, g: B\to
+              C$，存在唯一 $h: A\sqcup B\to C$ 使 $h\circ\iota_1 = f,
+              h\circ\iota_2 = g$。代入各范畴验证。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 3（Spec 的泛性质）</h4>
+        <p>
+          代数几何中关键事实：仿射概形 $\mathrm{Spec}\,\mathbb{Z}[x]$ 在
+          $\mathbf{Aff} = \mathbf{CRing}^{\mathrm{op}}$ 中"代表"函子
+          $h_{\mathbb{Z}[x]} = \mathrm{Hom}_{\mathbf{CRing}}(\mathbb{Z}[x],
+          -)$。问：这个函子赋给环 $R$ 什么集合？
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $\mathrm{Hom}(\mathbb{Z}[x], R)\cong R$（环同态 $\varphi$ 由
+              $\varphi(x)\in R$ 唯一决定）。所以 $\mathrm{Spec}\,\mathbb{Z}[x]$
+              的"几何点"集合在 $R$ 上 = $R$ 本身 — 即仿射直线
+              $\mathbb{A}^1_R$。这就是为什么<strong
+                >$\mathrm{Spec}\,\mathbb{Z}[x]$ = "通用的直线"</strong
+              >。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 4（极限是泛锥）</h4>
+        <p>
+          范畴 $\mathcal{J}$ 上的图（diagram）= 函子 $D:
+          \mathcal{J}\to\mathcal{C}$。<strong>极限</strong> $\lim D$
+          是带"泛锥"的对象。请用泛性质语言写出 $\lim D$ 的定义，并指出积
+          $A\times B$ 是它的最简单情形。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              锥 $C\to D$ = 一族 $\{f_j: C\to D(j)\}_j$ 与 $\mathcal{J}$
+              中所有箭头兼容。$\lim D$ 是<em>终</em>锥：对任何锥 $C\to D$
+              存在唯一 $h: C\to \lim D$ 与之兼容。当 $\mathcal{J}$ =
+              "两个无关对象"时退化为积。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <h2>7. 收束：范畴论的核心思维方式</h2>
+
+      <p>Yoneda 引理是<em>整个范畴论的旋转门</em>：</p>
+
+      <ul>
+        <li>
+          它告诉我们：<strong>对象 = 它在所有探针下的样子</strong
+          >。这是从"实体论"（ontological）转向"<em>关系论</em>"（relational）的数学哲学。
+        </li>
+        <li>
+          它驱动了 Grothendieck 的<strong>函子点</strong>（functor of
+          points）观点：把概形 $X$ 等同于函子 $R\mapsto X(R) =
+          \mathrm{Hom}(\mathrm{Spec}\,R, X)$。
+        </li>
+        <li>
+          它解释了泛性质的<em>本质</em>：泛性质 = 表示某个 $\mathrm{Hom}$ 函子。
+        </li>
+        <li>它是一切范畴论"<strong>唯一确定</strong>"陈述的根。</li>
+      </ul>
+
+      <blockquote class="life-quote">
+        Saunders Mac Lane：<em>"全部范畴论都不过是 Yoneda 引理的若干推论"</em
+        >（半开玩笑地说，但<em>不算太偏</em>）。
+      </blockquote>
+
+      <p>
+        下一阶段（Phase 8）我们将把 Yoneda 与"层"结合，进入 Grothendieck
+        的概形世界——代数几何真正开始。
+      </p>
+    </main>
+
+    <aside class="connection-cards">
+      <div class="connection-card ag-connection">
+        <h4>🔗 与代数几何的联系</h4>
+        <p>
+          <strong
+            >Grothendieck 的整个代数几何重写工程都建立在 Yoneda 引理之上</strong
+          >：
+        </p>
+        <ul>
+          <li>
+            <strong>函子点</strong>：概形 $X$ 等同于函子 $h_X:
+            \mathbf{CRing}\to\mathbf{Set}$，$R\mapsto X(R)$；
+          </li>
+          <li>
+            <strong>可表性定理</strong>（Brown /
+            Artin）：什么样的函子是可表的？这决定了"<em>什么对象存在</em>"；
+          </li>
+          <li>
+            <strong>模空间</strong>（moduli
+            space）：参数化几何对象的空间，就是某个函子的可表对象；
+          </li>
+          <li>
+            <strong>Yoneda 嵌入</strong> $\mathbf{Sch}\hookrightarrow
+            [\mathbf{CRing}, \mathbf{Set}]$ 让<em>非可表函子</em>（堆 /
+            stack）成为合法对象——通向 Deligne–Mumford 堆与 Artin 堆。
+          </li>
+        </ul>
+      </div>
+      <div class="connection-card dl-connection">
+        <h4>🧠 与深度学习的联系</h4>
+        <p>Yoneda 引理在 ML 里有惊人对应：</p>
+        <ul>
+          <li>
+            <strong>嵌入学习（embedding）</strong>：词向量 $w\mapsto
+            \mathbf{v}(w)$
+            让"词由其与所有其他词的关系决定"——分布式假设的范畴论形式化。
+          </li>
+          <li>
+            <strong>核方法（kernel methods）</strong>：表示一个点 $x$
+            通过它对所有其他点的内积 $\langle x, \cdot\rangle$，正是协变 Hom
+            函子。
+          </li>
+          <li>
+            <strong>对比学习</strong>（contrastive
+            learning）：用"<em>对所有样本表现出来的样子</em>"定义表示，与 Yoneda
+            视角一致。
+          </li>
+          <li>
+            Bradley、Stay 等近年研究"机器学习的范畴论基础"，把神经网络的
+            expressivity 表述为预层范畴中可表对象的密度问题。
+          </li>
+        </ul>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="01_functors.html" class="prev">
+        <small>上一章</small>
+        ← 函子与自然变换
+      </a>
+      <a href="../index.html" class="home">
+        <small>导航</small>
+        目录
+      </a>
+      <a href="03_limits_colimits.html" class="next">
+        <small>下一章</small>
+        极限与余极限 →
+      </a>
+    </nav>
+  </body>
 </html>

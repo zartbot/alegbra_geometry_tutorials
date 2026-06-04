@@ -1,655 +1,1172 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2.6 理想与商环 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
-
-  <div class="breadcrumb">
-    <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段2</a><span>›</span>2.6 理想与商环
-  </div>
-
-  <h1>2.6 理想与商环</h1>
-
-  <div class="prerequisites">
-    <strong>前置知识：</strong><a href="04_rings.html">2.5 环的定义</a> — 环、交换环、整环、域的定义，环同态
-  </div>
-
-  <div class="toc"><h4>本章目录</h4><ol>
-    <li><a href="#ideal-def">理想的定义</a></li>
-    <li><a href="#principal-ideal">主理想</a></li>
-    <li><a href="#prime-ideal">素理想</a></li>
-    <li><a href="#maximal-ideal">极大理想</a></li>
-    <li><a href="#prime-vs-maximal">素理想与极大理想的关系</a></li>
-    <li><a href="#quotient-ring">商环的构造</a></li>
-    <li><a href="#isomorphism-theorem">环同态基本定理</a></li>
-    <li><a href="#ag-bridge">通向代数几何的桥梁</a></li>
-    <li><a href="#exercises">练习</a></li>
-  </ol></div>
-
-  <main>
-
-  <p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
-    <strong>本章是连接抽象代数与代数几何的最关键章节之一。</strong>理想对于环，就像正规子群对于群——它们是构造"商"结构的关键。而在代数几何中，理想直接对应几何对象：<strong>素理想对应不可约子簇，极大理想对应点</strong>。
-  </p>
-
-  <!-- ========== 1. 理想的定义 ========== -->
-  <h2 id="ideal-def">理想的定义</h2>
-
-  <p>回忆群论：为了构造商群 $G/N$，我们需要正规子群 $N$。类似地，为了构造<strong>商环</strong> $R/I$，我们需要一种特殊的子集——<strong>理想</strong>（Ideal）。</p>
-
-  <div class="math-block definition">
-    <div class="block-title">定义 2.6.1（理想）</div>
-    <p>设 $R$ 是一个环。$R$ 的一个子集 $I \subseteq R$ 称为<strong>理想</strong>（Ideal），若满足：</p>
-    <ol>
-      <li><strong>加法子群</strong>：$(I, +)$ 是 $(R, +)$ 的子群（即 $0 \in I$，$I$ 对加法和取负封闭）</li>
-      <li><strong>吸收性</strong>：对所有 $r \in R$ 和 $a \in I$，有 $ra \in I$ 且 $ar \in I$</li>
-    </ol>
-    <p>更精确地说：</p>
-    <ul>
-      <li><strong>左理想</strong>（Left Ideal）：$ra \in I$（环的元素从左边乘进去）</li>
-      <li><strong>右理想</strong>（Right Ideal）：$ar \in I$（环的元素从右边乘进去）</li>
-      <li><strong>双边理想</strong>（Two-sided Ideal）：$ra \in I$ 且 $ar \in I$</li>
-    </ul>
-    <p>对于<strong>交换环</strong>，左理想 = 右理想 = 双边理想，统称<strong>理想</strong>。</p>
-  </div>
-
-  <p><strong>直觉：</strong>"吸收性"是理想的灵魂。理想就像一个"黑洞"——一旦一个元素掉进理想 $I$，用任何环元素去乘它，结果仍然在 $I$ 中。这比子环的条件更强（子环只要求 $I$ 中的元素相乘仍在 $I$ 中）。</p>
-
-  <!-- SVG 1: 理想的吸收性质图示 -->
-  <div class="svg-container">
-    <svg viewBox="0 0 560 300" xmlns="http://www.w3.org/2000/svg" style="max-width:560px;">
-      <defs>
-        <marker id="arrI1" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#4A90D9"/>
-        </marker>
-        <marker id="arrI2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#E74C3C"/>
-        </marker>
-      </defs>
-      <rect x="0" y="0" width="560" height="300" fill="#FFFFFF" rx="8"/>
-
-      <!-- 环 R (大椭圆) -->
-      <ellipse cx="280" cy="155" rx="240" ry="130" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
-      <text x="480" y="50" font-size="16" font-weight="700" fill="#E67E22">$R$（环）</text>
-
-      <!-- 理想 I (小椭圆) -->
-      <ellipse cx="220" cy="155" rx="110" ry="80" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2.5"/>
-      <text x="220" y="120" text-anchor="middle" font-size="15" font-weight="700" fill="#4A90D9">$I$（理想）</text>
-
-      <!-- I 中的元素 a -->
-      <circle cx="200" cy="165" r="6" fill="#4A90D9"/>
-      <foreignObject x="175" y="175" width="50" height="25">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#4A90D9; font-weight:600;">$a \in I$</div>
-      </foreignObject>
-
-      <!-- R 中的元素 r -->
-      <circle cx="420" cy="130" r="6" fill="#E67E22"/>
-      <foreignObject x="395" y="140" width="60" height="25">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#E67E22; font-weight:600;">$r \in R$</div>
-      </foreignObject>
-
-      <!-- r*a 的箭头：从 r 到 I 中 -->
-      <path d="M 414,130 Q 350,100 240,150" fill="none" stroke="#E74C3C" stroke-width="2.5" marker-end="url(#arrI2)"/>
-      <foreignObject x="300" y="85" width="80" height="30">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#E74C3C; font-weight:700;">$r \cdot a$</div>
-      </foreignObject>
-
-      <!-- ra 落在 I 中 -->
-      <circle cx="245" cy="152" r="6" fill="#E74C3C"/>
-      <foreignObject x="230" y="190" width="80" height="30">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px; color:#E74C3C;">$ra \in I$ !</div>
-      </foreignObject>
-
-      <!-- 说明文字 -->
-      <foreignObject x="340" y="210" width="200" height="60">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; color:#2C3E50; line-height:1.5;">
-          <strong>吸收性：</strong>无论 $r$ 在 $R$ 中哪里，$r \cdot a$ 都会被"吸收"回 $I$
-        </div>
-      </foreignObject>
-    </svg>
-    <p class="svg-caption">图1: 理想的"吸收性"——$I$ 中的元素与 $R$ 中任何元素相乘，结果仍在 $I$ 中</p>
-  </div>
-
-  <div class="math-block example">
-    <div class="block-title">例 2.6.1</div>
-    <p><strong>$\mathbb{Z}$ 中的理想：</strong>偶数集 $2\mathbb{Z} = \{..., -4, -2, 0, 2, 4, ...\}$ 是 $\mathbb{Z}$ 的理想。</p>
-    <ul>
-      <li>加法子群：偶数加偶数还是偶数 ✓</li>
-      <li>吸收性：任何整数乘以偶数还是偶数 ✓</li>
-    </ul>
-    <p>更一般地，$n\mathbb{Z} = \{nk : k \in \mathbb{Z}\}$ 是 $\mathbb{Z}$ 的理想。事实上，$\mathbb{Z}$ 的<strong>所有</strong>理想都是这种形式！</p>
-  </div>
-
-  <div class="math-block example">
-    <div class="block-title">例 2.6.2（平凡理想）</div>
-    <p>任何环 $R$ 都有两个<strong>平凡理想</strong>：</p>
-    <ul>
-      <li>$\{0\}$（零理想）</li>
-      <li>$R$ 本身（全环）</li>
-    </ul>
-    <p>一个理想 $I$ 称为<strong>真理想</strong>（Proper Ideal），若 $I \neq R$。等价条件：$1 \notin I$（如果 $1 \in I$，则对任何 $r \in R$，$r = r \cdot 1 \in I$，所以 $I = R$）。</p>
-  </div>
-
-  <!-- ========== 2. 主理想 ========== -->
-  <h2 id="principal-ideal">主理想</h2>
-
-  <div class="math-block definition">
-    <div class="block-title">定义 2.6.2（主理想）</div>
-    <p>设 $R$ 是含幺交换环，$a \in R$。由 $a$ <strong>生成的主理想</strong>（Principal Ideal）定义为：</p>
-    $$(a) = aR = \{ra : r \in R\}$$
-    <p>即 $a$ 的所有"倍数"的集合。</p>
-    <p>更一般地，由元素 $a_1, \ldots, a_n$ 生成的理想为：</p>
-    $$(a_1, \ldots, a_n) = \{r_1 a_1 + \cdots + r_n a_n : r_i \in R\}$$
-  </div>
-
-  <div class="math-block example">
-    <div class="block-title">例 2.6.3</div>
-    <p>在 $\mathbb{Z}$ 中：</p>
-    <ul>
-      <li>$(6) = 6\mathbb{Z} = \{..., -12, -6, 0, 6, 12, ...\}$</li>
-      <li>$(3) = 3\mathbb{Z} = \{..., -6, -3, 0, 3, 6, ...\}$</li>
-      <li>$(1) = \mathbb{Z}$（所有整数）</li>
-      <li>$(0) = \{0\}$（零理想）</li>
-    </ul>
-    <p>注意 $(6) \subset (3) \subset (1) = \mathbb{Z}$：$6$ 的倍数 $\subset$ $3$ 的倍数 $\subset$ 所有整数。</p>
-    <p><strong>关键观察：</strong>$a \mid b \iff (b) \subseteq (a)$。整除关系"反转"为包含关系！</p>
-  </div>
-
-  <!-- SVG 2: Z 中理想的包含关系格图 -->
-  <div class="svg-container">
-    <svg viewBox="0 0 500 380" xmlns="http://www.w3.org/2000/svg" style="max-width:500px;">
-      <defs>
-        <marker id="arrLat" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto">
-          <polygon points="0 0, 6 2.5, 0 5" fill="#2C3E50"/>
-        </marker>
-      </defs>
-      <rect x="0" y="0" width="500" height="380" fill="#FFFFFF" rx="8"/>
-      <text x="250" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#2C3E50">$\mathbb{Z}$ 中理想的格图（Lattice）</text>
-
-      <!-- (1) = Z 顶部 -->
-      <rect x="195" y="45" width="110" height="35" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
-      <foreignObject x="195" y="48" width="110" height="30">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px; font-weight:700; color:#8E44AD;">$(1) = \mathbb{Z}$</div>
-      </foreignObject>
-
-      <!-- (2) 和 (3) -->
-      <rect x="80" y="120" width="80" height="35" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-      <foreignObject x="80" y="123" width="80" height="30">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px; font-weight:600; color:#4A90D9;">$(2)$</div>
-      </foreignObject>
-
-      <rect x="210" y="120" width="80" height="35" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-      <foreignObject x="210" y="123" width="80" height="30">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px; font-weight:600; color:#4A90D9;">$(3)$</div>
-      </foreignObject>
-
-      <rect x="340" y="120" width="80" height="35" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-      <foreignObject x="340" y="123" width="80" height="30">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px; font-weight:600; color:#4A90D9;">$(5)$</div>
-      </foreignObject>
-
-      <!-- (4), (6), (10), (15) -->
-      <rect x="30" y="200" width="70" height="35" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-      <foreignObject x="30" y="203" width="70" height="30">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#27AE60;">$(4)$</div>
-      </foreignObject>
-
-      <rect x="140" y="200" width="70" height="35" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-      <foreignObject x="140" y="203" width="70" height="30">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#27AE60;">$(6)$</div>
-      </foreignObject>
-
-      <rect x="260" y="200" width="70" height="35" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-      <foreignObject x="260" y="203" width="70" height="30">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#27AE60;">$(10)$</div>
-      </foreignObject>
-
-      <rect x="380" y="200" width="70" height="35" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-      <foreignObject x="380" y="203" width="70" height="30">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#27AE60;">$(15)$</div>
-      </foreignObject>
-
-      <!-- (0) 底部 -->
-      <rect x="195" y="300" width="110" height="35" rx="8" fill="#FFF9E8" stroke="#F39C12" stroke-width="2"/>
-      <foreignObject x="195" y="303" width="110" height="30">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px; font-weight:700; color:#F39C12;">$(0) = \{0\}$</div>
-      </foreignObject>
-
-      <!-- 连线 -->
-      <line x1="220" y1="80" x2="140" y2="120" stroke="#2C3E50" stroke-width="1.5"/>
-      <line x1="250" y1="80" x2="250" y2="120" stroke="#2C3E50" stroke-width="1.5"/>
-      <line x1="280" y1="80" x2="360" y2="120" stroke="#2C3E50" stroke-width="1.5"/>
-
-      <line x1="100" y1="155" x2="65" y2="200" stroke="#2C3E50" stroke-width="1.2"/>
-      <line x1="120" y1="155" x2="175" y2="200" stroke="#2C3E50" stroke-width="1.2"/>
-      <line x1="250" y1="155" x2="175" y2="200" stroke="#2C3E50" stroke-width="1.2"/>
-      <line x1="250" y1="155" x2="415" y2="200" stroke="#2C3E50" stroke-width="1.2"/>
-      <line x1="380" y1="155" x2="295" y2="200" stroke="#2C3E50" stroke-width="1.2"/>
-      <line x1="380" y1="155" x2="415" y2="200" stroke="#2C3E50" stroke-width="1.2"/>
-      <line x1="120" y1="155" x2="295" y2="200" stroke="#2C3E50" stroke-width="1.2"/>
-
-      <!-- 省略号到 (0) -->
-      <text x="175" y="270" font-size="20" fill="#95A5A6">...</text>
-      <text x="295" y="270" font-size="20" fill="#95A5A6">...</text>
-      <line x1="200" y1="275" x2="230" y2="300" stroke="#95A5A6" stroke-width="1" stroke-dasharray="3,3"/>
-      <line x1="310" y1="275" x2="280" y2="300" stroke="#95A5A6" stroke-width="1" stroke-dasharray="3,3"/>
-
-      <!-- 注释 -->
-      <foreignObject x="5" y="340" width="490" height="30">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px; color:#95A5A6;">
-          向上 = 更大的理想 = 更小的因子。$a \mid b \iff (b) \subseteq (a)$
-        </div>
-      </foreignObject>
-    </svg>
-    <p class="svg-caption">图2: $\mathbb{Z}$ 中理想的包含关系格——注意整除关系如何"反转"为包含关系</p>
-  </div>
-
-  <!-- ========== 3. 素理想 ========== -->
-  <h2 id="prime-ideal">素理想</h2>
-
-  <div class="math-block definition">
-    <div class="block-title">定义 2.6.3（素理想）</div>
-    <p>设 $R$ 是含幺交换环，$\mathfrak{p}$ 是 $R$ 的一个真理想。$\mathfrak{p}$ 称为<strong>素理想</strong>（Prime Ideal），若：</p>
-    $$ab \in \mathfrak{p} \implies a \in \mathfrak{p} \text{ 或 } b \in \mathfrak{p}$$
-    <p>等价条件：$R / \mathfrak{p}$ 是<strong>整环</strong>。</p>
-  </div>
-
-  <p><strong>直觉：</strong>这个定义直接推广了整数中"素数"的概念。在 $\mathbb{Z}$ 中，$p$ 是素数等价于 $p \mid ab \implies p \mid a$ 或 $p \mid b$，这恰好是说理想 $(p)$ 是素理想。</p>
-
-  <div class="math-block example">
-    <div class="block-title">例 2.6.4</div>
-    <p>在 $\mathbb{Z}$ 中：</p>
-    <ul>
-      <li>$(0)$ 是素理想（因为 $\mathbb{Z}/(0) \cong \mathbb{Z}$ 是整环）</li>
-      <li>$(2), (3), (5), (7), (11), \ldots$ 都是素理想</li>
-      <li>$(6)$ <strong>不是</strong>素理想：$2 \cdot 3 = 6 \in (6)$，但 $2 \notin (6)$ 且 $3 \notin (6)$</li>
-      <li>$(4)$ <strong>不是</strong>素理想：$2 \cdot 2 = 4 \in (4)$，但 $2 \notin (4)$</li>
-    </ul>
-  </div>
-
-  <!-- ========== 4. 极大理想 ========== -->
-  <h2 id="maximal-ideal">极大理想</h2>
-
-  <div class="math-block definition">
-    <div class="block-title">定义 2.6.4（极大理想）</div>
-    <p>设 $R$ 是含幺交换环，$\mathfrak{m}$ 是 $R$ 的一个真理想。$\mathfrak{m}$ 称为<strong>极大理想</strong>（Maximal Ideal），若不存在严格介于 $\mathfrak{m}$ 与 $R$ 之间的理想。即：</p>
-    $$\mathfrak{m} \subseteq I \subseteq R \implies I = \mathfrak{m} \text{ 或 } I = R$$
-    <p>等价条件：$R / \mathfrak{m}$ 是<strong>域</strong>。</p>
-  </div>
-
-  <p><strong>直觉：</strong>极大理想是"最大的"真理想——不能再往里面加元素而仍保持真理想。一旦加入任何不在 $\mathfrak{m}$ 中的元素，理想就会"膨胀"为整个 $R$。</p>
-
-  <div class="math-block example">
-    <div class="block-title">例 2.6.5</div>
-    <p>在 $\mathbb{Z}$ 中：</p>
-    <ul>
-      <li>$(p)$（$p$ 为素数）是极大理想：$\mathbb{Z}/(p) = \mathbb{F}_p$ 是域</li>
-      <li>$(0)$ 是素理想但<strong>不是</strong>极大理想：$(0) \subset (p) \subset \mathbb{Z}$</li>
-      <li>$(6)$ 不是极大理想：$(6) \subset (2) \subset \mathbb{Z}$</li>
-    </ul>
-  </div>
-
-  <!-- ========== 5. 素理想与极大理想的关系 ========== -->
-  <h2 id="prime-vs-maximal">素理想与极大理想的关系</h2>
-
-  <div class="math-block theorem">
-    <div class="block-title">定理 2.6.1（极大理想是素理想）</div>
-    <p>在含幺交换环中，每个极大理想都是素理想。但反之不一定成立。</p>
-    <details><summary>展开证明</summary><div>
-      <p>设 $\mathfrak{m}$ 是极大理想。则 $R/\mathfrak{m}$ 是域（由极大理想的等价刻画）。</p>
-      <p>因为每个域都是整环（定理 2.5.3），所以 $R/\mathfrak{m}$ 是整环，因此 $\mathfrak{m}$ 是素理想。</p>
-      <p><strong>反例：</strong>$(0) \subset \mathbb{Z}$ 是素理想但不是极大理想。在 $\mathbb{Z}[x]$ 中，$(x)$ 是素理想但不是极大理想（$\mathbb{Z}[x]/(x) \cong \mathbb{Z}$ 是整环但不是域）。$\square$</p>
-    </div></details>
-  </div>
-
-  <!-- SVG 3: 素理想 vs 极大理想的 Venn 图 -->
-  <div class="svg-container">
-    <svg viewBox="0 0 540 320" xmlns="http://www.w3.org/2000/svg" style="max-width:540px;">
-      <rect x="0" y="0" width="540" height="320" fill="#FFFFFF" rx="8"/>
-      <text x="270" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#2C3E50">理想的分类层级</text>
-
-      <!-- 所有理想 (最外层) -->
-      <rect x="30" y="45" width="480" height="240" rx="20" fill="#FFF9E8" stroke="#F39C12" stroke-width="2"/>
-      <text x="470" y="70" text-anchor="end" font-size="13" font-weight="600" fill="#F39C12">所有真理想</text>
-
-      <!-- 素理想 -->
-      <ellipse cx="270" cy="170" rx="190" ry="90" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
-      <text x="420" y="115" font-size="13" font-weight="600" fill="#27AE60">素理想</text>
-      <foreignObject x="365" y="120" width="100" height="25">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; color:#27AE60;">$R/\mathfrak{p}$ 是整环</div>
-      </foreignObject>
-
-      <!-- 极大理想 (内层) -->
-      <ellipse cx="270" cy="180" rx="110" ry="55" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2.5"/>
-      <text x="270" y="170" text-anchor="middle" font-size="14" font-weight="700" fill="#8E44AD">极大理想</text>
-      <foreignObject x="215" y="178" width="110" height="25">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; text-align:center; color:#8E44AD;">$R/\mathfrak{m}$ 是域</div>
-      </foreignObject>
-
-      <!-- 具体例子 -->
-      <foreignObject x="240" y="195" width="60" height="25">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; text-align:center; color:#666;">$(2), (3)$</div>
-      </foreignObject>
-
-      <!-- 素但不极大的区域 -->
-      <foreignObject x="90" y="130" width="80" height="40">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; text-align:center; color:#27AE60;">$(0) \subset \mathbb{Z}$</div>
-      </foreignObject>
-
-      <!-- 非素理想 -->
-      <foreignObject x="50" y="230" width="120" height="40">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px; text-align:center; color:#F39C12;">$(4), (6), (12)$<br/>非素理想</div>
-      </foreignObject>
-
-      <!-- 总结 -->
-      <foreignObject x="30" y="292" width="480" height="25">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px; color:#2C3E50;">
-          <strong>极大 $\Rightarrow$ 素</strong>（域 $\Rightarrow$ 整环），但<strong>反之不成立</strong>
-        </div>
-      </foreignObject>
-    </svg>
-    <p class="svg-caption">图3: 极大理想 $\subset$ 素理想 $\subset$ 真理想——每层对应商环的不同性质</p>
-  </div>
-
-  <!-- ========== 6. 商环 ========== -->
-  <h2 id="quotient-ring">商环的构造</h2>
-
-  <p>正如商群 $G/N$ 将正规子群 $N$ 的陪集作为元素，<strong>商环</strong> $R/I$ 将理想 $I$ 的陪集作为元素。</p>
-
-  <div class="math-block definition">
-    <div class="block-title">定义 2.6.5（商环）</div>
-    <p>设 $R$ 是环，$I$ 是 $R$ 的理想。<strong>商环</strong>（Quotient Ring）$R/I$ 定义为：</p>
-    <ul>
-      <li><strong>元素</strong>：$I$ 的陪集 $\{a + I : a \in R\}$，其中 $a + I = \{a + i : i \in I\}$</li>
-      <li><strong>加法</strong>：$(a + I) + (b + I) = (a + b) + I$</li>
-      <li><strong>乘法</strong>：$(a + I) \cdot (b + I) = (ab) + I$</li>
-    </ul>
-    <p>$I$ 是理想这个条件保证了上述运算是<strong>良定义的</strong>（与代表元的选取无关）。</p>
-  </div>
-
-  <!-- SVG 4: 商环构造示意图 -->
-  <div class="svg-container">
-    <svg viewBox="0 0 580 350" xmlns="http://www.w3.org/2000/svg" style="max-width:580px;">
-      <defs>
-        <marker id="arrQ1" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#4A90D9"/>
-        </marker>
-      </defs>
-      <rect x="0" y="0" width="580" height="350" fill="#FFFFFF" rx="8"/>
-      <text x="290" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#2C3E50">商环 $\mathbb{Z}/(3)$ 的构造</text>
-
-      <!-- Z 的数轴 -->
-      <text x="290" y="60" text-anchor="middle" font-size="13" font-weight="600" fill="#2C3E50">$\mathbb{Z}$ 的元素按模 $3$ 分组：</text>
-
-      <!-- 陪集 0+I -->
-      <rect x="20" y="80" width="170" height="60" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-      <foreignObject x="25" y="85" width="160" height="50">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px; color:#4A90D9; line-height:1.6;">
-          <strong>$\bar{0} = 0 + (3)$</strong><br/>
-          $\{..., -6, -3, 0, 3, 6, ...\}$
-        </div>
-      </foreignObject>
-
-      <!-- 陪集 1+I -->
-      <rect x="205" y="80" width="170" height="60" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
-      <foreignObject x="210" y="85" width="160" height="50">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px; color:#E67E22; line-height:1.6;">
-          <strong>$\bar{1} = 1 + (3)$</strong><br/>
-          $\{..., -5, -2, 1, 4, 7, ...\}$
-        </div>
-      </foreignObject>
-
-      <!-- 陪集 2+I -->
-      <rect x="390" y="80" width="170" height="60" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
-      <foreignObject x="395" y="85" width="160" height="50">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px; color:#27AE60; line-height:1.6;">
-          <strong>$\bar{2} = 2 + (3)$</strong><br/>
-          $\{..., -4, -1, 2, 5, 8, ...\}$
-        </div>
-      </foreignObject>
-
-      <!-- 箭头 -->
-      <line x1="105" y1="150" x2="105" y2="195" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrQ1)"/>
-      <line x1="290" y1="150" x2="290" y2="195" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrQ1)"/>
-      <line x1="475" y1="150" x2="475" y2="195" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrQ1)"/>
-      <text x="290" y="178" text-anchor="middle" font-size="12" fill="#4A90D9">每个陪集"坍缩"成一个元素</text>
-
-      <!-- 商环 -->
-      <rect x="60" y="200" width="460" height="100" rx="12" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
-      <text x="290" y="225" text-anchor="middle" font-size="14" font-weight="700" fill="#8E44AD">$\mathbb{Z}/(3) = \{\bar{0}, \bar{1}, \bar{2}\} \cong \mathbb{F}_3$</text>
-
-      <!-- 运算示例 -->
-      <foreignObject x="80" y="235" width="420" height="55">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; color:#2C3E50; line-height:1.6; text-align:center;">
-          <div>运算示例：$\bar{2} + \bar{2} = \bar{4} = \bar{1}$，$\bar{2} \cdot \bar{2} = \bar{4} = \bar{1}$</div>
-          <div>$(3)$ 是极大理想 $\Rightarrow$ $\mathbb{Z}/(3)$ 是域 ✓（$\bar{2}^{-1} = \bar{2}$，因为 $\bar{2} \cdot \bar{2} = \bar{1}$）</div>
-        </div>
-      </foreignObject>
-
-      <!-- 底部总结 -->
-      <foreignObject x="40" y="312" width="500" height="30">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px; color:#95A5A6;">
-          商环 = 把同一个陪集中的元素"视为相同"→ 无限集坍缩为有限集
-        </div>
-      </foreignObject>
-    </svg>
-    <p class="svg-caption">图4: 商环的构造——整数按模 3 分成三个等价类，每类"坍缩"成一个元素</p>
-  </div>
-
-  <div class="math-block theorem">
-    <div class="block-title">定理 2.6.2（商环的性质判定）</div>
-    <p>设 $R$ 是含幺交换环，$I$ 是 $R$ 的理想。则：</p>
-    <ol>
-      <li>$R/I$ 是整环 $\iff$ $I$ 是素理想</li>
-      <li>$R/I$ 是域 $\iff$ $I$ 是极大理想</li>
-    </ol>
-    <details><summary>展开证明</summary><div>
-      <p><strong>证明 (1)：</strong></p>
-      <p>$R/I$ 是整环 $\iff$ $R/I$ 无零因子 $\iff$ $(a+I)(b+I) = 0+I \Rightarrow a+I = 0+I$ 或 $b+I = 0+I$ $\iff$ $ab \in I \Rightarrow a \in I$ 或 $b \in I$ $\iff$ $I$ 是素理想。</p>
-      <p><strong>证明 (2)：</strong></p>
-      <p>$(\Rightarrow)$：设 $R/I$ 是域，$I \subsetneq J \subseteq R$。取 $a \in J \setminus I$，则 $a + I \neq 0 + I$ 在域 $R/I$ 中。因此存在 $b + I$ 使得 $(a+I)(b+I) = 1+I$，即 $ab - 1 \in I \subseteq J$。又 $a \in J$，所以 $ab \in J$，从而 $1 = ab - (ab-1) \in J$，故 $J = R$。</p>
-      <p>$(\Leftarrow)$：设 $I$ 是极大理想，$a + I \neq 0 + I$（$a \notin I$）。因为 $I + (a) = \{i + ra : i \in I, r \in R\}$ 是严格包含 $I$ 的理想，由极大性 $I + (a) = R$。因此存在 $i \in I, r \in R$ 使得 $i + ra = 1$，即 $(r+I)(a+I) = 1 + I$，$a+I$ 有逆元。$\square$</p>
-    </div></details>
-  </div>
-
-  <!-- ========== 7. 环同态基本定理 ========== -->
-  <h2 id="isomorphism-theorem">环同态基本定理</h2>
-
-  <div class="math-block theorem">
-    <div class="block-title">定理 2.6.3（环同态基本定理 / 第一同构定理）</div>
-    <p>设 $\varphi: R \to S$ 是环同态。则：</p>
-    <ol>
-      <li>$\ker\varphi$ 是 $R$ 的理想</li>
-      <li>$\mathrm{im}\,\varphi = \varphi(R)$ 是 $S$ 的子环</li>
-      <li>$R / \ker\varphi \cong \mathrm{im}\,\varphi$（环同构）</li>
-    </ol>
-    <details><summary>展开证明</summary><div>
-      <p>(1) $\ker\varphi$ 是加法子群（与群同态核的证明相同）。吸收性：若 $a \in \ker\varphi$，$r \in R$，则 $\varphi(ra) = \varphi(r)\varphi(a) = \varphi(r) \cdot 0 = 0$，所以 $ra \in \ker\varphi$。</p>
-      <p>(3) 定义映射 $\bar{\varphi}: R/\ker\varphi \to \mathrm{im}\,\varphi$，$\bar{\varphi}(a + \ker\varphi) = \varphi(a)$。良定义性、同态性、单射性和满射性的验证与群同态基本定理完全类似。$\square$</p>
-    </div></details>
-  </div>
-
-  <!-- SVG 5: 环同态基本定理交换图 -->
-  <div class="svg-container">
-    <svg viewBox="0 0 500 280" xmlns="http://www.w3.org/2000/svg" style="max-width:500px;">
-      <defs>
-        <marker id="arrIso1" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#4A90D9"/>
-        </marker>
-        <marker id="arrIso2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#27AE60"/>
-        </marker>
-        <marker id="arrIso3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#E67E22"/>
-        </marker>
-      </defs>
-      <rect x="0" y="0" width="500" height="280" fill="#FFFFFF" rx="8"/>
-
-      <!-- R -->
-      <rect x="40" y="40" width="100" height="45" rx="10" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-      <foreignObject x="40" y="48" width="100" height="30">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:18px; font-weight:700; color:#4A90D9;">$R$</div>
-      </foreignObject>
-
-      <!-- S -->
-      <rect x="360" y="40" width="100" height="45" rx="10" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
-      <foreignObject x="360" y="48" width="100" height="30">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:18px; font-weight:700; color:#E67E22;">$S$</div>
-      </foreignObject>
-
-      <!-- R/ker φ -->
-      <rect x="140" y="190" width="140" height="45" rx="10" fill="#E8FEF0" stroke="#27AE60" stroke-width="2.5"/>
-      <foreignObject x="140" y="198" width="140" height="30">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:16px; font-weight:700; color:#27AE60;">$R/\ker\varphi$</div>
-      </foreignObject>
-
-      <!-- im φ -->
-      <rect x="340" y="190" width="100" height="45" rx="10" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
-      <foreignObject x="340" y="198" width="100" height="30">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:16px; font-weight:700; color:#E67E22;">$\mathrm{im}\,\varphi$</div>
-      </foreignObject>
-
-      <!-- φ: R → S -->
-      <line x1="145" y1="62" x2="352" y2="62" stroke="#4A90D9" stroke-width="2.5" marker-end="url(#arrIso1)"/>
-      <foreignObject x="210" y="38" width="80" height="25">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px; font-weight:600; color:#4A90D9;">$\varphi$</div>
-      </foreignObject>
-
-      <!-- π: R → R/ker φ -->
-      <line x1="80" y1="90" x2="185" y2="185" stroke="#27AE60" stroke-width="2" marker-end="url(#arrIso2)"/>
-      <foreignObject x="85" y="130" width="70" height="25">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:13px; color:#27AE60;">$\pi$（投影）</div>
-      </foreignObject>
-
-      <!-- ≅: R/ker φ → im φ -->
-      <line x1="285" y1="212" x2="335" y2="212" stroke="#E74C3C" stroke-width="2.5" marker-end="url(#arrIso3)"/>
-      <foreignObject x="285" y="218" width="60" height="25">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px; font-weight:700; color:#E74C3C;">$\cong$</div>
-      </foreignObject>
-
-      <!-- ⊂ 符号 -->
-      <foreignObject x="420" y="115" width="50" height="30">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:14px; color:#E67E22;">$\subseteq$</div>
-      </foreignObject>
-      <line x1="420" y1="90" x2="410" y2="185" stroke="#E67E22" stroke-width="1.5" stroke-dasharray="4,3"/>
-
-      <!-- 说明 -->
-      <foreignObject x="50" y="252" width="400" height="25">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center; font-size:12px; color:#95A5A6;">
-          环同态基本定理：$R/\ker\varphi \cong \mathrm{im}\,\varphi$
-        </div>
-      </foreignObject>
-    </svg>
-    <p class="svg-caption">图5: 环同态基本定理的交换图——商掉核，就同构于像</p>
-  </div>
-
-  <div class="math-block example">
-    <div class="block-title">例 2.6.6</div>
-    <p><strong>应用：</strong>赋值同态 $\mathrm{ev}_0: \mathbb{R}[x] \to \mathbb{R}$，$f(x) \mapsto f(0)$。</p>
-    <ul>
-      <li>$\ker(\mathrm{ev}_0) = \{f \in \mathbb{R}[x] : f(0) = 0\} = (x)$（所有以 $x$ 为因子的多项式）</li>
-      <li>$\mathrm{im}(\mathrm{ev}_0) = \mathbb{R}$（满射）</li>
-      <li>同态基本定理给出：$\mathbb{R}[x]/(x) \cong \mathbb{R}$</li>
-    </ul>
-    <p><strong>几何解读：</strong>"用 $x = 0$ 代入"就是"在原点处取值"。$\mathbb{R}[x]/(x)$ 就是"在原点处的多项式函数环"，自然同构于 $\mathbb{R}$。</p>
-  </div>
-
-  <!-- ========== 8. 通向代数几何 ========== -->
-  <h2 id="ag-bridge">通向代数几何的桥梁</h2>
-
-  <div class="side-note ag-link">
-    <strong>代数几何核心联系——理想与几何对象的对应：</strong>
-    <p>这是代数几何最深刻的思想之一。设 $k$ 是一个代数闭域（如 $\mathbb{C}$）。</p>
-    <table style="width:100%; border-collapse: collapse; margin: 10px 0;">
-      <tr style="background: #E8F0FE;">
-        <th style="padding: 8px; border: 1px solid #ccc;">代数（环论）</th>
-        <th style="padding: 8px; border: 1px solid #ccc;">几何</th>
-      </tr>
-      <tr>
-        <td style="padding: 8px; border: 1px solid #ccc;">$k[x_1, \ldots, x_n]$ 中的理想 $I$</td>
-        <td style="padding: 8px; border: 1px solid #ccc;">代数集 $V(I) = \{P : f(P) = 0, \forall f \in I\}$</td>
-      </tr>
-      <tr>
-        <td style="padding: 8px; border: 1px solid #ccc;"><strong>素理想</strong> $\mathfrak{p}$</td>
-        <td style="padding: 8px; border: 1px solid #ccc;"><strong>不可约子簇</strong>（不能分成更小的部分）</td>
-      </tr>
-      <tr>
-        <td style="padding: 8px; border: 1px solid #ccc;"><strong>极大理想</strong> $\mathfrak{m} = (x_1 - a_1, \ldots, x_n - a_n)$</td>
-        <td style="padding: 8px; border: 1px solid #ccc;"><strong>点</strong> $(a_1, \ldots, a_n)$</td>
-      </tr>
-      <tr>
-        <td style="padding: 8px; border: 1px solid #ccc;">$I \subseteq J$（理想包含）</td>
-        <td style="padding: 8px; border: 1px solid #ccc;">$V(J) \subseteq V(I)$（几何包含，方向反转！）</td>
-      </tr>
-      <tr>
-        <td style="padding: 8px; border: 1px solid #ccc;">$R/I$（商环 = 坐标环）</td>
-        <td style="padding: 8px; border: 1px solid #ccc;">$V(I)$ 上的"多项式函数"</td>
-      </tr>
-    </table>
-    <p><strong>$\mathrm{Spec}(R)$</strong>：环 $R$ 的所有素理想的集合，构成一个拓扑空间！这就是<strong>仿射概形</strong>（Affine Scheme）——现代代数几何的基本对象。我们在阶段3将详细学习这个概念。</p>
-  </div>
-
-  <div class="math-block example">
-    <div class="block-title">例 2.6.7（理想与几何的预告）</div>
-    <p>考虑 $\mathbb{C}[x, y]$：</p>
-    <ul>
-      <li>极大理想 $(x - 1, y - 2)$ 对应点 $(1, 2) \in \mathbb{C}^2$</li>
-      <li>素理想 $(y - x^2)$ 对应抛物线 $y = x^2$（不可约曲线）</li>
-      <li>理想 $(xy)$ 对应两条坐标轴 $V(xy) = \{x = 0\} \cup \{y = 0\}$。注意 $(xy)$ 不是素理想：$x \cdot y \in (xy)$ 但 $x \notin (xy)$ 且 $y \notin (xy)$。几何上，这反映了 $V(xy)$ 是<strong>可约</strong>的（两个分支的并）！</li>
-    </ul>
-    <p>代数的"不可约"（素理想）$\iff$ 几何的"不可约"（不能分裂成子簇的并）——这是一个深刻的对应。</p>
-  </div>
-
-  <!-- ========== 9. 练习 ========== -->
-  <h2 id="exercises">练习</h2>
-
-  <div class="math-block exercise">
-    <div class="block-title">练习 2.6.1</div>
-    <p>证明：含幺交换环 $R$ 的理想 $I = R$ 当且仅当 $I$ 包含一个可逆元（unit）。</p>
-  </div>
-
-  <div class="math-block exercise">
-    <div class="block-title">练习 2.6.2</div>
-    <p>在 $\mathbb{Z}[x]$ 中，证明 $(2, x) = \{f(x) \in \mathbb{Z}[x] : f(0) \text{ 是偶数}\}$ 是极大理想。提示：考虑 $\mathbb{Z}[x]/(2, x)$。</p>
-  </div>
-
-  <div class="math-block exercise">
-    <div class="block-title">练习 2.6.3</div>
-    <p>在 $\mathbb{Z}$ 中，说明 $(6) = (2) \cap (3)$。更一般地，若 $\gcd(m, n) = 1$，证明 $(mn) = (m) \cap (n)$。</p>
-  </div>
-
-  <div class="math-block exercise">
-    <div class="block-title">练习 2.6.4</div>
-    <p>证明 $\mathbb{R}[x]/(x^2 + 1) \cong \mathbb{C}$。提示：考虑赋值同态 $\mathbb{R}[x] \to \mathbb{C}$，$x \mapsto i$。</p>
-  </div>
-
-  <div class="math-block exercise">
-    <div class="block-title">练习 2.6.5</div>
-    <p>设 $R = \mathbb{C}[x, y]$，$I = (x^2 + y^2 - 1)$。$R/I$ 是整环吗？几何上这意味着什么？</p>
-    <p>提示：$x^2 + y^2 - 1$ 在 $\mathbb{C}[x, y]$ 中是否不可约？</p>
-  </div>
-
-  <div class="math-block exercise">
-    <div class="block-title">练习 2.6.6</div>
-    <p>找出 $\mathbb{Z}[x]$ 中以下理想的包含关系：$(0), (2), (x), (2, x), (x^2 + 1), (2, x^2 + 1)$。哪些是素理想？哪些是极大理想？</p>
-  </div>
-
-  </main>
-
-  <div class="chapter-nav">
-    <a href="04_rings.html">&larr; 上一章: 环的定义</a>
-    <a href="06_polynomial_rings.html">下一章: 多项式环 &rarr;</a>
-  </div>
-
-</div>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>理想与商环 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段2: 抽象代数<span
+        class="breadcrumb__sep"
+        >›</span
+      >
+      环论与域论<span class="breadcrumb__sep">›</span>理想与商环
+    </nav>
+
+    <header>
+      <h1>理想与商环（Ideals &amp; Quotient Rings）</h1>
+      <p class="chapter-meta">
+        阶段2 · 环论与域论 · 第2章 | 预计学习时间: 4小时 | 难度: 🟡 进阶
+      </p>
+    </header>
+
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>环、交换环、整环、域（本阶段 · 上一章）</li>
+        <li>正规子群与商群（本阶段 · 群论第3章）</li>
+        <li>等价关系、商集（阶段1 · 集合论）</li>
+      </ul>
+    </section>
+
+    <main>
+      <p>
+        在群论中，正规子群是<em>商群</em>得以良好定义的关键。在环论里，承担同样角色的就是<strong>理想</strong>（Ideal）。理想是环的一种特殊子集——它对加法是子群，对环乘法"吸收"任何外来元素——正因为这种"黑洞效应"，把理想模掉之后的<strong
+          >商环</strong
+        >
+        $R/I$ 仍是一个环。
+      </p>
+
+      <p>
+        本章是迈向代数几何的关键一步：理想最终将与几何中的"曲线、曲面"<em>一一对应</em>（下一章<a
+          href="06_polynomial_rings.html"
+          >多项式环</a
+        >会正式打开这本"代数 ↔ 几何字典"）。本章先把代数引擎装好。
+      </p>
+
+      <blockquote
+        style="
+          border-left: 3px solid var(--color-primary-light);
+          padding-left: 1em;
+          color: var(--color-text-light);
+          font-style: italic;
+          margin: 1em 0;
+        "
+      >
+        "理想之于环，犹如正规子群之于群。"——Emmy Noether
+      </blockquote>
+
+      <!-- ===== 第1节：理想的定义 ===== -->
+      <h2>1. 理想：环里的"黑洞"</h2>
+
+      <div class="math-block definition">
+        <h4>（双侧）理想（Two-sided Ideal）</h4>
+        <p>
+          设 $R$ 是环。子集 $I\subseteq R$ 称为 $R$
+          的<strong>双侧理想</strong>（记作 $I\trianglelefteq R$），若：
+        </p>
+        <ol>
+          <li><strong>加法子群</strong>：$(I, +)\le (R, +)$。</li>
+          <li>
+            <strong>左吸收</strong>：$\forall r\in R, i\in I,\ r\cdot i\in I$。
+          </li>
+          <li>
+            <strong>右吸收</strong>：$\forall r\in R, i\in I,\ i\cdot r\in I$。
+          </li>
+        </ol>
+        <p>
+          在<em>交换环</em>中，左、右吸收等价，故只需"$R\cdot I\subseteq
+          I$"一条。本课程默认交换环，"理想"即指此意。
+        </p>
+      </div>
+
+      <div class="math-block example">
+        <h4>例 1：第一批理想</h4>
+        <ul>
+          <li>
+            <strong>平凡理想</strong>：$\{0\}$ 和 $R$
+            本身。前者称作<em>零理想</em>。
+          </li>
+          <li>
+            <strong>$n\mathbb{Z}\trianglelefteq\mathbb{Z}$</strong>：所有 $n$
+            的倍数。事实上 $\mathbb{Z}$ 的<em>所有</em>理想都是这种形式。
+          </li>
+          <li>
+            <strong>$(x)\trianglelefteq k[x]$</strong>：所有以 $x$
+            为因子的多项式，即所有常数项为 $0$ 的多项式。
+          </li>
+          <li>
+            <strong>$(x, y)\trianglelefteq k[x, y]$</strong
+            >：所有<em>无常数项</em>的二元多项式。它<em>不是</em>主理想（不能由单一元素生成）。
+          </li>
+        </ul>
+      </div>
+
+      <div class="math-block definition">
+        <h4>主理想（Principal Ideal）</h4>
+        <p>由单一元素 $a\in R$ 生成的理想：</p>
+        <p>$$ (a) = aR = \{a\cdot r : r\in R\}. $$</p>
+        <p>
+          若环 $R$ 的<em>每一个</em>理想都是主理想，则称 $R$ 为<strong
+            >主理想整环 PID</strong
+          >（如 $\mathbb{Z}$ 和 $k[x]$）。
+        </p>
+      </div>
+
+      <!-- ===== SVG 1：吸收性质（黑洞效应） ===== -->
+      <h3>图解 1：理想的"黑洞效应"——吸收性质</h3>
+      <svg
+        viewBox="0 0 760 380"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="i05-arr"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#8E44AD" />
+          </marker>
+          <radialGradient id="i05-hole" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#8E44AD" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#8E44AD" stop-opacity="0.08" />
+          </radialGradient>
+        </defs>
+
+        <foreignObject x="0" y="6" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            任何环元素 $\textcolor{5d6d7e}{r}$ 接近理想 $\textcolor{5d6d7e}{I}$，相乘后都会被"吸进去" —— $\textcolor{5d6d7e}{r\cdot i \in
+            I}$
+          </div></foreignObject
+        >
+
+        <!-- 大环 R 椭圆 -->
+        <ellipse
+          cx="380"
+          cy="200"
+          rx="320"
+          ry="110"
+          fill="rgba(74,144,217,0.05)"
+          stroke="#3A7BC8"
+          stroke-width="1.6"
+        />
+        <foreignObject x="120" y="130" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 14px; color: #3a7bc8; font-weight: 700"
+          >
+            $\textcolor{3a7bc8}{R}$
+          </div></foreignObject
+        >
+
+        <!-- 理想 I 黑洞 -->
+        <ellipse
+          cx="380"
+          cy="200"
+          rx="120"
+          ry="70"
+          fill="url(#i05-hole)"
+          stroke="#8E44AD"
+          stroke-width="1.8"
+        />
+        <foreignObject x="350" y="150" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #8e44ad;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{8e44ad}{I}$
+          </div></foreignObject
+        >
+        <foreignObject x="320" y="180" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: #8e44ad;
+              text-align: center;
+              opacity: 0.8;
+            "
+          >
+            (理想 = 黑洞)
+          </div></foreignObject
+        >
+
+        <!-- 外部元素 r -->
+        <circle
+          cx="100"
+          cy="220"
+          r="14"
+          fill="rgba(74,144,217,0.20)"
+          stroke="#3A7BC8"
+          stroke-width="1.6"
+        />
+        <foreignObject x="90" y="208" width="24" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 12px;
+              color: #3a7bc8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{3a7bc8}{r}$
+          </div></foreignObject
+        >
+
+        <!-- 理想里的 i -->
+        <circle
+          cx="340"
+          cy="220"
+          r="14"
+          fill="rgba(142,68,173,0.30)"
+          stroke="#8E44AD"
+          stroke-width="1.6"
+        />
+        <foreignObject x="330" y="208" width="24" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 12px;
+              color: #8e44ad;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{8e44ad}{i}$
+          </div></foreignObject
+        >
+
+        <!-- 箭头：r · i  落进 I -->
+        <path
+          d="M 116,224 Q 220,260 326,224"
+          fill="none"
+          stroke="#8E44AD"
+          stroke-width="1.8"
+          stroke-dasharray="4 3"
+          marker-end="url(#i05-arr)"
+        />
+        <foreignObject x="180" y="245" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #8e44ad; text-align: center"
+          >
+            $\textcolor{8e44ad}{r\cdot i}$
+          </div></foreignObject
+        >
+
+        <!-- 结果 r·i 在 I 中 -->
+        <circle
+          cx="400"
+          cy="220"
+          r="14"
+          fill="rgba(142,68,173,0.50)"
+          stroke="#5d2c75"
+          stroke-width="1.6"
+        />
+        <foreignObject x="380" y="208" width="44" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: white;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{white}{r\cdot i}$
+          </div></foreignObject
+        >
+
+        <!-- 公式条 -->
+        <g transform="translate(40,320)">
+          <rect
+            x="0"
+            y="0"
+            width="680"
+            height="50"
+            rx="12"
+            fill="rgba(74,144,217,0.06)"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+            stroke-dasharray="4 3"
+          />
+          <foreignObject x="20" y="14" width="640" height="28"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 13px; color: #2c3e50; text-align: center"
+            >
+              吸收公理：$\textcolor{2c3e50}{R\cdot I\subseteq I}$ —— 整个 $\textcolor{2c3e50}{R}$ 都被理想"吸"了进去
+            </div></foreignObject
+          >
+        </g>
+      </svg>
+
+      <!-- ===== 第2节：素理想 & 极大理想 ===== -->
+      <h2>2. 素理想 与 极大理想</h2>
+
+      <div class="math-block definition">
+        <h4>素理想（Prime Ideal）</h4>
+        <p>
+          交换环 $R$ 的真理想 $\mathfrak{p}\subsetneq R$
+          称为<strong>素理想</strong>，若：
+        </p>
+        <p>
+          $$ ab\in\mathfrak{p}\ \Longrightarrow\ a\in\mathfrak{p}\ \text{或}\
+          b\in\mathfrak{p}. $$
+        </p>
+        <p>等价条件：$R/\mathfrak{p}$ 是<em>整环</em>。</p>
+        <p>
+          直觉：$\mathfrak{p}$
+          "感受到"乘积的素性——若乘积进入它，则至少一个因子进入它。
+        </p>
+      </div>
+
+      <div class="math-block definition">
+        <h4>极大理想（Maximal Ideal）</h4>
+        <p>
+          真理想 $\mathfrak{m}\subsetneq R$
+          称为<strong>极大理想</strong>，若不存在真理想 $J$ 严格包含
+          $\mathfrak{m}$（即 $\mathfrak{m}\subsetneq J\subsetneq R$ 不可能）。
+        </p>
+        <p>等价条件：</p>
+        <p>
+          $$ \mathfrak{m}\ \text{极大}\ \iff\ R/\mathfrak{m}\ \text{是域}. $$
+        </p>
+      </div>
+
+      <div class="math-block theorem">
+        <h4>极大理想 ⇒ 素理想</h4>
+        <p>
+          因为<em>域是整环</em>。但反之不真：$(0)\trianglelefteq\mathbb{Z}$
+          是素理想（$\mathbb{Z}$ 本身是整环），却不是极大理想（$\mathbb{Z}$
+          不是域）。
+        </p>
+      </div>
+
+      <div class="math-block example">
+        <h4>例 2：$\mathbb{Z}$ 中的素 & 极大理想</h4>
+        <ul>
+          <li>$(0)$：素，不极大。$\mathbb{Z}/(0) = \mathbb{Z}$ 是整环。</li>
+          <li>
+            $(p)$（$p$ 素数）：既素又极大。$\mathbb{Z}/(p) = \mathbb{F}_p$
+            是域。
+          </li>
+          <li>
+            $(n)$（$n$ 合数）：既不素也不极大。$(6) = (2)\cap(3) \subsetneq (2)
+            \subsetneq\mathbb{Z}$。
+          </li>
+        </ul>
+        <p>
+          故 $\mathbb{Z}$ 的<em>非零</em>素理想 = 极大理想 = $\{(p) : p\text{
+          素}\}$。这就是 $\mathrm{Spec}\,\mathbb{Z}$ 的"点"。
+        </p>
+      </div>
+
+      <!-- ===== SVG 2：Z 的理想格 ===== -->
+      <h3>图解 2：$\mathbb{Z}$ 的理想格图（Lattice）</h3>
+      <svg
+        viewBox="0 0 760 420"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <foreignObject x="0" y="6" width="760" height="42"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            包含关系倒过来读：上层 ⊃ 下层　·　素 = 黄圈　·　$\textcolor{5d6d7e}{(0)}$ 是底
+          </div></foreignObject
+        >
+
+        <!-- 顶层 Z -->
+        <rect
+          x="320"
+          y="40"
+          width="120"
+          height="40"
+          rx="10"
+          fill="rgba(74,144,217,0.18)"
+          stroke="#3A7BC8"
+          stroke-width="1.6"
+        />
+        <foreignObject x="320" y="48" width="120" height="26"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #1e5fa8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{1e5fa8}{\mathbb{Z} = (1)}$
+          </div></foreignObject
+        >
+
+        <!-- 中层素理想 (2),(3),(5),(7) -->
+        <g transform="translate(60,140)">
+          <ellipse
+            cx="50"
+            cy="20"
+            rx="48"
+            ry="22"
+            fill="rgba(230,168,0,0.18)"
+            stroke="#E0A800"
+            stroke-width="1.6"
+          />
+          <foreignObject x="0" y="8" width="100" height="26"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #b88a00;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{b88a00}{(2)}$
+            </div></foreignObject
+          >
+        </g>
+        <g transform="translate(200,140)">
+          <ellipse
+            cx="50"
+            cy="20"
+            rx="48"
+            ry="22"
+            fill="rgba(230,168,0,0.18)"
+            stroke="#E0A800"
+            stroke-width="1.6"
+          />
+          <foreignObject x="0" y="8" width="100" height="26"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #b88a00;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{b88a00}{(3)}$
+            </div></foreignObject
+          >
+        </g>
+        <g transform="translate(340,140)">
+          <ellipse
+            cx="50"
+            cy="20"
+            rx="48"
+            ry="22"
+            fill="rgba(230,168,0,0.18)"
+            stroke="#E0A800"
+            stroke-width="1.6"
+          />
+          <foreignObject x="0" y="8" width="100" height="26"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #b88a00;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{b88a00}{(5)}$
+            </div></foreignObject
+          >
+        </g>
+        <g transform="translate(480,140)">
+          <ellipse
+            cx="50"
+            cy="20"
+            rx="48"
+            ry="22"
+            fill="rgba(230,168,0,0.18)"
+            stroke="#E0A800"
+            stroke-width="1.6"
+          />
+          <foreignObject x="0" y="8" width="100" height="26"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #b88a00;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{b88a00}{(7)}$
+            </div></foreignObject
+          >
+        </g>
+        <g transform="translate(620,140)">
+          <foreignObject x="0" y="8" width="100" height="26"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 13px; color: #5d6d7e"
+            >
+              …
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- 下一层：合数理想 (6),(10),(15),(21) -->
+        <g transform="translate(120,260)">
+          <rect
+            x="0"
+            y="0"
+            width="100"
+            height="38"
+            rx="8"
+            fill="rgba(74,144,217,0.08)"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+          />
+          <foreignObject x="0" y="8" width="100" height="26"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 13px; color: #3a7bc8; text-align: center"
+            >
+              $\textcolor{3a7bc8}{(6)}$
+            </div></foreignObject
+          >
+        </g>
+        <g transform="translate(260,260)">
+          <rect
+            x="0"
+            y="0"
+            width="100"
+            height="38"
+            rx="8"
+            fill="rgba(74,144,217,0.08)"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+          />
+          <foreignObject x="0" y="8" width="100" height="26"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 13px; color: #3a7bc8; text-align: center"
+            >
+              $\textcolor{3a7bc8}{(10)}$
+            </div></foreignObject
+          >
+        </g>
+        <g transform="translate(400,260)">
+          <rect
+            x="0"
+            y="0"
+            width="100"
+            height="38"
+            rx="8"
+            fill="rgba(74,144,217,0.08)"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+          />
+          <foreignObject x="0" y="8" width="100" height="26"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 13px; color: #3a7bc8; text-align: center"
+            >
+              $\textcolor{3a7bc8}{(15)}$
+            </div></foreignObject
+          >
+        </g>
+        <g transform="translate(540,260)">
+          <rect
+            x="0"
+            y="0"
+            width="100"
+            height="38"
+            rx="8"
+            fill="rgba(74,144,217,0.08)"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+          />
+          <foreignObject x="0" y="8" width="100" height="26"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 13px; color: #3a7bc8; text-align: center"
+            >
+              $\textcolor{3a7bc8}{(21)}$
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- 底层 (0) -->
+        <rect
+          x="320"
+          y="360"
+          width="120"
+          height="40"
+          rx="10"
+          fill="rgba(230,168,0,0.28)"
+          stroke="#E0A800"
+          stroke-width="1.6"
+        />
+        <foreignObject x="320" y="368" width="120" height="26"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #8a6500;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{8a6500}{(0)}$ 素
+          </div></foreignObject
+        >
+
+        <!-- 连线：Z 到素层 -->
+        <line x1="350" y1="80" x2="110" y2="140" stroke="#D5DBE3" />
+        <line x1="370" y1="80" x2="250" y2="140" stroke="#D5DBE3" />
+        <line x1="390" y1="80" x2="390" y2="140" stroke="#D5DBE3" />
+        <line x1="410" y1="80" x2="530" y2="140" stroke="#D5DBE3" />
+
+        <!-- 连线：素到合数 (6)=(2)∩(3) -->
+        <line x1="120" y1="180" x2="180" y2="260" stroke="#3A7BC8" />
+        <line x1="260" y1="180" x2="190" y2="260" stroke="#3A7BC8" />
+        <!-- (10)=(2)∩(5) -->
+        <line x1="120" y1="180" x2="320" y2="260" stroke="#3A7BC8" />
+        <line x1="400" y1="180" x2="320" y2="260" stroke="#3A7BC8" />
+        <!-- (15)=(3)∩(5) -->
+        <line x1="260" y1="180" x2="460" y2="260" stroke="#3A7BC8" />
+        <line x1="400" y1="180" x2="460" y2="260" stroke="#3A7BC8" />
+        <!-- (21)=(3)∩(7) -->
+        <line x1="260" y1="180" x2="600" y2="260" stroke="#3A7BC8" />
+        <line x1="540" y1="180" x2="600" y2="260" stroke="#3A7BC8" />
+
+        <!-- 合数到 (0) -->
+        <line x1="170" y1="298" x2="350" y2="360" stroke="#D5DBE3" />
+        <line x1="310" y1="298" x2="370" y2="360" stroke="#D5DBE3" />
+        <line x1="450" y1="298" x2="390" y2="360" stroke="#D5DBE3" />
+        <line x1="590" y1="298" x2="410" y2="360" stroke="#D5DBE3" />
+      </svg>
+
+      <p
+        style="
+          text-align: center;
+          color: var(--color-text-light);
+          font-style: italic;
+          font-size: 0.92rem;
+        "
+      >
+        <strong>关键观察</strong>：在 PID 里，<em>非零素理想 = 极大理想</em
+        >；这与"点"的几何对应紧密相关。
+      </p>
+
+      <!-- ===== 第3节：商环 ===== -->
+      <h2>3. 商环 $R/I$ 的构造</h2>
+
+      <div class="math-block definition">
+        <h4>商环（Quotient Ring）</h4>
+        <p>
+          设 $I\trianglelefteq R$。定义等价关系 $a\sim b\iff a - b\in
+          I$，等价类记作 $a + I$，称作<em>陪集</em>。所有陪集之集合
+        </p>
+        <p>$$ R/I = \{a + I : a\in R\} $$</p>
+        <p>在以下运算下成为环：</p>
+        <p>
+          $$ (a + I) + (b + I) = (a+b) + I,\qquad (a + I)\cdot (b + I) = (ab) +
+          I. $$
+        </p>
+        <p>
+          "吸收公理"恰好保证乘法的<em>良定性</em>。商环也叫<em>因子环</em>。
+        </p>
+      </div>
+
+      <div class="math-block example">
+        <h4>例 3：商环的"现身"</h4>
+        <ul>
+          <li>
+            $\mathbb{Z}/n\mathbb{Z}$ 就是 $\mathbb{Z}$ 模理想 $n\mathbb{Z}$。
+          </li>
+          <li>
+            $\mathbb{R}[x]/(x^2 + 1)\cong \mathbb{C}$（用代数构造复数！）。
+          </li>
+          <li>
+            $k[x, y]/(y - x^2)\cong k[x]$（抛物线上的多项式恰好是单变量的）。
+          </li>
+        </ul>
+      </div>
+
+      <!-- ===== 第4节：环同态基本定理 ===== -->
+      <h2>4. 环同态基本定理</h2>
+
+      <div class="math-block definition">
+        <h4>环同态（Ring Homomorphism）</h4>
+        <p>$\varphi: R\to S$ 是<strong>环同态</strong>，若：</p>
+        <ol>
+          <li>$\varphi(a + b) = \varphi(a) + \varphi(b)$。</li>
+          <li>$\varphi(a\cdot b) = \varphi(a)\cdot\varphi(b)$。</li>
+          <li>$\varphi(1_R) = 1_S$。</li>
+        </ol>
+        <p>
+          其<strong>核</strong> $\ker\varphi = \{a : \varphi(a) = 0\}$ 是 $R$
+          的<em>理想</em>；其<strong>像</strong> $\mathrm{Im}\,\varphi$ 是 $S$
+          的子环。
+        </p>
+      </div>
+
+      <div class="math-block theorem">
+        <h4>环同态基本定理（First Isomorphism Theorem for Rings）</h4>
+        <p>设 $\varphi: R\to S$ 是环同态，则存在唯一同构</p>
+        <p>
+          $$ \bar\varphi: R/\ker\varphi \;\xrightarrow{\sim}\;
+          \mathrm{Im}\,\varphi,\qquad a + \ker\varphi\mapsto \varphi(a). $$
+        </p>
+        <p>一切环同态都"长这样"：先模掉核，再嵌入像。</p>
+      </div>
+
+      <!-- ===== SVG 3：环同态基本定理交换图 ===== -->
+      <h3>图解 3：环同态基本定理（交换图）</h3>
+      <svg
+        viewBox="0 0 760 380"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="i05-arr2"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3A7BC8" />
+          </marker>
+          <marker
+            id="i05-arr3"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#E67E22" />
+          </marker>
+          <marker
+            id="i05-arr4"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#27AE60" />
+          </marker>
+        </defs>
+
+        <foreignObject x="0" y="6" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            "投影 $\textcolor{5d6d7e}{\pi}$ + 嵌入 $\textcolor{5d6d7e}{\bar\varphi}$" 共同复原了 $\textcolor{5d6d7e}{\varphi}$
+          </div></foreignObject
+        >
+
+        <!-- 三个节点：R, S, R/kerφ -->
+        <!-- R 左上 -->
+        <circle
+          cx="160"
+          cy="120"
+          r="50"
+          fill="rgba(74,144,217,0.15)"
+          stroke="#3A7BC8"
+          stroke-width="1.8"
+        />
+        <foreignObject x="135" y="105" width="50" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 22px;
+              color: #1e5fa8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{1e5fa8}{R}$
+          </div></foreignObject
+        >
+
+        <!-- S 右上 -->
+        <circle
+          cx="600"
+          cy="120"
+          r="50"
+          fill="rgba(231,126,34,0.15)"
+          stroke="#E67E22"
+          stroke-width="1.8"
+        />
+        <foreignObject x="575" y="105" width="50" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 22px;
+              color: #b85c10;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{b85c10}{S}$
+          </div></foreignObject
+        >
+
+        <!-- R/kerφ 中下 -->
+        <ellipse
+          cx="380"
+          cy="280"
+          rx="100"
+          ry="44"
+          fill="rgba(39,174,96,0.15)"
+          stroke="#27AE60"
+          stroke-width="1.8"
+        />
+        <foreignObject x="290" y="265" width="180" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 18px;
+              color: #1d7a45;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{1d7a45}{R\,/\ker\varphi}$
+          </div></foreignObject
+        >
+
+        <!-- 箭头 φ: R → S -->
+        <line
+          x1="212"
+          y1="120"
+          x2="548"
+          y2="120"
+          stroke="#3A7BC8"
+          stroke-width="2"
+          marker-end="url(#i05-arr2)"
+        />
+        <foreignObject x="350" y="92" width="60" height="26"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 18px;
+              color: #3a7bc8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{3a7bc8}{\varphi}$
+          </div></foreignObject
+        >
+
+        <!-- 箭头 π: R → R/ker -->
+        <line
+          x1="195"
+          y1="160"
+          x2="310"
+          y2="260"
+          stroke="#E67E22"
+          stroke-width="2"
+          marker-end="url(#i05-arr3)"
+        />
+        <foreignObject x="188" y="200" width="100" height="26"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 14px; color: #e67e22; font-weight: 700"
+          >
+            $\textcolor{e67e22}{\pi}$ (投影)
+          </div></foreignObject
+        >
+
+        <!-- 箭头 \barφ: R/ker → S (单射 ↪) -->
+        <line
+          x1="450"
+          y1="260"
+          x2="565"
+          y2="160"
+          stroke="#27AE60"
+          stroke-width="2"
+          marker-end="url(#i05-arr4)"
+        />
+        <foreignObject x="520" y="200" width="100" height="26"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 14px; color: #27ae60; font-weight: 700"
+          >
+            $\textcolor{27ae60}{\bar\varphi}$ (单射)
+          </div></foreignObject
+        >
+
+        <!-- 标记 Im φ 在 S 内 -->
+        <ellipse
+          cx="600"
+          cy="120"
+          rx="30"
+          ry="22"
+          fill="rgba(39,174,96,0.20)"
+          stroke="#27AE60"
+          stroke-width="1.2"
+          stroke-dasharray="3 2"
+        />
+        <foreignObject x="568" y="140" width="80" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #27ae60; text-align: center"
+          >
+            $\textcolor{27ae60}{\mathrm{Im}\,\varphi}$
+          </div></foreignObject
+        >
+
+        <!-- 关系式 -->
+        <g transform="translate(40,330)">
+          <rect
+            x="0"
+            y="0"
+            width="680"
+            height="42"
+            rx="10"
+            fill="rgba(74,144,217,0.06)"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+            stroke-dasharray="4 3"
+          />
+          <foreignObject x="20" y="10" width="640" height="28"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 13px; color: #2c3e50; text-align: center"
+            >
+              $\textcolor{2c3e50}{\varphi = \bar\varphi\circ\pi}$ &nbsp;&nbsp;且&nbsp;&nbsp;
+              $\textcolor{2c3e50}{\bar\varphi:
+              R/\ker\varphi\xrightarrow{\;\sim\;}\mathrm{Im}\,\varphi}$
+              &nbsp;&nbsp;是<strong>同构</strong>
+            </div></foreignObject
+          >
+        </g>
+      </svg>
+
+      <div class="math-block example">
+        <h4>例 4：复数的代数构造</h4>
+        <p>
+          定义 $\varphi: \mathbb{R}[x]\to\mathbb{C}$，$x\mapsto i$。这是满同态。
+        </p>
+        <p>
+          核：$\ker\varphi = (x^2 + 1)$（在 $\mathbb{R}[x]$ 中，所有满足 $f(i) =
+          0$ 的多项式都被 $x^2 + 1$ 整除）。
+        </p>
+        <p>由同态基本定理：$\mathbb{R}[x]/(x^2 + 1) \cong \mathbb{C}$。</p>
+        <p>
+          这是<em>代数地</em>定义复数的<strong>方式</strong>——不必假定"$i$
+          凭空存在"，而是<em>商出来</em>的。
+        </p>
+      </div>
+
+      <p style="color: var(--color-text-light); font-size: 0.92rem">
+        <strong>与群论第一同构定理对比</strong>：群版本 $G/\ker f\cong
+        \mathrm{Im}\,f$
+        完全是同一句话的"加性"翻版——这是抽象代数"统一感"的最佳例证。
+      </p>
+
+      <!-- ===== 第5节：练习 ===== -->
+      <h2>5. 练习</h2>
+
+      <div class="math-block exercise">
+        <h4>练习 1（$\mathbb{Z}$ 的理想）</h4>
+        <p>
+          证明：$\mathbb{Z}$ 的<em>所有</em>理想都形如 $n\mathbb{Z}$（$n\ge
+          0$）。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              设 $I\trianglelefteq\mathbb{Z}$。若 $I = \{0\}$，取 $n =
+              0$。否则取 $I$ 中最小正整数 $n$，由带余除法证 $I = n\mathbb{Z}$。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 2（极大理想等价条件）</h4>
+        <p>
+          证明：$\mathfrak{m}\trianglelefteq R$ 极大 $\iff$ $R/\mathfrak{m}$
+          是域（$R$ 交换）。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $R/\mathfrak{m}$ 是域 $\iff$ 它的非平凡理想只有 $\{0\},
+              R/\mathfrak{m}$；由<em>理想对应定理</em>（$R/\mathfrak{m}$ 的理想
+              ↔ 包含 $\mathfrak{m}$ 的 $R$ 的理想），这等价于 $\mathfrak{m}$
+              之上没有真理想。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 3（多项式商环）</h4>
+        <p>描述 $\mathbb{R}[x]/(x^2 - 1)$ 的结构。它是域吗？整环吗？</p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $x^2 - 1 = (x - 1)(x + 1)$。由 CRT（中国剩余定理）：
+              $\mathbb{R}[x]/(x^2 - 1)\cong \mathbb{R}[x]/(x-1)\times
+              \mathbb{R}[x]/(x+1)\cong\mathbb{R}\times\mathbb{R}$。是交换环，但有零因子
+              $(1,0)\cdot(0,1) = 0$，故<em>非整环</em>。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 4（核的计算）</h4>
+        <p>
+          定义 $\mathrm{ev}_2: \mathbb{Z}[x]\to\mathbb{Z}$，$f\mapsto
+          f(2)$。证明这是环同态并求 $\ker\mathrm{ev}_2$。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $\ker = (x - 2) = \{f\in\mathbb{Z}[x] : f(2) =
+              0\}$（用带余除法）。由基本定理
+              $\mathbb{Z}[x]/(x-2)\cong\mathbb{Z}$。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 5（理想的运算）</h4>
+        <p>
+          在 $\mathbb{Z}$ 中：$(6) + (10) = (2)$，$(6)\cap(10) =
+          (30)$。一般地，证明 $(m) + (n) = (\gcd(m,n))$，$(m)\cap(n) =
+          (\mathrm{lcm}(m,n))$。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              用裴蜀定理：$\gcd(m,n) = sm + tn$ 表示
+              $(m)+(n)\supseteq(\gcd)$。$(\gcd)\supseteq (m) + (n)$ 因 $\gcd$
+              整除 $m, n$。lcm 部分类似。
+            </p>
+          </div>
+        </details>
+      </div>
+    </main>
+
+    <aside class="connection-cards">
+      <h3>与后续知识的联系</h3>
+      <div class="math-block theorem">
+        <h4>🔗 通往代数几何</h4>
+        <p>
+          理想就是代数几何的"几何对象"：每个理想 $I\subseteq k[x_1,\ldots,x_n]$
+          决定一个<strong>仿射代数簇</strong>
+          $V(I) = \{P : f(P) = 0,\ \forall f\in I\}$。
+          <em>素理想 ↔ 不可约簇</em>；<em>极大理想 ↔ 点</em>（在代数闭域上由
+          Hilbert 零点定理给出精确字典）。Grothendieck
+          把这一对应推向极致：他定义 $\mathrm{Spec}\,R = $
+          所有素理想之集合，并赋予拓扑——这就是<strong>仿射概形</strong>，任何交换环都成了"空间"，
+          理想 = 闭子集。本章的"理想格"就是 $\mathrm{Spec}$
+          上"特化关系"的祖先。下一章我们将首次正式拉开这本字典。
+        </p>
+      </div>
+      <div class="math-block theorem">
+        <h4>🧠 通往深度学习</h4>
+        <p>
+          商环的思想在<strong>等变学习</strong>中无处不在：当模型的输出对群作用具有不变性，我们等价地是在工作于<em>商空间</em>上——这正是"$X/G$"。<strong>同态加密</strong>（FHE）严重依赖商环：BFV
+          / BGV 方案的明文空间是 $\mathbb{Z}_t[x]/(x^n+1)$，密文空间是
+          $\mathbb{Z}_q[x]/(x^n+1)$；密钥切换、模切换、自助化算法都在商环之间穿梭。<strong
+            >NTRU 格密码</strong
+          >的安全性建立在多项式商环中的"短向量难题"上。本章的同态基本定理，正是分析这些方案<em>正确性</em>的数学骨架。
+        </p>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="04_rings.html" class="prev">
+        <small>上一章</small>
+        ← 环的定义
+      </a>
+      <a href="../index.html" class="home">
+        <small>导航</small>
+        目录
+      </a>
+      <a href="06_polynomial_rings.html" class="next">
+        <small>下一章 ★ 关键桥梁</small>
+        多项式环 →
+      </a>
+    </nav>
+  </body>
 </html>

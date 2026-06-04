@@ -1,400 +1,994 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>仿射概形 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
-
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段6</a><span>›</span>仿射概形
-</div>
-
-<h1>6.3 仿射概形 $\mathrm{Spec}(R)$</h1>
-
-<div class="prerequisites">
-  <strong>前置知识：</strong><a href="01_stalks_sections.html">6.2 茎与截面</a>，<a href="../stage4/00_prime_maximal_ideals.html">4.1 素理想与极大理想</a>（$\mathrm{Spec}(R)$、Zariski 拓扑），<a href="../stage4/01_localization.html">4.2 局部化</a>。
-</div>
-
-<div class="toc"><h4>本章目录</h4><ol>
-  <li><a href="#review">回顾：$\mathrm{Spec}(R)$ 与 Zariski 拓扑</a></li>
-  <li><a href="#structure-sheaf">结构层 $\mathcal{O}_X$ 的构造</a></li>
-  <li><a href="#ringed-space">赋环空间与局部赋环空间</a></li>
-  <li><a href="#examples">经典例子</a></li>
-  <li><a href="#functoriality">函子性</a></li>
-  <li><a href="#exercises">练习</a></li>
-</ol></div>
-
-<main>
-
-<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
-  <strong>代数与几何的桥梁。</strong>仿射概形是 Grothendieck 概形论的基本构件。它将一个交换环 $R$ 转化为一个"几何空间"——不仅有底层拓扑空间 $\mathrm{Spec}(R)$，还配备了一个记录"函数"的结构层 $\mathcal{O}_X$。每个点上的"函数环"恰好是局部化 $R_\mathfrak{p}$，一个局部环。
-</p>
-
-<!-- ========== 1. 回顾 ========== -->
-<h2 id="review">回顾：$\mathrm{Spec}(R)$ 与 Zariski 拓扑</h2>
-
-<p>设 $R$ 是交换含幺环。回忆（<a href="../stage4/00_prime_maximal_ideals.html">4.1节</a>）：</p>
-
-<ul>
-  <li>$\mathrm{Spec}(R) = \{\mathfrak{p} \trianglelefteq R \mid \mathfrak{p} \text{ 是素理想}\}$。</li>
-  <li>Zariski 拓扑的闭集为 $V(I) = \{\mathfrak{p} \in \mathrm{Spec}(R) \mid I \subseteq \mathfrak{p}\}$。</li>
-  <li>基本开集 $D(f) = \{\mathfrak{p} \mid f \notin \mathfrak{p}\} = \mathrm{Spec}(R) \setminus V(f)$。</li>
-  <li>$\{D(f) \mid f \in R\}$ 构成拓扑的一个基。</li>
-</ul>
-
-<!-- ========== 2. 结构层 ========== -->
-<h2 id="structure-sheaf">结构层 $\mathcal{O}_X$ 的构造</h2>
-
-<p>单靠点集拓扑不够——我们需要在 $X = \mathrm{Spec}(R)$ 上定义一个层，记录每个开集上的"函数"。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 6.3.1（结构层 / Structure Sheaf）</div>
-  <p>设 $X = \mathrm{Spec}(R)$。<strong>结构层</strong> $\mathcal{O}_X$ 首先在基本开集上定义：</p>
-  $$\mathcal{O}_X(D(f)) = R_f$$
-  <p>其中 $R_f = S^{-1}R$，$S = \{1, f, f^2, \ldots\}$ 是 $f$ 的幂构成的乘法子集。特别地：</p>
-  $$\mathcal{O}_X(X) = \mathcal{O}_X(D(1)) = R_1 = R$$
-  <p>限制映射：若 $D(g) \subseteq D(f)$（等价于 $g \in \sqrt{(f)}$，即 $g^n = rf$ 对某 $r, n$），则有自然映射 $R_f \to R_g$。</p>
-  <p>由基本开集上的数据可以唯一地延拓为整个拓扑上的层（因为基本开集构成拓扑基）。</p>
-</div>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 6.3.1（结构层的基本性质）</div>
-  <p>设 $X = \mathrm{Spec}(R)$，$\mathcal{O}_X$ 如上定义。则：</p>
-  <ol>
-    <li>$\mathcal{O}_X$ 是 $X$ 上的层（不仅是预层）。</li>
-    <li>对每个 $\mathfrak{p} \in X$，茎为 $\mathcal{O}_{X,\mathfrak{p}} = R_\mathfrak{p}$（$R$ 在 $\mathfrak{p}$ 处的局部化）。</li>
-    <li>特别地，$\mathcal{O}_{X,\mathfrak{p}}$ 是<strong>局部环</strong>（Local Ring），极大理想为 $\mathfrak{p}R_\mathfrak{p}$。</li>
-  </ol>
-  <details><summary>展开要点</summary><div>
-    <p><strong>性质2的证明思路：</strong>$\mathcal{O}_{X,\mathfrak{p}} = \varinjlim_{D(f) \ni \mathfrak{p}} R_f = \varinjlim_{f \notin \mathfrak{p}} R_f$。条件 $f \notin \mathfrak{p}$ 意味着 $f$ 在 $R_\mathfrak{p}$ 中是可逆的，所以 $R_f \to R_\mathfrak{p}$ 是自然映射。可以证明余极限恰好是 $R_\mathfrak{p}$。</p>
-  </div></details>
-</div>
-
-<div class="side-note ag-link">
-  <strong>代数几何联系：</strong>经典代数几何中，仿射簇 $V \subseteq \mathbb{A}^n_k$ 上的正则函数环是坐标环 $k[V]$。现在我们反过来：从任何环 $R$ 出发构造空间 $\mathrm{Spec}(R)$。这允许处理非既约（有幂零元）、非有限生成、甚至非 Noether 的环——极大地扩展了"几何"的范围。
-</div>
-
-<!-- SVG 1: Spec(Z) 完整图解 -->
-<div class="svg-container">
-<svg viewBox="0 0 720 380" style="width:100%; max-width:720px; display:block; margin:1.5em auto;" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <marker id="arr-sp" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-      <path d="M0,0 L8,3 L0,6" fill="none" stroke="#333" stroke-width="1.2"/>
-    </marker>
-  </defs>
-  <text x="360" y="28" text-anchor="middle" font-size="16" fill="#333" font-weight="bold">Spec(Z) 完整图解</text>
-
-  <!-- 一般点 (0) -->
-  <circle cx="360" cy="80" r="25" fill="#FEF9E7" stroke="#F1C40F" stroke-width="2"/>
-  <text x="360" y="85" text-anchor="middle" font-size="14" fill="#F39C12" font-weight="bold">(0)</text>
-  <text x="360" y="55" text-anchor="middle" font-size="12" fill="#888">一般点</text>
-
-  <!-- 闭点 -->
-  <circle cx="100" cy="200" r="22" fill="#EAF2F8" stroke="#2980B9" stroke-width="2"/>
-  <text x="100" y="205" text-anchor="middle" font-size="13" fill="#2980B9" font-weight="bold">(2)</text>
-
-  <circle cx="230" cy="200" r="22" fill="#EAF2F8" stroke="#2980B9" stroke-width="2"/>
-  <text x="230" y="205" text-anchor="middle" font-size="13" fill="#2980B9" font-weight="bold">(3)</text>
-
-  <circle cx="360" cy="200" r="22" fill="#EAF2F8" stroke="#2980B9" stroke-width="2"/>
-  <text x="360" y="205" text-anchor="middle" font-size="13" fill="#2980B9" font-weight="bold">(5)</text>
-
-  <circle cx="490" cy="200" r="22" fill="#EAF2F8" stroke="#2980B9" stroke-width="2"/>
-  <text x="490" y="205" text-anchor="middle" font-size="13" fill="#2980B9" font-weight="bold">(7)</text>
-
-  <text x="590" y="205" text-anchor="middle" font-size="18" fill="#999">...</text>
-
-  <!-- 从一般点到闭点的线（闭包关系） -->
-  <line x1="340" y1="100" x2="115" y2="182" stroke="#DDD" stroke-width="1" stroke-dasharray="3,3"/>
-  <line x1="350" y1="103" x2="240" y2="182" stroke="#DDD" stroke-width="1" stroke-dasharray="3,3"/>
-  <line x1="360" y1="105" x2="360" y2="178" stroke="#DDD" stroke-width="1" stroke-dasharray="3,3"/>
-  <line x1="370" y1="103" x2="480" y2="182" stroke="#DDD" stroke-width="1" stroke-dasharray="3,3"/>
-
-  <!-- 结构层信息 -->
-  <rect x="30" y="250" width="170" height="55" rx="6" fill="#F5EEF8" stroke="#8E44AD" stroke-width="1.2"/>
-  <foreignObject x="35" y="255" width="160" height="45">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:center;">
-      $$\mathcal{O}_{X,(2)} = \mathbb{Z}_{(2)}$$<br/>
-      <span style="color:#888; font-size:11px;">分母不含因子 2</span>
-    </div>
-  </foreignObject>
-
-  <rect x="190" y="250" width="170" height="55" rx="6" fill="#F5EEF8" stroke="#8E44AD" stroke-width="1.2"/>
-  <foreignObject x="195" y="255" width="160" height="45">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:center;">
-      $$\mathcal{O}_{X,(3)} = \mathbb{Z}_{(3)}$$<br/>
-      <span style="color:#888; font-size:11px;">分母不含因子 3</span>
-    </div>
-  </foreignObject>
-
-  <rect x="400" y="250" width="170" height="55" rx="6" fill="#FEF9E7" stroke="#F1C40F" stroke-width="1.2"/>
-  <foreignObject x="405" y="255" width="160" height="45">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:center;">
-      $$\mathcal{O}_{X,(0)} = \mathbb{Q}$$<br/>
-      <span style="color:#888; font-size:11px;">函数域</span>
-    </div>
-  </foreignObject>
-
-  <!-- 全局截面 -->
-  <rect x="200" y="330" width="320" height="40" rx="6" fill="#D5E8D4" stroke="#27AE60" stroke-width="1.5"/>
-  <foreignObject x="205" y="335" width="310" height="30">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center;">
-      全局截面：$$\Gamma(X, \mathcal{O}_X) = \mathbb{Z}$$
-    </div>
-  </foreignObject>
-</svg>
-</div><p class="svg-caption">图 6.3.1 — Spec(Z) 的完整图解：一般点、闭点及其对应的局部化与全局截面</p>
-
-<!-- ========== 3. 赋环空间 ========== -->
-<h2 id="ringed-space">赋环空间与局部赋环空间</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 6.3.2（赋环空间 / Ringed Space）</div>
-  <p><strong>赋环空间</strong>是一对 $(X, \mathcal{O}_X)$，其中：</p>
-  <ul>
-    <li>$X$ 是拓扑空间；</li>
-    <li>$\mathcal{O}_X$ 是 $X$ 上的<strong>环层</strong>（每个 $\mathcal{O}_X(U)$ 是环，限制映射是环同态）。</li>
-  </ul>
-  <p>$\mathcal{O}_X$ 称为 $X$ 的<strong>结构层</strong>（Structure Sheaf）。</p>
-</div>
-
-<div class="math-block definition">
-  <div class="block-title">定义 6.3.3（局部赋环空间 / Locally Ringed Space）</div>
-  <p>赋环空间 $(X, \mathcal{O}_X)$ 称为<strong>局部赋环空间</strong>（Locally Ringed Space），若对每个 $x \in X$，茎 $\mathcal{O}_{X,x}$ 是<strong>局部环</strong>（Local Ring）——即有唯一的极大理想 $\mathfrak{m}_x$。</p>
-  <p><strong>剩余域</strong>（Residue Field）定义为 $\kappa(x) = \mathcal{O}_{X,x} / \mathfrak{m}_x$。</p>
-</div>
-
-<!-- SVG 2: Spec(k[x]) 图解 -->
-<div class="svg-container">
-<svg viewBox="0 0 700 340" style="width:100%; max-width:700px; display:block; margin:1.5em auto;" xmlns="http://www.w3.org/2000/svg">
-  <text x="350" y="28" text-anchor="middle" font-size="16" fill="#333" font-weight="bold">Spec(k[x])（k 为代数闭域）</text>
-
-  <!-- 一般点 (0) -->
-  <circle cx="350" cy="80" r="22" fill="#FEF9E7" stroke="#F1C40F" stroke-width="2"/>
-  <text x="350" y="85" text-anchor="middle" font-size="13" fill="#F39C12" font-weight="bold">(0)</text>
-  <text x="350" y="55" text-anchor="middle" font-size="12" fill="#888">一般点 η</text>
-
-  <!-- 数轴：闭点 -->
-  <line x1="60" y1="190" x2="640" y2="190" stroke="#2980B9" stroke-width="2"/>
-
-  <circle cx="120" cy="190" r="8" fill="#2980B9"/>
-  <foreignObject x="85" y="205" width="70" height="25">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:center; color:#2980B9;">$$(x-a_1)$$</div>
-  </foreignObject>
-
-  <circle cx="240" cy="190" r="8" fill="#2980B9"/>
-  <foreignObject x="205" y="205" width="70" height="25">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:center; color:#2980B9;">$$(x-a_2)$$</div>
-  </foreignObject>
-
-  <circle cx="350" cy="190" r="8" fill="#2980B9"/>
-  <foreignObject x="315" y="205" width="70" height="25">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:center; color:#2980B9;">$$(x-a_3)$$</div>
-  </foreignObject>
-
-  <circle cx="470" cy="190" r="8" fill="#2980B9"/>
-  <foreignObject x="435" y="205" width="70" height="25">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:center; color:#2980B9;">$$(x-a_4)$$</div>
-  </foreignObject>
-
-  <circle cx="580" cy="190" r="8" fill="#2980B9"/>
-  <text x="615" y="195" font-size="16" fill="#999">...</text>
-
-  <!-- 连线 -->
-  <line x1="335" y1="100" x2="120" y2="183" stroke="#DDD" stroke-width="1" stroke-dasharray="3,3"/>
-  <line x1="345" y1="100" x2="240" y2="183" stroke="#DDD" stroke-width="1" stroke-dasharray="3,3"/>
-  <line x1="350" y1="102" x2="350" y2="182" stroke="#DDD" stroke-width="1" stroke-dasharray="3,3"/>
-  <line x1="355" y1="100" x2="470" y2="183" stroke="#DDD" stroke-width="1" stroke-dasharray="3,3"/>
-
-  <!-- 结构层 -->
-  <rect x="50" y="250" width="280" height="40" rx="6" fill="#F5EEF8" stroke="#8E44AD" stroke-width="1.2"/>
-  <foreignObject x="55" y="253" width="270" height="35">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center;">
-      茎：$$\mathcal{O}_{X,(x-a)} = k[x]_{(x-a)}$$（在 $$a$$ 处的局部化）
-    </div>
-  </foreignObject>
-
-  <rect x="380" y="250" width="270" height="40" rx="6" fill="#D5E8D4" stroke="#27AE60" stroke-width="1.2"/>
-  <foreignObject x="385" y="253" width="260" height="35">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center;">
-      类比：仿射直线 $$\mathbb{A}^1_k$$ 的概形版本
-    </div>
-  </foreignObject>
-
-  <foreignObject x="100" y="300" width="500" height="35">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center; color:#555;">
-      一般点 $$(0)$$ 的闭包是整个空间——它"稠密"于所有闭点之中
-    </div>
-  </foreignObject>
-</svg>
-</div><p class="svg-caption">图 6.3.2 — Spec(k[x]) 的结构：仿射直线的概形版本，闭点对应极大理想，一般点稠密于全空间</p>
-
-<!-- SVG 3: 茎=局部环 -->
-<div class="svg-container">
-<svg viewBox="0 0 600 280" style="width:100%; max-width:600px; display:block; margin:1.5em auto;" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <marker id="arr-lr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-      <path d="M0,0 L8,3 L0,6" fill="none" stroke="#333" stroke-width="1.2"/>
-    </marker>
-  </defs>
-  <text x="300" y="25" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">结构层茎 = 局部环</text>
-
-  <!-- 空间点 -->
-  <circle cx="80" cy="150" r="6" fill="#C0392B"/>
-  <foreignObject x="55" y="165" width="50" height="22">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px; text-align:center; color:#C0392B;">$$\mathfrak{p}$$</div>
-  </foreignObject>
-
-  <!-- 箭头 -->
-  <line x1="100" y1="150" x2="180" y2="150" stroke="#333" stroke-width="1.5" marker-end="url(#arr-lr)"/>
-
-  <!-- 局部环 -->
-  <rect x="190" y="60" width="380" height="190" rx="12" fill="#F9F9F9" stroke="#8E44AD" stroke-width="1.5"/>
-  <foreignObject x="200" y="68" width="360" height="35">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px; text-align:center; color:#8E44AD; font-weight:bold;">$$\mathcal{O}_{X,\mathfrak{p}} = R_\mathfrak{p}$$</div>
-  </foreignObject>
-
-  <!-- 极大理想 -->
-  <ellipse cx="380" cy="170" rx="100" ry="55" fill="#FDEDEC" stroke="#C0392B" stroke-width="1.2"/>
-  <foreignObject x="325" y="150" width="110" height="30">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center; color:#C0392B;">$$\mathfrak{m}_\mathfrak{p} = \mathfrak{p}R_\mathfrak{p}$$</div>
-  </foreignObject>
-  <text x="380" y="205" text-anchor="middle" font-size="11" fill="#888">唯一极大理想</text>
-
-  <!-- 可逆元 -->
-  <foreignObject x="200" y="110" width="170" height="50">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:left; color:#27AE60;">
-      $$R_\mathfrak{p}^{\times}$$：分子 $$\notin \mathfrak{p}$$<br/>的分式均可逆
-    </div>
-  </foreignObject>
-
-  <!-- 剩余域 -->
-  <foreignObject x="200" y="260" width="360" height="25">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; text-align:center; color:#555;">
-      剩余域：$$\kappa(\mathfrak{p}) = R_\mathfrak{p} / \mathfrak{p}R_\mathfrak{p} \cong \mathrm{Frac}(R/\mathfrak{p})$$
-    </div>
-  </foreignObject>
-</svg>
-</div><p class="svg-caption">图 6.3.3 — 结构层的茎是局部环：素理想处的局部化给出唯一极大理想与剩余域</p>
-
-<!-- ========== 4. 例子 ========== -->
-<h2 id="examples">经典例子</h2>
-
-<div class="math-block example">
-  <div class="block-title">例 6.3.1（$\mathrm{Spec}(\mathbb{Z})$）</div>
-  <p>$\mathrm{Spec}(\mathbb{Z})$ 的点：</p>
-  <ul>
-    <li><strong>闭点：</strong>$(p)$，$p$ 为素数。茎 $\mathcal{O}_{X,(p)} = \mathbb{Z}_{(p)}$，剩余域 $\kappa(p) = \mathbb{F}_p$。</li>
-    <li><strong>一般点：</strong>$(0)$。茎 $\mathcal{O}_{X,(0)} = \mathbb{Q}$，剩余域 $\kappa(0) = \mathbb{Q}$。</li>
-  </ul>
-  <p>类比：$\mathrm{Spec}(\mathbb{Z})$ 像一条"算术直线"，每个素数对应一个点，还有一个"一般点"弥散在整条线上。这与 $\mathrm{Spec}(k[x])$（代数直线）有深刻的类比。</p>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 6.3.2（带奇点的曲线）</div>
-  <p>考虑 $R = k[x,y]/(y^2 - x^3)$，即<strong>尖点三次曲线</strong>（Cuspidal Cubic）的坐标环。</p>
-  <ul>
-    <li>$X = \mathrm{Spec}(R)$ 对应于平面曲线 $y^2 = x^3$。</li>
-    <li>原点 $(x, y)$ 对应极大理想 $\mathfrak{m} = (\bar{x}, \bar{y})$，在该点 $\mathcal{O}_{X,\mathfrak{m}}$ 不是正则局部环——这反映了原点处的<strong>尖点奇异性</strong>。</li>
-    <li>在其他闭点处，$\mathcal{O}_{X,\mathfrak{p}}$ 是正则的（离散赋值环），对应曲线的光滑点。</li>
-  </ul>
-</div>
-
-<!-- SVG 4: 赋环空间图示 -->
-<div class="svg-container">
-<svg viewBox="0 0 680 320" style="width:100%; max-width:680px; display:block; margin:1.5em auto;" xmlns="http://www.w3.org/2000/svg">
-  <text x="340" y="25" text-anchor="middle" font-size="15" fill="#333" font-weight="bold">赋环空间 = 底空间 + 每点上的环</text>
-
-  <!-- 底空间 -->
-  <ellipse cx="200" cy="200" rx="160" ry="90" fill="#EAF2F8" stroke="#2980B9" stroke-width="2"/>
-  <text x="200" y="305" text-anchor="middle" font-size="14" fill="#2980B9" font-weight="bold">底空间 X</text>
-
-  <!-- 各点 -->
-  <circle cx="120" cy="180" r="5" fill="#333"/>
-  <text x="108" y="200" font-size="12" fill="#333">x₁</text>
-  <circle cx="200" cy="160" r="5" fill="#333"/>
-  <text x="188" y="180" font-size="12" fill="#333">x₂</text>
-  <circle cx="260" cy="210" r="5" fill="#333"/>
-  <text x="248" y="230" font-size="12" fill="#333">x₃</text>
-
-  <!-- 从各点伸出的"局部环" -->
-  <rect x="80" y="80" width="80" height="45" rx="6" fill="#F5EEF8" stroke="#8E44AD" stroke-width="1.2"/>
-  <foreignObject x="85" y="85" width="70" height="35">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:center;">$$\mathcal{O}_{X,x_1}$$</div>
-  </foreignObject>
-  <line x1="120" y1="125" x2="120" y2="175" stroke="#8E44AD" stroke-width="1" stroke-dasharray="3,2"/>
-
-  <rect x="160" y="60" width="80" height="45" rx="6" fill="#F5EEF8" stroke="#8E44AD" stroke-width="1.2"/>
-  <foreignObject x="165" y="65" width="70" height="35">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px; text-align:center;">$$\mathcal{O}_{X,x_2}$$</div>
-  </foreignObject>
-  <line x1="200" y1="105" x2="200" y2="155" stroke="#8E44AD" stroke-width="1" stroke-dasharray="3,2"/>
-
-  <rect x="420" y="100" width="220" height="170" rx="10" fill="#F9F9F9" stroke="#95A5A6" stroke-width="1.2"/>
-  <foreignObject x="430" y="108" width="200" height="155">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px; line-height:1.8;">
-      <strong>仿射概形定义：</strong><br/>
-      $$(\mathrm{Spec}(R), \mathcal{O}_{\mathrm{Spec}(R)})$$<br/><br/>
-      <span style="color:#555;">其中 $$\mathcal{O}_{X,\mathfrak{p}} = R_\mathfrak{p}$$ 是局部环，所以这是一个<strong>局部赋环空间</strong>。</span>
-    </div>
-  </foreignObject>
-</svg>
-</div><p class="svg-caption">图 6.3.4 — 赋环空间的结构：底空间上每个点附带一个局部环，构成局部赋环空间</p>
-
-<!-- ========== 5. 函子性 ========== -->
-<h2 id="functoriality">函子性</h2>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 6.3.2（$\mathrm{Spec}$ 的反变函子性）</div>
-  <p>$\mathrm{Spec}$ 是从交换环范畴到局部赋环空间范畴的<strong>反变函子</strong>：</p>
-  <p>环同态 $\varphi: R \to S$ 诱导局部赋环空间的态射 $\varphi^*: \mathrm{Spec}(S) \to \mathrm{Spec}(R)$，定义为 $\varphi^*(\mathfrak{q}) = \varphi^{-1}(\mathfrak{q})$。</p>
-  <p>此外，$\mathrm{Spec}$ 给出范畴等价：</p>
-  $$\mathrm{Spec}: \mathbf{CRing}^{\mathrm{op}} \xrightarrow{\;\sim\;} \mathbf{AffSch}$$
-  <p>其中 $\mathbf{AffSch}$ 是仿射概形的范畴。逆函子为全局截面函子 $\Gamma$。</p>
-</div>
-
-<div class="side-note dl-link">
-  <strong>深层联系：</strong>这个范畴等价是 Grothendieck 代数几何的基石之一。它说明<strong>交换代数与仿射几何完全等价</strong>——每个代数问题都有几何翻译，反之亦然。
-</div>
-
-<!-- ========== 6. 练习 ========== -->
-<h2 id="exercises">练习</h2>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 6.3.1</div>
-  <p>验证 $\mathcal{O}_X(D(f)) = R_f$ 确实在基本开集上定义了一个层。具体地，验证若 $D(f) = \bigcup_i D(g_i)$，则 $R_f \to \prod_i R_{g_i} \rightrightarrows \prod_{i,j} R_{g_ig_j}$ 是等化子。</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 6.3.2</div>
-  <p>描述 $\mathrm{Spec}(k[x]/(x^2))$ 作为局部赋环空间。它有几个点？结构层的茎是什么？为什么说这个空间"记住了幂零信息"？</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 6.3.3</div>
-  <p>设 $k$ 是域。证明 $\mathrm{Spec}(k)$ 是由单个点构成的空间，结构层为常值层 $k$。$\mathrm{Spec}(k)$ 在概形论中的作用是什么？</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 6.3.4</div>
-  <p>设 $\varphi: \mathbb{Z} \to \mathbb{Z}/p\mathbb{Z}$ 是自然投射。描述诱导的映射 $\varphi^*: \mathrm{Spec}(\mathbb{Z}/p\mathbb{Z}) \to \mathrm{Spec}(\mathbb{Z})$。几何直觉是什么？</p>
-</div>
-
-</main>
-
-<div class="chapter-nav">
-  <a href="01_stalks_sections.html">&larr; 上一章: 茎与截面</a>
-  <a href="03_schemes.html">下一章: 一般概形 &rarr;</a>
-</div>
-
-</div>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>仿射概形 Spec(R) — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段6: 现代代数几何<span
+        class="breadcrumb__sep"
+        >›</span
+      >
+      仿射概形 Spec(R)
+    </nav>
+
+    <header>
+      <h1>仿射概形 $\mathrm{Spec}(R)$</h1>
+      <p class="chapter-meta">阶段6 · 层论与概形 | 难度: 🔴 高阶</p>
+    </header>
+
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>预层与层、茎的定义（本阶段 00-01 章）</li>
+        <li>素理想与极大理想（Phase 9）</li>
+        <li>局部化 $R_\mathfrak{p}$, $R_f$（Phase 9）</li>
+        <li>Zariski 拓扑（Phase 10）</li>
+      </ul>
+    </section>
+
+    <main>
+      <p>
+        <strong>仿射概形</strong>（affine scheme）$\mathrm{Spec}(R)$ 是
+        Grothendieck 代数几何的基本构建块。它把一个交换环 $R$
+        变成一个<em>带有结构层的拓扑空间</em>——不仅有"点"（素理想），还有"函数"（结构层的截面
+        =
+        局部化）。这比古典代数几何的仿射簇更一般：它允许非约化结构（幂零元）、非代数闭域、甚至
+        $\mathbb{Z}$ 上的"算术几何"。
+      </p>
+
+      <blockquote
+        style="
+          border-left: 3px solid var(--color-primary-light);
+          padding-left: 1em;
+          color: var(--color-text-light);
+          font-style: italic;
+          margin: 1em 0;
+        "
+      >
+        "仿射概形 = 环的几何化身。环同态 ↔ 空间的态射。"
+      </blockquote>
+
+      <!-- ===== 第1节：Spec 作为拓扑空间 ===== -->
+      <h2>1. $\mathrm{Spec}(R)$ 作为拓扑空间</h2>
+
+      <div class="math-block definition">
+        <h4>$\mathrm{Spec}(R)$ 的定义</h4>
+        <p>
+          设 $R$ 为交换环（含单位元）。$\mathrm{Spec}(R)$
+          的<strong>点集</strong>为 $R$ 的所有素理想： $$ \mathrm{Spec}(R) =
+          \{\mathfrak{p} \subset R \mid \mathfrak{p} \text{ 是素理想}\}. $$
+        </p>
+        <p>
+          <strong>Zariski 拓扑</strong>的闭集为 $$ V(I) = \{\mathfrak{p} \in
+          \mathrm{Spec}(R) \mid I \subseteq \mathfrak{p}\}, \quad I \subseteq R
+          \text{ 为理想}, $$ 开集为 $D(f) = \mathrm{Spec}(R) \setminus V(f) =
+          \{\mathfrak{p} \mid f \notin \mathfrak{p}\}$，它们构成拓扑基。
+        </p>
+      </div>
+
+      <p>
+        <strong>关键观察</strong>：$\mathrm{Spec}(R)$
+        的点不只是极大理想（对应古典的"点"），还包含<em>非极大的素理想</em>——它们是"一般点"（generic
+        points），对应子簇。例如 $\mathrm{Spec}(k[x])$ 中 $(0)$
+        对应整条仿射直线的"一般点"。
+      </p>
+
+      <!-- ===== SVG 1：Spec(Z) ===== -->
+      <h3>图解 1：$\mathrm{Spec}(\mathbb{Z})$ 完整图解</h3>
+
+      <svg
+        viewBox="0 0 760 340"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <foreignObject x="0" y="6" width="760" height="24">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            $\textcolor{5d6d7e}{\mathrm{Spec}(\mathbb{Z})}$：算术的"仿射直线"——一般点 + 闭点（素数）
+          </div>
+        </foreignObject>
+
+        <!-- Background -->
+        <rect
+          x="30"
+          y="50"
+          width="700"
+          height="260"
+          rx="12"
+          fill="rgba(74,144,217,0.03)"
+          stroke="#3A7BC8"
+          stroke-width="1.4"
+        />
+
+        <!-- Generic point (0) - hovering above the line -->
+        <ellipse
+          cx="380"
+          cy="100"
+          rx="60"
+          ry="25"
+          fill="rgba(142,68,173,0.12)"
+          stroke="#8E44AD"
+          stroke-width="2"
+        />
+        <foreignObject x="340" y="88" width="80" height="24">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #8e44ad;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{8e44ad}{(0)}$
+          </div>
+        </foreignObject>
+        <foreignObject x="450" y="88" width="140" height="24">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #8e44ad; font-weight: 600"
+          >
+            一般点（generic point）
+          </div>
+        </foreignObject>
+
+        <!-- Dashed line from generic to closed -->
+        <line
+          x1="380"
+          y1="125"
+          x2="380"
+          y2="165"
+          stroke="#8E44AD"
+          stroke-width="1.2"
+          stroke-dasharray="3 3"
+        />
+        <foreignObject x="385" y="135" width="120" height="20">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #8e44ad"
+          >
+            $\textcolor{8e44ad}{\overline{\{(0)\}} = \mathrm{Spec}(\mathbb{Z})}$
+          </div>
+        </foreignObject>
+
+        <!-- Main "number line" -->
+        <line
+          x1="60"
+          y1="200"
+          x2="710"
+          y2="200"
+          stroke="#2c3e50"
+          stroke-width="2"
+        />
+
+        <!-- Closed points: (2), (3), (5), (7), (11), (13), ... -->
+        <circle
+          cx="100"
+          cy="200"
+          r="12"
+          fill="rgba(74,144,217,0.15)"
+          stroke="#3A7BC8"
+          stroke-width="2"
+        />
+        <foreignObject x="82" y="190" width="36" height="20">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: #3a7bc8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{3a7bc8}{(2)}$
+          </div>
+        </foreignObject>
+
+        <circle
+          cx="190"
+          cy="200"
+          r="12"
+          fill="rgba(74,144,217,0.15)"
+          stroke="#3A7BC8"
+          stroke-width="2"
+        />
+        <foreignObject x="172" y="190" width="36" height="20">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: #3a7bc8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{3a7bc8}{(3)}$
+          </div>
+        </foreignObject>
+
+        <circle
+          cx="280"
+          cy="200"
+          r="12"
+          fill="rgba(74,144,217,0.15)"
+          stroke="#3A7BC8"
+          stroke-width="2"
+        />
+        <foreignObject x="262" y="190" width="36" height="20">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: #3a7bc8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{3a7bc8}{(5)}$
+          </div>
+        </foreignObject>
+
+        <circle
+          cx="370"
+          cy="200"
+          r="12"
+          fill="rgba(74,144,217,0.15)"
+          stroke="#3A7BC8"
+          stroke-width="2"
+        />
+        <foreignObject x="352" y="190" width="36" height="20">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: #3a7bc8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{3a7bc8}{(7)}$
+          </div>
+        </foreignObject>
+
+        <circle
+          cx="470"
+          cy="200"
+          r="12"
+          fill="rgba(74,144,217,0.15)"
+          stroke="#3A7BC8"
+          stroke-width="2"
+        />
+        <foreignObject x="448" y="190" width="44" height="20">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: #3a7bc8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{3a7bc8}{(11)}$
+          </div>
+        </foreignObject>
+
+        <circle
+          cx="560"
+          cy="200"
+          r="12"
+          fill="rgba(74,144,217,0.15)"
+          stroke="#3A7BC8"
+          stroke-width="2"
+        />
+        <foreignObject x="538" y="190" width="44" height="20">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: #3a7bc8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{3a7bc8}{(13)}$
+          </div>
+        </foreignObject>
+
+        <!-- Dots -->
+        <foreignObject x="620" y="190" width="60" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 16px; color: #5d6d7e; text-align: center"
+          >
+            $\textcolor{5d6d7e}{\cdots}$
+          </div>
+        </foreignObject>
+
+        <!-- Labels -->
+        <foreignObject x="60" y="230" width="260" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #3a7bc8; font-weight: 600"
+          >
+            闭点 = 极大理想 $\textcolor{3a7bc8}{(p)}$，$\textcolor{3a7bc8}{p}$ 素数
+          </div>
+        </foreignObject>
+
+        <!-- Residue field info -->
+        <foreignObject x="60" y="260" width="400" height="40">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e; line-height: 1.5"
+          >
+            剩余域：$\textcolor{5d6d7e}{\kappa((p)) = \mathbb{Z}/(p) = \mathbb{F}_p}$<br />
+            剩余域：$\textcolor{5d6d7e}{\kappa((0)) = \mathrm{Frac}(\mathbb{Z}) = \mathbb{Q}}$
+          </div>
+        </foreignObject>
+
+        <!-- D(f) example -->
+        <foreignObject x="430" y="255" width="280" height="40">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e67e22; line-height: 1.5"
+          >
+            开集 $\textcolor{e67e22}{D(6) = \mathrm{Spec}(\mathbb{Z}) \setminus \{(2),(3)\}}$<br />
+            = "去掉被 6 整除的素数所在点"
+          </div>
+        </foreignObject>
+      </svg>
+
+      <!-- ===== SVG 2：Spec(k[x]) ===== -->
+      <h3>图解 2：$\mathrm{Spec}(k[x])$ — 仿射直线的概形版本</h3>
+
+      <svg
+        viewBox="0 0 760 300"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <foreignObject x="0" y="6" width="760" height="24">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            $\textcolor{5d6d7e}{\mathrm{Spec}(k[x])}$：一般点 $\textcolor{5d6d7e}{(0)}$ 的闭包 = 整条直线；闭点 $\textcolor{5d6d7e}{(x-a)}$
+            对应古典点 $\textcolor{5d6d7e}{a}$
+          </div>
+        </foreignObject>
+
+        <rect
+          x="30"
+          y="50"
+          width="700"
+          height="220"
+          rx="12"
+          fill="rgba(39,174,96,0.03)"
+          stroke="#27AE60"
+          stroke-width="1.2"
+        />
+
+        <!-- Generic point -->
+        <ellipse
+          cx="380"
+          cy="90"
+          rx="320"
+          ry="20"
+          fill="rgba(142,68,173,0.06)"
+          stroke="#8E44AD"
+          stroke-width="1.4"
+          stroke-dasharray="5 3"
+        />
+        <foreignObject x="340" y="80" width="80" height="20">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 12px;
+              color: #8e44ad;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{8e44ad}{(0)}$
+          </div>
+        </foreignObject>
+        <foreignObject x="560" y="76" width="150" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #8e44ad; font-weight: 600"
+          >
+            一般点：$\textcolor{8e44ad}{\overline{\{(0)\}} = \mathbb{A}^1}$
+          </div>
+        </foreignObject>
+
+        <!-- Affine line -->
+        <line
+          x1="80"
+          y1="160"
+          x2="700"
+          y2="160"
+          stroke="#27AE60"
+          stroke-width="2.4"
+        />
+
+        <!-- Closed points -->
+        <circle
+          cx="150"
+          cy="160"
+          r="10"
+          fill="rgba(39,174,96,0.15)"
+          stroke="#27AE60"
+          stroke-width="2"
+        />
+        <foreignObject x="118" y="172" width="64" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 10px;
+              color: #27ae60;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{27ae60}{(x+1)}$
+          </div>
+        </foreignObject>
+
+        <circle
+          cx="300"
+          cy="160"
+          r="10"
+          fill="rgba(39,174,96,0.15)"
+          stroke="#27AE60"
+          stroke-width="2"
+        />
+        <foreignObject x="276" y="172" width="48" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 10px;
+              color: #27ae60;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{27ae60}{(x)}$
+          </div>
+        </foreignObject>
+
+        <circle
+          cx="450"
+          cy="160"
+          r="10"
+          fill="rgba(39,174,96,0.15)"
+          stroke="#27AE60"
+          stroke-width="2"
+        />
+        <foreignObject x="422" y="172" width="56" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 10px;
+              color: #27ae60;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{27ae60}{(x-1)}$
+          </div>
+        </foreignObject>
+
+        <circle
+          cx="580"
+          cy="160"
+          r="10"
+          fill="rgba(39,174,96,0.15)"
+          stroke="#27AE60"
+          stroke-width="2"
+        />
+        <foreignObject x="552" y="172" width="56" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 10px;
+              color: #27ae60;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{27ae60}{(x-2)}$
+          </div>
+        </foreignObject>
+
+        <foreignObject x="640" y="150" width="40" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 14px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{\cdots}$
+          </div>
+        </foreignObject>
+
+        <!-- Labels -->
+        <foreignObject x="80" y="210" width="300" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #27ae60; font-weight: 600"
+          >
+            闭点 $\textcolor{27ae60}{(x-a)}$ ↔ 古典点 $\textcolor{27ae60}{a \in k}$
+          </div>
+        </foreignObject>
+
+        <foreignObject x="80" y="235" width="500" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            茎：$\textcolor{5d6d7e}{\mathcal{O}_{(x-a)} = k[x]_{(x-a)}}$（在 $\textcolor{5d6d7e}{a}$
+            处的局部环）；$\textcolor{5d6d7e}{\mathcal{O}_{(0)} = k(x)}$（函数域）
+          </div>
+        </foreignObject>
+      </svg>
+
+      <!-- ===== 第2节：结构层 ===== -->
+      <h2>2. 结构层 $\mathcal{O}_{\mathrm{Spec}(R)}$</h2>
+
+      <div class="math-block definition">
+        <h4>结构层的构造</h4>
+        <p>
+          在基本开集 $D(f)$ 上定义： $$ \mathcal{O}(D(f)) \;:=\; R_f \;=\;
+          R\bigl[\tfrac{1}{f}\bigr], $$ 即 $R$ 关于 $f$ 的局部化。特别地
+          $\mathcal{O}(\mathrm{Spec}(R)) = R_1 = R$（全局截面 = 原始环）。
+        </p>
+        <p>
+          茎：$\mathcal{O}_{\mathrm{Spec}(R), \mathfrak{p}} =
+          R_\mathfrak{p}$（$R$ 关于 $\mathfrak{p}$
+          的局部化）。这是一个<strong>局部环</strong>，验证了 $\mathrm{Spec}(R)$
+          是局部环化空间。
+        </p>
+      </div>
+
+      <div class="math-block theorem">
+        <h4>仿射概形的核心等式</h4>
+        <p>
+          $$ \Gamma(\mathrm{Spec}(R),\, \mathcal{O}) \;=\; R. $$ 全局截面 =
+          原始环。这意味着"空间的函数"和"代数的元素"完全对应。
+        </p>
+      </div>
+
+      <!-- ===== SVG 3：结构层截面 = 局部化 ===== -->
+      <h3>图解 3：结构层的截面 = 局部化</h3>
+
+      <svg
+        viewBox="0 0 760 320"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <foreignObject x="0" y="6" width="760" height="24">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            开集 → 局部化：$\textcolor{5d6d7e}{\mathcal{O}(D(f)) = R_f}$，全局
+            $\textcolor{5d6d7e}{\mathcal{O}(\mathrm{Spec}(R)) = R}$
+          </div>
+        </foreignObject>
+
+        <!-- Left: topological picture -->
+        <g transform="translate(30,50)">
+          <rect
+            x="0"
+            y="0"
+            width="300"
+            height="240"
+            rx="10"
+            fill="rgba(74,144,217,0.04)"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+          />
+
+          <!-- Spec(R) -->
+          <ellipse
+            cx="150"
+            cy="130"
+            rx="120"
+            ry="90"
+            fill="rgba(74,144,217,0.06)"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+          />
+          <foreignObject x="220" y="42" width="70" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #3a7bc8; font-weight: 700"
+            >
+              $\textcolor{3a7bc8}{\mathrm{Spec}(R)}$
+            </div>
+          </foreignObject>
+
+          <!-- D(f) inside -->
+          <ellipse
+            cx="130"
+            cy="130"
+            rx="70"
+            ry="55"
+            fill="rgba(231,126,34,0.12)"
+            stroke="#E67E22"
+            stroke-width="1.6"
+          />
+          <foreignObject x="100" y="115" width="60" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #e67e22;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{e67e22}{D(f)}$
+            </div>
+          </foreignObject>
+
+          <!-- Point p not in D(f) -->
+          <circle cx="240" cy="150" r="5" fill="#C0392B" />
+          <foreignObject x="245" y="142" width="50" height="18">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 9px; color: #c0392b; font-weight: 600"
+            >
+              $\textcolor{c0392b}{f \in \mathfrak{p}}$
+            </div>
+          </foreignObject>
+
+          <!-- Point q in D(f) -->
+          <circle cx="120" cy="130" r="5" fill="#27AE60" />
+          <foreignObject x="125" y="130" width="50" height="18">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 9px; color: #27ae60; font-weight: 600"
+            >
+              $\textcolor{27ae60}{f \notin \mathfrak{q}}$
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- Right: algebraic picture -->
+        <g transform="translate(380,50)">
+          <rect
+            x="0"
+            y="0"
+            width="340"
+            height="240"
+            rx="10"
+            fill="rgba(39,174,96,0.03)"
+            stroke="#27AE60"
+            stroke-width="1.2"
+          />
+          <foreignObject x="0" y="8" width="340" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #1d7a45;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              代数侧：截面 = 局部化
+            </div>
+          </foreignObject>
+
+          <!-- Global sections -->
+          <rect
+            x="30"
+            y="50"
+            width="280"
+            height="45"
+            rx="8"
+            fill="rgba(74,144,217,0.08)"
+            stroke="#4a90d9"
+            stroke-width="1.2"
+          />
+          <foreignObject x="40" y="58" width="260" height="30">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #4a90d9;
+                font-weight: 600;
+                text-align: center;
+              "
+            >
+              $\textcolor{4a90d9}{\mathcal{O}(\mathrm{Spec}(R)) = R}$（全局截面）
+            </div>
+          </foreignObject>
+
+          <!-- D(f) sections -->
+          <rect
+            x="30"
+            y="115"
+            width="280"
+            height="45"
+            rx="8"
+            fill="rgba(231,126,34,0.08)"
+            stroke="#E67E22"
+            stroke-width="1.2"
+          />
+          <foreignObject x="40" y="123" width="260" height="30">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #e67e22;
+                font-weight: 600;
+                text-align: center;
+              "
+            >
+              $\textcolor{e67e22}{\mathcal{O}(D(f)) = R_f = R[1/f]}$
+            </div>
+          </foreignObject>
+
+          <!-- Stalk -->
+          <rect
+            x="30"
+            y="180"
+            width="280"
+            height="45"
+            rx="8"
+            fill="rgba(192,57,43,0.08)"
+            stroke="#C0392B"
+            stroke-width="1.2"
+          />
+          <foreignObject x="40" y="188" width="260" height="30">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #c0392b;
+                font-weight: 600;
+                text-align: center;
+              "
+            >
+              $\textcolor{c0392b}{\mathcal{O}_\mathfrak{p} = R_\mathfrak{p}}$（茎 = 局部化）
+            </div>
+          </foreignObject>
+
+          <!-- Arrows -->
+          <line
+            x1="170"
+            y1="95"
+            x2="170"
+            y2="113"
+            stroke="#5d6d7e"
+            stroke-width="1.4"
+            marker-end="url(#arrS4)"
+          />
+          <line
+            x1="170"
+            y1="160"
+            x2="170"
+            y2="178"
+            stroke="#5d6d7e"
+            stroke-width="1.4"
+            marker-end="url(#arrS4)"
+          />
+
+          <foreignObject x="180" y="96" width="100" height="18">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 9px; color: #5d6d7e"
+            >
+              限制（允许除以 $\textcolor{5d6d7e}{f}$）
+            </div>
+          </foreignObject>
+          <foreignObject x="180" y="160" width="100" height="18">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 9px; color: #5d6d7e"
+            >
+              取余极限到茎
+            </div>
+          </foreignObject>
+        </g>
+
+        <defs>
+          <marker
+            id="arrS4"
+            markerWidth="7"
+            markerHeight="7"
+            refX="6"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M 0,0 L 7,3.5 L 0,7 Z" fill="#5d6d7e" />
+          </marker>
+        </defs>
+      </svg>
+
+      <!-- ===== 第3节：仿射概形的态射 ===== -->
+      <h2>3. 仿射概形的态射 = 环同态</h2>
+
+      <div class="math-block theorem">
+        <h4>仿射概形范畴的反等价</h4>
+        <p>
+          函子 $\mathrm{Spec}: \mathbf{CRing}^{\mathrm{op}} \to \mathbf{AffSch}$
+          是范畴等价： $$ \mathrm{Hom}_{\mathbf{AffSch}}(\mathrm{Spec}(S),\,
+          \mathrm{Spec}(R)) \;\cong\; \mathrm{Hom}_{\mathbf{Ring}}(R, S). $$
+          即：仿射概形之间的态射完全由反方向的环同态 $\varphi: R \to S$
+          决定（素理想的原像是素理想）。
+        </p>
+      </div>
+
+      <div class="math-block example">
+        <h4>
+          例：$\mathrm{Spec}(\mathbb{Z}[i])$ → $\mathrm{Spec}(\mathbb{Z})$
+        </h4>
+        <p>
+          包含同态 $\mathbb{Z} \hookrightarrow \mathbb{Z}[i]$ 诱导态射
+          $\mathrm{Spec}(\mathbb{Z}[i]) \to
+          \mathrm{Spec}(\mathbb{Z})$。几何上：高斯整数环的"空间"覆盖在整数的"空间"上——素数
+          $p$ 在 $\mathbb{Z}[i]$ 中可能分裂 $(p = \pi\bar\pi)$、保持惰性
+          $(p)$、或分歧 $(2 = -i(1+i)^2)$。这就是算术几何的起点。
+        </p>
+      </div>
+
+      <!-- ===== 第4节：例 Spec(k[x,y]/(xy)) ===== -->
+      <h2>4. 更多例子</h2>
+
+      <div class="math-block example">
+        <h4>例：$\mathrm{Spec}(k[x,y]/(xy))$ — 坐标轴的并</h4>
+        <p>
+          $k[x,y]/(xy)$ 的几何：$xy = 0$ 的零点集是 $x$-轴与
+          $y$-轴的并。$\mathrm{Spec}(k[x,y]/(xy))$ 有一般点、两条轴的一般点
+          $(x)$, $(y)$、以及交汇的闭点
+          $(x,y)$。结构层在原点的茎不是整环——原点是<em>奇点</em>。
+        </p>
+      </div>
+
+      <div class="math-block example">
+        <h4>例：$\mathrm{Spec}(k[\varepsilon]/(\varepsilon^2))$ — "胖点"</h4>
+        <p>
+          对偶数环 $k[\varepsilon]/(\varepsilon^2)$（$\varepsilon$
+          是幂零元）。$\mathrm{Spec}$ 只有一个素理想
+          $(\varepsilon)$，所以<em>底空间</em>只有一个点！但结构层"记住"了幂零元
+          $\varepsilon$：它是一个"带方向的胖点"，包含了切向量信息。这在变形理论（deformation
+          theory）中至关重要。
+        </p>
+      </div>
+
+      <!-- ===== 第5节：练习 ===== -->
+      <h2>5. 练习</h2>
+
+      <div class="math-block exercise">
+        <h4>练习 1：画出 $\mathrm{Spec}(\mathbb{Z}/(12))$</h4>
+        <p>
+          列出 $\mathbb{Z}/(12)$ 的所有素理想，画出 Zariski 拓扑的特化关系图。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $12 = 2^2 \cdot 3$，素理想为 $(\bar 2)$ 和 $(\bar
+              3)$。这是一个<em>两点</em>空间（离散拓扑），但环有幂零元 $\bar
+              2$（$\bar 2^2 = \bar 4 \neq 0$ 但 $\bar 2^3 = \bar 8 \neq 0$...
+              实际 $\bar 4 \neq 0$）。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 2：$D(f) \cong \mathrm{Spec}(R_f)$</h4>
+        <p>
+          证明：基本开集 $D(f)$ 配上限制的结构层，本身也是仿射概形
+          $\mathrm{Spec}(R_f)$。
+        </p>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 3：态射的几何化</h4>
+        <p>
+          环同态 $k[x] \to k[x,y]/(y^2 - x)$（包含 $x \mapsto
+          x$）诱导怎样的概形态射？几何上它表示什么？
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              这是抛物线 $y^2 = x$ 到仿射直线的投影：$(x,y) \mapsto
+              x$。概形态射将曲线"投影"到坐标轴，一般纤维有 2 个点（$y =
+              \pm\sqrt{x}$），在 $x=0$ 处纤维退化为一个"胖点"。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 4：$\mathrm{Spec}$ 与经典簇的比较</h4>
+        <p>
+          设 $k$ 代数闭。比较 $\mathrm{Spec}(k[x,y]/(y^2-x^3))$ 与古典仿射簇
+          $V(y^2-x^3) \subset \mathbb{A}^2$。它们的"点"有什么不同？
+        </p>
+      </div>
+    </main>
+
+    <aside class="connection-cards">
+      <h3>知识联系</h3>
+      <div class="math-block theorem">
+        <h4>🗺️ 生活联想：世界地图集</h4>
+        <p>
+          一张世界地图 =
+          一个仿射概形的"一块仿射片"。多张地图（可能用不同投影方式）拼在一起覆盖全球
+          = 多个仿射概形"粘合"成一般概形。下一节就讲这个粘合过程。
+        </p>
+      </div>
+      <div class="math-block theorem">
+        <h4>🔗 通往下一节：一般概形</h4>
+        <p>
+          一般概形 = 局部同构于仿射概形的局部环化空间。$\mathbb{P}^1$ 是由两份
+          $\mathbb{A}^1$ 粘合而成的最经典例子。
+        </p>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="01_stalks_sections.html" class="prev">
+        <small>上一节</small>
+        ← 茎与截面
+      </a>
+      <a href="03_schemes.html" class="next">
+        <small>下一节</small>
+        一般概形 →
+      </a>
+    </nav>
+  </body>
 </html>

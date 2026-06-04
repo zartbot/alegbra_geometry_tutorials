@@ -1,757 +1,2228 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>计算工具与阅读指南 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>计算工具与阅读指南 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段7: DL/LLM 应用<span
+        class="breadcrumb__sep"
+        >›</span
+      >
+      LLM 篇<span class="breadcrumb__sep">›</span>
+      计算工具与阅读指南
+    </nav>
 
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="../index.html#stage7">阶段7</a><span>›</span>计算工具与阅读指南
-</div>
+    <header>
+      <h1>计算工具与阅读指南</h1>
+      <p class="chapter-meta">
+        阶段7 · LLM 应用 | 难度: 🟡 进阶（含课程总结图谱）
+      </p>
+    </header>
 
-<h1>7.10 计算工具与阅读指南</h1>
+    <section class="prerequisites">
+      <h3>📋 阅读建议</h3>
+      <ul>
+        <li>
+          本章是<strong>课程压轴</strong>——回看全部 0~7 阶段如何汇聚到 LLM
+          应用。
+        </li>
+        <li>建议把"完整知识图谱"SVG 单独打印一张 A3，作为路线图常备。</li>
+        <li>论文清单按"先动手 → 后理论"排列，可按需挑选。</li>
+      </ul>
+    </section>
 
-<div class="prerequisites">
-  <strong>前置知识：</strong>建议阅读完全部前序章节。本章为总结性章节，提供工具、文献和未来方向的全景。
-</div>
+    <main>
+      <p>
+        从高中代数到 LLM
+        的奇异学习理论，我们走过九个阶段、几十个核心定理、数百页代码。<em
+          >但这只是开始。</em
+        >
+        本章为你装备四件武器：动手计算的<strong>工具箱</strong>、按阶段分级的<strong>阅读清单</strong>、当前最活跃的<strong>研究方向地图</strong>，以及最重要的——一张<strong
+          >"从高中到 LLM"完整知识图谱</strong
+        >，把整门课程的知识脉络一览无遗。
+      </p>
 
-<div class="toc"><h4>本章目录</h4><ol>
-  <li><a href="#tools">计算代数几何工具</a></li>
-  <li><a href="#readings">分级阅读清单</a></li>
-  <li><a href="#future">未来研究方向图谱</a></li>
-  <li><a href="#knowledge-graph">完整知识图谱：从高中数学到 LLM</a></li>
-</ol></div>
+      <!-- ===== 第1节 ===== -->
+      <h2>1. 计算工具对比</h2>
 
-<main>
+      <p>
+        代数几何 + DL
+        的实操依赖几类工具：符号代数（CAS）、数值张量、几何计算。下表是常用栈的对比。
+      </p>
 
-<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
-  <strong>恭喜你走到了这里。</strong>从高中的函数和多项式出发，经过线性代数、抽象代数、拓扑学、交换代数、代数几何，最终到达代数几何与大语言模型的交汇点——这是一段漫长而充实的旅程。本章提供计算工具、阅读路线和未来方向的指引，帮助你从这里继续前行。
-</p>
+      <!-- SVG 1: 工具对比表 -->
+      <h3>主流工具栈对比</h3>
+      <svg
+        viewBox="0 0 920 460"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 920px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <rect x="0" y="0" width="920" height="460" fill="#fafbfd" rx="14" />
 
-<!-- ========== 1. 计算工具 ========== -->
-<h2 id="tools">计算代数几何工具</h2>
+        <!-- 表头 -->
+        <rect x="20" y="20" width="880" height="44" fill="#0066cc" rx="6" />
+        <foreignObject x="35" y="29" width="160" height="30"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #fff; font-weight: 600"
+          >
+            工具
+          </div></foreignObject
+        >
+        <foreignObject x="195" y="29" width="160" height="30"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #fff; font-weight: 600"
+          >
+            类别
+          </div></foreignObject
+        >
+        <foreignObject x="355" y="29" width="280" height="30"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #fff; font-weight: 600"
+          >
+            擅长
+          </div></foreignObject
+        >
+        <foreignObject x="635" y="29" width="100" height="30"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #fff; font-weight: 600"
+          >
+            学习曲线
+          </div></foreignObject
+        >
+        <foreignObject x="735" y="29" width="160" height="30"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #fff; font-weight: 600"
+          >
+            DL/LLM 关联
+          </div></foreignObject
+        >
 
-<table>
-  <thead>
-    <tr>
-      <th>工具</th>
-      <th>定位</th>
-      <th>核心功能</th>
-      <th>语言/接口</th>
-      <th>适用场景</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><strong>SageMath</strong></td>
-      <td>通用数学计算</td>
-      <td>多项式环、理想、簇、层、上同调、数论</td>
-      <td>Python</td>
-      <td>教学、原型验证、快速实验</td>
-    </tr>
-    <tr>
-      <td><strong>Macaulay2</strong></td>
-      <td>交换代数与代数几何</td>
-      <td>Groebner 基、自由分解、层上同调、Hilbert 函数</td>
-      <td>专用语言</td>
-      <td>精确代数计算、研究级别</td>
-    </tr>
-    <tr>
-      <td><strong>Singular</strong></td>
-      <td>奇点理论</td>
-      <td>Groebner 基、奇点分类、消解、D-模</td>
-      <td>专用语言</td>
-      <td>奇点分析、RLCT 计算</td>
-    </tr>
-    <tr>
-      <td><strong>Geomstats</strong></td>
-      <td>流形上的 ML</td>
-      <td>Grassmann 流形、SPD 矩阵、双曲空间上的统计与学习</td>
-      <td>Python / PyTorch</td>
-      <td>流形优化、几何深度学习</td>
-    </tr>
-    <tr>
-      <td><strong>PyTorch / JAX</strong></td>
-      <td>深度学习框架</td>
-      <td>自动微分、GPU 加速、模型训练</td>
-      <td>Python</td>
-      <td>实际模型训练与实验</td>
-    </tr>
-  </tbody>
-</table>
+        <!-- Row: SageMath -->
+        <rect
+          x="20"
+          y="64"
+          width="880"
+          height="50"
+          fill="#fff"
+          stroke="#e8ecf1"
+          stroke-width="1"
+        />
+        <foreignObject x="35" y="76" width="160" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #0066cc; font-weight: 600"
+          >
+            SageMath
+          </div></foreignObject
+        >
+        <foreignObject x="195" y="76" width="160" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #5d6d7e"
+          >
+            CAS / 教学
+          </div></foreignObject
+        >
+        <foreignObject x="355" y="76" width="280" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #2c3e50"
+          >
+            仿射簇、群、环、Gröbner 基础
+          </div></foreignObject
+        >
+        <foreignObject x="635" y="76" width="100" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #27ae60"
+          >
+            ★★☆☆☆
+          </div></foreignObject
+        >
+        <foreignObject x="735" y="76" width="160" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            教学验证、可视化
+          </div></foreignObject
+        >
 
-<!-- SVG 1: 工具对比矩阵 -->
-<div class="svg-container">
-  <svg width="700" height="350" viewBox="0 0 700 350" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="690" height="340" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="350" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">工具功能矩阵</text>
+        <!-- Row: Macaulay2 -->
+        <rect
+          x="20"
+          y="114"
+          width="880"
+          height="50"
+          fill="#f5f7fa"
+          stroke="#e8ecf1"
+          stroke-width="1"
+        />
+        <foreignObject x="35" y="126" width="160" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #0066cc; font-weight: 600"
+          >
+            Macaulay2
+          </div></foreignObject
+        >
+        <foreignObject x="195" y="126" width="160" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #5d6d7e"
+          >
+            交换代数 / AG
+          </div></foreignObject
+        >
+        <foreignObject x="355" y="126" width="280" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #2c3e50"
+          >
+            理想分解、上同调、自由分解
+          </div></foreignObject
+        >
+        <foreignObject x="635" y="126" width="100" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #e67e22"
+          >
+            ★★★★☆
+          </div></foreignObject
+        >
+        <foreignObject x="735" y="126" width="160" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            行列式簇、张量秩计算
+          </div></foreignObject
+        >
 
-    <!-- 列标题 -->
-    <text x="230" y="55" text-anchor="middle" font-size="11" fill="#2C3E50" font-weight="bold">SageMath</text>
-    <text x="330" y="55" text-anchor="middle" font-size="11" fill="#2C3E50" font-weight="bold">Macaulay2</text>
-    <text x="430" y="55" text-anchor="middle" font-size="11" fill="#2C3E50" font-weight="bold">Singular</text>
-    <text x="530" y="55" text-anchor="middle" font-size="11" fill="#2C3E50" font-weight="bold">Geomstats</text>
-    <text x="630" y="55" text-anchor="middle" font-size="11" fill="#2C3E50" font-weight="bold">PyTorch</text>
+        <!-- Row: Singular -->
+        <rect
+          x="20"
+          y="164"
+          width="880"
+          height="50"
+          fill="#fff"
+          stroke="#e8ecf1"
+          stroke-width="1"
+        />
+        <foreignObject x="35" y="176" width="160" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #0066cc; font-weight: 600"
+          >
+            Singular
+          </div></foreignObject
+        >
+        <foreignObject x="195" y="176" width="160" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #5d6d7e"
+          >
+            奇点 / 多项式
+          </div></foreignObject
+        >
+        <foreignObject x="355" y="176" width="280" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #2c3e50"
+          >
+            奇点消解、Newton polytope、RLCT
+          </div></foreignObject
+        >
+        <foreignObject x="635" y="176" width="100" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #e67e22"
+          >
+            ★★★★☆
+          </div></foreignObject
+        >
+        <foreignObject x="735" y="176" width="160" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            SLT 计算、损失景观
+          </div></foreignObject
+        >
 
-    <!-- 行标题与数据 -->
-    <!-- 分割线 -->
-    <line x1="30" y1="65" x2="680" y2="65" stroke="#E8ECF1" stroke-width="1"/>
+        <!-- Row: PyTorch / JAX -->
+        <rect
+          x="20"
+          y="214"
+          width="880"
+          height="50"
+          fill="#f5f7fa"
+          stroke="#e8ecf1"
+          stroke-width="1"
+        />
+        <foreignObject x="35" y="226" width="160" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #0066cc; font-weight: 600"
+          >
+            PyTorch / JAX
+          </div></foreignObject
+        >
+        <foreignObject x="195" y="226" width="160" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #5d6d7e"
+          >
+            数值 / 自动微分
+          </div></foreignObject
+        >
+        <foreignObject x="355" y="226" width="280" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #2c3e50"
+          >
+            大规模张量、训练、Hessian 计算
+          </div></foreignObject
+        >
+        <foreignObject x="635" y="226" width="100" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #27ae60"
+          >
+            ★★★☆☆
+          </div></foreignObject
+        >
+        <foreignObject x="735" y="226" width="160" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            所有 LLM 训练框架
+          </div></foreignObject
+        >
 
-    <!-- Groebner 基 -->
-    <text x="120" y="85" text-anchor="middle" font-size="10" fill="#2C3E50">Groebner 基</text>
-    <circle cx="230" cy="82" r="8" fill="#27AE60"/><text x="230" y="86" text-anchor="middle" font-size="10" fill="#fff">&#10003;</text>
-    <circle cx="330" cy="82" r="8" fill="#27AE60"/><text x="330" y="86" text-anchor="middle" font-size="10" fill="#fff">&#10003;</text>
-    <circle cx="430" cy="82" r="8" fill="#27AE60"/><text x="430" y="86" text-anchor="middle" font-size="10" fill="#fff">&#10003;</text>
-    <circle cx="530" cy="82" r="8" fill="#E8ECF1"/>
-    <circle cx="630" cy="82" r="8" fill="#E8ECF1"/>
+        <!-- Row: Geomstats -->
+        <rect
+          x="20"
+          y="264"
+          width="880"
+          height="50"
+          fill="#fff"
+          stroke="#e8ecf1"
+          stroke-width="1"
+        />
+        <foreignObject x="35" y="276" width="160" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #0066cc; font-weight: 600"
+          >
+            Geomstats
+          </div></foreignObject
+        >
+        <foreignObject x="195" y="276" width="160" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #5d6d7e"
+          >
+            微分几何 (Python)
+          </div></foreignObject
+        >
+        <foreignObject x="355" y="276" width="280" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #2c3e50"
+          >
+            流形、Grassmann、SO(d)、信息几何
+          </div></foreignObject
+        >
+        <foreignObject x="635" y="276" width="100" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #27ae60"
+          >
+            ★★★☆☆
+          </div></foreignObject
+        >
+        <foreignObject x="735" y="276" width="160" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            几何 DL、表示几何
+          </div></foreignObject
+        >
 
-    <!-- 奇点分析 -->
-    <text x="120" y="115" text-anchor="middle" font-size="10" fill="#2C3E50">奇点分析</text>
-    <circle cx="230" cy="112" r="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/><text x="230" y="116" text-anchor="middle" font-size="8" fill="#E67E22">~</text>
-    <circle cx="330" cy="112" r="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/><text x="330" y="116" text-anchor="middle" font-size="8" fill="#E67E22">~</text>
-    <circle cx="430" cy="112" r="8" fill="#27AE60"/><text x="430" y="116" text-anchor="middle" font-size="10" fill="#fff">&#10003;</text>
-    <circle cx="530" cy="112" r="8" fill="#E8ECF1"/>
-    <circle cx="630" cy="112" r="8" fill="#E8ECF1"/>
+        <!-- Row: Polymake -->
+        <rect
+          x="20"
+          y="314"
+          width="880"
+          height="50"
+          fill="#f5f7fa"
+          stroke="#e8ecf1"
+          stroke-width="1"
+        />
+        <foreignObject x="35" y="326" width="160" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #0066cc; font-weight: 600"
+          >
+            Polymake / Gfan
+          </div></foreignObject
+        >
+        <foreignObject x="195" y="326" width="160" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #5d6d7e"
+          >
+            组合 / 热带几何
+          </div></foreignObject
+        >
+        <foreignObject x="355" y="326" width="280" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #2c3e50"
+          >
+            凸多面体、热带超曲面、ReLU 网络分析
+          </div></foreignObject
+        >
+        <foreignObject x="635" y="326" width="100" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #e67e22"
+          >
+            ★★★★☆
+          </div></foreignObject
+        >
+        <foreignObject x="735" y="326" width="160" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            热带 DL、ReLU 几何
+          </div></foreignObject
+        >
 
-    <!-- 层上同调 -->
-    <text x="120" y="145" text-anchor="middle" font-size="10" fill="#2C3E50">层上同调</text>
-    <circle cx="230" cy="142" r="8" fill="#27AE60"/><text x="230" y="146" text-anchor="middle" font-size="10" fill="#fff">&#10003;</text>
-    <circle cx="330" cy="142" r="8" fill="#27AE60"/><text x="330" y="146" text-anchor="middle" font-size="10" fill="#fff">&#10003;</text>
-    <circle cx="430" cy="142" r="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/><text x="430" y="146" text-anchor="middle" font-size="8" fill="#E67E22">~</text>
-    <circle cx="530" cy="142" r="8" fill="#E8ECF1"/>
-    <circle cx="630" cy="142" r="8" fill="#E8ECF1"/>
+        <!-- Row: devinterp -->
+        <rect
+          x="20"
+          y="364"
+          width="880"
+          height="50"
+          fill="#fff"
+          stroke="#e8ecf1"
+          stroke-width="1"
+        />
+        <foreignObject x="35" y="376" width="160" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #0066cc; font-weight: 600"
+          >
+            devinterp (PyPI)
+          </div></foreignObject
+        >
+        <foreignObject x="195" y="376" width="160" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #5d6d7e"
+          >
+            SLT 实证
+          </div></foreignObject
+        >
+        <foreignObject x="355" y="376" width="280" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #2c3e50"
+          >
+            LLC 估计、训练相变检测
+          </div></foreignObject
+        >
+        <foreignObject x="635" y="376" width="100" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #27ae60"
+          >
+            ★★★☆☆
+          </div></foreignObject
+        >
+        <foreignObject x="735" y="376" width="160" height="36"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            Developmental Interp 实战
+          </div></foreignObject
+        >
 
-    <!-- 流形计算 -->
-    <text x="120" y="175" text-anchor="middle" font-size="10" fill="#2C3E50">流形计算</text>
-    <circle cx="230" cy="172" r="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/><text x="230" y="176" text-anchor="middle" font-size="8" fill="#E67E22">~</text>
-    <circle cx="330" cy="172" r="8" fill="#E8ECF1"/>
-    <circle cx="430" cy="172" r="8" fill="#E8ECF1"/>
-    <circle cx="530" cy="172" r="8" fill="#27AE60"/><text x="530" y="176" text-anchor="middle" font-size="10" fill="#fff">&#10003;</text>
-    <circle cx="630" cy="172" r="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/><text x="630" y="176" text-anchor="middle" font-size="8" fill="#E67E22">~</text>
+        <!-- 脚注 -->
+        <foreignObject x="20" y="420" width="880" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e; text-align: center"
+          >
+            ★ 越多 = 学习曲线越陡。建议：先 SageMath +
+            PyTorch，需要符号运算时再上 Macaulay2 / Singular。
+          </div></foreignObject
+        >
+      </svg>
 
-    <!-- GPU 加速 -->
-    <text x="120" y="205" text-anchor="middle" font-size="10" fill="#2C3E50">GPU 加速</text>
-    <circle cx="230" cy="202" r="8" fill="#E8ECF1"/>
-    <circle cx="330" cy="202" r="8" fill="#E8ECF1"/>
-    <circle cx="430" cy="202" r="8" fill="#E8ECF1"/>
-    <circle cx="530" cy="202" r="8" fill="#27AE60"/><text x="530" y="206" text-anchor="middle" font-size="10" fill="#fff">&#10003;</text>
-    <circle cx="630" cy="202" r="8" fill="#27AE60"/><text x="630" y="206" text-anchor="middle" font-size="10" fill="#fff">&#10003;</text>
+      <!-- ===== 第2节 ===== -->
+      <h2>2. 分级阅读清单</h2>
 
-    <!-- 自动微分 -->
-    <text x="120" y="235" text-anchor="middle" font-size="10" fill="#2C3E50">自动微分</text>
-    <circle cx="230" cy="232" r="8" fill="#E8ECF1"/>
-    <circle cx="330" cy="232" r="8" fill="#E8ECF1"/>
-    <circle cx="430" cy="232" r="8" fill="#E8ECF1"/>
-    <circle cx="530" cy="232" r="8" fill="#27AE60"/><text x="530" y="236" text-anchor="middle" font-size="10" fill="#fff">&#10003;</text>
-    <circle cx="630" cy="232" r="8" fill="#27AE60"/><text x="630" y="236" text-anchor="middle" font-size="10" fill="#fff">&#10003;</text>
-
-    <!-- Python 接口 -->
-    <text x="120" y="265" text-anchor="middle" font-size="10" fill="#2C3E50">Python 接口</text>
-    <circle cx="230" cy="262" r="8" fill="#27AE60"/><text x="230" y="266" text-anchor="middle" font-size="10" fill="#fff">&#10003;</text>
-    <circle cx="330" cy="262" r="8" fill="#E8ECF1"/>
-    <circle cx="430" cy="262" r="8" fill="#E8ECF1"/>
-    <circle cx="530" cy="262" r="8" fill="#27AE60"/><text x="530" y="266" text-anchor="middle" font-size="10" fill="#fff">&#10003;</text>
-    <circle cx="630" cy="262" r="8" fill="#27AE60"/><text x="630" y="266" text-anchor="middle" font-size="10" fill="#fff">&#10003;</text>
-
-    <!-- 图例 -->
-    <circle cx="200" y="300" r="8" fill="#27AE60"/>
-    <text x="215" y="304" font-size="9" fill="#2C3E50">完整支持</text>
-    <circle cx="310" y="300" r="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="325" y="304" font-size="9" fill="#2C3E50">部分支持</text>
-    <circle cx="430" y="300" r="8" fill="#E8ECF1"/>
-    <text x="445" y="304" font-size="9" fill="#2C3E50">不支持</text>
-
-    <!-- 推荐组合 -->
-    <rect x="30" y="318" width="650" height="24" rx="4" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <foreignObject x="35" y="320" width="640" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#2C3E50;text-align:center;">
-        <strong>推荐组合：</strong>SageMath（概念验证）+ Singular（奇点/RLCT 计算）+ PyTorch/Geomstats（实际 ML 实验）
+      <div class="math-block definition">
+        <h4>入门级（对应阶段 0–3）</h4>
+        <ul>
+          <li>
+            <strong>Strang, <em>Linear Algebra</em></strong
+            >（阶段1）——MIT 18.06，几何直观最佳。
+          </li>
+          <li>
+            <strong>Axler, <em>Linear Algebra Done Right</em></strong
+            >（阶段1）——避开行列式的现代讲法。
+          </li>
+          <li>
+            <strong>Spivak, <em>Calculus</em></strong
+            >（阶段1）——分析严格化入门。
+          </li>
+          <li>
+            <strong>Munkres, <em>Topology</em></strong
+            >（阶段3）——点集拓扑权威。
+          </li>
+          <li><strong>3Blue1Brown</strong> 视频（全阶段）——可视化神器。</li>
+        </ul>
       </div>
-    </foreignObject>
-  </svg>
-</div>
-<div class="svg-caption">图 7.10.1 — 计算工具功能矩阵：不同工具覆盖不同的计算需求</div>
 
-<h3>SageMath 示例</h3>
-
-<!-- SVG 2: SageMath 代码示例 -->
-<div class="svg-container">
-  <svg width="680" height="340" viewBox="0 0 680 340" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="670" height="330" rx="8" fill="#2C3E50" stroke="#1a252f" stroke-width="1.5"/>
-    <text x="340" y="28" text-anchor="middle" font-size="13" fill="#E8F0FE" font-weight="bold">SageMath 计算示例：代数簇与理想</text>
-
-    <!-- 代码区域 -->
-    <rect x="20" y="40" width="310" height="270" rx="6" fill="#1a252f"/>
-    <text x="30" y="60" font-family="monospace" font-size="10" fill="#95A5A6"># 定义多项式环</text>
-    <text x="30" y="78" font-family="monospace" font-size="10" fill="#E8F0FE">R.&lt;x,y,z&gt; = QQ[]</text>
-    <text x="30" y="100" font-family="monospace" font-size="10" fill="#95A5A6"># 定义理想</text>
-    <text x="30" y="118" font-family="monospace" font-size="10" fill="#E8F0FE">I = R.ideal(x^2 + y^2 - 1,</text>
-    <text x="30" y="136" font-family="monospace" font-size="10" fill="#E8F0FE">            x*z - y)</text>
-    <text x="30" y="158" font-family="monospace" font-size="10" fill="#95A5A6"># Groebner 基</text>
-    <text x="30" y="176" font-family="monospace" font-size="10" fill="#E8F0FE">G = I.groebner_basis()</text>
-    <text x="30" y="194" font-family="monospace" font-size="10" fill="#27AE60">print(G)</text>
-    <text x="30" y="216" font-family="monospace" font-size="10" fill="#95A5A6"># 簇的维数</text>
-    <text x="30" y="234" font-family="monospace" font-size="10" fill="#E8F0FE">V = Ideal(I).dimension()</text>
-    <text x="30" y="252" font-family="monospace" font-size="10" fill="#27AE60">print(f"dim = {V}")</text>
-    <text x="30" y="274" font-family="monospace" font-size="10" fill="#95A5A6"># 主分解</text>
-    <text x="30" y="292" font-family="monospace" font-size="10" fill="#E8F0FE">P = I.primary_decomposition()</text>
-
-    <!-- 输出区域 -->
-    <rect x="350" y="40" width="310" height="270" rx="6" fill="#1a252f"/>
-    <text x="360" y="60" font-family="monospace" font-size="10" fill="#F39C12">--- 输出 ---</text>
-    <text x="360" y="82" font-family="monospace" font-size="10" fill="#E8F0FE">[y^2 + z^2*y^2 - z^2,</text>
-    <text x="360" y="100" font-family="monospace" font-size="10" fill="#E8F0FE"> x - y*z]</text>
-    <text x="360" y="126" font-family="monospace" font-size="10" fill="#E8F0FE">dim = 1</text>
-    <text x="360" y="156" font-family="monospace" font-size="10" fill="#F39C12">--- RLCT 相关 ---</text>
-    <text x="360" y="178" font-family="monospace" font-size="10" fill="#95A5A6"># Singular 中计算 RLCT</text>
-    <text x="360" y="196" font-family="monospace" font-size="10" fill="#E8F0FE">ring r = 0,(a,b),ds;</text>
-    <text x="360" y="214" font-family="monospace" font-size="10" fill="#E8F0FE">poly f = a^2*b^2;</text>
-    <text x="360" y="232" font-family="monospace" font-size="10" fill="#E8F0FE">// 通过 blowup 计算</text>
-    <text x="360" y="250" font-family="monospace" font-size="10" fill="#E8F0FE">// log canonical threshold</text>
-    <text x="360" y="272" font-family="monospace" font-size="10" fill="#27AE60">// RLCT = 1/2</text>
-    <text x="360" y="294" font-family="monospace" font-size="10" fill="#95A5A6">// (对应 f(x;a,b)=ab*x)</text>
-  </svg>
-</div>
-<div class="svg-caption">图 7.10.2 — SageMath 与 Singular 代码示例：计算 Groebner 基、簇的维数和 RLCT</div>
-
-<!-- ========== 2. 阅读清单 ========== -->
-<h2 id="readings">分级阅读清单</h2>
-
-<h3>入门级</h3>
-<table>
-  <thead><tr><th>#</th><th>标题</th><th>作者</th><th>点评</th><th>前置知识</th></tr></thead>
-  <tbody>
-    <tr><td>1</td><td><em>Ideals, Varieties, and Algorithms</em></td><td>Cox, Little, O'Shea</td><td>计算代数几何的最佳入门教材，强调算法和具体计算</td><td>线性代数</td></tr>
-    <tr><td>2</td><td><em>An Invitation to Algebraic Geometry</em></td><td>K. Smith et al.</td><td>轻量级导读，通过例子建立直觉</td><td>本科抽象代数</td></tr>
-    <tr><td>3</td><td><em>Mathematics for Machine Learning</em></td><td>Deisenroth, Faisal, Ong</td><td>ML 所需的数学基础（线代、微积分、概率、优化）</td><td>高中数学</td></tr>
-    <tr><td>4</td><td>"Attention Is All You Need"</td><td>Vaswani et al., 2017</td><td>Transformer 架构的开山之作</td><td>基础 ML</td></tr>
-    <tr><td>5</td><td><em>Algebraic Geometry and Statistical Learning Theory</em></td><td>Watanabe, 2009</td><td>SLT 的权威教材，代数几何在统计学习中的核心应用</td><td>概率论、基础代数几何</td></tr>
-  </tbody>
-</table>
-
-<h3>中级</h3>
-<table>
-  <thead><tr><th>#</th><th>标题</th><th>作者</th><th>点评</th><th>前置知识</th></tr></thead>
-  <tbody>
-    <tr><td>1</td><td><em>Algebraic Geometry</em> (GTM 52)</td><td>Hartshorne</td><td>代数几何的"圣经"，严格但经典</td><td>交换代数</td></tr>
-    <tr><td>2</td><td><em>The Rising Sea</em></td><td>Vakil</td><td>现代代数几何的最新教程，概念清晰</td><td>交换代数、范畴论基础</td></tr>
-    <tr><td>3</td><td>"Scaling Laws for Neural Language Models"</td><td>Kaplan et al., 2020</td><td>Neural Scaling Laws 的首次系统研究</td><td>深度学习基础</td></tr>
-    <tr><td>4</td><td>"Singular Learning Theory" 系列</td><td>Watanabe, Lau et al.</td><td>SLT 的现代发展，RLCT 计算方法</td><td>代数几何、贝叶斯统计</td></tr>
-    <tr><td>5</td><td><em>Information Geometry and Its Applications</em></td><td>Amari, 2016</td><td>信息几何的全面介绍，统计流形的微分几何</td><td>微分几何、概率论</td></tr>
-  </tbody>
-</table>
-
-<h3>高级</h3>
-<table>
-  <thead><tr><th>#</th><th>标题</th><th>作者</th><th>点评</th><th>前置知识</th></tr></thead>
-  <tbody>
-    <tr><td>1</td><td><em>Resolution of Singularities</em></td><td>Kollar</td><td>奇点消解的现代处理，RLCT 理论的数学基础</td><td>方案论</td></tr>
-    <tr><td>2</td><td>"Geometric Deep Learning"</td><td>Bronstein et al., 2021</td><td>从对称性和几何角度统一深度学习架构</td><td>微分几何、群表示论</td></tr>
-    <tr><td>3</td><td><em>Tropical Geometry and Machine Learning</em></td><td>Zhang et al.</td><td>热带几何在 ReLU 网络和优化中的前沿应用</td><td>热带代数、组合学</td></tr>
-    <tr><td>4</td><td>"Topological Data Analysis"</td><td>Carlsson, 2009</td><td>代数拓扑在数据分析中的应用（持续同调）</td><td>代数拓扑</td></tr>
-    <tr><td>5</td><td>"Categorical Deep Learning"</td><td>Shiebler et al., 2021</td><td>用范畴论统一深度学习的理论框架</td><td>范畴论</td></tr>
-  </tbody>
-</table>
-
-<!-- SVG 3: 分级阅读路径图 -->
-<div class="svg-container">
-  <svg width="700" height="380" viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="rd-arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <path d="M0,0 L8,3 L0,6" fill="none" stroke="#2C3E50" stroke-width="1"/>
-      </marker>
-    </defs>
-    <rect x="5" y="5" width="690" height="370" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="350" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">阅读路径图：从入门到研究前沿</text>
-
-    <!-- 入门层 -->
-    <rect x="30" y="50" width="640" height="70" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="50" y="70" font-size="12" fill="#27AE60" font-weight="bold">入门级</text>
-
-    <rect x="50" y="80" width="100" height="30" rx="4" fill="#fff" stroke="#27AE60"/>
-    <text x="100" y="100" text-anchor="middle" font-size="9" fill="#2C3E50">Cox et al.</text>
-    <rect x="170" y="80" width="100" height="30" rx="4" fill="#fff" stroke="#27AE60"/>
-    <text x="220" y="100" text-anchor="middle" font-size="9" fill="#2C3E50">Smith et al.</text>
-    <rect x="290" y="80" width="100" height="30" rx="4" fill="#fff" stroke="#27AE60"/>
-    <text x="340" y="100" text-anchor="middle" font-size="9" fill="#2C3E50">MML</text>
-    <rect x="410" y="80" width="100" height="30" rx="4" fill="#fff" stroke="#27AE60"/>
-    <text x="460" y="100" text-anchor="middle" font-size="9" fill="#2C3E50">Transformer</text>
-    <rect x="530" y="80" width="120" height="30" rx="4" fill="#fff" stroke="#27AE60"/>
-    <text x="590" y="100" text-anchor="middle" font-size="9" fill="#2C3E50">Watanabe '09</text>
-
-    <!-- 中级层 -->
-    <rect x="30" y="145" width="640" height="70" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="50" y="165" font-size="12" fill="#E67E22" font-weight="bold">中级</text>
-
-    <rect x="50" y="175" width="100" height="30" rx="4" fill="#fff" stroke="#E67E22"/>
-    <text x="100" y="195" text-anchor="middle" font-size="9" fill="#2C3E50">Hartshorne</text>
-    <rect x="170" y="175" width="100" height="30" rx="4" fill="#fff" stroke="#E67E22"/>
-    <text x="220" y="195" text-anchor="middle" font-size="9" fill="#2C3E50">Vakil</text>
-    <rect x="290" y="175" width="120" height="30" rx="4" fill="#fff" stroke="#E67E22"/>
-    <text x="350" y="195" text-anchor="middle" font-size="9" fill="#2C3E50">Scaling Laws</text>
-    <rect x="430" y="175" width="100" height="30" rx="4" fill="#fff" stroke="#E67E22"/>
-    <text x="480" y="195" text-anchor="middle" font-size="9" fill="#2C3E50">SLT 现代</text>
-    <rect x="550" y="175" width="100" height="30" rx="4" fill="#fff" stroke="#E67E22"/>
-    <text x="600" y="195" text-anchor="middle" font-size="9" fill="#2C3E50">Amari</text>
-
-    <!-- 高级层 -->
-    <rect x="30" y="240" width="640" height="70" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-    <text x="50" y="260" font-size="12" fill="#8E44AD" font-weight="bold">高级 / 研究前沿</text>
-
-    <rect x="50" y="270" width="100" height="30" rx="4" fill="#fff" stroke="#8E44AD"/>
-    <text x="100" y="290" text-anchor="middle" font-size="9" fill="#2C3E50">奇点消解</text>
-    <rect x="170" y="270" width="100" height="30" rx="4" fill="#fff" stroke="#8E44AD"/>
-    <text x="220" y="290" text-anchor="middle" font-size="9" fill="#2C3E50">几何 DL</text>
-    <rect x="290" y="270" width="100" height="30" rx="4" fill="#fff" stroke="#8E44AD"/>
-    <text x="340" y="290" text-anchor="middle" font-size="9" fill="#2C3E50">热带几何</text>
-    <rect x="410" y="270" width="100" height="30" rx="4" fill="#fff" stroke="#8E44AD"/>
-    <text x="460" y="290" text-anchor="middle" font-size="9" fill="#2C3E50">TDA</text>
-    <rect x="530" y="270" width="120" height="30" rx="4" fill="#fff" stroke="#8E44AD"/>
-    <text x="590" y="290" text-anchor="middle" font-size="9" fill="#2C3E50">范畴 DL</text>
-
-    <!-- 连接箭头（入门→中级） -->
-    <line x1="100" y1="112" x2="100" y2="172" stroke="#2C3E50" stroke-width="1" marker-end="url(#rd-arr)"/>
-    <line x1="220" y1="112" x2="220" y2="172" stroke="#2C3E50" stroke-width="1" marker-end="url(#rd-arr)"/>
-    <line x1="460" y1="112" x2="350" y2="172" stroke="#2C3E50" stroke-width="1" marker-end="url(#rd-arr)"/>
-    <line x1="590" y1="112" x2="480" y2="172" stroke="#2C3E50" stroke-width="1" marker-end="url(#rd-arr)"/>
-
-    <!-- 连接箭头（中级→高级） -->
-    <line x1="100" y1="207" x2="100" y2="268" stroke="#2C3E50" stroke-width="1" marker-end="url(#rd-arr)"/>
-    <line x1="220" y1="207" x2="220" y2="268" stroke="#2C3E50" stroke-width="1" marker-end="url(#rd-arr)"/>
-    <line x1="480" y1="207" x2="340" y2="268" stroke="#2C3E50" stroke-width="1" marker-end="url(#rd-arr)"/>
-    <line x1="480" y1="207" x2="460" y2="268" stroke="#2C3E50" stroke-width="1" marker-end="url(#rd-arr)"/>
-    <line x1="600" y1="207" x2="590" y2="268" stroke="#2C3E50" stroke-width="1" marker-end="url(#rd-arr)"/>
-
-    <!-- 数学路线 vs ML路线 -->
-    <rect x="50" y="325" width="280" height="22" rx="4" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="190" y="340" text-anchor="middle" font-size="10" fill="#27AE60" font-weight="bold">数学理论路线</text>
-    <rect x="370" y="325" width="280" height="22" rx="4" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="510" y="340" text-anchor="middle" font-size="10" fill="#E67E22" font-weight="bold">ML 应用路线</text>
-  </svg>
-</div>
-<div class="svg-caption">图 7.10.3 — 分级阅读路径：从入门到高级的依赖关系和两条主线（数学理论 vs ML 应用）</div>
-
-<!-- ========== 3. 未来研究方向 ========== -->
-<h2 id="future">未来研究方向图谱</h2>
-
-<div class="math-block definition">
-  <div class="block-title">方向 1：Categorical Deep Learning（范畴深度学习）</div>
-  <p>用<strong>范畴论</strong>的语言统一深度学习架构。将神经网络层视为函子（Functor），层间连接视为自然变换（Natural Transformation），训练视为范畴中的极限问题。目前已有范畴论框架统一 CNN、RNN、GNN 和 Transformer 的工作。</p>
-</div>
-
-<div class="math-block definition">
-  <div class="block-title">方向 2：热带几何与优化</div>
-  <p><strong>热带几何</strong>（Tropical Geometry）将加法替换为取最小值（$a \oplus b = \min(a,b)$），乘法替换为加法（$a \odot b = a + b$）。ReLU 网络的决策边界恰好是热带超曲面。热带几何为 ReLU 网络的可表达性和复杂度提供了精确的组合学工具。</p>
-</div>
-
-<div class="math-block definition">
-  <div class="block-title">方向 3：代数拓扑与深度学习（TDA）</div>
-  <p><strong>拓扑数据分析</strong>（Topological Data Analysis, TDA）使用<strong>持续同调</strong>（Persistent Homology）等代数拓扑工具分析数据和模型的拓扑特征。在深度学习中，TDA 用于分析损失面的拓扑结构、表示空间的拓扑性质、以及生成模型的拓扑约束。</p>
-</div>
-
-<div class="math-block definition">
-  <div class="block-title">方向 4：信息几何与自然梯度</div>
-  <p><strong>信息几何</strong>（Information Geometry）将统计模型视为黎曼流形，Fisher 信息矩阵作为度量张量。<strong>自然梯度</strong>（Natural Gradient）利用这个几何结构加速优化。在 LLM 训练中，理解参数空间的信息几何结构有助于设计更好的优化器。</p>
-</div>
-
-<div class="math-block definition">
-  <div class="block-title">方向 5：SLT 的发展</div>
-  <p>奇异学习理论仍在快速发展中。核心开放问题包括：实际 Transformer 架构的 RLCT 计算、RLCT 与模型能力/安全性的关系、基于 SLT 的模型选择准则、以及 SLT 在强化学习和多模态模型中的推广。</p>
-</div>
-
-<!-- ========== 4. 完整知识图谱 ========== -->
-<h2 id="knowledge-graph">完整知识图谱：从高中数学到 LLM</h2>
-
-<p>下面的知识图谱总结了整个教程的概念体系——从高中数学出发，经过七个阶段，最终到达代数几何与大语言模型的交汇点。每个节点代表一个核心概念，连线代表依赖或关联关系。</p>
-
-<!-- SVG 4: 大型知识图谱 -->
-<div class="svg-container">
-  <svg width="780" height="1400" viewBox="0 0 780 1400" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="kg-arr" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto">
-        <path d="M0,0 L6,2.5 L0,5" fill="none" stroke="#95A5A6" stroke-width="0.8"/>
-      </marker>
-      <marker id="kg-arr-b" markerWidth="6" markerHeight="5" refX="6" refY="2.5" orient="auto">
-        <path d="M0,0 L6,2.5 L0,5" fill="none" stroke="#4A90D9" stroke-width="0.8"/>
-      </marker>
-    </defs>
-
-    <!-- 背景 -->
-    <rect x="2" y="2" width="776" height="1396" rx="12" fill="#FAFBFD" stroke="#4A90D9" stroke-width="2"/>
-    <text x="390" y="32" text-anchor="middle" font-size="18" fill="#2C3E50" font-weight="bold">从高中数学到代数几何 —— 完整知识图谱</text>
-    <text x="390" y="52" text-anchor="middle" font-size="11" fill="#95A5A6">共 7 个阶段 · 40+ 核心概念 · 概念间的依赖与关联</text>
-
-    <!-- =============== 阶段 0：高中数学 =============== -->
-    <rect x="20" y="70" width="740" height="100" rx="8" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
-    <text x="40" y="90" font-size="13" fill="#F39C12" font-weight="bold">阶段 0：高中数学基础</text>
-
-    <rect x="40" y="100" width="80" height="28" rx="14" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="80" y="118" text-anchor="middle" font-size="9" fill="#2C3E50">函数</text>
-    <rect x="140" y="100" width="80" height="28" rx="14" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="180" y="118" text-anchor="middle" font-size="9" fill="#2C3E50">多项式</text>
-    <rect x="240" y="100" width="90" height="28" rx="14" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="285" y="118" text-anchor="middle" font-size="9" fill="#2C3E50">解析几何</text>
-    <rect x="350" y="100" width="90" height="28" rx="14" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="395" y="118" text-anchor="middle" font-size="9" fill="#2C3E50">归纳与逻辑</text>
-    <rect x="460" y="100" width="80" height="28" rx="14" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="500" y="118" text-anchor="middle" font-size="9" fill="#2C3E50">集合</text>
-    <rect x="560" y="100" width="90" height="28" rx="14" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="605" y="118" text-anchor="middle" font-size="9" fill="#2C3E50">方程与根</text>
-    <rect x="665" y="100" width="80" height="28" rx="14" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="705" y="118" text-anchor="middle" font-size="9" fill="#2C3E50">坐标系</text>
-
-    <!-- 从阶段0到阶段1的连线 -->
-    <line x1="180" y1="130" x2="180" y2="185" stroke="#95A5A6" stroke-width="1" marker-end="url(#kg-arr)"/>
-    <line x1="80" y1="130" x2="100" y2="185" stroke="#95A5A6" stroke-width="1" marker-end="url(#kg-arr)"/>
-    <line x1="285" y1="130" x2="285" y2="185" stroke="#95A5A6" stroke-width="1" marker-end="url(#kg-arr)"/>
-    <line x1="500" y1="130" x2="500" y2="185" stroke="#95A5A6" stroke-width="1" marker-end="url(#kg-arr)"/>
-
-    <!-- =============== 阶段 1：线性代数与微积分 =============== -->
-    <rect x="20" y="185" width="740" height="120" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="40" y="207" font-size="13" fill="#4A90D9" font-weight="bold">阶段 1：线性代数与微积分</text>
-
-    <rect x="40" y="215" width="80" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="80" y="233" text-anchor="middle" font-size="9" fill="#2C3E50">向量空间</text>
-    <rect x="135" y="215" width="75" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="172" y="233" text-anchor="middle" font-size="9" fill="#2C3E50">线性映射</text>
-    <rect x="225" y="215" width="70" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="260" y="233" text-anchor="middle" font-size="9" fill="#2C3E50">特征值</text>
-    <rect x="310" y="215" width="70" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="345" y="233" text-anchor="middle" font-size="9" fill="#2C3E50">内积</text>
-    <rect x="395" y="215" width="60" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="425" y="233" text-anchor="middle" font-size="9" fill="#2C3E50">极限</text>
-    <rect x="470" y="215" width="60" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="500" y="233" text-anchor="middle" font-size="9" fill="#2C3E50">导数</text>
-    <rect x="545" y="215" width="60" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="575" y="233" text-anchor="middle" font-size="9" fill="#2C3E50">积分</text>
-    <rect x="620" y="215" width="65" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="652" y="233" text-anchor="middle" font-size="9" fill="#2C3E50">多元微积</text>
-    <rect x="40" y="255" width="60" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="70" y="273" text-anchor="middle" font-size="9" fill="#2C3E50">矩阵</text>
-    <rect x="115" y="255" width="70" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="150" y="273" text-anchor="middle" font-size="9" fill="#2C3E50">线性方程</text>
-    <rect x="200" y="255" width="60" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="230" y="273" text-anchor="middle" font-size="9" fill="#2C3E50">级数</text>
-
-    <!-- 从阶段1到阶段2和3 -->
-    <line x1="80" y1="285" x2="100" y2="320" stroke="#95A5A6" stroke-width="1" marker-end="url(#kg-arr)"/>
-    <line x1="172" y1="245" x2="250" y2="320" stroke="#95A5A6" stroke-width="1" marker-end="url(#kg-arr)"/>
-    <line x1="425" y1="245" x2="520" y2="320" stroke="#95A5A6" stroke-width="1" marker-end="url(#kg-arr)"/>
-
-    <!-- =============== 阶段 2：抽象代数 =============== -->
-    <rect x="20" y="320" width="360" height="115" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="40" y="340" font-size="13" fill="#27AE60" font-weight="bold">阶段 2：抽象代数</text>
-
-    <rect x="40" y="350" width="55" height="28" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="67" y="368" text-anchor="middle" font-size="9" fill="#2C3E50">群</text>
-    <rect x="105" y="350" width="70" height="28" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="140" y="368" text-anchor="middle" font-size="9" fill="#2C3E50">子群/陪集</text>
-    <rect x="185" y="350" width="60" height="28" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="215" y="368" text-anchor="middle" font-size="9" fill="#2C3E50">同态</text>
-    <rect x="255" y="350" width="65" height="28" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="287" y="368" text-anchor="middle" font-size="9" fill="#2C3E50">群作用</text>
-    <rect x="40" y="390" width="55" height="28" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="67" y="408" text-anchor="middle" font-size="9" fill="#2C3E50">环</text>
-    <rect x="105" y="390" width="60" height="28" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="135" y="408" text-anchor="middle" font-size="9" fill="#2C3E50">理想</text>
-    <rect x="175" y="390" width="85" height="28" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="217" y="408" text-anchor="middle" font-size="9" fill="#2C3E50">多项式环</text>
-    <rect x="270" y="390" width="55" height="28" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="297" y="408" text-anchor="middle" font-size="9" fill="#2C3E50">域</text>
-
-    <!-- =============== 阶段 3：点集拓扑 =============== -->
-    <rect x="400" y="320" width="360" height="115" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="420" y="340" font-size="13" fill="#E67E22" font-weight="bold">阶段 3：点集拓扑</text>
-
-    <rect x="420" y="350" width="75" height="28" rx="14" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="457" y="368" text-anchor="middle" font-size="9" fill="#2C3E50">拓扑空间</text>
-    <rect x="505" y="350" width="65" height="28" rx="14" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="537" y="368" text-anchor="middle" font-size="9" fill="#2C3E50">连续性</text>
-    <rect x="580" y="350" width="75" height="28" rx="14" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="617" y="368" text-anchor="middle" font-size="9" fill="#2C3E50">同胚</text>
-    <rect x="665" y="350" width="75" height="28" rx="14" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="702" y="368" text-anchor="middle" font-size="9" fill="#2C3E50">紧致性</text>
-    <rect x="420" y="390" width="75" height="28" rx="14" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="457" y="408" text-anchor="middle" font-size="9" fill="#2C3E50">连通性</text>
-    <rect x="505" y="390" width="65" height="28" rx="14" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="537" y="408" text-anchor="middle" font-size="9" fill="#2C3E50">商空间</text>
-    <rect x="580" y="390" width="85" height="28" rx="14" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="622" y="408" text-anchor="middle" font-size="9" fill="#2C3E50">基本群</text>
-
-    <!-- =============== 阶段 3.5：范畴论 =============== -->
-    <rect x="250" y="450" width="280" height="65" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-    <text x="270" y="470" font-size="13" fill="#8E44AD" font-weight="bold">阶段 3.5：范畴论</text>
-    <rect x="270" y="480" width="60" height="25" rx="12" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1"/>
-    <text x="300" y="497" text-anchor="middle" font-size="9" fill="#2C3E50">范畴</text>
-    <rect x="340" y="480" width="60" height="25" rx="12" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1"/>
-    <text x="370" y="497" text-anchor="middle" font-size="9" fill="#2C3E50">函子</text>
-    <rect x="410" y="480" width="55" height="25" rx="12" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1"/>
-    <text x="437" y="497" text-anchor="middle" font-size="9" fill="#2C3E50">极限</text>
-    <rect x="473" y="480" width="50" height="25" rx="12" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1"/>
-    <text x="498" y="497" text-anchor="middle" font-size="9" fill="#2C3E50">伴随</text>
-
-    <!-- 连线：阶段2/3 → 3.5 → 4 -->
-    <line x1="200" y1="420" x2="300" y2="450" stroke="#95A5A6" stroke-width="1" marker-end="url(#kg-arr)"/>
-    <line x1="537" y1="420" x2="437" y2="450" stroke="#95A5A6" stroke-width="1" marker-end="url(#kg-arr)"/>
-    <line x1="390" y1="507" x2="390" y2="530" stroke="#95A5A6" stroke-width="1" marker-end="url(#kg-arr)"/>
-
-    <!-- =============== 阶段 4：交换代数 =============== -->
-    <rect x="20" y="530" width="740" height="95" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="40" y="550" font-size="13" fill="#4A90D9" font-weight="bold">阶段 4：交换代数</text>
-
-    <rect x="40" y="560" width="95" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="87" y="578" text-anchor="middle" font-size="9" fill="#2C3E50">素理想/极大</text>
-    <rect x="145" y="560" width="75" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="182" y="578" text-anchor="middle" font-size="9" fill="#2C3E50">局部化</text>
-    <rect x="230" y="560" width="55" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="257" y="578" text-anchor="middle" font-size="9" fill="#2C3E50">模</text>
-    <rect x="295" y="560" width="80" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="335" y="578" text-anchor="middle" font-size="9" fill="#2C3E50">Noether环</text>
-    <rect x="385" y="560" width="85" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="427" y="578" text-anchor="middle" font-size="9" fill="#2C3E50">Krull 维数</text>
-    <rect x="480" y="560" width="90" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="525" y="578" text-anchor="middle" font-size="9" fill="#2C3E50">Hilbert 基定理</text>
-    <rect x="580" y="560" width="85" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="622" y="578" text-anchor="middle" font-size="9" fill="#2C3E50">张量积</text>
-    <rect x="40" y="595" width="80" height="25" rx="12" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="80" y="612" text-anchor="middle" font-size="9" fill="#2C3E50">正合列</text>
-    <rect x="130" y="595" width="90" height="25" rx="12" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="175" y="612" text-anchor="middle" font-size="9" fill="#2C3E50">Nakayama</text>
-
-    <!-- 连线 阶段2 → 阶段4 -->
-    <line x1="135" y1="420" x2="87" y2="558" stroke="#95A5A6" stroke-width="1" marker-end="url(#kg-arr)"/>
-    <line x1="217" y1="420" x2="335" y2="558" stroke="#95A5A6" stroke-width="1" marker-end="url(#kg-arr)"/>
-
-    <!-- =============== 阶段 5：代数几何 =============== -->
-    <rect x="20" y="640" width="740" height="120" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
-    <text x="40" y="662" font-size="13" fill="#27AE60" font-weight="bold">阶段 5：代数几何核心</text>
-
-    <rect x="40" y="672" width="80" height="28" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="80" y="690" text-anchor="middle" font-size="9" fill="#2C3E50">仿射簇</text>
-    <rect x="130" y="672" width="80" height="28" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="170" y="690" text-anchor="middle" font-size="9" fill="#2C3E50">射影簇</text>
-    <rect x="220" y="672" width="95" height="28" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="267" y="690" text-anchor="middle" font-size="9" fill="#2C3E50" font-weight="bold">Nullstellensatz</text>
-    <rect x="325" y="672" width="75" height="28" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="362" y="690" text-anchor="middle" font-size="9" fill="#2C3E50">态射</text>
-    <rect x="410" y="672" width="80" height="28" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="450" y="690" text-anchor="middle" font-size="9" fill="#2C3E50">射影空间</text>
-    <rect x="500" y="672" width="80" height="28" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="540" y="690" text-anchor="middle" font-size="9" fill="#2C3E50">维数理论</text>
-    <rect x="590" y="672" width="80" height="28" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="630" y="690" text-anchor="middle" font-size="9" fill="#2C3E50">正则/奇点</text>
-
-    <rect x="40" y="710" width="85" height="28" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="82" y="728" text-anchor="middle" font-size="9" fill="#2C3E50">Zariski 拓扑</text>
-    <rect x="135" y="710" width="90" height="28" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="180" y="728" text-anchor="middle" font-size="9" fill="#2C3E50">Groebner 基</text>
-    <rect x="235" y="710" width="85" height="28" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="277" y="728" text-anchor="middle" font-size="9" fill="#2C3E50">层与概形</text>
-    <rect x="330" y="710" width="85" height="28" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="372" y="728" text-anchor="middle" font-size="9" fill="#2C3E50">奇点消解</text>
-    <rect x="425" y="710" width="100" height="28" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="475" y="728" text-anchor="middle" font-size="9" fill="#2C3E50">Grassmann 流形</text>
-    <rect x="535" y="710" width="80" height="28" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="575" y="728" text-anchor="middle" font-size="9" fill="#2C3E50">行列式簇</text>
-    <rect x="625" y="710" width="80" height="28" rx="14" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="665" y="728" text-anchor="middle" font-size="9" fill="#2C3E50">上同调</text>
-
-    <!-- 连线：阶段4 → 阶段5 -->
-    <line x1="87" y1="590" x2="80" y2="670" stroke="#95A5A6" stroke-width="1" marker-end="url(#kg-arr)"/>
-    <line x1="335" y1="590" x2="267" y2="670" stroke="#95A5A6" stroke-width="1" marker-end="url(#kg-arr)"/>
-    <line x1="427" y1="590" x2="540" y2="670" stroke="#95A5A6" stroke-width="1" marker-end="url(#kg-arr)"/>
-    <!-- 阶段3 拓扑 → 阶段5 Zariski -->
-    <line x1="457" y1="420" x2="82" y2="708" stroke="#95A5A6" stroke-width="0.8" stroke-dasharray="4,3"/>
-
-    <!-- =============== 阶段 6：深度学习数学基础 =============== -->
-    <rect x="20" y="775" width="740" height="90" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="40" y="797" font-size="13" fill="#E67E22" font-weight="bold">阶段 6：深度学习的数学基础</text>
-
-    <rect x="40" y="805" width="85" height="28" rx="14" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="82" y="823" text-anchor="middle" font-size="9" fill="#2C3E50">损失函数</text>
-    <rect x="135" y="805" width="80" height="28" rx="14" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="175" y="823" text-anchor="middle" font-size="9" fill="#2C3E50">梯度下降</text>
-    <rect x="225" y="805" width="80" height="28" rx="14" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="265" y="823" text-anchor="middle" font-size="9" fill="#2C3E50">反向传播</text>
-    <rect x="315" y="805" width="85" height="28" rx="14" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="357" y="823" text-anchor="middle" font-size="9" fill="#2C3E50">损失面拓扑</text>
-    <rect x="410" y="805" width="80" height="28" rx="14" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="450" y="823" text-anchor="middle" font-size="9" fill="#2C3E50">泛化理论</text>
-    <rect x="500" y="805" width="85" height="28" rx="14" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="542" y="823" text-anchor="middle" font-size="9" fill="#2C3E50">信息几何</text>
-    <rect x="595" y="805" width="100" height="28" rx="14" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="645" y="823" text-anchor="middle" font-size="9" fill="#2C3E50">流形表示学习</text>
-
-    <!-- 连线：阶段5 → 阶段6 -->
-    <line x1="630" y1="700" x2="357" y2="803" stroke="#95A5A6" stroke-width="1" marker-end="url(#kg-arr)"/>
-    <line x1="540" y1="700" x2="450" y2="803" stroke="#95A5A6" stroke-width="1" marker-end="url(#kg-arr)"/>
-    <!-- 阶段1 微积分 → 阶段6 -->
-    <line x1="500" y1="245" x2="175" y2="803" stroke="#95A5A6" stroke-width="0.7" stroke-dasharray="5,4"/>
-
-    <!-- =============== 阶段 7：代数几何 × LLM =============== -->
-    <rect x="20" y="880" width="740" height="250" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-    <text x="40" y="902" font-size="13" fill="#4A90D9" font-weight="bold">阶段 7：代数几何 × 大语言模型</text>
-
-    <!-- 7.1-7.5 (前半) -->
-    <rect x="40" y="915" width="95" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="87" y="933" text-anchor="middle" font-size="8" fill="#2C3E50">7.1 损失面代数结构</text>
-    <rect x="145" y="915" width="75" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="182" y="933" text-anchor="middle" font-size="8" fill="#2C3E50" font-weight="bold">7.2 SLT/RLCT</text>
-    <rect x="230" y="915" width="90" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="275" y="933" text-anchor="middle" font-size="8" fill="#2C3E50">7.3 热带几何</text>
-    <rect x="330" y="915" width="95" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="377" y="933" text-anchor="middle" font-size="8" fill="#2C3E50">7.4 代数拓扑×DL</text>
-    <rect x="435" y="915" width="85" height="28" rx="14" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="477" y="933" text-anchor="middle" font-size="8" fill="#2C3E50">7.5 流形表示</text>
-
-    <!-- 7.6-7.10 (本批) - 用更显眼的样式 -->
-    <rect x="40" y="955" width="100" height="32" rx="16" fill="#4A90D9" stroke="#3570A8" stroke-width="1.5"/>
-    <text x="90" y="975" text-anchor="middle" font-size="8" fill="#fff" font-weight="bold">7.6 Transformer几何</text>
-    <rect x="150" y="955" width="100" height="32" rx="16" fill="#4A90D9" stroke="#3570A8" stroke-width="1.5"/>
-    <text x="200" y="975" text-anchor="middle" font-size="8" fill="#fff" font-weight="bold">7.7 嵌入几何</text>
-    <rect x="260" y="955" width="100" height="32" rx="16" fill="#4A90D9" stroke="#3570A8" stroke-width="1.5"/>
-    <text x="310" y="975" text-anchor="middle" font-size="8" fill="#fff" font-weight="bold">7.8 模型压缩</text>
-    <rect x="370" y="955" width="110" height="32" rx="16" fill="#4A90D9" stroke="#3570A8" stroke-width="1.5"/>
-    <text x="425" y="975" text-anchor="middle" font-size="8" fill="#fff" font-weight="bold">7.9 SLT×Scaling</text>
-    <rect x="490" y="955" width="100" height="32" rx="16" fill="#4A90D9" stroke="#3570A8" stroke-width="1.5"/>
-    <text x="540" y="975" text-anchor="middle" font-size="8" fill="#fff" font-weight="bold">7.10 工具/总结</text>
-
-    <!-- 核心概念节点 -->
-    <rect x="40" y="1000" width="80" height="25" rx="12" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="80" y="1017" text-anchor="middle" font-size="8" fill="#2C3E50">Attention</text>
-    <rect x="130" y="1000" width="85" height="25" rx="12" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="172" y="1017" text-anchor="middle" font-size="8" fill="#2C3E50">Grassmann</text>
-    <rect x="225" y="1000" width="55" height="25" rx="12" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="252" y="1017" text-anchor="middle" font-size="8" fill="#2C3E50">RoPE</text>
-    <rect x="290" y="1000" width="70" height="25" rx="12" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="325" y="1017" text-anchor="middle" font-size="8" fill="#2C3E50">嵌入流形</text>
-    <rect x="370" y="1000" width="55" height="25" rx="12" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="397" y="1017" text-anchor="middle" font-size="8" fill="#2C3E50">LoRA</text>
-    <rect x="435" y="1000" width="75" height="25" rx="12" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="472" y="1017" text-anchor="middle" font-size="8" fill="#2C3E50">行列式簇</text>
-    <rect x="520" y="1000" width="75" height="25" rx="12" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="557" y="1017" text-anchor="middle" font-size="8" fill="#2C3E50">Scaling Law</text>
-    <rect x="605" y="1000" width="60" height="25" rx="12" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="635" y="1017" text-anchor="middle" font-size="8" fill="#2C3E50">量化/格</text>
-
-    <!-- 7.6 → 概念连线 -->
-    <line x1="90" y1="988" x2="80" y2="998" stroke="#4A90D9" stroke-width="1"/>
-    <line x1="90" y1="988" x2="172" y2="998" stroke="#4A90D9" stroke-width="1"/>
-    <line x1="90" y1="988" x2="252" y2="998" stroke="#4A90D9" stroke-width="1"/>
-    <!-- 7.7 → 概念 -->
-    <line x1="200" y1="988" x2="325" y2="998" stroke="#4A90D9" stroke-width="1"/>
-    <!-- 7.8 → 概念 -->
-    <line x1="310" y1="988" x2="397" y2="998" stroke="#4A90D9" stroke-width="1"/>
-    <line x1="310" y1="988" x2="472" y2="998" stroke="#4A90D9" stroke-width="1"/>
-    <line x1="310" y1="988" x2="635" y2="998" stroke="#4A90D9" stroke-width="1"/>
-    <!-- 7.9 → 概念 -->
-    <line x1="425" y1="988" x2="557" y2="998" stroke="#4A90D9" stroke-width="1"/>
-
-    <!-- 交叉连线：概念回链到早期阶段（用蓝色虚线） -->
-    <!-- Attention → 射影空间（阶段5） -->
-    <path d="M 80,1027 Q 30,1060 30,900 Q 30,770 450,700" fill="none" stroke="#4A90D9" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#kg-arr-b)"/>
-    <!-- Grassmann → 射影簇 -->
-    <path d="M 172,1027 Q 20,1070 20,890 Q 20,760 170,700" fill="none" stroke="#4A90D9" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#kg-arr-b)"/>
-    <!-- RoPE → 群作用（阶段2） -->
-    <path d="M 252,1027 Q 10,1080 10,700 Q 10,440 287,380" fill="none" stroke="#4A90D9" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#kg-arr-b)"/>
-    <!-- LoRA → 行列式簇 -->
-    <line x1="397" y1="1027" x2="575" y2="740" stroke="#4A90D9" stroke-width="0.8" stroke-dasharray="5,3" marker-end="url(#kg-arr-b)"/>
-    <!-- RLCT → 奇点消解 -->
-    <line x1="182" y1="945" x2="372" y2="740" stroke="#4A90D9" stroke-width="0.8" stroke-dasharray="5,3" marker-end="url(#kg-arr-b)"/>
-    <!-- Scaling → Krull 维数 -->
-    <line x1="557" y1="1027" x2="427" y2="590" stroke="#4A90D9" stroke-width="0.8" stroke-dasharray="5,3" marker-end="url(#kg-arr-b)"/>
-
-    <!-- =============== 未来方向 =============== -->
-    <rect x="20" y="1145" width="740" height="80" rx="8" fill="#FFF9E8" stroke="#F39C12" stroke-width="2"/>
-    <text x="40" y="1165" font-size="13" fill="#F39C12" font-weight="bold">未来方向</text>
-
-    <rect x="40" y="1175" width="100" height="28" rx="14" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="90" y="1193" text-anchor="middle" font-size="8" fill="#2C3E50">范畴深度学习</text>
-    <rect x="155" y="1175" width="100" height="28" rx="14" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="205" y="1193" text-anchor="middle" font-size="8" fill="#2C3E50">SLT 新进展</text>
-    <rect x="270" y="1175" width="100" height="28" rx="14" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="320" y="1193" text-anchor="middle" font-size="8" fill="#2C3E50">热带几何×优化</text>
-    <rect x="385" y="1175" width="70" height="28" rx="14" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="420" y="1193" text-anchor="middle" font-size="8" fill="#2C3E50">TDA</text>
-    <rect x="470" y="1175" width="95" height="28" rx="14" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="517" y="1193" text-anchor="middle" font-size="8" fill="#2C3E50">信息几何</text>
-    <rect x="580" y="1175" width="100" height="28" rx="14" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="630" y="1193" text-anchor="middle" font-size="8" fill="#2C3E50">几何深度学习</text>
-
-    <!-- 连线：阶段7 → 未来 -->
-    <line x1="275" y1="945" x2="320" y2="1173" stroke="#F39C12" stroke-width="1" marker-end="url(#kg-arr)"/>
-    <line x1="182" y1="945" x2="205" y2="1173" stroke="#F39C12" stroke-width="1" marker-end="url(#kg-arr)"/>
-    <line x1="377" y1="945" x2="420" y2="1173" stroke="#F39C12" stroke-width="1" marker-end="url(#kg-arr)"/>
-    <line x1="540" y1="988" x2="517" y2="1173" stroke="#F39C12" stroke-width="1" marker-end="url(#kg-arr)"/>
-    <!-- 范畴论 → 范畴 DL -->
-    <line x1="370" y1="507" x2="90" y2="1173" stroke="#8E44AD" stroke-width="0.8" stroke-dasharray="5,3"/>
-
-    <!-- =============== 图例 =============== -->
-    <rect x="20" y="1240" width="740" height="140" rx="8" fill="#FAFBFD" stroke="#E8ECF1" stroke-width="1"/>
-    <text x="390" y="1262" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">图例</text>
-
-    <!-- 阶段颜色 -->
-    <rect x="40" y="1275" width="14" height="14" rx="3" fill="#FFF9E8" stroke="#F39C12"/>
-    <text x="60" y="1287" font-size="9" fill="#2C3E50">阶段 0：高中数学</text>
-    <rect x="180" y="1275" width="14" height="14" rx="3" fill="#E8F0FE" stroke="#4A90D9"/>
-    <text x="200" y="1287" font-size="9" fill="#2C3E50">阶段 1/4/7：线代/交换代数/AG×LLM</text>
-    <rect x="430" y="1275" width="14" height="14" rx="3" fill="#E8FEF0" stroke="#27AE60"/>
-    <text x="450" y="1287" font-size="9" fill="#2C3E50">阶段 2/5：抽象代数/代数几何</text>
-    <rect x="40" y="1300" width="14" height="14" rx="3" fill="#FEF3E8" stroke="#E67E22"/>
-    <text x="60" y="1312" font-size="9" fill="#2C3E50">阶段 3/6：拓扑/DL基础</text>
-    <rect x="180" y="1300" width="14" height="14" rx="3" fill="#F0E8FE" stroke="#8E44AD"/>
-    <text x="200" y="1312" font-size="9" fill="#2C3E50">阶段 3.5：范畴论</text>
-    <rect x="350" y="1300" width="14" height="14" rx="3" fill="#4A90D9"/>
-    <text x="370" y="1312" font-size="9" fill="#2C3E50">当前批次（7.6-7.10）</text>
-
-    <!-- 连线图例 -->
-    <line x1="40" y1="1340" x2="80" y2="1340" stroke="#95A5A6" stroke-width="1" marker-end="url(#kg-arr)"/>
-    <text x="90" y="1344" font-size="9" fill="#2C3E50">前置依赖</text>
-    <line x1="180" y1="1340" x2="220" y2="1340" stroke="#4A90D9" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#kg-arr-b)"/>
-    <text x="230" y="1344" font-size="9" fill="#2C3E50">概念回链（AG连接）</text>
-    <line x1="380" y1="1340" x2="420" y2="1340" stroke="#F39C12" stroke-width="1"/>
-    <text x="430" y="1344" font-size="9" fill="#2C3E50">延伸到未来方向</text>
-
-    <!-- 统计 -->
-    <rect x="550" y="1325" width="200" height="45" rx="4" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <foreignObject x="555" y="1327" width="190" height="40">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;color:#2C3E50;text-align:center;">
-        <strong>全教程统计</strong><br/>
-        8 个阶段 · 40+ 章节 · 50+ 核心概念<br/>
-        从集合论到 Scaling Laws 的完整路径
+      <div class="math-block theorem">
+        <h4>中级（对应阶段 3.5–5）</h4>
+        <ul>
+          <li>
+            <strong>Dummit & Foote, <em>Abstract Algebra</em></strong
+            >（阶段2）——百科全书式群环域。
+          </li>
+          <li>
+            <strong>Aluffi, <em>Algebra: Chapter 0</em></strong
+            >（阶段2 + 3.5）——范畴贯穿全程。
+          </li>
+          <li>
+            <strong
+              >Mac Lane,
+              <em>Categories for the Working Mathematician</em></strong
+            >（阶段3.5）——范畴论圣经。
+          </li>
+          <li>
+            <strong
+              >Atiyah & Macdonald,
+              <em>Introduction to Commutative Algebra</em></strong
+            >（阶段4）——薄而密。
+          </li>
+          <li>
+            <strong>Reid, <em>Undergraduate Algebraic Geometry</em></strong
+            >（阶段5）——最友好的 AG 入门。
+          </li>
+          <li>
+            <strong
+              >Cox, Little & O'Shea,
+              <em>Ideals, Varieties, and Algorithms</em></strong
+            >（阶段4 + 5）——可计算、有代码。
+          </li>
+        </ul>
       </div>
-    </foreignObject>
-  </svg>
-</div>
-<div class="svg-caption">图 7.10.4 — 从高中数学到大语言模型：完整知识图谱。蓝色虚线表示代数几何概念在 LLM 中的应用回链。</div>
 
-<hr/>
+      <div class="math-block example">
+        <h4>高级（对应阶段 6 + 7）</h4>
+        <ul>
+          <li>
+            <strong
+              >Vakil,
+              <em>The Rising Sea: Foundations of Algebraic Geometry</em></strong
+            >（阶段6）——本课程主要参考。
+          </li>
+          <li>
+            <strong>Hartshorne, <em>Algebraic Geometry</em></strong
+            >（阶段6）——经典参考、习题难。
+          </li>
+          <li>
+            <strong
+              >Watanabe,
+              <em
+                >Algebraic Geometry and Statistical Learning Theory</em
+              ></strong
+            >（阶段7.1）——SLT 奠基之作。
+          </li>
+          <li>
+            <strong
+              >Maclagan & Sturmfels,
+              <em>Introduction to Tropical Geometry</em></strong
+            >（阶段7.2）——热带 + ReLU。
+          </li>
+          <li>
+            <strong
+              >Bronstein et al.,
+              <em>Geometric Deep Learning</em>（2021）</strong
+            >（阶段7.4）——等变网络与几何 DL。
+          </li>
+        </ul>
+      </div>
 
-<p style="background: #E8FEF0; border-left: 4px solid #27AE60; padding: 16px 20px; border-radius: 4px; margin: 30px 0;">
-  <strong>旅程的终点，也是新起点。</strong>代数几何与机器学习的交汇还处于非常早期的阶段。我们看到了奇异学习理论如何解释 Scaling Laws，看到了 Grassmann 流形如何理解 Attention，看到了行列式簇如何理解模型压缩。但还有更多的联系等待发现。
-</p>
+      <div class="math-block exercise">
+        <h4>核心论文清单（阶段 7）</h4>
+        <ol>
+          <li>Watanabe (2007, 2009, 2018)：奇异学习理论三部曲。</li>
+          <li>Vaswani et al. (2017)：<em>Attention is All You Need</em>。</li>
+          <li>
+            Elhage et al. (Anthropic, 2021)：<em
+              >A Mathematical Framework for Transformer Circuits</em
+            >。
+          </li>
+          <li>Su et al. (2021)：<em>RoFormer / RoPE</em>。</li>
+          <li>Hu et al. (2021)：<em>LoRA</em>。</li>
+          <li>
+            Park, Choe, Veitch (2023)：<em
+              >The Linear Representation Hypothesis</em
+            >。
+          </li>
+          <li>
+            Hoogland, van Wingerden, Murfet (2024)：<em
+              >Developmental Interpretability via LLC</em
+            >。
+          </li>
+          <li>Hoffmann et al. (2022)：<em>Chinchilla Scaling Laws</em>。</li>
+          <li>Wei et al. (2022)：<em>Emergent Abilities of LLMs</em>。</li>
+          <li>
+            Bronstein, Bruna, Cohen, Veličković (2021)：<em
+              >Geometric Deep Learning</em
+            >。
+          </li>
+        </ol>
+      </div>
 
-<p>如果这个教程帮助你理解了"为什么代数几何与 AI 有关"，那么它的目标就达到了。数学是永恒的，而它与 AI 的联系才刚刚开始被发掘。</p>
+      <!-- ===== 第3节 ===== -->
+      <h2>3. 活跃研究方向</h2>
 
-<blockquote>
-"The purpose of computing is insight, not numbers." — Richard Hamming
-</blockquote>
+      <p>2024–2026 间，代数几何 × DL 出现至少四个高速发展的子领域。</p>
 
-</main>
+      <!-- SVG 2: 研究方向图谱（节点连线图） -->
+      <h3>研究方向图谱</h3>
+      <svg
+        viewBox="0 0 880 510"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 880px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <rect x="0" y="0" width="880" height="480" fill="#fafbfd" rx="14" />
 
-<div class="chapter-nav">
-  <a href="08_slt_scaling_laws.html">&larr; 7.9 SLT 与 Scaling Laws</a>
-  <a href="../index.html">返回教程首页 &rarr;</a>
-</div>
+        <!-- 中心节点 -->
+        <circle
+          cx="440"
+          cy="240"
+          r="60"
+          fill="#0066cc"
+          stroke="#0066cc"
+          stroke-width="2"
+        />
+        <foreignObject x="380" y="220" width="120" height="44"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #fff;
+              text-align: center;
+              font-weight: 600;
+              line-height: 1.4;
+            "
+          >
+            代数几何<br />× DL
+          </div></foreignObject
+        >
 
-</div>
-</body>
+        <!-- 4 大方向 -->
+        <!-- SLT -->
+        <line
+          x1="440"
+          y1="180"
+          x2="440"
+          y2="100"
+          stroke="#4a90d9"
+          stroke-width="2"
+        />
+        <circle
+          cx="440"
+          cy="80"
+          r="40"
+          fill="#e8f4fd"
+          stroke="#4a90d9"
+          stroke-width="2"
+        />
+        <foreignObject x="395" y="60" width="90" height="40"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11.5px;
+              color: #4a90d9;
+              text-align: center;
+              font-weight: 600;
+              line-height: 1.3;
+            "
+          >
+            SLT<br />奇异学习理论
+          </div></foreignObject
+        >
+
+        <!-- Tropical -->
+        <line
+          x1="500"
+          y1="240"
+          x2="780"
+          y2="240"
+          stroke="#e67e22"
+          stroke-width="2"
+        />
+        <circle
+          cx="800"
+          cy="240"
+          r="40"
+          fill="#fef5e7"
+          stroke="#e67e22"
+          stroke-width="2"
+        />
+        <foreignObject x="755" y="220" width="90" height="40"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11.5px;
+              color: #e67e22;
+              text-align: center;
+              font-weight: 600;
+              line-height: 1.3;
+            "
+          >
+            Tropical<br />DL
+          </div></foreignObject
+        >
+
+        <!-- Categorical -->
+        <line
+          x1="440"
+          y1="300"
+          x2="440"
+          y2="380"
+          stroke="#8e44ad"
+          stroke-width="2"
+        />
+        <circle
+          cx="440"
+          cy="400"
+          r="40"
+          fill="#f5eef8"
+          stroke="#8e44ad"
+          stroke-width="2"
+        />
+        <foreignObject x="395" y="380" width="90" height="40"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11.5px;
+              color: #8e44ad;
+              text-align: center;
+              font-weight: 600;
+              line-height: 1.3;
+            "
+          >
+            Categorical<br />DL
+          </div></foreignObject
+        >
+
+        <!-- Geometric DL -->
+        <line
+          x1="380"
+          y1="240"
+          x2="100"
+          y2="240"
+          stroke="#27ae60"
+          stroke-width="2"
+        />
+        <circle
+          cx="80"
+          cy="240"
+          r="40"
+          fill="#eafaf1"
+          stroke="#27ae60"
+          stroke-width="2"
+        />
+        <foreignObject x="35" y="220" width="90" height="40"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11.5px;
+              color: #27ae60;
+              text-align: center;
+              font-weight: 600;
+              line-height: 1.3;
+            "
+          >
+            Geometric<br />DL
+          </div></foreignObject
+        >
+
+        <!-- 子节点：SLT 上方分支 -->
+        <line
+          x1="400"
+          y1="55"
+          x2="280"
+          y2="20"
+          stroke="#4a90d9"
+          stroke-width="1.4"
+          opacity="0.7"
+        />
+        <foreignObject x="130" y="5" width="160" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 10.5px;
+              color: #4a90d9;
+              text-align: right;
+              line-height: 1.4;
+            "
+          >
+            RLCT 估计<br />(devinterp)
+          </div></foreignObject
+        >
+        <line
+          x1="480"
+          y1="55"
+          x2="600"
+          y2="20"
+          stroke="#4a90d9"
+          stroke-width="1.4"
+          opacity="0.7"
+        />
+        <foreignObject x="600" y="5" width="180" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 10.5px;
+              color: #4a90d9;
+              text-align: left;
+              line-height: 1.4;
+            "
+          >
+            Developmental<br />Interp
+          </div></foreignObject
+        >
+
+        <!-- 子节点：Tropical -->
+        <line
+          x1="800"
+          y1="200"
+          x2="800"
+          y2="120"
+          stroke="#e67e22"
+          stroke-width="1.4"
+          opacity="0.7"
+        />
+        <foreignObject x="750" y="100" width="160" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10.5px; color: #e67e22; text-align: left"
+          >
+            ReLU 多面体复杂度
+          </div></foreignObject
+        >
+        <line
+          x1="800"
+          y1="280"
+          x2="800"
+          y2="360"
+          stroke="#e67e22"
+          stroke-width="1.4"
+          opacity="0.7"
+        />
+        <foreignObject x="770" y="365" width="160" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10.5px; color: #e67e22; text-align: left"
+          >
+            热带矩阵分解
+          </div></foreignObject
+        >
+
+        <!-- 子节点：Categorical -->
+        <line
+          x1="400"
+          y1="425"
+          x2="270"
+          y2="460"
+          stroke="#8e44ad"
+          stroke-width="1.4"
+          opacity="0.7"
+        />
+        <foreignObject x="90" y="450" width="180" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 10.5px;
+              color: #8e44ad;
+              text-align: right;
+              line-height: 1.4;
+            "
+          >
+            String diagrams<br />for backprop
+          </div></foreignObject
+        >
+        <line
+          x1="480"
+          y1="425"
+          x2="610"
+          y2="460"
+          stroke="#8e44ad"
+          stroke-width="1.4"
+          opacity="0.7"
+        />
+        <foreignObject x="610" y="450" width="180" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 10.5px;
+              color: #8e44ad;
+              text-align: left;
+              line-height: 1.4;
+            "
+          >
+            Functorial DL<br />(Fong-Spivak)
+          </div></foreignObject
+        >
+
+        <!-- 子节点：Geometric -->
+        <line
+          x1="80"
+          y1="200"
+          x2="80"
+          y2="120"
+          stroke="#27ae60"
+          stroke-width="1.4"
+          opacity="0.7"
+        />
+        <foreignObject x="30" y="100" width="160" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10.5px; color: #27ae60; text-align: left"
+          >
+            等变 GNN / E(3)-NN
+          </div></foreignObject
+        >
+        <line
+          x1="80"
+          y1="280"
+          x2="80"
+          y2="360"
+          stroke="#27ae60"
+          stroke-width="1.4"
+          opacity="0.7"
+        />
+        <foreignObject x="50" y="365" width="160" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10.5px; color: #27ae60; text-align: left"
+          >
+            流形扩散模型
+          </div></foreignObject
+        >
+
+        <foreignObject x="80" y="485" width="720" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #2c3e50; text-align: center"
+          >
+            四大主流方向相互交织——SLT 解释，Tropical 量化，Categorical
+            抽象，Geometric 应用
+          </div></foreignObject
+        >
+      </svg>
+
+      <!-- ===== 第4节 ===== -->
+      <h2>4. 未来研究方向</h2>
+
+      <p>站在 2026 年的视角，几个公认重要但远未解决的问题：</p>
+
+      <ol>
+        <li>
+          <strong>RLCT 与 emergent abilities 的精确对应</strong
+          >：能否预言下一次"涌现"在哪个 scale 出现？
+        </li>
+        <li>
+          <strong>Mechanistic Interpretability 的代数几何化</strong>：把
+          circuits 表达成残差流上的层 / 概形。
+        </li>
+        <li>
+          <strong>对齐的几何刻画</strong>：safety/refusal
+          行为对应嵌入空间中的什么子簇？
+        </li>
+        <li>
+          <strong>多模态嵌入的代数结构</strong>：图像、视频、声音的 token
+          流形如何耦合？
+        </li>
+        <li>
+          <strong>基础模型的范畴论框架</strong>：把 prompting / fine-tuning /
+          RAG 统一为函子。
+        </li>
+        <li>
+          <strong>奇异 SGD 的动力系统</strong>：把训练轨迹理解成簇上的<em
+            >geometric flow</em
+          >。
+        </li>
+      </ol>
+
+      <hr />
+
+      <!-- ===== 第5节：终极知识图谱 ===== -->
+      <h2>5. "从高中到 LLM" 完整知识图谱</h2>
+
+      <p>
+        下面这张 SVG 是这门课程的<strong>终极地图</strong>——把 9
+        个阶段的所有核心概念按"汇聚到
+        LLM"的方向画在一起。每个节点的颜色对应阶段（蓝色由浅至深）；横向是知识依赖，纵向是抽象层级。
+      </p>
+
+      <!-- SVG 3: 终极知识图谱 -->
+      <svg
+        viewBox="0 0 1200 760"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 1200px;
+          display: block;
+          margin: 2em auto;
+          border-radius: 14px;
+          background: #fafbfd;
+        "
+      >
+        <!-- 背景渐变与网格 -->
+        <defs>
+          <radialGradient id="bgGrad" cx="50%" cy="50%" r="60%">
+            <stop offset="0%" stop-color="rgba(74,144,217,0.06)" />
+            <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+          </radialGradient>
+          <marker
+            id="kmArr"
+            markerWidth="7"
+            markerHeight="5"
+            refX="7"
+            refY="2.5"
+            orient="auto"
+          >
+            <path d="M0,0 L7,2.5 L0,5" fill="#5d6d7e" />
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="1200" height="760" fill="url(#bgGrad)" />
+
+        <!-- 阶段标题 -->
+        <foreignObject x="20" y="14" width="200" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #2c3e50; font-weight: 600"
+          >
+            阶段 0 高中
+          </div></foreignObject
+        >
+        <foreignObject x="160" y="14" width="200" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #2c3e50; font-weight: 600"
+          >
+            阶段 1 大学基础
+          </div></foreignObject
+        >
+        <foreignObject x="320" y="14" width="180" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #2c3e50; font-weight: 600"
+          >
+            阶段 2 抽象代数
+          </div></foreignObject
+        >
+        <foreignObject x="470" y="14" width="160" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #2c3e50; font-weight: 600"
+          >
+            阶段 3 拓扑
+          </div></foreignObject
+        >
+        <foreignObject x="600" y="14" width="160" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #2c3e50; font-weight: 600"
+          >
+            阶段 3.5 范畴
+          </div></foreignObject
+        >
+        <foreignObject x="730" y="14" width="160" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #2c3e50; font-weight: 600"
+          >
+            阶段 4 交换代数
+          </div></foreignObject
+        >
+        <foreignObject x="870" y="14" width="160" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #2c3e50; font-weight: 600"
+          >
+            阶段 5 古典 AG
+          </div></foreignObject
+        >
+        <foreignObject x="1010" y="14" width="200" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #2c3e50; font-weight: 600"
+          >
+            阶段 6 现代 AG
+          </div></foreignObject
+        >
+
+        <!-- 列分隔线 -->
+        <g stroke="#e8ecf1" stroke-dasharray="3,4">
+          <line x1="150" y1="40" x2="150" y2="640" />
+          <line x1="310" y1="40" x2="310" y2="640" />
+          <line x1="460" y1="40" x2="460" y2="640" />
+          <line x1="590" y1="40" x2="590" y2="640" />
+          <line x1="720" y1="40" x2="720" y2="640" />
+          <line x1="860" y1="40" x2="860" y2="640" />
+          <line x1="1000" y1="40" x2="1000" y2="640" />
+        </g>
+
+        <!-- ====== 阶段 0 节点 ====== -->
+        <g>
+          <rect x="20" y="80" width="120" height="34" fill="#b3d9ff" rx="6" />
+          <foreignObject x="25" y="86" width="110" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #0066cc;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              函数 / 多项式
+            </div></foreignObject
+          >
+
+          <rect x="20" y="180" width="120" height="34" fill="#b3d9ff" rx="6" />
+          <foreignObject x="25" y="186" width="110" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #0066cc;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              解析几何
+            </div></foreignObject
+          >
+
+          <rect x="20" y="280" width="120" height="34" fill="#b3d9ff" rx="6" />
+          <foreignObject x="25" y="286" width="110" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #0066cc;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              归纳与逻辑
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- ====== 阶段 1 节点 ====== -->
+        <g>
+          <rect x="160" y="80" width="140" height="34" fill="#99ccff" rx="6" />
+          <foreignObject x="165" y="86" width="130" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #0066cc;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              向量空间 / 矩阵
+            </div></foreignObject
+          >
+
+          <rect x="160" y="130" width="140" height="34" fill="#99ccff" rx="6" />
+          <foreignObject x="165" y="136" width="130" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #0066cc;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              线性映射 / 特征值
+            </div></foreignObject
+          >
+
+          <rect x="160" y="200" width="140" height="34" fill="#99ccff" rx="6" />
+          <foreignObject x="165" y="206" width="130" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #0066cc;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              极限 / 连续性
+            </div></foreignObject
+          >
+
+          <rect x="160" y="250" width="140" height="34" fill="#99ccff" rx="6" />
+          <foreignObject x="165" y="256" width="130" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #0066cc;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              导数 / 多变量
+            </div></foreignObject
+          >
+
+          <rect x="160" y="320" width="140" height="34" fill="#99ccff" rx="6" />
+          <foreignObject x="165" y="326" width="130" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #0066cc;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              集合论 / 逻辑
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- ====== 阶段 2 节点 ====== -->
+        <g>
+          <rect x="320" y="80" width="130" height="34" fill="#80bfff" rx="6" />
+          <foreignObject x="325" y="86" width="120" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              群 / 子群
+            </div></foreignObject
+          >
+
+          <rect x="320" y="150" width="130" height="34" fill="#80bfff" rx="6" />
+          <foreignObject x="325" y="156" width="120" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              环 / 理想
+            </div></foreignObject
+          >
+
+          <rect x="320" y="220" width="130" height="34" fill="#80bfff" rx="6" />
+          <foreignObject x="325" y="226" width="120" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              多项式环
+            </div></foreignObject
+          >
+
+          <rect x="320" y="290" width="130" height="34" fill="#80bfff" rx="6" />
+          <foreignObject x="325" y="296" width="120" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              域 / 域扩张
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- ====== 阶段 3 节点 ====== -->
+        <g>
+          <rect x="470" y="100" width="115" height="34" fill="#66b2ff" rx="6" />
+          <foreignObject x="475" y="106" width="105" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              拓扑空间
+            </div></foreignObject
+          >
+
+          <rect x="470" y="170" width="115" height="34" fill="#66b2ff" rx="6" />
+          <foreignObject x="475" y="176" width="105" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              紧 / 连通
+            </div></foreignObject
+          >
+
+          <rect x="470" y="240" width="115" height="34" fill="#66b2ff" rx="6" />
+          <foreignObject x="475" y="246" width="105" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              基本群
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- ====== 阶段 3.5 节点 ====== -->
+        <g>
+          <rect x="600" y="100" width="115" height="34" fill="#4da6ff" rx="6" />
+          <foreignObject x="605" y="106" width="105" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              范畴 / 函子
+            </div></foreignObject
+          >
+
+          <rect x="600" y="170" width="115" height="34" fill="#4da6ff" rx="6" />
+          <foreignObject x="605" y="176" width="105" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              极限 / 余极限
+            </div></foreignObject
+          >
+
+          <rect x="600" y="240" width="115" height="34" fill="#4da6ff" rx="6" />
+          <foreignObject x="605" y="246" width="105" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              伴随 / Yoneda
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- ====== 阶段 4 节点 ====== -->
+        <g>
+          <rect x="730" y="100" width="125" height="34" fill="#3399ff" rx="6" />
+          <foreignObject x="735" y="106" width="115" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              素 / 极大理想
+            </div></foreignObject
+          >
+
+          <rect x="730" y="170" width="125" height="34" fill="#3399ff" rx="6" />
+          <foreignObject x="735" y="176" width="115" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              局部化 / 模
+            </div></foreignObject
+          >
+
+          <rect x="730" y="240" width="125" height="34" fill="#3399ff" rx="6" />
+          <foreignObject x="735" y="246" width="115" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              Noether / Hilbert
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- ====== 阶段 5 节点 ====== -->
+        <g>
+          <rect x="870" y="100" width="125" height="34" fill="#1a8cff" rx="6" />
+          <foreignObject x="875" y="106" width="115" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              仿射簇 / 坐标环
+            </div></foreignObject
+          >
+
+          <rect x="870" y="170" width="125" height="34" fill="#1a8cff" rx="6" />
+          <foreignObject x="875" y="176" width="115" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              射影簇
+            </div></foreignObject
+          >
+
+          <rect x="870" y="240" width="125" height="34" fill="#1a8cff" rx="6" />
+          <foreignObject x="875" y="246" width="115" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              维数 / 奇点
+            </div></foreignObject
+          >
+
+          <rect x="870" y="310" width="125" height="34" fill="#1a8cff" rx="6" />
+          <foreignObject x="875" y="316" width="115" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              曲线 / Bezout
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- ====== 阶段 6 节点 ====== -->
+        <g>
+          <rect
+            x="1010"
+            y="100"
+            width="170"
+            height="34"
+            fill="#0080ff"
+            rx="6"
+          />
+          <foreignObject x="1015" y="106" width="160" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              层 / 概形
+            </div></foreignObject
+          >
+
+          <rect
+            x="1010"
+            y="170"
+            width="170"
+            height="34"
+            fill="#0080ff"
+            rx="6"
+          />
+          <foreignObject x="1015" y="176" width="160" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              凝聚层 / 上同调
+            </div></foreignObject
+          >
+
+          <rect
+            x="1010"
+            y="240"
+            width="170"
+            height="34"
+            fill="#0080ff"
+            rx="6"
+          />
+          <foreignObject x="1015" y="246" width="160" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11.5px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              Serre 对偶 / RR
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- ====== 横向依赖箭头 ====== -->
+        <g fill="none" stroke="#5d6d7e" stroke-width="1.4" opacity="0.55">
+          <line x1="140" y1="97" x2="160" y2="97" marker-end="url(#kmArr)" />
+          <line x1="140" y1="197" x2="160" y2="147" marker-end="url(#kmArr)" />
+          <line x1="140" y1="297" x2="160" y2="337" marker-end="url(#kmArr)" />
+
+          <line x1="300" y1="147" x2="320" y2="167" marker-end="url(#kmArr)" />
+          <line x1="300" y1="97" x2="320" y2="97" marker-end="url(#kmArr)" />
+          <line x1="300" y1="217" x2="320" y2="237" marker-end="url(#kmArr)" />
+          <line x1="300" y1="337" x2="320" y2="307" marker-end="url(#kmArr)" />
+
+          <line x1="450" y1="167" x2="470" y2="187" marker-end="url(#kmArr)" />
+          <line x1="450" y1="97" x2="470" y2="117" marker-end="url(#kmArr)" />
+
+          <line x1="585" y1="117" x2="600" y2="117" marker-end="url(#kmArr)" />
+          <line x1="585" y1="187" x2="600" y2="187" marker-end="url(#kmArr)" />
+
+          <line x1="715" y1="117" x2="730" y2="117" marker-end="url(#kmArr)" />
+          <line
+            x1="450"
+            y1="237"
+            x2="730"
+            y2="187"
+            marker-end="url(#kmArr)"
+            opacity="0.4"
+          />
+          <line
+            x1="450"
+            y1="307"
+            x2="730"
+            y2="187"
+            marker-end="url(#kmArr)"
+            opacity="0.4"
+          />
+
+          <line x1="855" y1="117" x2="870" y2="117" marker-end="url(#kmArr)" />
+          <line x1="855" y1="187" x2="870" y2="187" marker-end="url(#kmArr)" />
+          <line x1="855" y1="257" x2="870" y2="257" marker-end="url(#kmArr)" />
+
+          <line x1="995" y1="187" x2="1010" y2="187" marker-end="url(#kmArr)" />
+          <line
+            x1="995"
+            y1="117"
+            x2="1010"
+            y2="187"
+            marker-end="url(#kmArr)"
+            opacity="0.5"
+          />
+          <line
+            x1="715"
+            y1="187"
+            x2="1010"
+            y2="187"
+            marker-end="url(#kmArr)"
+            opacity="0.35"
+          />
+        </g>
+
+        <!-- ===== 阶段 7 汇聚区域 ===== -->
+        <rect
+          x="60"
+          y="430"
+          width="1080"
+          height="280"
+          fill="rgba(0,102,204,0.06)"
+          stroke="#0066cc"
+          stroke-width="2"
+          stroke-dasharray="6,4"
+          rx="20"
+        />
+        <foreignObject x="80" y="438" width="400" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 14px; color: #0066cc; font-weight: 600"
+          >
+            阶段 7：DL / LLM 应用——所有上游知识在此汇聚
+          </div></foreignObject
+        >
+
+        <!-- 阶段 7.1 理论篇 -->
+        <foreignObject x="80" y="470" width="200" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #0066cc; font-weight: 600"
+          >
+            理论篇 (Phase 14)
+          </div></foreignObject
+        >
+        <g>
+          <rect x="80" y="495" width="160" height="32" fill="#0066cc" rx="6" />
+          <foreignObject x="85" y="500" width="150" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              损失景观 / Morse
+            </div></foreignObject
+          >
+
+          <rect x="80" y="535" width="160" height="32" fill="#0066cc" rx="6" />
+          <foreignObject x="85" y="540" width="150" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              SLT / RLCT
+            </div></foreignObject
+          >
+
+          <rect x="80" y="575" width="160" height="32" fill="#0066cc" rx="6" />
+          <foreignObject x="85" y="580" width="150" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              热带几何 / ReLU
+            </div></foreignObject
+          >
+
+          <rect x="80" y="615" width="160" height="32" fill="#0066cc" rx="6" />
+          <foreignObject x="85" y="620" width="150" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              张量 / 等变
+            </div></foreignObject
+          >
+
+          <rect x="80" y="655" width="160" height="32" fill="#0066cc" rx="6" />
+          <foreignObject x="85" y="660" width="150" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              流形假设 / 表示
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- 阶段 7.2 LLM 篇 -->
+        <foreignObject x="280" y="470" width="320" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #0066cc; font-weight: 600"
+          >
+            LLM 篇 (Phase 15)
+          </div></foreignObject
+        >
+        <g>
+          <rect x="280" y="495" width="200" height="32" fill="#0066cc" rx="6" />
+          <foreignObject x="285" y="500" width="190" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              Transformer 几何 (05)
+            </div></foreignObject
+          >
+
+          <rect x="280" y="535" width="200" height="32" fill="#0066cc" rx="6" />
+          <foreignObject x="285" y="540" width="190" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              嵌入空间几何 (06)
+            </div></foreignObject
+          >
+
+          <rect x="280" y="575" width="200" height="32" fill="#0066cc" rx="6" />
+          <foreignObject x="285" y="580" width="190" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              压缩 / LoRA / 量化 (07)
+            </div></foreignObject
+          >
+
+          <rect x="280" y="615" width="200" height="32" fill="#0066cc" rx="6" />
+          <foreignObject x="285" y="620" width="190" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              SLT × Scaling Laws (08)
+            </div></foreignObject
+          >
+
+          <rect x="280" y="655" width="200" height="32" fill="#0066cc" rx="6" />
+          <foreignObject x="285" y="660" width="190" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+              "
+            >
+              本章 (09)
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- 右侧：核心成果 -->
+        <foreignObject x="540" y="470" width="320" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #0066cc; font-weight: 600"
+          >
+            核心 LLM 现象的代数几何解释
+          </div></foreignObject
+        >
+        <g>
+          <rect
+            x="540"
+            y="495"
+            width="280"
+            height="32"
+            fill="#fff"
+            stroke="#0066cc"
+            stroke-width="1.5"
+            rx="6"
+          />
+          <foreignObject x="545" y="500" width="270" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #0066cc; text-align: center"
+            >
+              Self-attention = $\textcolor{0066cc}{\mathbb{P}^{d-1}}$ 中的方向
+            </div></foreignObject
+          >
+
+          <rect
+            x="540"
+            y="535"
+            width="280"
+            height="32"
+            fill="#fff"
+            stroke="#0066cc"
+            stroke-width="1.5"
+            rx="6"
+          />
+          <foreignObject x="545" y="540" width="270" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #0066cc; text-align: center"
+            >
+              Multi-head = $\textcolor{0066cc}{\mathrm{Gr}(d/h, d)}$ 子空间
+            </div></foreignObject
+          >
+
+          <rect
+            x="540"
+            y="575"
+            width="280"
+            height="32"
+            fill="#fff"
+            stroke="#0066cc"
+            stroke-width="1.5"
+            rx="6"
+          />
+          <foreignObject x="545" y="580" width="270" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #0066cc; text-align: center"
+            >
+              King−Man+Woman = 仿射子簇平移
+            </div></foreignObject
+          >
+
+          <rect
+            x="540"
+            y="615"
+            width="280"
+            height="32"
+            fill="#fff"
+            stroke="#0066cc"
+            stroke-width="1.5"
+            rx="6"
+          />
+          <foreignObject x="545" y="620" width="270" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #0066cc; text-align: center"
+            >
+              LoRA = 行列式簇 $\textcolor{0066cc}{\mathcal{R}_r}$ 上微调
+            </div></foreignObject
+          >
+
+          <rect
+            x="540"
+            y="655"
+            width="280"
+            height="32"
+            fill="#fff"
+            stroke="#0066cc"
+            stroke-width="1.5"
+            rx="6"
+          />
+          <foreignObject x="545" y="660" width="270" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #0066cc; text-align: center"
+            >
+              Emergence = 奇点结构相变
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- 右上：研究前沿 -->
+        <foreignObject x="880" y="470" width="240" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #0066cc; font-weight: 600"
+          >
+            前沿与未来
+          </div></foreignObject
+        >
+        <g>
+          <rect
+            x="880"
+            y="495"
+            width="240"
+            height="32"
+            fill="#fff"
+            stroke="#e67e22"
+            stroke-width="1.5"
+            rx="6"
+          />
+          <foreignObject x="885" y="500" width="230" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #e67e22; text-align: center"
+            >
+              Mech Interp 代数几何化
+            </div></foreignObject
+          >
+
+          <rect
+            x="880"
+            y="535"
+            width="240"
+            height="32"
+            fill="#fff"
+            stroke="#8e44ad"
+            stroke-width="1.5"
+            rx="6"
+          />
+          <foreignObject x="885" y="540" width="230" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #8e44ad; text-align: center"
+            >
+              Categorical / Functorial DL
+            </div></foreignObject
+          >
+
+          <rect
+            x="880"
+            y="575"
+            width="240"
+            height="32"
+            fill="#fff"
+            stroke="#27ae60"
+            stroke-width="1.5"
+            rx="6"
+          />
+          <foreignObject x="885" y="580" width="230" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #27ae60; text-align: center"
+            >
+              Geometric / Equivariant DL
+            </div></foreignObject
+          >
+
+          <rect
+            x="880"
+            y="615"
+            width="240"
+            height="32"
+            fill="#fff"
+            stroke="#e74c3c"
+            stroke-width="1.5"
+            rx="6"
+          />
+          <foreignObject x="885" y="620" width="230" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #e74c3c; text-align: center"
+            >
+              对齐 / Safety 几何
+            </div></foreignObject
+          >
+
+          <rect
+            x="880"
+            y="655"
+            width="240"
+            height="32"
+            fill="#fff"
+            stroke="#0066cc"
+            stroke-width="1.5"
+            rx="6"
+          />
+          <foreignObject x="885" y="660" width="230" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #0066cc; text-align: center"
+            >
+              多模态 token 流形
+            </div></foreignObject
+          >
+        </g>
+
+        <!-- 阶段 6 → 阶段 7 大箭头 -->
+        <line
+          x1="1095"
+          y1="280"
+          x2="700"
+          y2="430"
+          stroke="#0066cc"
+          stroke-width="2"
+          stroke-dasharray="6,4"
+          marker-end="url(#kmArr)"
+          opacity="0.7"
+        />
+        <foreignObject x="900" y="350" width="220" height="40"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 12px;
+              color: #0066cc;
+              text-align: center;
+              line-height: 1.5;
+            "
+          >
+            所有上游知识<br />↓ 汇聚 ↓
+          </div></foreignObject
+        >
+
+        <!-- 阶段 5 → 阶段 7 大箭头 -->
+        <line
+          x1="935"
+          y1="345"
+          x2="500"
+          y2="430"
+          stroke="#1a8cff"
+          stroke-width="1.6"
+          stroke-dasharray="4,3"
+          marker-end="url(#kmArr)"
+          opacity="0.55"
+        />
+
+        <!-- 阶段 4 → 阶段 7 -->
+        <line
+          x1="795"
+          y1="280"
+          x2="350"
+          y2="430"
+          stroke="#3399ff"
+          stroke-width="1.6"
+          stroke-dasharray="4,3"
+          marker-end="url(#kmArr)"
+          opacity="0.5"
+        />
+
+        <!-- 阶段 1 → 阶段 7 -->
+        <line
+          x1="230"
+          y1="360"
+          x2="170"
+          y2="430"
+          stroke="#99ccff"
+          stroke-width="1.6"
+          stroke-dasharray="4,3"
+          marker-end="url(#kmArr)"
+          opacity="0.5"
+        />
+
+        <!-- 阶段 2 → 阶段 7（群作用 RoPE） -->
+        <line
+          x1="385"
+          y1="330"
+          x2="380"
+          y2="490"
+          stroke="#80bfff"
+          stroke-width="1.6"
+          stroke-dasharray="4,3"
+          marker-end="url(#kmArr)"
+          opacity="0.5"
+        />
+
+        <!-- 底部：终极箭头 -->
+        <foreignObject x="60" y="710" width="1080" height="34"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #2c3e50;
+              text-align: center;
+              line-height: 1.5;
+            "
+          >
+            <strong>从高中函数 → 抽象代数 → 拓扑 → 范畴 → 概形 → LLM</strong
+            >：每条蓝色由浅至深的轨迹都是 9 个月到 2 年的成长。
+          </div></foreignObject
+        >
+      </svg>
+
+      <hr />
+
+      <!-- ===== 第6节：寄语 ===== -->
+      <h2>6. 给走完全程的你</h2>
+
+      <p>
+        如果你读到这里，意味着你完成了一段从 $f(x) = ax+b$ 到
+        $\mathrm{RLCT}\,\lambda$ 的漫长旅程。代数几何不会让你"立刻"懂得所有 LLM
+        现象——但它给了你一种<em>结构性</em>的语言：
+      </p>
+
+      <ul>
+        <li>
+          当别人说"模型权重是黑盒"，你可以问：是哪个代数簇上的点？维数是多少？奇点在哪？
+        </li>
+        <li>
+          当别人说"涌现是炼金术"，你可以问：是哪些奇点的拓扑跃迁？RLCT 怎么变？
+        </li>
+        <li>
+          当别人说"压缩到极致"，你可以问：行列式簇的 Eckart-Young 下界达到了吗？
+        </li>
+      </ul>
+
+      <p>
+        <strong>课程结束语</strong
+        >：数学不是答案的集合，而是发问的方式。代数几何为我们提供了对"形状"——无论是曲线、层、还是
+        LLM 参数空间——发问的最深语言。带着这把钥匙，去开启你想开启的门。
+      </p>
+
+      <div class="math-block exercise">
+        <h4>最后一题（开放）</h4>
+        <p>
+          挑选一个你近期使用过的 LLM 行为（如 chain-of-thought、in-context
+          learning、refusal），尝试用本课程学到的至少
+          <em>三个</em>不同阶段的工具（如：流形 + 范畴 +
+          奇点）给它一个代数几何"草图"。把它写成一篇博客或论文 draft。
+        </p>
+        <p>—— 这是你独立研究的开始。</p>
+      </div>
+
+      <p style="text-align: center; margin-top: 48px">
+        <a href="../index.html" class="btn btn--primary">← 返回总目录</a>
+      </p>
+    </main>
+
+    <aside class="connection-cards">
+      <h3>🔗 知识关联</h3>
+      <ul>
+        <li>
+          <strong>课程总入口</strong>：<a href="../index.html">教程总目录</a>
+          提供按阶段的章节列表与进度跟踪。
+        </li>
+        <li>
+          <strong>主参考</strong>：Vakil, <em>The Rising Sea</em>（PDF 见
+          <code>doc/</code>）。
+        </li>
+        <li>
+          <strong>实战社区</strong>：Anthropic Transformer Circuits、Alignment
+          Forum、Singular Learning Theory wiki、Geometric Deep Learning Erlangen
+          Programme。
+        </li>
+        <li>
+          <strong>下一步</strong>：选择前 4 大研究方向（SLT / Tropical /
+          Categorical / Geometric
+          DL）之一深耕，或回到本课程任意阶段做更深入的练习。
+        </li>
+      </ul>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="08_slt_scaling_laws.html"
+        ><small>上一章</small>SLT 与 Scaling Laws</a
+      >
+      <a href="../index.html" class="next"
+        ><small>课程结束</small>返回总目录 ↩</a
+      >
+    </nav>
+  </body>
 </html>

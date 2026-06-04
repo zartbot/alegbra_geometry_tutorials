@@ -1,478 +1,1115 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>流形假设与表示学习 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>流形假设与表示学习 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+    <style>
+      .connection-cards {
+        margin: 36px 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .connection-card {
+        padding: 18px 20px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--color-border);
+        background: var(--color-bg-tint);
+      }
+      .connection-card h4 {
+        margin: 0 0 6px;
+        font-size: 1rem;
+        color: var(--color-text);
+      }
+      .connection-card.ag-connection {
+        border-left: 4px solid var(--color-theorem);
+      }
+      .connection-card.dl-connection {
+        border-left: 4px solid var(--color-example);
+      }
+      @media (max-width: 768px) {
+        .connection-cards {
+          grid-template-columns: 1fr;
+        }
+      }
+      blockquote.life-quote {
+        border-left: 3px solid var(--color-primary-light);
+        padding: 6px 16px;
+        margin: 1em 0;
+        color: var(--color-text-light);
+        font-style: italic;
+        background: rgba(74, 144, 217, 0.04);
+      }
+      .ref-tag {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: #8e44ad;
+        background: #f5eef8;
+        padding: 1px 8px;
+        border-radius: 100px;
+        margin-right: 4px;
+      }
+      .recall-card {
+        background: linear-gradient(
+          135deg,
+          rgba(230, 126, 34, 0.05),
+          rgba(74, 144, 217, 0.05)
+        );
+        border: 1px dashed var(--color-border-strong);
+        border-radius: var(--radius-md);
+        padding: 14px 18px;
+        margin: 22px 0;
+        font-size: 0.92rem;
+      }
+      .recall-card h4 {
+        margin: 0 0 8px;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--color-text-muted);
+        font-weight: 500;
+      }
+      .chapter-meta {
+        color: var(--color-text-muted);
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        letter-spacing: 0.04em;
+      }
+      .prerequisites {
+        background: var(--color-bg-tint);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        padding: 14px 20px;
+        margin: 22px 0;
+      }
+      .prerequisites h3 {
+        margin: 0 0 8px;
+        font-size: 0.96rem;
+      }
+      .prerequisites ul {
+        margin: 4px 0;
+        padding-left: 1.4em;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段7: DL/LLM应用<span
+        class="breadcrumb__sep"
+        >›</span
+      >
+      理论篇<span class="breadcrumb__sep">›</span>
+      流形假设与表示学习
+    </nav>
 
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段7</a><span>›</span>流形假设与表示学习
-</div>
+    <header>
+      <h1>流形假设与表示学习</h1>
+      <p class="chapter-meta">阶段7 · DL/LLM理论 | 难度: 🟡 进阶</p>
+    </header>
 
-<h1>7.5 流形假设与表示学习</h1>
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>
+          拓扑空间与连续映射（<a href="../stage3/00_topological_spaces.html"
+            >stage3/00</a
+          >）
+        </li>
+        <li>
+          仿射簇与代数簇维数（<a href="../stage5/04_dimension_singularity.html"
+            >stage5/04</a
+          >）
+        </li>
+        <li>线性代数：投影、PCA（Phase 1）</li>
+        <li>概率：高斯分布、KL 散度</li>
+      </ul>
+    </section>
 
-<div class="prerequisites">
-  <strong>前置知识：</strong><a href="00_loss_landscape.html">7.1 损失函数的几何景观</a>，<a href="../stage3/00_topological_spaces.html">3.1 拓扑空间</a>，<a href="../stage1/09_multivariable.html">1.10 多元微积分</a>。
-</div>
+    <main>
+      <p>
+        一张 1024×1024 的彩色照片 = $\mathbb{R}^{3 \times 1024 \times 1024}$
+        中一个点（约 $3 \times 10^6$ 维）。
+        但<strong>所有有意义的"自然图片"</strong>实际只占据这巨大像素空间中一个<em>极薄、弯曲</em>的子集——这正是
+        <strong>流形假设（Manifold Hypothesis）</strong>。
+      </p>
 
-<div class="toc"><h4>本章目录</h4><ol>
-  <li><a href="#manifold-hypothesis">流形假设</a></li>
-  <li><a href="#variety-as-manifold">代数簇作为流形模型</a></li>
-  <li><a href="#representation-learning">表示学习的几何视角</a></li>
-  <li><a href="#vae">VAE 的几何结构</a></li>
-  <li><a href="#diffusion">扩散模型的几何视角</a></li>
-  <li><a href="#exercises">练习</a></li>
-</ol></div>
+      <blockquote class="life-quote">
+        想象你在一栋摩天大楼里搜索"住户"，其实他们都集中在某一层（流形）。表示学习就是替每位住户找到一对"楼层
+        + 房号"——把高维像素压缩到低维有意义的坐标。VAE、Diffusion、Transformer
+        嵌入都在做这件事。
+      </blockquote>
 
-<main>
+      <!-- ===== 第1节 ===== -->
+      <h2>1. 流形假设：自然数据的低维结构</h2>
 
-<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
-  <strong>数据的几何本质。</strong>现代深度学习的一个核心假设是：虽然数据（如图像、文本）被表示为高维向量，但数据的"真实"结构只占据一个低维的流形。这个<strong>流形假设</strong>（Manifold Hypothesis）为表示学习和生成模型提供了深刻的几何直觉。代数簇——代数几何的核心对象——正是这些流形的自然代数模型。
-</p>
+      <div class="math-block definition">
+        <h4>流形假设（Manifold Hypothesis）</h4>
+        <p>
+          高维数据 $\mathcal{D} \subset
+          \mathbb{R}^N$（如图像、语音、文本嵌入）实际近似集中在一个<em
+            >低维子流形</em
+          >
+          $\mathcal{M} \subset \mathbb{R}^N$ 上，$\dim \mathcal{M} = d \ll
+          N$，且 $\mathcal{M}$ 一般是<strong>非线性、弯曲</strong>的。
+        </p>
+      </div>
 
-<!-- ========== 1. 流形假设 ========== -->
-<h2 id="manifold-hypothesis">流形假设</h2>
+      <p>
+        实证证据（Pope et al. 2021）：用 Local Intrinsic Dimension 估计——
+        ImageNet 的有效维数约 $40 \sim 60$；CIFAR-10 约
+        $20$。比像素维度小若干数量级。
+      </p>
 
-<div class="math-block definition">
-  <div class="block-title">定义 7.5.1（流形假设）</div>
-  <p><strong>流形假设</strong>（Manifold Hypothesis）：高维数据 $x \in \mathbb{R}^D$（如 $D = 784$ 的手写数字图像或 $D = 3 \times 1024 \times 1024$ 的高分辨率照片）的概率分布集中在 $\mathbb{R}^D$ 中一个（或若干个）低维流形 $\mathcal{M}$ 附近，$\dim(\mathcal{M}) = d \ll D$。</p>
-  <p>直觉：</p>
-  <ul>
-    <li>$28 \times 28 = 784$ 维的空间中，绝大多数点"看起来不像数字"。</li>
-    <li>实际的数字图像由少数几个自由度控制（笔画粗细、倾斜角度、字体风格等），有效维度远低于 784。</li>
-    <li>数据分布的支撑集是一个嵌入在高维空间中的低维流形。</li>
-  </ul>
-</div>
+      <!-- SVG 1: 高维数据的低维流形投影 -->
+      <h3>SVG · 高维像素空间中的低维数据流形</h3>
+      <svg
+        viewBox="0 0 760 320"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="arrManA"
+            markerWidth="9"
+            markerHeight="7"
+            refX="9"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7" fill="#8e44ad" />
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="760" height="320" fill="#fafbfd" rx="12" />
 
-<div class="svg-container">
-  <svg width="680" height="320" viewBox="0 0 680 320" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="670" height="310" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="340" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">流形假设：高维数据分布在低维流形上</text>
-    <!-- 左图：高维空间中的数据 -->
-    <g transform="translate(30, 55)">
-      <rect x="0" y="0" width="280" height="240" rx="6" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
-      <text x="140" y="20" text-anchor="middle" font-size="11" fill="#2C3E50" font-weight="bold">高维环境空间 $$\mathbb{R}^D$$</text>
-      <!-- 瑞士卷曲面 -->
-      <path d="M 40,200 Q 60,120 100,100 Q 140,80 160,120 Q 180,160 200,140 Q 220,120 240,160"
-            fill="none" stroke="#4A90D9" stroke-width="2"/>
-      <path d="M 45,210 Q 65,130 105,110 Q 145,90 165,130 Q 185,170 205,150 Q 225,130 245,170"
-            fill="none" stroke="#4A90D9" stroke-width="1" opacity="0.5"/>
-      <!-- 数据点散布在曲面附近 -->
-      <circle cx="55" cy="195" r="3" fill="#E74C3C" opacity="0.8"/>
-      <circle cx="75" cy="145" r="3" fill="#E74C3C" opacity="0.8"/>
-      <circle cx="95" cy="115" r="3" fill="#E74C3C" opacity="0.8"/>
-      <circle cx="110" cy="98" r="3" fill="#E74C3C" opacity="0.8"/>
-      <circle cx="130" cy="88" r="3" fill="#E74C3C" opacity="0.8"/>
-      <circle cx="150" cy="105" r="3" fill="#E74C3C" opacity="0.8"/>
-      <circle cx="165" cy="130" r="3" fill="#E74C3C" opacity="0.8"/>
-      <circle cx="180" cy="155" r="3" fill="#E74C3C" opacity="0.8"/>
-      <circle cx="195" cy="148" r="3" fill="#E74C3C" opacity="0.8"/>
-      <circle cx="210" cy="130" r="3" fill="#E74C3C" opacity="0.8"/>
-      <circle cx="230" cy="148" r="3" fill="#E74C3C" opacity="0.8"/>
-      <circle cx="242" cy="162" r="3" fill="#E74C3C" opacity="0.8"/>
-      <!-- 不在流形上的点 -->
-      <circle cx="60" cy="60" r="3" fill="#95A5A6" opacity="0.3"/>
-      <circle cx="200" cy="50" r="3" fill="#95A5A6" opacity="0.3"/>
-      <circle cx="160" cy="220" r="3" fill="#95A5A6" opacity="0.3"/>
-      <circle cx="250" cy="80" r="3" fill="#95A5A6" opacity="0.3"/>
-      <!-- 标注 -->
-      <text x="140" y="75" text-anchor="middle" font-size="9" fill="#4A90D9" font-weight="bold">数据流形 $$\mathcal{M}$$（$$d$$ 维）</text>
-      <text x="60" y="50" font-size="8" fill="#95A5A6">"不像数据"</text>
-      <text x="140" y="235" text-anchor="middle" font-size="9" fill="#E74C3C">数据集中在流形附近</text>
-    </g>
-    <!-- 箭头 -->
-    <g transform="translate(320, 150)">
-      <line x1="0" y1="20" x2="40" y2="20" stroke="#27AE60" stroke-width="2" marker-end="url(#arrMH)"/>
-      <text x="20" y="10" text-anchor="middle" font-size="10" fill="#27AE60" font-weight="bold">展开</text>
-      <defs>
-        <marker id="arrMH" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#27AE60"/>
-        </marker>
-      </defs>
-    </g>
-    <!-- 右图：展开后的低维表示 -->
-    <g transform="translate(370, 55)">
-      <rect x="0" y="0" width="280" height="240" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-      <text x="140" y="20" text-anchor="middle" font-size="11" fill="#2C3E50" font-weight="bold">低维潜空间 $$\mathbb{R}^d$$</text>
-      <!-- 坐标轴 -->
-      <line x1="40" y1="200" x2="260" y2="200" stroke="#2C3E50" stroke-width="1" marker-end="url(#arrMH)"/>
-      <line x1="40" y1="200" x2="40" y2="50" stroke="#2C3E50" stroke-width="1" marker-end="url(#arrMH)"/>
-      <text x="260" y="218" font-size="9" fill="#2C3E50">$$z_1$$</text>
-      <text x="25" y="50" font-size="9" fill="#2C3E50">$$z_2$$</text>
-      <!-- 展开后的数据点 -->
-      <circle cx="70" cy="170" r="4" fill="#E74C3C" opacity="0.8"/>
-      <circle cx="90" cy="155" r="4" fill="#E74C3C" opacity="0.8"/>
-      <circle cx="110" cy="145" r="4" fill="#E74C3C" opacity="0.8"/>
-      <circle cx="130" cy="130" r="4" fill="#E74C3C" opacity="0.8"/>
-      <circle cx="150" cy="120" r="4" fill="#E74C3C" opacity="0.8"/>
-      <circle cx="170" cy="110" r="4" fill="#E74C3C" opacity="0.8"/>
-      <circle cx="185" cy="100" r="4" fill="#E74C3C" opacity="0.8"/>
-      <circle cx="200" cy="95" r="4" fill="#E74C3C" opacity="0.8"/>
-      <circle cx="215" cy="85" r="4" fill="#E74C3C" opacity="0.8"/>
-      <circle cx="230" cy="78" r="4" fill="#E74C3C" opacity="0.8"/>
-      <!-- 标注 -->
-      <text x="140" y="230" text-anchor="middle" font-size="10" fill="#27AE60" font-weight="bold">低维但保持结构</text>
-      <text x="140" y="60" text-anchor="middle" font-size="9" fill="#2C3E50">维度从 $$D$$ 降到 $$d \ll D$$</text>
-    </g>
-  </svg>
-  <p class="svg-caption">图1: 流形假设——高维数据（红点）集中在低维流形附近，展开后得到低维表示</p>
-</div>
+        <!-- 左：高维像素空间 -->
+        <g transform="translate(40,30)">
+          <text
+            x="160"
+            y="20"
+            text-anchor="middle"
+            font-family="Noto Sans SC"
+            font-size="13"
+            font-weight="600"
+            fill="#3a7bc8"
+          >
+            $\mathbb{R}^N$ 像素空间（$N \sim 10^6$）
+          </text>
+          <rect
+            x="0"
+            y="30"
+            width="320"
+            height="240"
+            fill="#ffffff"
+            stroke="#d5dbe3"
+            stroke-width="1"
+            rx="8"
+          />
 
-<!-- ========== 2. 代数簇作为流形 ========== -->
-<h2 id="variety-as-manifold">代数簇作为流形模型</h2>
+          <!-- 弯曲流形（"瑞士卷") -->
+          <path
+            d="M 50,200 Q 80,140 130,120 Q 200,100 250,130 Q 290,160 250,200 Q 200,240 140,220 Q 90,210 70,180"
+            fill="none"
+            stroke="#e67e22"
+            stroke-width="2.5"
+          />
 
-<div class="math-block definition">
-  <div class="block-title">定义 7.5.2（代数簇作为数据流形模型）</div>
-  <p>若数据流形 $\mathcal{M} \subset \mathbb{R}^D$ 可以（近似地）被多项式方程 $f_1 = \cdots = f_m = 0$ 描述，则 $\mathcal{M}$ 是一个<strong>（实）代数簇</strong>。这意味着：</p>
-  <ul>
-    <li>$\mathcal{M}$ 在光滑点处是一个光滑流形，维数 $d = D - \text{rank}(J)$，其中 $J$ 是 Jacobian 矩阵。</li>
-    <li>$\mathcal{M}$ 可能有<strong>奇点</strong>——Jacobian 秩下降的点——对应数据分布的"交叉"或"尖角"。</li>
-    <li>$\mathcal{M}$ 的全局拓扑（如连通分支、亏格）反映了数据的拓扑结构。</li>
-  </ul>
-</div>
+          <!-- 数据点散落在流形附近 -->
+          <circle cx="80" cy="170" r="3" fill="#3a7bc8" opacity="0.8" />
+          <circle cx="115" cy="138" r="3" fill="#3a7bc8" opacity="0.8" />
+          <circle cx="160" cy="115" r="3" fill="#3a7bc8" opacity="0.8" />
+          <circle cx="210" cy="125" r="3" fill="#3a7bc8" opacity="0.8" />
+          <circle cx="250" cy="155" r="3" fill="#3a7bc8" opacity="0.8" />
+          <circle cx="265" cy="195" r="3" fill="#3a7bc8" opacity="0.8" />
+          <circle cx="220" cy="220" r="3" fill="#3a7bc8" opacity="0.8" />
+          <circle cx="170" cy="225" r="3" fill="#3a7bc8" opacity="0.8" />
+          <circle cx="120" cy="210" r="3" fill="#3a7bc8" opacity="0.8" />
 
-<div class="math-block example">
-  <div class="block-title">例 7.5.1（代数簇模型的例子）</div>
-  <ul>
-    <li><strong>低秩矩阵：</strong>秩 $\leq r$ 的矩阵集 $\{M \in \mathbb{R}^{m \times n} : \text{rank}(M) \leq r\}$ 是代数簇（由 $(r+1) \times (r+1)$ 子式为零定义），维度 $r(m+n-r)$，嵌入在 $\mathbb{R}^{mn}$ 中。推荐系统中的用户-物品矩阵通常满足低秩假设。</li>
-    <li><strong>旋转矩阵：</strong>$SO(3) = \{R \in \mathbb{R}^{3\times 3} : R^TR = I, \det R = 1\}$ 是3维代数簇，嵌入在 $\mathbb{R}^9$ 中。3D 物体的姿态数据位于此流形上。</li>
-    <li><strong>Grassmannian：</strong>$\text{Gr}(k, n)$ 参数化 $\mathbb{R}^n$ 中的 $k$ 维子空间，通过 Plucker 嵌入成为射影空间中的代数簇。子空间学习中的数据位于 Grassmannian 上。</li>
-  </ul>
-</div>
+          <!-- 远离流形的"无意义"点 -->
+          <circle cx="40" cy="80" r="3" fill="#e74c3c" opacity="0.6" />
+          <circle cx="280" cy="80" r="3" fill="#e74c3c" opacity="0.6" />
+          <circle cx="60" cy="250" r="3" fill="#e74c3c" opacity="0.6" />
 
-<div class="side-note ag-link">
-  <strong>代数几何回链：代数簇与切空间</strong>
-  <p>代数簇在光滑点处的行为就像微分流形——局部可以用切空间近似。在<a href="../stage3/00_topological_spaces.html">阶段3</a>中我们学习了拓扑空间的基本概念，而代数簇提供了一种特别结构化的方式来描述这些空间。簇上的<strong>切空间</strong>（Tangent Space）在每个光滑点处给出最佳线性逼近，它等于 $T_p \mathcal{M} = \ker(J_p)$（Jacobian 的零空间）。在奇点处，"切空间"被切锥（Tangent Cone）替代——一个更复杂但信息更丰富的对象。</p>
-</div>
+          <foreignObject x="120" y="245" width="200" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #a0530b"
+            >
+              流形 $\textcolor{a0530b}{\mathcal{M}}$（含自然图像）
+            </div>
+          </foreignObject>
+          <foreignObject x="50" y="60" width="180" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #e74c3c"
+            >
+              噪声像素（不像任何东西）
+            </div>
+          </foreignObject>
+        </g>
 
-<!-- ========== 3. 表示学习 ========== -->
-<h2 id="representation-learning">表示学习的几何视角</h2>
+        <!-- 箭头 -->
+        <line
+          x1="370"
+          y1="160"
+          x2="430"
+          y2="160"
+          stroke="#8e44ad"
+          stroke-width="2.5"
+          marker-end="url(#arrManA)"
+        />
+        <foreignObject x="375" y="130" width="80" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #8e44ad; text-align: center"
+          >
+            编码 $\textcolor{8e44ad}{\Phi}$
+          </div>
+        </foreignObject>
 
-<div class="math-block definition">
-  <div class="block-title">定义 7.5.3（编码器-解码器框架）</div>
-  <p><strong>表示学习</strong>（Representation Learning）的目标是学习数据的低维表示。几何上，这相当于学习两个映射：</p>
-  <ul>
-    <li><strong>编码器</strong>（Encoder）$E: \mathbb{R}^D \to \mathbb{R}^d$：将高维数据映射到低维<strong>潜空间</strong>（Latent Space）。几何上，$E$ 是从数据流形 $\mathcal{M}$ 到潜空间的"展平"。</li>
-    <li><strong>解码器</strong>（Decoder）$G: \mathbb{R}^d \to \mathbb{R}^D$：将潜空间表示映射回数据空间。几何上，$G$ 定义了一个 $d$ 维参数化曲面 $G(\mathbb{R}^d) \subset \mathbb{R}^D$。</li>
-  </ul>
-  <p>理想情况下，$G \circ E \approx \text{Id}|_\mathcal{M}$ 且 $E \circ G \approx \text{Id}|_{\mathbb{R}^d}$——即编码器和解码器互为（近似）逆映射。</p>
-</div>
+        <!-- 右：低维潜空间 -->
+        <g transform="translate(440,30)">
+          <text
+            x="140"
+            y="20"
+            text-anchor="middle"
+            font-family="Noto Sans SC"
+            font-size="13"
+            font-weight="600"
+            fill="#27ae60"
+          >
+            $\mathbb{R}^d$ 潜空间（$d \sim 10$）
+          </text>
+          <rect
+            x="0"
+            y="30"
+            width="280"
+            height="240"
+            fill="#ffffff"
+            stroke="#d5dbe3"
+            stroke-width="1"
+            rx="8"
+          />
+          <line
+            x1="20"
+            y1="240"
+            x2="260"
+            y2="240"
+            stroke="#5d6d7e"
+            stroke-width="1"
+          />
+          <line
+            x1="140"
+            y1="250"
+            x2="140"
+            y2="50"
+            stroke="#5d6d7e"
+            stroke-width="1"
+          />
 
-<div class="svg-container">
-  <svg width="680" height="280" viewBox="0 0 680 280" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="670" height="270" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="340" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">编码器-解码器的流形视角</text>
-    <!-- 数据空间 -->
-    <g transform="translate(30, 55)">
-      <rect x="0" y="0" width="180" height="190" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-      <text x="90" y="20" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">数据空间 $$\mathbb{R}^D$$</text>
-      <!-- 弯曲的流形 -->
-      <path d="M 30,160 Q 50,80 90,100 Q 130,120 150,60"
-            fill="none" stroke="#E74C3C" stroke-width="2.5"/>
-      <text x="90" y="70" text-anchor="middle" font-size="9" fill="#E74C3C">$$\mathcal{M}$$</text>
-      <!-- 数据点 -->
-      <circle cx="45" cy="140" r="3" fill="#E74C3C"/>
-      <circle cx="70" cy="100" r="3" fill="#E74C3C"/>
-      <circle cx="100" cy="108" r="3" fill="#E74C3C"/>
-      <circle cx="130" cy="105" r="3" fill="#E74C3C"/>
-      <text x="90" y="180" text-anchor="middle" font-size="9" fill="#4A90D9">$$D = 784$$ 维</text>
-    </g>
-    <!-- 编码器箭头 -->
-    <g transform="translate(220, 100)">
-      <path d="M 0,20 Q 40,0 80,20" fill="none" stroke="#27AE60" stroke-width="2" marker-end="url(#arrRL)"/>
-      <text x="40" y="0" text-anchor="middle" font-size="11" fill="#27AE60" font-weight="bold">编码器 $$E$$</text>
-      <defs>
-        <marker id="arrRL" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#27AE60"/>
-        </marker>
-        <marker id="arrRLR" markerWidth="8" markerHeight="6" refX="0" refY="3" orient="auto">
-          <polygon points="8 0, 0 3, 8 6" fill="#8E44AD"/>
-        </marker>
-      </defs>
-    </g>
-    <!-- 潜空间 -->
-    <g transform="translate(310, 55)">
-      <rect x="0" y="0" width="120" height="190" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-      <text x="60" y="20" text-anchor="middle" font-size="11" fill="#27AE60" font-weight="bold">潜空间 $$\mathbb{R}^d$$</text>
-      <!-- 展平后的数据 -->
-      <line x1="30" y1="150" x2="30" y2="50" stroke="#2C3E50" stroke-width="0.5"/>
-      <line x1="20" y1="140" x2="100" y2="140" stroke="#2C3E50" stroke-width="0.5"/>
-      <circle cx="40" cy="130" r="3" fill="#E74C3C"/>
-      <circle cx="55" cy="110" r="3" fill="#E74C3C"/>
-      <circle cx="65" cy="95" r="3" fill="#E74C3C"/>
-      <circle cx="80" cy="80" r="3" fill="#E74C3C"/>
-      <text x="60" y="180" text-anchor="middle" font-size="9" fill="#27AE60">$$d = 2$$ 维</text>
-      <text x="60" y="165" text-anchor="middle" font-size="9" fill="#7F8C8D">$$z = E(x)$$</text>
-    </g>
-    <!-- 解码器箭头 -->
-    <g transform="translate(440, 140)">
-      <path d="M 0,20 Q 40,40 80,20" fill="none" stroke="#8E44AD" stroke-width="2" marker-end="url(#arrRL2)"/>
-      <text x="40" y="55" text-anchor="middle" font-size="11" fill="#8E44AD" font-weight="bold">解码器 $$G$$</text>
-      <defs>
-        <marker id="arrRL2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#8E44AD"/>
-        </marker>
-      </defs>
-    </g>
-    <!-- 重构空间 -->
-    <g transform="translate(530, 55)">
-      <rect x="0" y="0" width="120" height="190" rx="6" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-      <text x="60" y="20" text-anchor="middle" font-size="11" fill="#8E44AD" font-weight="bold">重构 $$\hat{x} = G(z)$$</text>
-      <!-- 重构的流形 -->
-      <path d="M 20,150 Q 40,80 60,95 Q 80,110 100,60"
-            fill="none" stroke="#8E44AD" stroke-width="2" stroke-dasharray="4,3"/>
-      <circle cx="35" cy="130" r="3" fill="#8E44AD" opacity="0.7"/>
-      <circle cx="50" cy="95" r="3" fill="#8E44AD" opacity="0.7"/>
-      <circle cx="70" cy="100" r="3" fill="#8E44AD" opacity="0.7"/>
-      <circle cx="90" cy="85" r="3" fill="#8E44AD" opacity="0.7"/>
-      <text x="60" y="180" text-anchor="middle" font-size="9" fill="#8E44AD">$$\hat{x} \approx x$$</text>
-    </g>
-  </svg>
-  <p class="svg-caption">图2: 编码器将弯曲的数据流形"展平"到低维潜空间，解码器将潜空间映射回数据空间</p>
-</div>
+          <!-- 数据展平 -->
+          <circle cx="80" cy="180" r="3" fill="#27ae60" />
+          <circle cx="100" cy="160" r="3" fill="#27ae60" />
+          <circle cx="125" cy="140" r="3" fill="#27ae60" />
+          <circle cx="155" cy="125" r="3" fill="#27ae60" />
+          <circle cx="185" cy="125" r="3" fill="#27ae60" />
+          <circle cx="210" cy="140" r="3" fill="#27ae60" />
+          <circle cx="225" cy="170" r="3" fill="#27ae60" />
+          <circle cx="210" cy="200" r="3" fill="#27ae60" />
+          <circle cx="180" cy="215" r="3" fill="#27ae60" />
+          <circle cx="135" cy="215" r="3" fill="#27ae60" />
+          <circle cx="100" cy="200" r="3" fill="#27ae60" />
 
-<!-- ========== 4. VAE ========== -->
-<h2 id="vae">VAE 的几何结构</h2>
+          <foreignObject x="40" y="60" width="220" height="40">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 10px;
+                color: #27ae60;
+                text-align: center;
+                line-height: 1.5;
+              "
+            >
+              流形 $\textcolor{27ae60}{\mathcal{M}}$ 被"展平"为<br />低维欧氏坐标 $\textcolor{27ae60}{z = \Phi(x)}$
+            </div>
+          </foreignObject>
+        </g>
+      </svg>
 
-<div class="math-block definition">
-  <div class="block-title">定义 7.5.4（变分自编码器 VAE）</div>
-  <p><strong>变分自编码器</strong>（Variational Autoencoder, VAE）在编码器-解码器框架上加入了概率结构：</p>
-  <ul>
-    <li><strong>编码器</strong>（推断网络）：$q_\phi(z|x) = \mathcal{N}(z; \mu_\phi(x), \sigma_\phi^2(x) I)$ 将数据 $x$ 映射到潜空间上的概率分布。</li>
-    <li><strong>解码器</strong>（生成网络）：$p_\theta(x|z)$ 从潜变量 $z$ 生成数据。</li>
-    <li><strong>先验</strong>：$p(z) = \mathcal{N}(0, I)$ 是潜空间上的标准正态分布。</li>
-  </ul>
-  <p>训练目标是最大化 <strong>ELBO</strong>（Evidence Lower Bound）：</p>
-  $$\mathcal{L}(\theta, \phi) = \mathbb{E}_{q_\phi(z|x)}[\ln p_\theta(x|z)] - D_{KL}(q_\phi(z|x) \| p(z))$$
-  <p>第一项是<strong>重构质量</strong>，第二项是<strong>正则化</strong>（迫使后验接近先验）。</p>
-</div>
+      <p>
+        <strong>表示学习的目标</strong>：找到映射 $\Phi: \mathbb{R}^N \to
+        \mathbb{R}^d$，使流形 $\mathcal{M}$
+        被合理"展平"——保留语义距离、丢弃像素噪声。
+      </p>
 
-<div class="svg-container">
-  <svg width="680" height="300" viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="670" height="290" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="340" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">VAE 潜空间的几何结构</text>
-    <!-- 潜空间 -->
-    <g transform="translate(30, 55)">
-      <rect x="0" y="0" width="300" height="220" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-      <text x="150" y="20" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">潜空间 $$\mathbb{R}^d$$</text>
-      <!-- 先验分布等高线 -->
-      <ellipse cx="150" cy="120" rx="120" ry="80" fill="none" stroke="#95A5A6" stroke-width="1" stroke-dasharray="4,3"/>
-      <ellipse cx="150" cy="120" rx="80" ry="55" fill="none" stroke="#95A5A6" stroke-width="1" stroke-dasharray="4,3"/>
-      <ellipse cx="150" cy="120" rx="40" ry="28" fill="none" stroke="#95A5A6" stroke-width="1" stroke-dasharray="4,3"/>
-      <text x="280" y="70" font-size="9" fill="#95A5A6">先验 $$p(z) = \mathcal{N}(0, I)$$</text>
-      <!-- 后验分布团簇 -->
-      <ellipse cx="90" cy="90" rx="25" ry="18" fill="#E74C3C" fill-opacity="0.2" stroke="#E74C3C" stroke-width="1.5"/>
-      <text x="90" y="75" text-anchor="middle" font-size="8" fill="#E74C3C">"3"</text>
-      <ellipse cx="200" cy="85" rx="22" ry="15" fill="#4A90D9" fill-opacity="0.2" stroke="#4A90D9" stroke-width="1.5"/>
-      <text x="200" y="72" text-anchor="middle" font-size="8" fill="#4A90D9">"7"</text>
-      <ellipse cx="120" cy="150" rx="20" ry="16" fill="#27AE60" fill-opacity="0.2" stroke="#27AE60" stroke-width="1.5"/>
-      <text x="120" y="140" text-anchor="middle" font-size="8" fill="#27AE60">"0"</text>
-      <ellipse cx="190" cy="150" rx="23" ry="14" fill="#E67E22" fill-opacity="0.2" stroke="#E67E22" stroke-width="1.5"/>
-      <text x="190" y="138" text-anchor="middle" font-size="8" fill="#E67E22">"9"</text>
-      <!-- 插值路径 -->
-      <path d="M 90,90 Q 150,80 200,85" fill="none" stroke="#8E44AD" stroke-width="1.5" stroke-dasharray="4,3"/>
-      <text x="150" y="68" text-anchor="middle" font-size="8" fill="#8E44AD">插值路径</text>
-      <text x="150" y="210" text-anchor="middle" font-size="9" fill="#2C3E50">$$q_\phi(z|x)$$ 团簇 = 不同类别的编码</text>
-      <text x="150" y="225" text-anchor="middle" font-size="9" fill="#4A90D9">KL 项使团簇覆盖先验</text>
-    </g>
-    <!-- 解码可视化 -->
-    <g transform="translate(370, 55)">
-      <rect x="0" y="0" width="280" height="220" rx="6" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-      <text x="140" y="20" text-anchor="middle" font-size="11" fill="#E67E22" font-weight="bold">几何解读</text>
-      <text x="15" y="50" font-size="10" fill="#2C3E50" font-weight="bold">流形结构：</text>
-      <text x="15" y="70" font-size="10" fill="#2C3E50">解码器 $$G: \mathbb{R}^d \to \mathbb{R}^D$$ 定义了一个</text>
-      <text x="15" y="90" font-size="10" fill="#2C3E50">$$d$$-维参数化曲面（"生成流形"）</text>
-      <text x="15" y="120" font-size="10" fill="#2C3E50" font-weight="bold">KL 散度的几何意义：</text>
-      <text x="15" y="140" font-size="10" fill="#2C3E50">$$D_{KL}(q_\phi \| p)$$ 度量后验与先验</text>
-      <text x="15" y="160" font-size="10" fill="#2C3E50">的"距离"——在统计流形上的</text>
-      <text x="15" y="180" font-size="10" fill="#2C3E50">信息几何度量。</text>
-      <text x="15" y="210" font-size="10" fill="#E67E22" font-weight="bold">ELBO = 重构 - 正则化</text>
-      <text x="15" y="225" font-size="9" fill="#7F8C8D">两项的平衡决定了流形的"光滑度"</text>
-    </g>
-  </svg>
-  <p class="svg-caption">图3: VAE 的潜空间——不同类别形成团簇，KL 正则化使团簇与先验对齐</p>
-</div>
+      <!-- ===== 第2节 ===== -->
+      <h2>2. 经典流形学习的代数几何视角</h2>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 7.5.1（VAE 的流形学习解读）</div>
-  <p>VAE 的训练过程可以理解为同时学习两件事：</p>
-  <ol>
-    <li><strong>数据流形的参数化</strong>：解码器 $G_\theta$ 学习数据流形 $\mathcal{M}$ 的一个参数化（坐标卡）。</li>
-    <li><strong>流形上的分布</strong>：编码器 $E_\phi$ 学习数据在流形上的分布（通过推回 push-forward）。</li>
-  </ol>
-  <p>ELBO 的最优解在理想情况下给出：$G_\theta$ 是 $\mathcal{M}$ 的同胚参数化，$q_\phi(z|x)$ 是数据分布在 $\mathcal{M}$ 的坐标下的表示。</p>
-</div>
+      <p>
+        20 世纪末已有 Isomap (Tenenbaum 2000)、LLE (Roweis-Saul 2000)、Laplacian
+        Eigenmap 等流形学习方法。它们的共同假设：<em>$\mathcal{M}$ 局部欧氏</em
+        >。
+      </p>
 
-<!-- ========== 5. 扩散模型 ========== -->
-<h2 id="diffusion">扩散模型的几何视角</h2>
+      <div class="math-block example">
+        <h4>例 · Swiss Roll：流形学习的"果蝇"</h4>
+        <p>
+          标准 Swiss roll 是把一张矩形纸卷起： $$ \mathbf{x}(t, h) = (t \cos
+          t,\; h,\; t \sin t), \quad t \in [3\pi/2, 9\pi/2],\; h \in [0, 21]. $$
+          数据在 $\mathbb{R}^3$ 中弯曲为螺旋，但内禀只有 $2$
+          维。流形学习应能"卷开"为矩形 $(t, h)$ 平面。
+        </p>
+      </div>
 
-<div class="math-block definition">
-  <div class="block-title">定义 7.5.5（扩散过程的几何描述）</div>
-  <p><strong>扩散模型</strong>（Diffusion Model）的前向过程逐步向数据添加噪声：</p>
-  $$x_t = \sqrt{\bar\alpha_t} \, x_0 + \sqrt{1 - \bar\alpha_t} \, \epsilon, \quad \epsilon \sim \mathcal{N}(0, I)$$
-  <p>几何上，这个过程可以理解为：</p>
-  <ul>
-    <li>数据点 $x_0$ 位于数据流形 $\mathcal{M}$ 上。</li>
-    <li>噪声 $\epsilon$ 沿<strong>法方向</strong>（Normal Direction，垂直于流形的方向）将数据"推离"流形。</li>
-    <li>随着 $t$ 增大，数据分布从集中在 $\mathcal{M}$ 上逐渐扩散到整个 $\mathbb{R}^D$。</li>
-    <li>在 $t = T$ 时，数据分布近似标准正态分布（流形信息完全丧失）。</li>
-  </ul>
-</div>
+      <!-- SVG 2: Swiss Roll 流形学习 -->
+      <h3>SVG · Swiss Roll：经典流形学习示例</h3>
+      <svg
+        viewBox="0 0 760 320"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="arrSwA"
+            markerWidth="9"
+            markerHeight="7"
+            refX="9"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7" fill="#8e44ad" />
+          </marker>
+          <linearGradient id="rollG" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0%" stop-color="#fadbd8" />
+            <stop offset="50%" stop-color="#f9e79f" />
+            <stop offset="100%" stop-color="#abebc6" />
+          </linearGradient>
+          <linearGradient id="flatG" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0%" stop-color="#fadbd8" />
+            <stop offset="50%" stop-color="#f9e79f" />
+            <stop offset="100%" stop-color="#abebc6" />
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="760" height="320" fill="#fafbfd" rx="12" />
 
-<div class="math-block definition">
-  <div class="block-title">定义 7.5.6（分数函数与切空间）</div>
-  <p><strong>分数函数</strong>（Score Function）$\nabla_x \ln p_t(x)$ 是对数概率密度的梯度。在数据流形附近：</p>
-  $$\nabla_x \ln p_t(x) \approx -\frac{x - \text{proj}_\mathcal{M}(x)}{\sigma_t^2}$$
-  <p>其中 $\text{proj}_\mathcal{M}(x)$ 是 $x$ 在流形 $\mathcal{M}$ 上的最近投影。这意味着：</p>
-  <ul>
-    <li>分数函数指向流形 $\mathcal{M}$ 的方向。</li>
-    <li>反向去噪过程沿分数方向移动——即沿法方向"回到"流形。</li>
-    <li><strong>分数匹配</strong>（Score Matching）本质上是学习流形的法向结构。</li>
-  </ul>
-</div>
+        <!-- 左：3D Swiss Roll -->
+        <g transform="translate(40,30)">
+          <text
+            x="160"
+            y="20"
+            text-anchor="middle"
+            font-family="Noto Sans SC"
+            font-size="13"
+            font-weight="600"
+            fill="#3a7bc8"
+          >
+            原始数据 $\mathbb{R}^3$
+          </text>
+          <rect
+            x="0"
+            y="30"
+            width="320"
+            height="240"
+            fill="#ffffff"
+            stroke="#d5dbe3"
+            stroke-width="1"
+            rx="8"
+          />
 
-<div class="svg-container">
-  <svg width="680" height="300" viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="670" height="290" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-    <text x="340" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">扩散过程的几何图示</text>
-    <!-- 流形 -->
-    <path d="M 80,200 Q 180,120 340,150 Q 500,180 600,130"
-          fill="none" stroke="#4A90D9" stroke-width="3"/>
-    <text x="620" y="130" font-size="11" fill="#4A90D9" font-weight="bold">$$\mathcal{M}$$</text>
-    <!-- 数据点 -->
-    <circle cx="200" cy="140" r="5" fill="#E74C3C" stroke="#2C3E50" stroke-width="1"/>
-    <text x="185" y="135" font-size="9" fill="#E74C3C">$$x_0$$</text>
-    <!-- 法方向箭头 -->
-    <line x1="200" y1="138" x2="200" y2="80" stroke="#27AE60" stroke-width="2" marker-end="url(#arrDiff)"/>
-    <text x="175" y="100" font-size="9" fill="#27AE60">法方向</text>
-    <!-- 切方向 -->
-    <line x1="200" y1="140" x2="260" y2="145" stroke="#E67E22" stroke-width="1.5" marker-end="url(#arrDiffO)"/>
-    <text x="240" y="158" font-size="9" fill="#E67E22">切方向</text>
-    <defs>
-      <marker id="arrDiff" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <polygon points="0 0, 8 3, 0 6" fill="#27AE60"/>
-      </marker>
-      <marker id="arrDiffO" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <polygon points="0 0, 8 3, 0 6" fill="#E67E22"/>
-      </marker>
-    </defs>
-    <!-- 噪声化过程 -->
-    <circle cx="200" cy="80" r="4" fill="#E74C3C" opacity="0.6"/>
-    <text x="215" y="75" font-size="9" fill="#E74C3C">$$x_{t_1}$$</text>
-    <line x1="200" y1="78" x2="195" y2="55" stroke="#E74C3C" stroke-width="1" stroke-dasharray="3,3"/>
-    <circle cx="195" cy="53" r="4" fill="#E74C3C" opacity="0.4"/>
-    <text x="210" y="48" font-size="9" fill="#E74C3C">$$x_{t_2}$$</text>
-    <line x1="195" y1="51" x2="210" y2="38" stroke="#E74C3C" stroke-width="1" stroke-dasharray="3,3"/>
-    <circle cx="210" cy="36" r="4" fill="#E74C3C" opacity="0.2"/>
-    <text x="225" y="32" font-size="9" fill="#E74C3C" opacity="0.5">$$x_T \sim \mathcal{N}(0,I)$$</text>
-    <!-- 分数方向（反向） -->
-    <g transform="translate(380, 50)">
-      <text x="0" y="0" font-size="11" fill="#8E44AD" font-weight="bold">反向去噪：</text>
-      <text x="0" y="20" font-size="10" fill="#2C3E50">分数 $$\nabla_x \ln p_t(x)$$</text>
-      <text x="0" y="40" font-size="10" fill="#2C3E50">指向流形方向</text>
-      <!-- 示意箭头 -->
-      <line x1="0" y1="65" x2="0" y2="110" stroke="#8E44AD" stroke-width="2" marker-end="url(#arrDiffP)"/>
-      <circle cx="0" cy="60" r="4" fill="#8E44AD" opacity="0.3"/>
-      <circle cx="0" cy="115" r="4" fill="#8E44AD" opacity="0.8"/>
-      <text x="15" y="60" font-size="8" fill="#8E44AD">噪声点</text>
-      <text x="15" y="118" font-size="8" fill="#8E44AD">流形上的点</text>
-      <defs>
-        <marker id="arrDiffP" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#8E44AD"/>
-        </marker>
-      </defs>
-    </g>
-    <!-- 底部说明 -->
-    <rect x="80" y="225" width="520" height="50" rx="5" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="340" y="245" text-anchor="middle" font-size="10" fill="#2C3E50"><tspan font-weight="bold">前向过程</tspan>：沿法方向添加噪声，数据逐渐离开流形 $$\mathcal{M}$$</text>
-    <text x="340" y="265" text-anchor="middle" font-size="10" fill="#2C3E50"><tspan font-weight="bold">反向过程</tspan>：分数函数引导回流形——<tspan fill="#8E44AD">分数匹配 $$\approx$$ 学习法向结构</tspan></text>
-  </svg>
-  <p class="svg-caption">图4: 扩散模型的几何——前向过程沿法方向添加噪声，反向过程的分数函数指向流形</p>
-</div>
+          <!-- 螺旋 -->
+          <path
+            d="M 160,150
+                   m 60,0
+                   a 60,30 0 1,0 -120,0
+                   a 60,30 0 1,0 120,0
+                   m -90,0
+                   a 30,15 0 1,0 -60,0
+                   a 30,15 0 1,0 60,0"
+            fill="none"
+            stroke="url(#rollG)"
+            stroke-width="20"
+            opacity="0.6"
+          />
 
-<div class="math-block example">
-  <div class="block-title">例 7.5.2（分数函数的代数几何解读）</div>
-  <p>若数据流形 $\mathcal{M} = V(f_1, \ldots, f_m)$ 是代数簇，则在光滑点 $p \in \mathcal{M}$ 附近：</p>
-  <ul>
-    <li><strong>切空间</strong>：$T_p\mathcal{M} = \ker(J_p)$，其中 $J_p = [\nabla f_1(p), \ldots, \nabla f_m(p)]^T$。</li>
-    <li><strong>法空间</strong>：$N_p\mathcal{M} = \text{span}(\nabla f_1(p), \ldots, \nabla f_m(p))$。</li>
-    <li><strong>分数函数</strong>在小噪声极限下近似为：$\nabla \ln p_t(x) \approx -\Pi_{N_p}(x - p) / \sigma_t^2$，其中 $\Pi_{N_p}$ 是到法空间的投影。</li>
-  </ul>
-  <p>因此，学习分数函数本质上等价于学习数据流形的法丛（Normal Bundle）结构！</p>
-</div>
+          <!-- 螺旋边线（多圈） -->
+          <path
+            d="M 160,150 m 0,0 m 70,0 a 70,32 0 1,0 -140,0 a 70,32 0 1,0 140,0"
+            fill="none"
+            stroke="#e74c3c"
+            stroke-width="1.5"
+          />
+          <path
+            d="M 160,150 m 50,0 a 50,22 0 1,0 -100,0 a 50,22 0 1,0 100,0"
+            fill="none"
+            stroke="#e67e22"
+            stroke-width="1.5"
+          />
+          <path
+            d="M 160,150 m 30,0 a 30,12 0 1,0 -60,0 a 30,12 0 1,0 60,0"
+            fill="none"
+            stroke="#27ae60"
+            stroke-width="1.5"
+          />
 
-<div class="side-note ag-link">
-  <strong>代数几何回链：切空间与法丛</strong>
-  <p>切空间和法空间是微分几何和代数几何中的基本概念。对于代数簇 $V(f_1, \ldots, f_m)$，切空间由 Jacobian 的零空间给出——这与我们在<a href="../stage1/09_multivariable.html">阶段1.10 多元微积分</a>中学过的隐函数定理直接相关。法丛 $N\mathcal{M}$ 作为向量丛，其全局结构包含了流形嵌入的拓扑信息。扩散模型正是通过学习这个法丛来"记住"数据流形的位置和形状。</p>
-</div>
+          <!-- 数据点 -->
+          <circle cx="220" cy="150" r="3" fill="#922b21" />
+          <circle cx="100" cy="150" r="3" fill="#a0530b" />
+          <circle cx="180" cy="155" r="3" fill="#1e8449" />
+          <circle cx="140" cy="148" r="3" fill="#1a5490" />
+          <circle cx="160" cy="115" r="3" fill="#922b21" />
+          <circle cx="160" cy="190" r="3" fill="#a0530b" />
 
-<!-- ========== 6. 练习 ========== -->
-<h2 id="exercises">练习</h2>
+          <foreignObject x="20" y="245" width="280" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #5d6d7e; text-align: center"
+            >
+              2D 流形扭曲嵌入到 3D（外在维度高，内在 $\textcolor{5d6d7e}{d=2}$）
+            </div>
+          </foreignObject>
+        </g>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.5.1</div>
-  <p>单位圆 $\mathcal{M} = \{(x, y) : x^2 + y^2 = 1\} \subset \mathbb{R}^2$ 是一个1维代数簇。</p>
-  <ol>
-    <li>在点 $p = (1, 0)$ 处计算切空间 $T_p\mathcal{M}$ 和法空间 $N_p\mathcal{M}$。</li>
-    <li>对于数据点 $x_0 = (1, 0)$，加噪后 $x_t = x_0 + \sigma \epsilon$（$\epsilon \sim \mathcal{N}(0, I)$），验证分数函数 $\nabla \ln p_t(x)$ 在 $\sigma \to 0$ 时指向法方向。</li>
-  </ol>
-</div>
+        <!-- 箭头 -->
+        <line
+          x1="370"
+          y1="170"
+          x2="430"
+          y2="170"
+          stroke="#8e44ad"
+          stroke-width="2.5"
+          marker-end="url(#arrSwA)"
+        />
+        <foreignObject x="370" y="135" width="80" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #8e44ad; text-align: center"
+          >
+            "摊平"<br />Isomap/UMAP
+          </div>
+        </foreignObject>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.5.2</div>
-  <p>考虑秩1矩阵的簇 $\mathcal{M} = \{M \in \mathbb{R}^{2 \times 2} : \text{rank}(M) \leq 1\} \subset \mathbb{R}^4$。</p>
-  <ol>
-    <li>写出定义 $\mathcal{M}$ 的多项式方程。</li>
-    <li>计算 $\dim(\mathcal{M})$。</li>
-    <li>在点 $M_0 = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$ 处求切空间。</li>
-    <li>原点 $M = 0$ 是光滑点还是奇点？</li>
-  </ol>
-</div>
+        <!-- 右：Unrolled 矩形 -->
+        <g transform="translate(440,30)">
+          <text
+            x="140"
+            y="20"
+            text-anchor="middle"
+            font-family="Noto Sans SC"
+            font-size="13"
+            font-weight="600"
+            fill="#27ae60"
+          >
+            展开后 $\mathbb{R}^2$
+          </text>
+          <rect
+            x="0"
+            y="30"
+            width="280"
+            height="240"
+            fill="#ffffff"
+            stroke="#d5dbe3"
+            stroke-width="1"
+            rx="8"
+          />
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.5.3</div>
-  <p>在 VAE 中，ELBO 的 KL 散度项 $D_{KL}(\mathcal{N}(\mu, \sigma^2 I) \| \mathcal{N}(0, I))$ 有解析公式：</p>
-  $$D_{KL} = \frac{1}{2}\left(\|\mu\|^2 + \sum_i \sigma_i^2 - d - \sum_i \ln \sigma_i^2\right)$$
-  <ol>
-    <li>验证这个公式。</li>
-    <li>当 $\mu = 0, \sigma = 1$ 时 $D_{KL} = 0$（后验 = 先验）。</li>
-    <li>解释为什么较大的 $\|\mu\|$ 和偏离1的 $\sigma$ 都会增加 KL 惩罚，以及这对潜空间的几何结构意味着什么。</li>
-  </ol>
-</div>
+          <!-- 矩形 -->
+          <rect
+            x="40"
+            y="80"
+            width="200"
+            height="140"
+            fill="url(#flatG)"
+            stroke="#5d6d7e"
+            stroke-width="1.5"
+          />
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.5.4</div>
-  <p>解释为什么 autoencoder 的"瓶颈"维度 $d$（潜空间维度）应该大致等于数据流形的<strong>内蕴维度</strong>。如果 $d$ 太小会怎样？太大呢？将你的回答与代数簇的维数概念联系起来。</p>
-</div>
+          <!-- 同色数据点 -->
+          <circle cx="50" cy="150" r="4" fill="#922b21" />
+          <circle cx="90" cy="120" r="4" fill="#a0530b" />
+          <circle cx="130" cy="140" r="4" fill="#1e8449" />
+          <circle cx="170" cy="100" r="4" fill="#1a5490" />
+          <circle cx="210" cy="180" r="4" fill="#922b21" />
+          <circle cx="180" cy="195" r="4" fill="#a0530b" />
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.5.5（综合思考）</div>
-  <p>本阶段的五章建立了代数几何与深度学习之间的多个桥梁。总结每章的核心联系：</p>
-  <ol>
-    <li>损失景观 $$\leftrightarrow$$ ?</li>
-    <li>奇异学习理论 $$\leftrightarrow$$ ?</li>
-    <li>热带几何 $$\leftrightarrow$$ ?</li>
-    <li>张量/等变 $$\leftrightarrow$$ ?</li>
-    <li>流形/表示学习 $$\leftrightarrow$$ ?</li>
-  </ol>
-  <p>这些联系是偶然的类比，还是反映了更深层的数学统一？</p>
-</div>
+          <foreignObject x="20" y="245" width="240" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #5d6d7e; text-align: center"
+            >
+              $\textcolor{5d6d7e}{(t, h)}$ 内禀坐标 — 测地距离保持
+            </div>
+          </foreignObject>
+        </g>
+      </svg>
 
-</main>
+      <!-- ===== 第3节 ===== -->
+      <h2>3. VAE：把流形假设变成生成模型</h2>
 
-<div class="chapter-nav">
-  <a href="03_tensors_equivariance.html">&larr; 上一章: 张量分解与等变网络</a>
-  <a href="05_transformer_geometry.html">下一章: Transformer 的几何结构 &rarr;</a>
-</div>
+      <p>
+        <strong>变分自编码器（VAE, Kingma-Welling 2013）</strong
+        >是流形假设的概率化身：假设数据由低维潜变量 $z \in \mathbb{R}^d$
+        通过一个解码器（神经网络）生成，再加上观测噪声。
+      </p>
 
-</div>
-</body>
+      <div class="math-block definition">
+        <h4>VAE 的概率模型</h4>
+        <p>
+          <strong>生成过程</strong>： $$ z \sim \mathcal{N}(0, I_d), \qquad x
+          \sim p_\theta(x \mid z) = \mathcal{N}\bigl(\mu_\theta(z),
+          \Sigma_\theta(z)\bigr). $$ <strong>变分推断</strong>：用编码器
+          $q_\phi(z \mid x) = \mathcal{N}\bigl(\mu_\phi(x),
+          \Sigma_\phi(x)\bigr)$ 近似真后验，最大化 ELBO： $$ \mathcal{L} =
+          \mathbb{E}_{q_\phi}\bigl[\log p_\theta(x \mid z)\bigr] -
+          \mathrm{KL}\bigl(q_\phi(z \mid x) \,\|\, p(z)\bigr). $$
+        </p>
+      </div>
+
+      <!-- SVG 3: VAE 的流形结构 -->
+      <h3>SVG · VAE 编码器-解码器与流形映射</h3>
+      <svg
+        viewBox="0 0 760 360"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="arrVaeA"
+            markerWidth="9"
+            markerHeight="7"
+            refX="9"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7" fill="#3a7bc8" />
+          </marker>
+          <marker
+            id="arrVaeB"
+            markerWidth="9"
+            markerHeight="7"
+            refX="9"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7" fill="#27ae60" />
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="760" height="360" fill="#fafbfd" rx="12" />
+
+        <!-- 输入空间 -->
+        <g transform="translate(30,40)">
+          <text
+            x="120"
+            y="0"
+            text-anchor="middle"
+            font-family="Noto Sans SC"
+            font-size="13"
+            font-weight="600"
+            fill="#3a7bc8"
+          >
+            输入空间 $\mathcal{X}$
+          </text>
+          <rect
+            x="0"
+            y="10"
+            width="240"
+            height="200"
+            fill="#ffffff"
+            stroke="#d5dbe3"
+            stroke-width="1"
+            rx="8"
+          />
+          <!-- 弯曲流形 -->
+          <path
+            d="M 30,170 Q 70,80 130,90 Q 200,100 220,170 Q 200,200 130,190 Q 70,180 30,170"
+            fill="#aed6f1"
+            opacity="0.4"
+            stroke="#3a7bc8"
+            stroke-width="1.5"
+          />
+          <!-- 点 -->
+          <circle cx="60" cy="160" r="4" fill="#1a5490" />
+          <circle cx="120" cy="105" r="4" fill="#1a5490" />
+          <circle cx="180" cy="130" r="4" fill="#1a5490" />
+          <circle cx="200" cy="170" r="4" fill="#1a5490" />
+          <foreignObject x="40" y="220" width="200" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #3a7bc8; text-align: center"
+            >
+              高维数据流形 $\textcolor{3a7bc8}{\mathcal{M}}$
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- 编码器箭头 -->
+        <g>
+          <line
+            x1="280"
+            y1="140"
+            x2="345"
+            y2="140"
+            stroke="#3a7bc8"
+            stroke-width="2.5"
+            marker-end="url(#arrVaeA)"
+          />
+          <foreignObject x="280" y="105" width="80" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #3a7bc8; text-align: center"
+            >
+              $\textcolor{3a7bc8}{q_\phi(z|x)}$
+            </div>
+          </foreignObject>
+          <foreignObject x="280" y="148" width="80" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #3a7bc8; text-align: center"
+            >
+              编码器
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- 潜空间 -->
+        <g transform="translate(355,40)">
+          <text
+            x="80"
+            y="0"
+            text-anchor="middle"
+            font-family="Noto Sans SC"
+            font-size="13"
+            font-weight="600"
+            fill="#a0530b"
+          >
+            潜空间 $\mathcal{Z}$
+          </text>
+          <rect
+            x="0"
+            y="10"
+            width="160"
+            height="200"
+            fill="#fef5e7"
+            stroke="#e67e22"
+            stroke-width="1.5"
+            rx="8"
+          />
+          <!-- 高斯先验 -->
+          <circle
+            cx="80"
+            cy="110"
+            r="60"
+            fill="none"
+            stroke="#e67e22"
+            stroke-width="1"
+            stroke-dasharray="3,2"
+          />
+          <circle
+            cx="80"
+            cy="110"
+            r="40"
+            fill="none"
+            stroke="#e67e22"
+            stroke-width="1"
+            stroke-dasharray="3,2"
+          />
+          <!-- 点 -->
+          <circle cx="65" cy="100" r="4" fill="#7b241c" />
+          <circle cx="95" cy="95" r="4" fill="#7b241c" />
+          <circle cx="80" cy="125" r="4" fill="#7b241c" />
+          <circle cx="100" cy="120" r="4" fill="#7b241c" />
+          <foreignObject x="0" y="220" width="160" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #a0530b; text-align: center"
+            >
+              先验 $\textcolor{a0530b}{\mathcal{N}(0, I)}$
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- 解码器箭头 -->
+        <g>
+          <line
+            x1="525"
+            y1="140"
+            x2="590"
+            y2="140"
+            stroke="#27ae60"
+            stroke-width="2.5"
+            marker-end="url(#arrVaeB)"
+          />
+          <foreignObject x="525" y="105" width="80" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #27ae60; text-align: center"
+            >
+              $\textcolor{27ae60}{p_\theta(x|z)}$
+            </div>
+          </foreignObject>
+          <foreignObject x="525" y="148" width="80" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #27ae60; text-align: center"
+            >
+              解码器
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- 重建空间 -->
+        <g transform="translate(600,40)">
+          <text
+            x="70"
+            y="0"
+            text-anchor="middle"
+            font-family="Noto Sans SC"
+            font-size="13"
+            font-weight="600"
+            fill="#27ae60"
+          >
+            重建 $\hat{\mathcal{X}}$
+          </text>
+          <rect
+            x="0"
+            y="10"
+            width="140"
+            height="200"
+            fill="#ffffff"
+            stroke="#d5dbe3"
+            stroke-width="1"
+            rx="8"
+          />
+          <path
+            d="M 20,170 Q 50,80 80,90 Q 110,100 130,170 Q 110,200 80,190 Q 50,180 20,170"
+            fill="#abebc6"
+            opacity="0.4"
+            stroke="#27ae60"
+            stroke-width="1.5"
+          />
+          <circle cx="40" cy="160" r="4" fill="#1e8449" />
+          <circle cx="80" cy="105" r="4" fill="#1e8449" />
+          <circle cx="115" cy="130" r="4" fill="#1e8449" />
+          <circle cx="120" cy="170" r="4" fill="#1e8449" />
+          <foreignObject x="0" y="220" width="140" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #27ae60; text-align: center"
+            >
+              学到的 $\textcolor{27ae60}{\mathcal{M}_\theta}$
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- ELBO 公式 -->
+        <foreignObject x="20" y="290" width="720" height="50">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: #5d6d7e;
+              text-align: center;
+              line-height: 1.6;
+            "
+          >
+            ELBO =
+            <span style="color: #27ae60"
+              >重建项 $\textcolor{5d6d7e}{\mathbb{E}_q[\log p_\theta(x|z)]}$</span
+            >
+            &minus;
+            <span style="color: #3a7bc8"
+              >正则项 $\textcolor{5d6d7e}{\mathrm{KL}(q_\phi \,\|\, p)}$</span
+            ><br />
+            <em
+              >解码器把 $\textcolor{5d6d7e}{\mathcal{Z}}$ 中的高斯团块 → 数据流形
+              $\textcolor{5d6d7e}{\mathcal{M}_\theta}$ 上的紧凑参数化。</em
+            >
+          </div>
+        </foreignObject>
+      </svg>
+
+      <!-- ===== 第4节 ===== -->
+      <h2>4. 代数簇作为数据模型</h2>
+
+      <p>
+        既然真实数据集中在低维子流形上，我们能否用<strong>代数簇</strong>（多项式方程定义的零集）来近似它？
+        这是 <em>algebraic geometry of data</em> 的研究方向（Hauenstein, Sommese
+        等）。
+      </p>
+
+      <div class="math-block theorem">
+        <h4>多项式拟合定理（粗略版）</h4>
+        <p>
+          任一紧致 $C^\infty$ 流形 $\mathcal{M} \subset \mathbb{R}^N$
+          可被任意精度近似为某个仿射代数簇 $V(f_1, \ldots, f_k)$
+          的非奇异部分（用 Stone-Weierstrass + Whitney 嵌入）。
+        </p>
+      </div>
+
+      <p>实操上：</p>
+      <ul>
+        <li>
+          <strong>Tensor decomposition methods</strong>：把数据矩阵补全 →
+          求解低秩代数簇。
+        </li>
+        <li>
+          <strong>Algebraic statistics</strong>（Sturmfels,
+          Sullivant）：把概率模型直接看成代数簇 — 网络隐变量模型 = 高维 secant
+          variety。
+        </li>
+        <li>
+          <strong>Jacobian rank estimation</strong>：估计本地切空间维数 → 得到
+          $\dim \mathcal{M}$。
+        </li>
+      </ul>
+
+      <div class="math-block example">
+        <h4>例 · MNIST 的代数模型</h4>
+        <p>
+          手写数字"3"和"8"的形变可由少数几个变量参数化（笔画粗细、倾斜、纵横比、闭合程度…）。粗略地，每个数字类对应一个低维代数簇。VAE
+          的潜空间 $\mathcal{Z} \cong \mathbb{R}^{10}$
+          实质上就是这些代数簇的"良好坐标"。
+        </p>
+      </div>
+
+      <!-- ===== 第5节 ===== -->
+      <h2>5. 表示学习 = 寻找流形的好坐标</h2>
+
+      <p>
+        这是本章最简洁的口号：<em
+          >表示 $\Phi(x)$ 就是流形 $\mathcal{M}$ 的"局部坐标卡"</em
+        >。"好坐标"应满足：
+      </p>
+
+      <ol>
+        <li>
+          <strong>不变性</strong>：忽略与任务无关的变换（尺度、视角、字体等）。
+        </li>
+        <li>
+          <strong>解耦（disentanglement）</strong
+          >：每个坐标对应一个独立的语义因子。
+        </li>
+        <li>
+          <strong>线性化</strong>：流形上的语义运算（"国王 - 男 + 女 =
+          女王"）变成线性操作。
+        </li>
+        <li>
+          <strong>可计算</strong>：编码器 $\Phi$ 是可微的、可被神经网络实现。
+        </li>
+      </ol>
+
+      <div class="math-block theorem">
+        <h4>对比学习的几何（SimCLR、CLIP）</h4>
+        <p>
+          目标：拉近"语义相似"对，推远"不相似"对。 $$ \mathcal{L}_{\mathrm{con}}
+          = -\log \frac{\exp(\mathrm{sim}(\Phi(x), \Phi(x^+)))}{\sum_{x^-}
+          \exp(\mathrm{sim}(\Phi(x), \Phi(x^-)))}. $$ 几何效果：把流形
+          $\mathcal{M}$
+          嵌入到单位球面，使等价类（旋转/裁剪同一图）相距很近——产生的潜空间近似为<strong
+            >商流形</strong
+          >
+          $\mathcal{M}/G$。
+        </p>
+      </div>
+
+      <p>
+        语言模型的 token 嵌入也是同样故事：<strong
+          >词汇 → $\mathbb{R}^{d_{\text{model}}}$ 的几何坐标</strong
+        >，使语义相近的词靠在一起、句法关系对应方向向量。
+      </p>
+
+      <!-- ===== 第6节 ===== -->
+      <h2>6. 扩散模型的几何解释</h2>
+
+      <p>
+        近年最火的生成模型——<strong>扩散模型（Diffusion Model）</strong
+        >（Sohl-Dickstein 2015, Ho 2020）也有清晰的流形几何含义。
+      </p>
+
+      <div class="math-block definition">
+        <h4>前向 / 反向扩散过程</h4>
+        <p>
+          <strong>前向</strong>：从数据 $x_0 \sim \mathcal{M}$
+          出发，逐步加高斯噪声， $$ x_t = \sqrt{\bar\alpha_t}\, x_0 + \sqrt{1 -
+          \bar\alpha_t}\,\varepsilon, \quad \varepsilon \sim \mathcal{N}(0, I).
+          $$ 直到 $t = T$ 时 $x_T \approx \mathcal{N}(0,
+          I)$（"数据流形被噪声完全模糊"）。
+        </p>
+        <p>
+          <strong>反向</strong>：训练神经网络 $s_\theta(x_t, t) \approx \nabla_x
+          \log p_t(x)$（score function），通过逆 SDE $$ dx = \bigl[f(x, t) -
+          g(t)^2\, s_\theta(x, t)\bigr] dt + g(t)\, d\bar W $$ 从噪声 $\to$
+          数据流形采样。
+        </p>
+      </div>
+
+      <div class="math-block theorem">
+        <h4>几何视角：流形上的"投影"</h4>
+        <p>
+          扩散模型的反向过程可视作沿 score 向量场 $\nabla \log p_t$
+          的<strong>梯度流</strong>。该向量场在数据流形 $\mathcal{M}$ 附近<em
+            >指向 $\mathcal{M}$</em
+          >——即每个去噪步骤 = 把当前点"投影"回低维流形（Chen-Karras-Aittala 2023
+          等）。
+        </p>
+        <p>
+          因此扩散模型实质上学到了<strong>到 $\mathcal{M}$ 的投影算子</strong
+          >，而非一个显式的流形参数化——这是它比 VAE 更灵活的原因之一。
+        </p>
+      </div>
+
+      <p>
+        最近的研究（Stanczuk et al. 2024, Tempczyk et al.
+        2022）甚至直接用扩散模型估计数据流形的内在维数 $\dim \mathcal{M}$——通过
+        score 矩阵的奇异值分布。
+      </p>
+
+      <!-- ===== 第7节 ===== -->
+      <h2>7. 与代数几何的总结接口</h2>
+
+      <div class="recall-card">
+        <h4>↩ 流形假设的代数几何阐释</h4>
+        <p>
+          • <strong>仿射簇维数</strong>（<a
+            href="../stage5/04_dimension_singularity.html"
+            >stage5/04</a
+          >）↔ 数据流形的内在维度 $d$<br />
+          • <strong>有理映射</strong>（<a href="../stage5/03_morphisms.html"
+            >stage5/03</a
+          >）↔ VAE 编码器/解码器（双有理 ≈ 可逆生成）<br />
+          • <strong>非奇异点</strong>↔ 流形的"光滑"区域（VAE 训练良好的部分）<br />
+          • <strong>商流形</strong>（GIT 商）↔ 对比学习中的等价类约商<br />
+          • <strong>切空间与法丛</strong>↔ score 向量场的方向分解
+        </p>
+      </div>
+
+      <p>把整个 Phase 14 的理论篇连起来：</p>
+
+      <ol>
+        <li><strong>损失景观</strong>（00 章）—— 训练动力学的代数几何舞台</li>
+        <li><strong>SLT</strong>（01 章）—— 用奇点消解定量泛化</li>
+        <li><strong>热带几何</strong>（02 章）—— ReLU 网络的代数本性</li>
+        <li>
+          <strong>张量与等变</strong>（03 章）—— 对称性与张量分解的 secant 簇
+        </li>
+        <li><strong>流形与表示</strong>（本章）—— 数据本身就是低维代数簇</li>
+      </ol>
+
+      <p>
+        下一章（实战篇）将把这些理论工具应用到
+        <strong>Transformer / LLM 的几何分析</strong
+        >——注意力机制的代数结构、上下文学习的流形动力学，以及大模型涌现能力的相变图景。
+      </p>
+
+      <!-- ===== 练习 ===== -->
+      <div class="math-block exercise">
+        <h4>练习</h4>
+        <ol>
+          <li>
+            用 Whitney 嵌入定理估计：$d$ 维紧流形可嵌入到
+            $\mathbb{R}^{2d+1}$。这给"潜空间维度选择"什么启发？
+          </li>
+          <li>
+            对 Swiss roll 数据，PCA 的"展开"质量与 Isomap
+            相比如何？画出二者的低维投影对比。
+          </li>
+          <li>
+            设 VAE 解码器 $D: \mathbb{R}^d \to \mathbb{R}^N$
+            是单射光滑映射。证明：其像 $D(\mathbb{R}^d)$ 是嵌入
+            $d$-流形（无奇点）。
+          </li>
+          <li>SimCLR 损失在球面上等价于什么经典几何对象？（提示：vMF 分布）</li>
+          <li>
+            若数据流形 $\mathcal{M}$ 含奇点（如两个曲面相交），扩散模型的 score
+            在奇点处会发生什么？查阅 Stanczuk 2024。
+          </li>
+        </ol>
+      </div>
+
+      <h2>关键文献</h2>
+      <ul>
+        <li>
+          <span class="ref-tag">Tenenbaum 2000</span> A Global Geometric
+          Framework for Nonlinear Dimensionality Reduction (Isomap).
+        </li>
+        <li>
+          <span class="ref-tag">Kingma 2013</span> Auto-Encoding Variational
+          Bayes (VAE).
+        </li>
+        <li>
+          <span class="ref-tag">Ho 2020</span> Denoising Diffusion Probabilistic
+          Models.
+        </li>
+        <li>
+          <span class="ref-tag">Pope 2021</span> The Intrinsic Dimension of
+          Images and Its Impact on Learning.
+        </li>
+        <li>
+          <span class="ref-tag">Stanczuk 2024</span> Diffusion Models Encode the
+          Intrinsic Dimension of Data Manifolds.
+        </li>
+        <li>
+          <span class="ref-tag">Bronstein 2021</span> Geometric Deep Learning
+          Blueprint.
+        </li>
+      </ul>
+    </main>
+
+    <aside class="connection-cards">
+      <div class="connection-card ag-connection">
+        <h4>🔗 使用的代数几何工具</h4>
+        <p>
+          仿射簇与维数、非奇异嵌入、有理映射、Whitney 嵌入、商簇 / GIT
+          商、切空间与法丛、代数统计学。
+        </p>
+      </div>
+      <div class="connection-card dl-connection">
+        <h4>🧠 深度学习应用</h4>
+        <p>
+          VAE、对比学习（SimCLR、CLIP）、扩散模型（DDPM、Score-based）、UMAP/t-SNE
+          可视化、内在维度估计、Transformer token 嵌入几何。
+        </p>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="03_tensors_equivariance.html"
+        ><small>上一章</small>张量分解与等变网络</a
+      >
+      <a href="05_transformer_geometry.html" class="next"
+        ><small>下一章</small>Transformer 与 LLM 的几何</a
+      >
+    </nav>
+  </body>
 </html>

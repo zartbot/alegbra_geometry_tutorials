@@ -1,492 +1,1743 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>维数与奇异性 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
-
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段5</a><span>›</span>维数与奇异性
-</div>
-
-<h1>5.5 维数与奇异性</h1>
-
-<div class="prerequisites">
-  <strong>前置知识：</strong><a href="02_nullstellensatz_geometric.html">5.3 Hilbert 零点定理的几何版</a>，<a href="03_morphisms.html">5.4 簇的态射</a>，<a href="../stage4/00_prime_maximal_ideals.html">4.1 素理想与极大理想</a>。
-</div>
-
-<div class="toc"><h4>本章目录</h4><ol>
-  <li><a href="#dimension">代数簇的维数</a></li>
-  <li><a href="#tangent-space">切空间</a></li>
-  <li><a href="#smooth-singular">光滑点与奇点</a></li>
-  <li><a href="#jacobian">Jacobian 判别法</a></li>
-  <li><a href="#classification">奇点的分类</a></li>
-  <li><a href="#exercises">练习</a></li>
-</ol></div>
-
-<main>
-
-<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
-  <strong>本章是仿射理论的高潮。</strong>我们将回答两个基本的几何问题：一个簇有多"大"（维数），以及它在哪里"扭曲"（奇点）。维数和奇异性是代数几何中最直观也最深刻的概念——它们联结了代数（Krull 维数、极大理想）、分析（切空间、Jacobian）与几何（曲线、曲面的形状）。
-</p>
-
-<!-- ========== 1. 维数 ========== -->
-<h2 id="dimension">代数簇的维数</h2>
-
-<p>代数簇的维数有多种等价定义，每种都揭示了不同的数学侧面。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 5.5.1（维数 — Krull 维数）</div>
-  <p>不可约仿射簇 $V$ 的<strong>维数</strong>（Dimension）定义为其坐标环 $k[V]$ 的<strong>Krull 维数</strong>（Krull Dimension）：</p>
-  $$\dim V = \dim_{\text{Krull}} k[V] = \sup\{n \mid \mathfrak{p}_0 \subsetneq \mathfrak{p}_1 \subsetneq \cdots \subsetneq \mathfrak{p}_n \text{ 是 } k[V] \text{ 中的素理想链}\}$$
-</div>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 5.5.2（维数的等价刻画）</div>
-  <p>设 $V$ 是不可约仿射簇。以下量相等：</p>
-  <ol>
-    <li>$\dim_{\text{Krull}} k[V]$（Krull 维数）</li>
-    <li>$\text{tr.deg}_k \, k(V)$（函数域 $k(V)$ 对 $k$ 的超越次数）</li>
-    <li>$V$ 中不可约闭子集的最长严格下降链的长度</li>
-    <li>（对光滑点 $p$）切空间 $T_p V$ 的维数</li>
-  </ol>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 5.5.3</div>
-  <ul>
-    <li>$\dim \mathbb{A}^n = n$：$k[\mathbb{A}^n] = k[x_1,\ldots,x_n]$，Krull 维数为 $n$。</li>
-    <li>$\dim V(y - x^2) = 1$：$k[V] \cong k[t]$，Krull 维数为 1。（这是一条<strong>曲线</strong>。）</li>
-    <li>$\dim V(xz - yw) \subseteq \mathbb{A}^4 = 3$：这是一个三维簇。</li>
-    <li>$\dim \{p\} = 0$：单点集的维数为 0。</li>
-  </ul>
-</div>
-
-<!-- ========== 2. 切空间 ========== -->
-<h2 id="tangent-space">切空间</h2>
-
-<p>切空间是微积分中"在一点处用线性逼近"思想的代数化。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 5.5.4（Zariski 切空间）</div>
-  <p>设 $V$ 是仿射簇，$p \in V$。设 $\mathfrak{m}_p$ 是 $k[V]$ 中 $p$ 对应的极大理想。$V$ 在 $p$ 处的<strong>Zariski 切空间</strong>（Zariski Tangent Space）定义为</p>
-  $$T_p V = (\mathfrak{m}_p / \mathfrak{m}_p^2)^*$$
-  <p>即 $\mathfrak{m}_p / \mathfrak{m}_p^2$（余切空间 / Cotangent Space）的 $k$-对偶空间。</p>
-</div>
-
-<p>直觉上，$\mathfrak{m}_p$ 中的元素是"在 $p$ 处取零的函数"，而 $\mathfrak{m}_p^2$ 中的元素是"在 $p$ 处高阶消失的函数"。商 $\mathfrak{m}_p / \mathfrak{m}_p^2$ 提取了函数在 $p$ 处的"一阶信息"（即导数/微分），而切空间是其对偶。</p>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 5.5.5（切空间的具体描述）</div>
-  <p>设 $V = V(f_1, \ldots, f_s) \subseteq \mathbb{A}^n$，$p = (a_1, \ldots, a_n) \in V$。则</p>
-  $$T_p V = \left\{v \in k^n \;\middle|\; \sum_{j=1}^n \frac{\partial f_i}{\partial x_j}(p) \cdot v_j = 0, \; i = 1,\ldots, s\right\}$$
-  <p>即切空间是 Jacobian 矩阵在 $p$ 处的核空间。</p>
-</div>
-
-<!-- SVG 2: 切空间作为最佳线性近似 -->
-<div class="svg-container">
-  <svg width="700" height="400" viewBox="0 0 700 400" xmlns="http://www.w3.org/2000/svg">
-    <rect x="0" y="0" width="700" height="400" rx="12" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
-    <text x="350" y="25" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">切空间: 曲线在一点的最佳线性近似</text>
-
-    <!-- Coordinate axes -->
-    <line x1="80" y1="350" x2="650" y2="350" stroke="#95A5A6" stroke-width="1"/>
-    <line x1="100" y1="370" x2="100" y2="30" stroke="#95A5A6" stroke-width="1"/>
-    <text x="660" y="355" font-size="11" fill="#95A5A6">x</text>
-    <text x="105" y="25" font-size="11" fill="#95A5A6">y</text>
-
-    <!-- Smooth curve (y = x^2, scaled) -->
-    <path d="M 100,350 Q 200,250 300,150 Q 380,80 500,40"
-          fill="none" stroke="#4A90D9" stroke-width="3"/>
-    <text x="510" y="50" font-size="13" fill="#4A90D9" font-weight="bold">V</text>
-
-    <!-- Point p on the curve -->
-    <circle cx="300" cy="150" r="6" fill="#E74C3C" stroke="#2C3E50" stroke-width="1.5"/>
-    <text x="310" y="140" font-size="13" fill="#E74C3C" font-weight="bold">p</text>
-
-    <!-- Tangent line at p -->
-    <line x1="150" y1="260" x2="480" y2="18" stroke="#27AE60" stroke-width="2.5" stroke-dasharray="8,4"/>
-    <text x="460" y="35" font-size="13" fill="#27AE60" font-weight="bold">T_p V</text>
-
-    <!-- Annotations -->
-    <rect x="380" y="150" width="280" height="120" rx="8" fill="#FFF9E8" stroke="#F0E4C8" stroke-width="1"/>
-    <text x="520" y="175" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">切空间的代数定义</text>
-    <text x="520" y="200" text-anchor="middle" font-size="11" fill="#2C3E50">𝔪_p = {f ∈ k[V] | f(p) = 0}</text>
-    <text x="520" y="220" text-anchor="middle" font-size="11" fill="#2C3E50">T_p V = (𝔪_p / 𝔪_p²)*</text>
-    <text x="520" y="245" text-anchor="middle" font-size="11" fill="#27AE60">= 一阶微分信息的对偶</text>
-
-    <!-- Zoomed illustration -->
-    <circle cx="300" cy="150" r="50" fill="none" stroke="#E74C3C" stroke-width="1" stroke-dasharray="3,3" opacity="0.5"/>
-    <text x="350" y="195" font-size="10" fill="#E74C3C">局部放大区域</text>
-    <text x="350" y="210" font-size="10" fill="#95A5A6">曲线 ≈ 切线</text>
-
-    <!-- Bottom note -->
-    <rect x="80" y="310" width="540" height="40" rx="6" fill="#E8FEF0" stroke="#B0D8C0" stroke-width="1"/>
-    <text x="350" y="335" text-anchor="middle" font-size="12" fill="#27AE60">光滑点: dim T_p V = dim V | 奇点: dim T_p V > dim V</text>
-  </svg>
-</div>
-<div class="svg-caption">图 5.5.1 — 切空间 $T_pV$ 是簇 $V$ 在点 $p$ 处的最佳线性近似（虚线）</div>
-
-<!-- ========== 3. 光滑点与奇点 ========== -->
-<h2 id="smooth-singular">光滑点与奇点</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 5.5.6（光滑点与奇点）</div>
-  <p>设 $V$ 是 $d$ 维不可约仿射簇，$p \in V$。</p>
-  <ul>
-    <li>若 $\dim_k T_p V = d$，则 $p$ 是<strong>光滑点</strong>（Smooth Point / Non-singular Point）。</li>
-    <li>若 $\dim_k T_p V > d$，则 $p$ 是<strong>奇点</strong>（Singular Point / Singularity）。</li>
-  </ul>
-  <p>所有奇点的集合 $\text{Sing}(V)$ 称为<strong>奇点轨迹</strong>（Singular Locus）。若 $\text{Sing}(V) = \emptyset$，则 $V$ 称为<strong>光滑的</strong>或<strong>非奇异的</strong>（Non-singular）。</p>
-</div>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 5.5.7</div>
-  <p>$\text{Sing}(V)$ 是 $V$ 的一个真闭子集（$\text{Sing}(V) \subsetneq V$）。特别地，光滑点在 $V$ 中稠密。</p>
-</div>
-
-<p>这个定理告诉我们：<strong>大多数点都是光滑的</strong>，奇点只出现在一个"更小"的子簇上。</p>
-
-<!-- SVG 1: 三种曲线对比 -->
-<div class="svg-container">
-  <svg width="750" height="380" viewBox="0 0 750 380" xmlns="http://www.w3.org/2000/svg">
-    <rect x="0" y="0" width="750" height="380" rx="12" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
-    <text x="375" y="25" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">光滑曲线 vs 尖点 vs 结点</text>
-
-    <!-- 1. Smooth curve: y^2 = x^3 - x (elliptic curve, simplified) -->
-    <rect x="20" y="45" width="220" height="310" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
-    <text x="130" y="68" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">光滑 (Smooth)</text>
-    <text x="130" y="86" text-anchor="middle" font-size="11" fill="#2C3E50">y² = x³ - x</text>
-
-    <!-- Axes -->
-    <line x1="40" y1="220" x2="220" y2="220" stroke="#95A5A6" stroke-width="0.8"/>
-    <line x1="130" y1="100" x2="130" y2="340" stroke="#95A5A6" stroke-width="0.8"/>
-
-    <!-- Elliptic curve (two components in real plane) -->
-    <!-- Left oval component -->
-    <ellipse cx="90" cy="220" rx="25" ry="35" fill="none" stroke="#27AE60" stroke-width="2.5"/>
-    <!-- Right open component -->
-    <path d="M 140,220 C 145,180 160,140 180,115 Q 195,100 210,95"
-          fill="none" stroke="#27AE60" stroke-width="2.5"/>
-    <path d="M 140,220 C 145,260 160,300 180,325 Q 195,340 210,345"
-          fill="none" stroke="#27AE60" stroke-width="2.5"/>
-
-    <text x="130" y="345" text-anchor="middle" font-size="10" fill="#27AE60">Sing(V) = ∅</text>
-    <text x="130" y="357" text-anchor="middle" font-size="10" fill="#95A5A6">所有点都光滑</text>
-
-    <!-- 2. Cusp: y^2 = x^3 -->
-    <rect x="265" y="45" width="220" height="310" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="2"/>
-    <text x="375" y="68" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">尖点 (Cusp)</text>
-    <text x="375" y="86" text-anchor="middle" font-size="11" fill="#2C3E50">y² = x³</text>
-
-    <!-- Axes -->
-    <line x1="285" y1="220" x2="465" y2="220" stroke="#95A5A6" stroke-width="0.8"/>
-    <line x1="330" y1="100" x2="330" y2="340" stroke="#95A5A6" stroke-width="0.8"/>
-
-    <!-- Cusp curve -->
-    <path d="M 330,220 C 340,190 365,150 400,120 Q 430,100 460,90"
-          fill="none" stroke="#E67E22" stroke-width="2.5"/>
-    <path d="M 330,220 C 340,250 365,290 400,320 Q 430,340 460,350"
-          fill="none" stroke="#E67E22" stroke-width="2.5"/>
-
-    <!-- Cusp point -->
-    <circle cx="330" cy="220" r="6" fill="#E74C3C" stroke="#2C3E50" stroke-width="2"/>
-    <text x="310" y="210" font-size="10" fill="#E74C3C" font-weight="bold">奇点!</text>
-
-    <text x="375" y="345" text-anchor="middle" font-size="10" fill="#E67E22">Sing = {(0,0)}</text>
-    <text x="375" y="357" text-anchor="middle" font-size="10" fill="#95A5A6">dim T₀ = 2 > dim V = 1</text>
-
-    <!-- 3. Node: y^2 = x^2(x+1) -->
-    <rect x="510" y="45" width="220" height="310" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
-    <text x="620" y="68" text-anchor="middle" font-size="13" fill="#8E44AD" font-weight="bold">结点 (Node)</text>
-    <text x="620" y="86" text-anchor="middle" font-size="11" fill="#2C3E50">y² = x²(x + 1)</text>
-
-    <!-- Axes -->
-    <line x1="530" y1="220" x2="710" y2="220" stroke="#95A5A6" stroke-width="0.8"/>
-    <line x1="600" y1="100" x2="600" y2="340" stroke="#95A5A6" stroke-width="0.8"/>
-
-    <!-- Node curve: self-intersection at origin -->
-    <!-- Upper branch -->
-    <path d="M 570,220 C 575,200 585,175 600,220"
-          fill="none" stroke="#8E44AD" stroke-width="2.5"/>
-    <path d="M 600,220 C 620,175 650,140 700,110"
-          fill="none" stroke="#8E44AD" stroke-width="2.5"/>
-    <!-- Lower branch -->
-    <path d="M 570,220 C 575,240 585,265 600,220"
-          fill="none" stroke="#8E44AD" stroke-width="2.5"/>
-    <path d="M 600,220 C 620,265 650,300 700,330"
-          fill="none" stroke="#8E44AD" stroke-width="2.5"/>
-
-    <!-- Node point -->
-    <circle cx="600" cy="220" r="6" fill="#E74C3C" stroke="#2C3E50" stroke-width="2"/>
-    <text x="580" y="210" font-size="10" fill="#E74C3C" font-weight="bold">奇点!</text>
-
-    <text x="620" y="345" text-anchor="middle" font-size="10" fill="#8E44AD">Sing = {(0,0)}</text>
-    <text x="620" y="357" text-anchor="middle" font-size="10" fill="#95A5A6">自交: 两条切线方向</text>
-  </svg>
-</div>
-<div class="svg-caption">图 5.5.2 — 三种平面三次曲线：光滑椭圆曲线 $y^2 = x^3 - x$，尖点 $y^2 = x^3$，结点 $y^2 = x^2(x+1)$</div>
-
-<!-- ========== 4. Jacobian 判别法 ========== -->
-<h2 id="jacobian">Jacobian 判别法</h2>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 5.5.8（Jacobian 判别法）</div>
-  <p>设 $V = V(f_1, \ldots, f_s) \subseteq \mathbb{A}^n$ 是 $d$ 维不可约簇。点 $p \in V$ 是光滑点，当且仅当</p>
-  $$\text{rank}\, J(p) = n - d$$
-  <p>其中 Jacobian 矩阵为</p>
-  $$J = \begin{pmatrix} \frac{\partial f_1}{\partial x_1} & \cdots & \frac{\partial f_1}{\partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial f_s}{\partial x_1} & \cdots & \frac{\partial f_s}{\partial x_n} \end{pmatrix}$$
-</div>
-
-<p>Jacobian 判别法将"光滑性"这个几何概念化归为矩阵的秩计算——这是完全可算法化的。</p>
-
-<!-- SVG 3: Jacobian 判别法的计算流程 -->
-<div class="svg-container">
-  <svg width="700" height="420" viewBox="0 0 700 420" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arrow-jac" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <polygon points="0,0 8,3 0,6" fill="#2C3E50"/>
-      </marker>
-    </defs>
-    <rect x="0" y="0" width="700" height="420" rx="12" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
-    <text x="350" y="25" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">Jacobian 判别法: 计算实例</text>
-
-    <!-- Example 1: Cusp y^2 - x^3 -->
-    <rect x="20" y="45" width="320" height="350" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="180" y="68" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">例1: 尖点曲线 V(y² - x³)</text>
-
-    <!-- Step 1 -->
-    <rect x="35" y="80" width="290" height="35" rx="5" fill="white" stroke="#E67E22" stroke-width="1"/>
-    <text x="180" y="102" text-anchor="middle" font-size="12" fill="#2C3E50">f = y² - x³, n = 2, d = 1</text>
-
-    <!-- Step 2: Jacobian -->
-    <text x="40" y="140" font-size="12" fill="#2C3E50" font-weight="bold">Jacobian:</text>
-    <text x="180" y="140" text-anchor="middle" font-size="14" fill="#2C3E50">J = ( -3x² , 2y )</text>
-
-    <!-- Step 3: Evaluate at p = (0,0) -->
-    <text x="40" y="175" font-size="12" fill="#2C3E50" font-weight="bold">在 p = (0,0):</text>
-    <rect x="35" y="185" width="290" height="35" rx="5" fill="#FDE8E8" stroke="#E74C3C" stroke-width="1"/>
-    <text x="180" y="207" text-anchor="middle" font-size="14" fill="#E74C3C">J(0,0) = ( 0 , 0 )</text>
-
-    <!-- Step 4: Rank check -->
-    <text x="40" y="240" font-size="12" fill="#2C3E50">rank J(0,0) = 0</text>
-    <text x="40" y="260" font-size="12" fill="#2C3E50">需要 rank = n - d = 2 - 1 = 1</text>
-
-    <!-- Conclusion -->
-    <rect x="35" y="280" width="290" height="45" rx="5" fill="#FDE8E8" stroke="#E74C3C" stroke-width="1.5"/>
-    <text x="180" y="300" text-anchor="middle" font-size="13" fill="#E74C3C" font-weight="bold">0 &lt; 1 → (0,0) 是奇点!</text>
-    <text x="180" y="318" text-anchor="middle" font-size="11" fill="#E74C3C">dim T₀ = 2 &gt; dim V = 1</text>
-
-    <!-- Check another point -->
-    <text x="40" y="355" font-size="12" fill="#27AE60" font-weight="bold">在 p = (1,1):</text>
-    <text x="40" y="375" font-size="12" fill="#2C3E50">J(1,1) = ( -3 , 2 ), rank = 1 ✓</text>
-    <text x="40" y="393" font-size="12" fill="#27AE60">(1,1) 是光滑点</text>
-
-    <!-- Example 2: Elliptic curve -->
-    <rect x="360" y="45" width="320" height="350" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="520" y="68" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">例2: 椭圆曲线 V(y² - x³ + x)</text>
-
-    <!-- Step 1 -->
-    <rect x="375" y="80" width="290" height="35" rx="5" fill="white" stroke="#27AE60" stroke-width="1"/>
-    <text x="520" y="102" text-anchor="middle" font-size="12" fill="#2C3E50">f = y² - x³ + x, n = 2, d = 1</text>
-
-    <!-- Step 2: Jacobian -->
-    <text x="380" y="140" font-size="12" fill="#2C3E50" font-weight="bold">Jacobian:</text>
-    <text x="520" y="140" text-anchor="middle" font-size="14" fill="#2C3E50">J = ( -3x² + 1 , 2y )</text>
-
-    <!-- Step 3: Check all points -->
-    <text x="380" y="175" font-size="12" fill="#2C3E50" font-weight="bold">奇点条件:</text>
-    <text x="380" y="195" font-size="12" fill="#2C3E50">-3x² + 1 = 0 且 2y = 0</text>
-    <text x="380" y="215" font-size="12" fill="#2C3E50">→ y = 0, x² = 1/3</text>
-
-    <!-- Step 4: Check if on curve -->
-    <text x="380" y="250" font-size="12" fill="#2C3E50" font-weight="bold">代入曲线方程:</text>
-    <text x="380" y="270" font-size="12" fill="#2C3E50">0 - 1/(3√3) + 1/√3 ≠ 0</text>
-
-    <!-- Conclusion -->
-    <rect x="375" y="290" width="290" height="45" rx="5" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="520" y="310" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">没有交点 → 曲线完全光滑!</text>
-    <text x="520" y="328" text-anchor="middle" font-size="11" fill="#27AE60">Sing(V) = ∅</text>
-
-    <!-- Comparison note -->
-    <text x="520" y="370" text-anchor="middle" font-size="11" fill="#95A5A6">对比: y² = x³ 尖点出现是因为</text>
-    <text x="520" y="388" text-anchor="middle" font-size="11" fill="#95A5A6">"- x"项的消失使 J(0,0) 退化</text>
-  </svg>
-</div>
-<div class="svg-caption">图 5.5.3 — Jacobian 判别法应用于尖点曲线和椭圆曲线。关键步骤：计算 Jacobian 矩阵并检查秩。</div>
-
-<!-- ========== 5. 奇点的分类 ========== -->
-<h2 id="classification">奇点的分类</h2>
-
-<p>对于平面曲线 $V(f) \subseteq \mathbb{A}^2$，奇点可以通过 $f$ 在奇点处的<strong>最低阶项</strong>来分类。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 5.5.9（奇点的重数）</div>
-  <p>设 $p$ 是曲线 $C = V(f)$ 的奇点。$f$ 在 $p$ 处的展开式中最低次项的次数称为 $p$ 的<strong>重数</strong>（Multiplicity），记为 $\text{mult}_p(C)$。</p>
-</div>
-
-<div class="math-block example">
-  <div class="block-title">例 5.5.10（常见奇点类型）</div>
-  <ul>
-    <li><strong>尖点（Cusp）：</strong>$y^2 = x^3$ 在原点处。重数 2，但只有一个切线方向 $y = 0$。曲线在奇点处"折回"。</li>
-    <li><strong>结点（Node）：</strong>$y^2 = x^2(x + 1)$ 在原点处。重数 2，有两个不同的切线方向 $y = \pm x$。两条分支在奇点处相交。</li>
-    <li><strong>自切（Tacnode）：</strong>$y^2 = x^4$ 在原点处。重数 2，两条分支切线方向相同但不交叉。</li>
-  </ul>
-</div>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 5.5.11（重数 2 奇点的分类）</div>
-  <p>设 $p$ 是平面曲线 $C$ 的重数 2 的奇点。$f$ 在 $p$ 处的最低次项为二次型 $Q(x,y)$。则：</p>
-  <ul>
-    <li>若 $Q$ 是两个不同线性因子之积（即 $Q = (ax + by)(cx + dy)$, $\frac{a}{c} \neq \frac{b}{d}$），则 $p$ 是<strong>结点</strong>。</li>
-    <li>若 $Q$ 是完全平方（即 $Q = (ax + by)^2$），则 $p$ 是<strong>尖点</strong>或更退化的奇点。</li>
-  </ul>
-</div>
-
-<!-- SVG 4: 椭圆曲线 y^2 = x^3 - x 及其切线 -->
-<div class="svg-container">
-  <svg width="700" height="400" viewBox="0 0 700 400" xmlns="http://www.w3.org/2000/svg">
-    <rect x="0" y="0" width="700" height="400" rx="12" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
-    <text x="350" y="28" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">光滑椭圆曲线 y² = x³ - x 及其切线</text>
-
-    <!-- Axes -->
-    <line x1="50" y1="200" x2="650" y2="200" stroke="#95A5A6" stroke-width="1"/>
-    <line x1="300" y1="380" x2="300" y2="20" stroke="#95A5A6" stroke-width="1"/>
-    <text x="660" y="205" font-size="11" fill="#95A5A6">x</text>
-    <text x="305" y="18" font-size="11" fill="#95A5A6">y</text>
-
-    <!-- Grid lines -->
-    <line x1="150" y1="20" x2="150" y2="380" stroke="#E8ECF1" stroke-width="0.5"/>
-    <line x1="450" y1="20" x2="450" y2="380" stroke="#E8ECF1" stroke-width="0.5"/>
-    <line x1="600" y1="20" x2="600" y2="380" stroke="#E8ECF1" stroke-width="0.5"/>
-    <text x="150" y="215" text-anchor="middle" font-size="10" fill="#95A5A6">-1</text>
-    <text x="450" y="215" text-anchor="middle" font-size="10" fill="#95A5A6">1</text>
-    <text x="600" y="215" text-anchor="middle" font-size="10" fill="#95A5A6">2</text>
-
-    <!-- Elliptic curve y^2 = x^3 - x -->
-    <!-- Left oval component between x=-1 and x=0 -->
-    <path d="M 150,200 C 155,170 180,140 210,130 Q 240,123 260,128 C 280,133 290,155 300,200"
-          fill="none" stroke="#4A90D9" stroke-width="3"/>
-    <path d="M 150,200 C 155,230 180,260 210,270 Q 240,277 260,272 C 280,267 290,245 300,200"
-          fill="none" stroke="#4A90D9" stroke-width="3"/>
-
-    <!-- Right unbounded component x >= 1 -->
-    <path d="M 450,200 C 455,170 480,130 510,105 Q 540,85 570,70 C 590,60 620,45 650,30"
-          fill="none" stroke="#4A90D9" stroke-width="3"/>
-    <path d="M 450,200 C 455,230 480,270 510,295 Q 540,315 570,330 C 590,340 620,355 650,370"
-          fill="none" stroke="#4A90D9" stroke-width="3"/>
-
-    <!-- Label -->
-    <text x="630" y="55" font-size="13" fill="#4A90D9" font-weight="bold">y² = x³ - x</text>
-
-    <!-- Tangent line at point (2, sqrt(6)) ≈ (2, 2.45) → scaled (600, 200-80) = (600, 120) -->
-    <!-- f = y^2 - x^3 + x, df/dx = -3x^2+1 = -11, df/dy = 2y ≈ 4.9 -->
-    <!-- tangent: -11(x-2) + 4.9(y-2.45) = 0 → y = 2.45 + 11/4.9 * (x-2) ≈ 2.45 + 2.24(x-2) -->
-    <circle cx="600" cy="90" r="6" fill="#E74C3C" stroke="#2C3E50" stroke-width="1.5"/>
-    <text x="615" y="85" font-size="12" fill="#E74C3C" font-weight="bold">p</text>
-
-    <!-- Tangent line -->
-    <line x1="470" y1="375" x2="660" y2="25" stroke="#27AE60" stroke-width="2" stroke-dasharray="6,4"/>
-    <text x="490" y="365" font-size="11" fill="#27AE60">切线 T_p C</text>
-
-    <!-- Another tangent at a point on the oval -->
-    <circle cx="225" cy="140" r="5" fill="#8E44AD" stroke="#2C3E50" stroke-width="1"/>
-    <line x1="160" y1="165" x2="295" y2="115" stroke="#8E44AD" stroke-width="1.5" stroke-dasharray="5,3"/>
-    <text x="160" y="175" font-size="10" fill="#8E44AD">q 处切线</text>
-
-    <!-- x-intercepts marked -->
-    <circle cx="150" cy="200" r="4" fill="#2C3E50"/>
-    <circle cx="300" cy="200" r="4" fill="#2C3E50"/>
-    <circle cx="450" cy="200" r="4" fill="#2C3E50"/>
-    <text x="150" y="230" text-anchor="middle" font-size="9" fill="#2C3E50">(-1,0)</text>
-    <text x="300" y="230" text-anchor="middle" font-size="9" fill="#2C3E50">(0,0)</text>
-    <text x="450" y="230" text-anchor="middle" font-size="9" fill="#2C3E50">(1,0)</text>
-
-    <!-- Info box -->
-    <rect x="30" y="340" width="300" height="45" rx="6" fill="#E8FEF0" stroke="#B0D8C0" stroke-width="1"/>
-    <text x="180" y="358" text-anchor="middle" font-size="11" fill="#27AE60" font-weight="bold">每一点的切空间都是 1 维</text>
-    <text x="180" y="375" text-anchor="middle" font-size="11" fill="#27AE60">→ 处处光滑, 这是椭圆曲线!</text>
-  </svg>
-</div>
-<div class="svg-caption">图 5.5.4 — 光滑椭圆曲线 $y^2 = x^3 - x$ 及其在两个点处的切线。每个切空间恰好是 1 维。</div>
-
-<div class="side-note ag-link">
-  椭圆曲线（Elliptic Curve）是代数几何中最重要的对象之一。它是亏格 1 的光滑射影曲线，自带阿贝尔群结构。椭圆曲线在数论（费马大定理的证明）、密码学（椭圆曲线密码体制 ECC）和弦理论中都扮演着核心角色。我们将在射影几何部分详细研究。
-</div>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 5.5.12（光滑性的局部代数刻画）</div>
-  <p>$p \in V$ 是光滑点当且仅当局部环 $\mathcal{O}_{V,p} = k[V]_{\mathfrak{m}_p}$ 是<strong>正则局部环</strong>（Regular Local Ring），即 $\mathfrak{m}_p$ 可以由 $d = \dim V$ 个元素生成。</p>
-</div>
-
-<details><summary>展开证明</summary><div>
-<p>由 Nakayama 引理，$\mathfrak{m}_p \mathcal{O}_{V,p}$ 可以由 $r$ 个元素生成，当且仅当 $\dim_k(\mathfrak{m}_p / \mathfrak{m}_p^2) = r$。而 $\dim_k(\mathfrak{m}_p / \mathfrak{m}_p^2) = \dim T_p V$。</p>
-<p>$p$ 光滑 $\Leftrightarrow$ $\dim T_p V = d$ $\Leftrightarrow$ $\mathfrak{m}_p$ 由 $d$ 个元素生成 $\Leftrightarrow$ $\mathcal{O}_{V,p}$ 是正则局部环。$\square$</p>
-</div></details>
-
-<!-- ========== 6. 练习 ========== -->
-<h2 id="exercises">练习</h2>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 5.5.1</div>
-  <p>计算以下簇的维数：</p>
-  <ol>
-    <li>$V(x^2 + y^2 + z^2 - 1) \subseteq \mathbb{A}^3$（球面）</li>
-    <li>$V(xy, xz, yz) \subseteq \mathbb{A}^3$（三条坐标轴的并）</li>
-    <li>$V(xz - y^2, x^3 - yz) \subseteq \mathbb{A}^3$</li>
-  </ol>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 5.5.2</div>
-  <p>用 Jacobian 判别法找出以下曲线的所有奇点：</p>
-  <ol>
-    <li>$y^2 = x^2 + x^3$</li>
-    <li>$x^3 + y^3 = 3xy$（笛卡尔叶形线 / Folium of Descartes）</li>
-    <li>$(x^2 + y^2)^2 = x^2 - y^2$（双纽线 / Lemniscate）</li>
-  </ol>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 5.5.3</div>
-  <p>证明：曲面 $V(x^2 + y^2 - z^2) \subseteq \mathbb{A}^3$（锥面）在原点有奇点，但在其他所有点光滑。计算原点处的切空间维数。</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 5.5.4</div>
-  <p>设 $C = V(y^2 - x^2 - x^3)$。</p>
-  <ol>
-    <li>证明原点是结点。</li>
-    <li>求原点处的两条切线方向。</li>
-    <li>参数化 $C$（提示：用 $y = tx$ 代入）。</li>
-  </ol>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 5.5.5 <span class="badge advanced">进阶</span></div>
-  <p>证明：若 $\text{char}(k) = 0$，则光滑仿射簇 $V$ 的坐标环 $k[V]$ 是<strong>正规环</strong>（Integrally Closed Domain）。（提示：利用正则局部环是正规的。）</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 5.5.6 <span class="badge challenge">挑战</span></div>
-  <p>设 $V = V(y^2 - x^3)$（尖点曲线）。证明 $k[V] = k[t^2, t^3]$ 不是正规环。在 $k(V)$ 中找到一个整于 $k[V]$ 的元素（即满足某个首一多项式但不在 $k[V]$ 中的元素），并由此说明尖点对应了正规化（Normalization）中的"额外结构"。</p>
-</div>
-
-</main>
-
-<div class="chapter-nav">
-  <a href="03_morphisms.html">← 5.4 簇的态射</a>
-  <a href="05_projective_space.html">5.6 射影空间 →</a>
-</div>
-
-</div>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>维数与奇异性 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+    <style>
+      .connection-cards {
+        margin: 36px 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .connection-card {
+        padding: 18px 20px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--color-border);
+        background: var(--color-bg-tint);
+      }
+      .connection-card h4 {
+        margin: 0 0 6px;
+        font-size: 1rem;
+        color: var(--color-text);
+      }
+      .connection-card.ag-connection {
+        border-left: 4px solid var(--color-theorem);
+      }
+      .connection-card.dl-connection {
+        border-left: 4px solid var(--color-example);
+      }
+      @media (max-width: 768px) {
+        .connection-cards {
+          grid-template-columns: 1fr;
+        }
+      }
+      blockquote.life-quote {
+        border-left: 3px solid var(--color-primary-light);
+        padding: 6px 16px;
+        margin: 1em 0;
+        color: var(--color-text-light);
+        font-style: italic;
+        background: rgba(74, 144, 217, 0.04);
+      }
+      .ag-dict-card {
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        background: linear-gradient(
+          135deg,
+          rgba(74, 144, 217, 0.04),
+          rgba(39, 174, 96, 0.04)
+        );
+        padding: 14px 16px;
+        margin: 22px 0;
+        font-size: 0.88rem;
+      }
+      .ag-dict-card h4 {
+        margin: 0 0 8px;
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--color-text-muted);
+        font-weight: 500;
+      }
+      .ag-dict-card table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.86rem;
+      }
+      .ag-dict-card td {
+        padding: 4px 8px;
+        border-bottom: 1px dashed var(--color-border);
+        vertical-align: top;
+      }
+      .ag-dict-card td:first-child {
+        color: var(--color-primary-dark);
+        width: 50%;
+      }
+      .ag-dict-card td:last-child {
+        color: #1d7a45;
+      }
+      .ag-dict-card tr:last-child td {
+        border-bottom: none;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段5: 古典代数几何 —
+      仿射理论<span class="breadcrumb__sep">›</span>
+      维数与奇异性
+    </nav>
+
+    <header>
+      <h1>维数与奇异性（Dimension &amp; Singularity）</h1>
+      <p class="chapter-meta">
+        阶段5 · 仿射代数几何 · 第5章 | 预计学习时间: 5 小时 | 难度: 🔴 高阶
+      </p>
+    </header>
+
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>仿射簇与坐标环（本阶段第00、01章）</li>
+        <li>素理想与 Krull 维数（阶段4）</li>
+        <li>偏导数（阶段1 第07章）</li>
+        <li>极大理想 ↔ 点（本阶段第02章）</li>
+      </ul>
+    </section>
+
+    <main>
+      <p>
+        簇有<strong>维数</strong>——曲线 1 维、曲面 2 维、$\mathbb{A}^n$ 是 $n$
+        维。在代数几何中，维数有<em>三种</em>等价定义：（1）Krull
+        维数，（2）超越次数，（3）切空间维数（在光滑点）。本章我们看到这三种定义如何统一，并由此引出最迷人的话题：<strong
+          >奇点（singular point）</strong
+        >——那些"几何形状破裂"的点，它们是代数几何的灵魂。
+      </p>
+
+      <blockquote class="life-quote">
+        维数测量"自由度"，奇点测量"形状的破损"。两者一起构成了仿射簇的"局部
+        DNA"。
+      </blockquote>
+
+      <aside class="ag-dict-card">
+        <h4>🗝 代数 ↔ 几何 字典（本章新增）</h4>
+        <table>
+          <tr>
+            <td>Krull 维数 = 素理想链长</td>
+            <td>不可约子簇的维数</td>
+          </tr>
+          <tr>
+            <td>超越次数 $\mathrm{tr.deg}_k K(X)$</td>
+            <td>$X$ 上"独立函数"个数</td>
+          </tr>
+          <tr>
+            <td>$\mathfrak{m}_p / \mathfrak{m}_p^2$（$k$-向量空间）</td>
+            <td>切空间 $T_p X$（余切对偶）</td>
+          </tr>
+          <tr>
+            <td>$\dim_k T_p X = \dim X$ ⟺ 光滑点</td>
+            <td>无奇点（smooth point）</td>
+          </tr>
+          <tr>
+            <td>$\dim_k T_p X > \dim X$</td>
+            <td>奇点（singular point）</td>
+          </tr>
+        </table>
+      </aside>
+
+      <!-- ===== 第1节：维数三定义 ===== -->
+      <h2>1. 维数的三种定义</h2>
+
+      <div class="math-block definition">
+        <h4>Krull 维数（代数）</h4>
+        <p>
+          $X$ 的 Krull 维数 $\dim X$ = 坐标环 $k[X]$ 的素理想链 $$
+          \mathfrak{p}_0 \subsetneq \mathfrak{p}_1 \subsetneq \cdots \subsetneq
+          \mathfrak{p}_d $$ 的最大长度 $d$。
+        </p>
+      </div>
+
+      <div class="math-block definition">
+        <h4>超越次数（场论）</h4>
+        <p>
+          设 $X$ 不可约。函数域 $K(X) = \mathrm{Frac}(k[X])$ 是 $k$
+          的有限生成域扩张。 $$ \dim X = \mathrm{tr.deg}_k K(X) $$ 即 $K(X)$ 在
+          $k$ 上的<strong>超越次数</strong>（最多有几个互相代数独立的元素）。
+        </p>
+      </div>
+
+      <div class="math-block theorem">
+        <h4>三种定义一致</h4>
+        <p>
+          对仿射簇 $X$（$k$ 代数闭）： $$ \dim_{\mathrm{Krull}} k[X] \;=\;
+          \mathrm{tr.deg}_k K(X) \;=\; \dim_k T_p X \quad (\text{光滑点 } p). $$
+          三个角度殊途同归——这是代数几何的早期惊喜。
+        </p>
+      </div>
+
+      <div class="math-block example">
+        <h4>例：常见簇的维数</h4>
+        <ul>
+          <li>
+            $\dim \mathbb{A}^n = n$，因为 $k[x_1,\ldots,x_n]$ 中
+            $0\subsetneq(x_1)\subsetneq(x_1,x_2)\subsetneq\cdots\subsetneq(x_1,\ldots,x_n)$
+            是长度 $n$ 的素理想链。
+          </li>
+          <li>$\dim$ 单点 $= 0$。</li>
+          <li>$\dim$ 平面曲线（如圆、抛物线、椭圆曲线）$= 1$。</li>
+          <li>
+            $\dim V(xy) = 1$（两轴并起来仍 1 维），但它<em>不</em>不可约。
+          </li>
+        </ul>
+      </div>
+
+      <!-- ===== SVG 1：曲线/曲面/3维簇 ===== -->
+      <h3>图解 1：维数直觉 — 曲线 / 曲面 / 三维簇</h3>
+      <svg
+        viewBox="0 0 780 320"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 780px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <pattern
+            id="ds1-grid"
+            width="14"
+            height="14"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M 14 0 L 0 0 0 14"
+              fill="none"
+              stroke="rgba(74,144,217,0.06)"
+              stroke-width="0.5"
+            />
+          </pattern>
+        </defs>
+
+        <foreignObject x="0" y="6" width="780" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #5d6d7e; text-align: center"
+          >
+            维数 = "活动的自由度" — 曲线 1 维、曲面 2 维、立体 3 维
+          </div>
+        </foreignObject>
+
+        <!-- 1D 曲线 -->
+        <g transform="translate(20,40)">
+          <rect
+            x="0"
+            y="0"
+            width="240"
+            height="240"
+            fill="url(#ds1-grid)"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+            rx="6"
+          />
+          <foreignObject x="0" y="6" width="240" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1e5fa8}{\dim = 1}$ · 椭圆曲线
+            </div>
+          </foreignObject>
+          <line
+            x1="20"
+            y1="135"
+            x2="220"
+            y2="135"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <line
+            x1="120"
+            y1="40"
+            x2="120"
+            y2="220"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <ellipse
+            cx="80"
+            cy="135"
+            rx="20"
+            ry="35"
+            fill="none"
+            stroke="#1a8cff"
+            stroke-width="2.4"
+          />
+          <path
+            d="M 145 135 C 155 90 195 70 215 64"
+            fill="none"
+            stroke="#1a8cff"
+            stroke-width="2.4"
+          />
+          <path
+            d="M 145 135 C 155 180 195 200 215 206"
+            fill="none"
+            stroke="#1a8cff"
+            stroke-width="2.4"
+          />
+          <foreignObject x="20" y="248" width="200" height="20">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #0066cc"
+            >
+              $\textcolor{0066cc}{V(y^2-x^3+x) \subset \mathbb{A}^2}$
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- 2D 曲面 -->
+        <g transform="translate(280,40)">
+          <rect
+            x="0"
+            y="0"
+            width="240"
+            height="240"
+            fill="url(#ds1-grid)"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+            rx="6"
+          />
+          <foreignObject x="0" y="6" width="240" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1e5fa8}{\dim = 2}$ · 锥面
+            </div>
+          </foreignObject>
+          <!-- 简化锥面投影 -->
+          <ellipse
+            cx="120"
+            cy="60"
+            rx="80"
+            ry="20"
+            fill="rgba(39,174,96,0.18)"
+            stroke="#27AE60"
+            stroke-width="1.8"
+          />
+          <ellipse
+            cx="120"
+            cy="200"
+            rx="80"
+            ry="20"
+            fill="rgba(39,174,96,0.18)"
+            stroke="#27AE60"
+            stroke-width="1.8"
+          />
+          <line
+            x1="40"
+            y1="60"
+            x2="40"
+            y2="200"
+            stroke="#27AE60"
+            stroke-width="1.6"
+          />
+          <line
+            x1="200"
+            y1="60"
+            x2="200"
+            y2="200"
+            stroke="#27AE60"
+            stroke-width="1.6"
+          />
+          <ellipse
+            cx="120"
+            cy="130"
+            rx="80"
+            ry="20"
+            fill="none"
+            stroke="#27AE60"
+            stroke-width="0.8"
+            stroke-dasharray="3 3"
+            opacity="0.7"
+          />
+          <foreignObject x="20" y="248" width="200" height="20">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #1d7a45"
+            >
+              $\textcolor{1d7a45}{V(x^2+y^2-z^2) \subset \mathbb{A}^3}$
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- 3D 立体 -->
+        <g transform="translate(540,40)">
+          <rect
+            x="0"
+            y="0"
+            width="220"
+            height="240"
+            fill="url(#ds1-grid)"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+            rx="6"
+          />
+          <foreignObject x="0" y="6" width="220" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1e5fa8}{\dim = 3}$ ·
+              $\textcolor{1e5fa8}{\mathbb{A}^3}$ 整体
+            </div>
+          </foreignObject>
+          <!-- 立方体 透视 -->
+          <g transform="translate(110,140)">
+            <path
+              d="M -60 -60 L 60 -60 L 60 60 L -60 60 Z"
+              fill="rgba(231,126,34,0.15)"
+              stroke="#E67E22"
+              stroke-width="1.6"
+            />
+            <path
+              d="M -60 -60 L -30 -90 L 90 -90 L 60 -60 Z"
+              fill="rgba(231,126,34,0.10)"
+              stroke="#E67E22"
+              stroke-width="1.6"
+            />
+            <path
+              d="M 60 -60 L 90 -90 L 90 30 L 60 60 Z"
+              fill="rgba(231,126,34,0.20)"
+              stroke="#E67E22"
+              stroke-width="1.6"
+            />
+            <line
+              x1="-30"
+              y1="-90"
+              x2="-30"
+              y2="30"
+              stroke="#E67E22"
+              stroke-width="0.8"
+              stroke-dasharray="2 2"
+            />
+            <line
+              x1="-60"
+              y1="60"
+              x2="-30"
+              y2="30"
+              stroke="#E67E22"
+              stroke-width="0.8"
+              stroke-dasharray="2 2"
+            />
+            <line
+              x1="60"
+              y1="60"
+              x2="90"
+              y2="30"
+              stroke="#E67E22"
+              stroke-width="0.8"
+              stroke-dasharray="2 2"
+            />
+          </g>
+          <foreignObject x="20" y="248" width="180" height="20">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #b85c10"
+            >
+              $\textcolor{b85c10}{\mathbb{A}^3 = V(0)}$（无约束）
+            </div>
+          </foreignObject>
+        </g>
+      </svg>
+
+      <!-- ===== 第2节：切空间 ===== -->
+      <h2>2. 切空间：$T_p X = (\mathfrak{m}_p / \mathfrak{m}_p^2)^*$</h2>
+
+      <p>
+        在微积分里，曲面在一点的<em>切平面</em>是用偏导数构造的——它捕捉"<em>无穷小线性</em>逼近"。代数几何把这一思想纯代数化：
+      </p>
+
+      <div class="math-block definition">
+        <h4>切空间（代数定义）</h4>
+        <p>
+          设 $X$ 是仿射簇，$p \in X$，$\mathfrak{m}_p \subset k[X]$ 是 $p$
+          对应的极大理想。则 $X$ 在 $p$ 处的<strong>切空间</strong>定义为： $$
+          T_p X \;=\; (\mathfrak{m}_p / \mathfrak{m}_p^2)^* $$ 即
+          $\mathfrak{m}_p / \mathfrak{m}_p^2$ 作为 $k[X]/\mathfrak{m}_p \cong k$
+          上的向量空间的对偶。$\mathfrak{m}_p / \mathfrak{m}_p^2$ 称为 $X$ 在
+          $p$ 处的<strong>余切空间</strong>。
+        </p>
+      </div>
+
+      <div class="math-block theorem">
+        <h4>切空间的微积分公式</h4>
+        <p>
+          设 $X = V(f_1,\ldots,f_r) \subset \mathbb{A}^n$，$p\in X$。则 $$ T_p X
+          \cong \ker\!\big(J(p)\big),\qquad J(p) = \left[\frac{\partial
+          f_i}{\partial x_j}(p)\right]_{i,j} $$ 其中 $J(p)$ 是<strong
+            >Jacobian 矩阵</strong
+          >在 $p$ 处的求值。即 $T_p X$ 是 Jacobian 的核（一个 $\mathbb{A}^n$
+          中的线性子空间）。
+        </p>
+      </div>
+
+      <p>
+        直观：取一个在 $p$ 处消失的多项式 $g \in
+        \mathfrak{m}_p$，把它的"线性部分"$\sum \frac{\partial g}{\partial
+        x_i}(p)\,(x_i - p_i)$ 提取出来——这恰好是 $g$ 在 $\mathfrak{m}_p /
+        \mathfrak{m}_p^2$ 中的像。所以 $\mathfrak{m}_p / \mathfrak{m}_p^2$ 把"在
+        $p$ 处的多项式"压成"它的线性部分"。
+      </p>
+
+      <!-- ===== SVG 2：切空间的几何意义 ===== -->
+      <h3>图解 2：切空间 = 簇在一点的"线性逼近"</h3>
+      <svg
+        viewBox="0 0 780 380"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 780px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <pattern
+            id="ds2-grid"
+            width="20"
+            height="20"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M 20 0 L 0 0 0 20"
+              fill="none"
+              stroke="rgba(74,144,217,0.07)"
+              stroke-width="0.6"
+            />
+          </pattern>
+          <marker
+            id="ds2-arr"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3A7BC8" />
+          </marker>
+        </defs>
+
+        <foreignObject x="0" y="6" width="780" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #5d6d7e; text-align: center"
+          >
+            $\textcolor{5d6d7e}{\mathfrak{m}_p/\mathfrak{m}_p^2}$ = "在
+            $\textcolor{5d6d7e}{p}$ 处的微小变化" — 取对偶得切空间
+            $\textcolor{5d6d7e}{T_pX}$
+          </div>
+        </foreignObject>
+
+        <!-- 左：圆 + 切线 -->
+        <g transform="translate(30,40)">
+          <rect
+            x="0"
+            y="0"
+            width="340"
+            height="300"
+            fill="url(#ds2-grid)"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+            rx="6"
+          />
+          <foreignObject x="0" y="6" width="340" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              圆 $\textcolor{1e5fa8}{V(x^2+y^2-1)}$ 在
+              $\textcolor{1e5fa8}{p=(0.7,0.7)}$ 处的切线
+            </div>
+          </foreignObject>
+          <line
+            x1="20"
+            y1="160"
+            x2="320"
+            y2="160"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <line
+            x1="170"
+            y1="40"
+            x2="170"
+            y2="280"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <!-- 圆 -->
+          <circle
+            cx="170"
+            cy="160"
+            r="80"
+            fill="none"
+            stroke="#27AE60"
+            stroke-width="2.6"
+          />
+          <!-- 切点 -->
+          <g transform="translate(0,0)">
+            <!-- p = (cos45,sin45)*80 平移 -->
+            <!-- p_x=170+80*0.707=226.6, p_y=160-80*0.707=103.4 -->
+            <circle
+              cx="227"
+              cy="103"
+              r="6"
+              fill="#E67E22"
+              stroke="#fff"
+              stroke-width="1.6"
+            />
+            <!-- 切线方向 (-0.7,-0.7) ⟂ 半径 -->
+            <line
+              x1="135"
+              y1="195"
+              x2="319"
+              y2="11"
+              stroke="#C0392B"
+              stroke-width="2.4"
+              stroke-dasharray="6 3"
+            />
+            <!-- 切向量 -->
+            <line
+              x1="227"
+              y1="103"
+              x2="271"
+              y2="59"
+              stroke="#3A7BC8"
+              stroke-width="2.4"
+              marker-end="url(#ds2-arr)"
+            />
+            <foreignObject x="232" y="80" width="80" height="20">
+              <div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 11px; color: #b85c10; font-weight: 700"
+              >
+                $\textcolor{b85c10}{p}$
+              </div>
+            </foreignObject>
+            <foreignObject x="265" y="36" width="80" height="20">
+              <div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 11px; color: #1e5fa8; font-weight: 700"
+              >
+                $\textcolor{1e5fa8}{T_p X}$
+              </div>
+            </foreignObject>
+            <foreignObject x="40" y="200" width="100" height="20">
+              <div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 10px; color: #a02d22"
+              >
+                切线方向
+              </div>
+            </foreignObject>
+          </g>
+        </g>
+
+        <!-- 右：代数构造 -->
+        <g transform="translate(410,40)">
+          <rect
+            x="0"
+            y="0"
+            width="340"
+            height="300"
+            rx="10"
+            fill="rgba(74,144,217,0.05)"
+            stroke="#3A7BC8"
+            stroke-width="1.4"
+          />
+          <foreignObject x="0" y="10" width="340" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              代数计算
+            </div>
+          </foreignObject>
+
+          <!-- 步骤 -->
+          <foreignObject x="14" y="42" width="312" height="50">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #2c3e50; line-height: 1.6"
+            >
+              <strong>1.</strong> 极大理想 $\textcolor{2c3e50}{\mathfrak{m}_p =
+              (x-0.7,\, y-0.7)}$。
+            </div>
+          </foreignObject>
+
+          <foreignObject x="14" y="92" width="312" height="60">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #2c3e50; line-height: 1.6"
+            >
+              <strong>2.</strong> 计算 $\textcolor{2c3e50}{\mathfrak{m}_p^2}$ —
+              含 $\textcolor{2c3e50}{(x-0.7)^2,(y-0.7)^2,(x-0.7)(y-0.7)}$。在商
+              $\textcolor{2c3e50}{\mathfrak{m}_p/\mathfrak{m}_p^2}$
+              中"二次项消失"。
+            </div>
+          </foreignObject>
+
+          <foreignObject x="14" y="156" width="312" height="60">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #2c3e50; line-height: 1.6"
+            >
+              <strong>3.</strong> 关系 $\textcolor{2c3e50}{x^2+y^2-1 = 0}$
+              展开： $\textcolor{2c3e50}{\,2(0.7)(x-0.7) + 2(0.7)(y-0.7) +
+              \text{二次}}$ $\textcolor{2c3e50}{\,\equiv
+              \sqrt{2}((x-0.7)+(y-0.7)) \pmod{\mathfrak{m}_p^2}}$。
+            </div>
+          </foreignObject>
+
+          <foreignObject x="14" y="220" width="312" height="60">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #1d7a45;
+                line-height: 1.6;
+                font-weight: 600;
+              "
+            >
+              <strong>4.</strong> 故
+              $\textcolor{1d7a45}{\mathfrak{m}_p/\mathfrak{m}_p^2 \cong k\langle
+              dx, dy\rangle / (dx + dy)}$ 是 1 维。 $\textcolor{1d7a45}{T_pX =
+              }$ 满足 $\textcolor{1d7a45}{dx + dy = 0}$ 的方向 = 切线 ✓
+            </div>
+          </foreignObject>
+        </g>
+      </svg>
+
+      <!-- ===== 第3节：光滑点与奇点 ===== -->
+      <h2>3. 光滑点与奇点</h2>
+
+      <div class="math-block definition">
+        <h4>光滑点（Smooth Point / Regular Point）</h4>
+        <p>
+          设 $X$ 不可约，$p \in X$。$p$ 称为 $X$
+          的<strong>光滑点</strong>（或正则点），若 $$ \dim_k T_p X = \dim X. $$
+          否则 $p$ 是<strong>奇点</strong>（singular point），此时必有 $\dim_k
+          T_p X > \dim X$。
+        </p>
+      </div>
+
+      <div class="math-block theorem">
+        <h4>Jacobian 判别法</h4>
+        <p>
+          设 $X = V(f_1,\ldots,f_r) \subset \mathbb{A}^n$ 是 $d$ 维不可约簇。点
+          $p \in X$ 是光滑的 ⟺ $$ \mathrm{rank}\, J(p) = n - d. $$ 即 Jacobian
+          矩阵在光滑点处达到"最大可能秩"，在奇点处<strong>秩降低</strong>。
+        </p>
+      </div>
+
+      <div class="math-block example">
+        <h4>例：$y^2 = x^3$ 的尖点</h4>
+        <p>
+          令 $f = y^2 - x^3$，$X = V(f)$ 是 1 维曲线（在 $\mathbb{A}^2$
+          中）。Jacobian $$ J = \begin{pmatrix} -3x^2 & 2y \end{pmatrix}. $$ 在
+          $(0,0)$ 处 $J = (0, 0)$，秩 $= 0 \neq 1 = n - d$，所以 $(0,0)$
+          是奇点（尖点 cusp）。在其他点 $(x_0, y_0)\neq (0,0)$ 处 $J\neq 0$，秩
+          $=1$，光滑。
+        </p>
+      </div>
+
+      <!-- ===== SVG 3：光滑 vs 尖点 vs 结点（核心图！） ===== -->
+      <h3>图解 3：奇点分类对比 — 光滑 / 尖点 / 结点（本章核心）</h3>
+      <svg
+        viewBox="0 0 780 540"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 780px;
+          display: block;
+          margin: 1.5em auto;
+          background: linear-gradient(135deg, #fafbfd, #f5f7fa);
+          border: 2px solid #3a7bc8;
+          border-radius: 14px;
+        "
+      >
+        <defs>
+          <pattern
+            id="ds3-grid"
+            width="14"
+            height="14"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M 14 0 L 0 0 0 14"
+              fill="none"
+              stroke="rgba(74,144,217,0.08)"
+              stroke-width="0.5"
+            />
+          </pattern>
+          <marker
+            id="ds3-arr"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="5"
+            markerHeight="5"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3A7BC8" />
+          </marker>
+        </defs>
+
+        <foreignObject x="0" y="10" width="780" height="28">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 15px;
+              color: #1e5fa8;
+              font-weight: 700;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            三条三次曲线 — 三种命运
+          </div>
+        </foreignObject>
+
+        <!-- 三个面板 -->
+        <!-- (A) 光滑 y²=x³-x -->
+        <g transform="translate(20,50)">
+          <rect
+            x="0"
+            y="0"
+            width="240"
+            height="280"
+            fill="url(#ds3-grid)"
+            stroke="#1a8cff"
+            stroke-width="1.6"
+            rx="8"
+          />
+          <foreignObject x="0" y="6" width="240" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #0066cc;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              光滑 (smooth)
+            </div>
+          </foreignObject>
+          <foreignObject x="0" y="28" width="240" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11.5px; color: #0066cc; text-align: center"
+            >
+              $\textcolor{0066cc}{V(y^2-x^3+x)}$
+            </div>
+          </foreignObject>
+          <line
+            x1="20"
+            y1="160"
+            x2="220"
+            y2="160"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <line
+            x1="120"
+            y1="60"
+            x2="120"
+            y2="260"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <!-- 椭圆曲线 -->
+          <ellipse
+            cx="80"
+            cy="160"
+            rx="20"
+            ry="35"
+            fill="none"
+            stroke="#1a8cff"
+            stroke-width="2.4"
+          />
+          <path
+            d="M 145 160 C 158 110 195 88 215 80"
+            fill="none"
+            stroke="#1a8cff"
+            stroke-width="2.4"
+          />
+          <path
+            d="M 145 160 C 158 210 195 232 215 240"
+            fill="none"
+            stroke="#1a8cff"
+            stroke-width="2.4"
+          />
+          <!-- 几个光滑点 + 切线 -->
+          <circle
+            cx="80"
+            cy="125"
+            r="4"
+            fill="#0066cc"
+            stroke="#fff"
+            stroke-width="1.2"
+          />
+          <line
+            x1="40"
+            y1="125"
+            x2="120"
+            y2="125"
+            stroke="#3A7BC8"
+            stroke-width="1.4"
+            stroke-dasharray="3 2"
+          />
+          <foreignObject x="0" y="240" width="240" height="40">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 10px;
+                color: #0066cc;
+                text-align: center;
+                line-height: 1.6;
+              "
+            >
+              处处 $\textcolor{0066cc}{\mathrm{rank}\,J = 1}$<br />
+              $\textcolor{0066cc}{\dim T_p = \dim X = 1}$ ✓
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- (B) 尖点 y²=x³ -->
+        <g transform="translate(270,50)">
+          <rect
+            x="0"
+            y="0"
+            width="240"
+            height="280"
+            fill="url(#ds3-grid)"
+            stroke="#C0392B"
+            stroke-width="1.6"
+            rx="8"
+          />
+          <foreignObject x="0" y="6" width="240" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #a02d22;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              尖点 (cusp)
+            </div>
+          </foreignObject>
+          <foreignObject x="0" y="28" width="240" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11.5px; color: #a02d22; text-align: center"
+            >
+              $\textcolor{a02d22}{V(y^2-x^3)}$
+            </div>
+          </foreignObject>
+          <line
+            x1="20"
+            y1="160"
+            x2="220"
+            y2="160"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <line
+            x1="80"
+            y1="60"
+            x2="80"
+            y2="260"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <!-- 尖点曲线 -->
+          <path
+            d="M 80 160 C 110 100 180 70 215 60"
+            fill="none"
+            stroke="#C0392B"
+            stroke-width="2.4"
+          />
+          <path
+            d="M 80 160 C 110 220 180 250 215 260"
+            fill="none"
+            stroke="#C0392B"
+            stroke-width="2.4"
+          />
+          <!-- 奇点 -->
+          <circle
+            cx="80"
+            cy="160"
+            r="7"
+            fill="#C0392B"
+            stroke="#fff"
+            stroke-width="2"
+          />
+          <circle
+            cx="80"
+            cy="160"
+            r="14"
+            fill="none"
+            stroke="#C0392B"
+            stroke-width="1"
+            stroke-dasharray="3 2"
+            opacity="0.6"
+          />
+          <foreignObject x="86" y="146" width="100" height="20">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #a02d22; font-weight: 700"
+            >
+              奇点 $\textcolor{a02d22}{(0,0)}$
+            </div>
+          </foreignObject>
+          <foreignObject x="0" y="240" width="240" height="40">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 10px;
+                color: #a02d22;
+                text-align: center;
+                line-height: 1.6;
+              "
+            >
+              在 $\textcolor{a02d22}{(0,0)}$ 处 $\textcolor{a02d22}{J =
+              (0,0)}$，秩 0<br />
+              $\textcolor{a02d22}{\dim T_p = 2 > 1 = \dim X}$ ✗
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- (C) 结点 y²=x²(x+1) -->
+        <g transform="translate(520,50)">
+          <rect
+            x="0"
+            y="0"
+            width="240"
+            height="280"
+            fill="url(#ds3-grid)"
+            stroke="#8E44AD"
+            stroke-width="1.6"
+            rx="8"
+          />
+          <foreignObject x="0" y="6" width="240" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #6b3d8a;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              结点 (node)
+            </div>
+          </foreignObject>
+          <foreignObject x="0" y="28" width="240" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11.5px; color: #6b3d8a; text-align: center"
+            >
+              $\textcolor{6b3d8a}{V(y^2-x^2(x+1))}$
+            </div>
+          </foreignObject>
+          <line
+            x1="20"
+            y1="160"
+            x2="220"
+            y2="160"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <line
+            x1="120"
+            y1="60"
+            x2="120"
+            y2="260"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <!-- 结点曲线: 在 (120,160) 处自相交，左有小卵 -->
+          <path
+            d="M 120 160 C 100 130 80 150 100 160 C 80 170 100 190 120 160"
+            fill="none"
+            stroke="#8E44AD"
+            stroke-width="2.4"
+          />
+          <path
+            d="M 120 160 C 150 110 200 80 215 70"
+            fill="none"
+            stroke="#8E44AD"
+            stroke-width="2.4"
+          />
+          <path
+            d="M 120 160 C 150 210 200 240 215 250"
+            fill="none"
+            stroke="#8E44AD"
+            stroke-width="2.4"
+          />
+          <!-- 自相交点（两条切线） -->
+          <circle
+            cx="120"
+            cy="160"
+            r="7"
+            fill="#8E44AD"
+            stroke="#fff"
+            stroke-width="2"
+          />
+          <line
+            x1="80"
+            y1="120"
+            x2="160"
+            y2="200"
+            stroke="#8E44AD"
+            stroke-width="1"
+            stroke-dasharray="3 2"
+            opacity="0.7"
+          />
+          <line
+            x1="80"
+            y1="200"
+            x2="160"
+            y2="120"
+            stroke="#8E44AD"
+            stroke-width="1"
+            stroke-dasharray="3 2"
+            opacity="0.7"
+          />
+          <foreignObject x="124" y="146" width="100" height="20">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #6b3d8a; font-weight: 700"
+            >
+              自相交点
+            </div>
+          </foreignObject>
+          <foreignObject x="0" y="240" width="240" height="40">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 10px;
+                color: #6b3d8a;
+                text-align: center;
+                line-height: 1.6;
+              "
+            >
+              两条切线方向交叉<br />
+              $\textcolor{6b3d8a}{\dim T_p = 2 > 1 = \dim X}$ ✗
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- 底部对比表 -->
+        <g transform="translate(20,350)">
+          <rect
+            x="0"
+            y="0"
+            width="740"
+            height="160"
+            rx="10"
+            fill="rgba(74,144,217,0.04)"
+            stroke="#3A7BC8"
+            stroke-width="1.2"
+          />
+          <foreignObject x="0" y="8" width="740" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12.5px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              三者对比 · Jacobian 行为决定一切
+            </div>
+          </foreignObject>
+          <!-- 表头 -->
+          <foreignObject x="10" y="38" width="720" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #1e5fa8;
+                font-weight: 700;
+                display: grid;
+                grid-template-columns: 1.4fr 1.4fr 1.2fr 1.4fr 1fr;
+                text-align: center;
+                gap: 6px;
+              "
+            >
+              <span>类型</span><span>方程</span
+              ><span>$\textcolor{1e5fa8}{J(0,0)}$</span
+              ><span>$\textcolor{1e5fa8}{\mathfrak{m}_0/\mathfrak{m}_0^2}$</span
+              ><span>是否光滑</span>
+            </div>
+          </foreignObject>
+          <line
+            x1="10"
+            y1="64"
+            x2="730"
+            y2="64"
+            stroke="#3A7BC8"
+            stroke-width="0.8"
+          />
+          <foreignObject x="10" y="68" width="720" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #0066cc;
+                display: grid;
+                grid-template-columns: 1.4fr 1.4fr 1.2fr 1.4fr 1fr;
+                text-align: center;
+                gap: 6px;
+              "
+            >
+              <span>光滑（光滑曲线）</span
+              ><span>$\textcolor{0066cc}{y^2 - x^3 + x}$</span
+              ><span>$\textcolor{0066cc}{(1,0)}$ 秩 1</span><span>1 维</span
+              ><span>✓</span>
+            </div>
+          </foreignObject>
+          <foreignObject x="10" y="98" width="720" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #a02d22;
+                display: grid;
+                grid-template-columns: 1.4fr 1.4fr 1.2fr 1.4fr 1fr;
+                text-align: center;
+                gap: 6px;
+              "
+            >
+              <span>尖点</span><span>$\textcolor{a02d22}{y^2 - x^3}$</span
+              ><span>$\textcolor{a02d22}{(0,0)}$ 秩 0</span
+              ><span>2 维（$\textcolor{a02d22}{\bar{x}, \bar{y}}$）</span
+              ><span>✗</span>
+            </div>
+          </foreignObject>
+          <foreignObject x="10" y="128" width="720" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #6b3d8a;
+                display: grid;
+                grid-template-columns: 1.4fr 1.4fr 1.2fr 1.4fr 1fr;
+                text-align: center;
+                gap: 6px;
+              "
+            >
+              <span>结点</span><span>$\textcolor{6b3d8a}{y^2 - x^2(x+1)}$</span
+              ><span>$\textcolor{6b3d8a}{(0,0)}$ 秩 0</span
+              ><span>2 维（两条切线）</span><span>✗</span>
+            </div>
+          </foreignObject>
+        </g>
+      </svg>
+
+      <!-- ===== 第4节：奇点分类 ===== -->
+      <h2>4. 奇点分类：尖点 vs 结点</h2>
+
+      <p>虽然尖点和结点的 $\dim T_p$ 都是 2，但<em>性质迥异</em>：</p>
+      <ul>
+        <li>
+          <strong>尖点（cusp）</strong
+          >：曲线在一点"折回"，只有<em>一条</em>切线方向（重数
+          2）。代数标记：$y^2 = x^3$ 中 $\mathfrak{m}_0 / \mathfrak{m}_0^2 \cong
+          k^2$，但二阶项 $y^2$ 是个完全平方——退化的。
+        </li>
+        <li>
+          <strong>结点（node, ordinary double point）</strong
+          >：曲线"自相交"，<em>两条不同</em>切线方向。代数标记：$y^2 = x^2(x+1)$
+          中，二次形式 $y^2 - x^2 = (y-x)(y+x)$
+          分解为两个线性因子——非退化二次型。
+        </li>
+      </ul>
+
+      <div class="math-block theorem">
+        <h4>奇点的"代数化"</h4>
+        <p>
+          设 $f \in k[x,y]$ 在 $0$ 处消失，且 $0$ 是 $V(f)$ 的奇点。把 $f$ 在
+          $0$ 处的<strong>初等齐次分量</strong> $f_d$（最低次齐次项）写成：
+        </p>
+        <ul>
+          <li>
+            若 $f_2$ 不退化（两个不同线性因子）→
+            <strong>普通双重点（结点）</strong>；
+          </li>
+          <li>
+            若 $f_2$ 是完全平方但 $f_3$ 不被 $f_2$ 因子整除 →
+            <strong>尖点</strong>；
+          </li>
+          <li>更高的复杂情形 → 高阶奇点（如 tacnode、triple point 等）。</li>
+        </ul>
+      </div>
+
+      <!-- ===== SVG 4：Jacobian 矩阵秩与光滑性 ===== -->
+      <h3>图解 4：Jacobian 秩 ↔ 光滑/奇点决策树</h3>
+      <svg
+        viewBox="0 0 780 420"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 780px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="ds4-arr"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3A7BC8" />
+          </marker>
+        </defs>
+
+        <foreignObject x="0" y="6" width="780" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #5d6d7e; text-align: center"
+          >
+            从一个点 $\textcolor{5d6d7e}{p}$ 出发：算 Jacobian → 看秩 →
+            判断奇异性
+          </div>
+        </foreignObject>
+
+        <!-- Step 1: 起点 -->
+        <g transform="translate(280,40)">
+          <rect
+            x="0"
+            y="0"
+            width="220"
+            height="60"
+            rx="10"
+            fill="rgba(74,144,217,0.10)"
+            stroke="#3A7BC8"
+            stroke-width="1.6"
+          />
+          <foreignObject x="10" y="6" width="200" height="48">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #1e5fa8;
+                text-align: center;
+                line-height: 1.6;
+              "
+            >
+              <strong
+                >给定 $\textcolor{1e5fa8}{X = V(f_1,\ldots,f_r)}$ 与点
+                $\textcolor{1e5fa8}{p\in X}$</strong
+              ><br />
+              <span style="font-size: 10.5px; color: #5d6d7e"
+                >$\textcolor{1e5fa8}{\dim X = d}$，$\textcolor{1e5fa8}{X\subset
+                \mathbb{A}^n}$</span
+              >
+            </div>
+          </foreignObject>
+        </g>
+
+        <line
+          x1="390"
+          y1="105"
+          x2="390"
+          y2="155"
+          stroke="#3A7BC8"
+          stroke-width="2"
+          marker-end="url(#ds4-arr)"
+        />
+        <foreignObject x="395" y="115" width="200" height="32">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #1e5fa8; line-height: 1.5"
+          >
+            计算 $\textcolor{1e5fa8}{J(p) = (\partial f_i/\partial x_j)(p)}$
+          </div>
+        </foreignObject>
+
+        <!-- Step 2: Jacobian -->
+        <g transform="translate(280,160)">
+          <rect
+            x="0"
+            y="0"
+            width="220"
+            height="56"
+            rx="10"
+            fill="rgba(74,144,217,0.06)"
+            stroke="#3A7BC8"
+            stroke-width="1.4"
+          />
+          <foreignObject x="10" y="10" width="200" height="40">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #1e5fa8; text-align: center"
+            >
+              $\textcolor{1e5fa8}{r\times n}$ 矩阵 $\textcolor{1e5fa8}{J(p)}$<br /><span
+                style="font-size: 10px; color: #5d6d7e"
+                >查它的秩</span
+              >
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- 双分支 -->
+        <line
+          x1="320"
+          y1="216"
+          x2="180"
+          y2="300"
+          stroke="#27AE60"
+          stroke-width="2"
+          marker-end="url(#ds4-arr)"
+        />
+        <line
+          x1="460"
+          y1="216"
+          x2="600"
+          y2="300"
+          stroke="#C0392B"
+          stroke-width="2"
+          marker-end="url(#ds4-arr)"
+        />
+        <foreignObject x="140" y="232" width="160" height="32">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: #1d7a45;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            秩 $\textcolor{1d7a45}{= n - d}$（最大）
+          </div>
+        </foreignObject>
+        <foreignObject x="490" y="232" width="160" height="32">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: #a02d22;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            秩 $\textcolor{a02d22}{\lt n - d}$（降秩）
+          </div>
+        </foreignObject>
+
+        <!-- 分支 A: 光滑 -->
+        <g transform="translate(60,300)">
+          <rect
+            x="0"
+            y="0"
+            width="240"
+            height="100"
+            rx="10"
+            fill="rgba(39,174,96,0.10)"
+            stroke="#27AE60"
+            stroke-width="1.6"
+          />
+          <foreignObject x="10" y="10" width="220" height="84">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #1d7a45;
+                text-align: center;
+                line-height: 1.7;
+              "
+            >
+              <strong>$\textcolor{1d7a45}{p}$ 是光滑点 ✓</strong
+              ><br /> $\textcolor{1d7a45}{\dim_k T_p X = d}$<br />
+              <span style="font-size: 10.5px; color: #5d6d7e"
+                >局部环是正则的<br />圆/抛物线/椭圆曲线非奇</span
+              >
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- 分支 B: 奇点 -->
+        <g transform="translate(480,300)">
+          <rect
+            x="0"
+            y="0"
+            width="240"
+            height="100"
+            rx="10"
+            fill="rgba(192,57,43,0.10)"
+            stroke="#C0392B"
+            stroke-width="1.6"
+          />
+          <foreignObject x="10" y="10" width="220" height="84">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #a02d22;
+                text-align: center;
+                line-height: 1.7;
+              "
+            >
+              <strong>$\textcolor{a02d22}{p}$ 是奇点 ✗</strong
+              ><br /> $\textcolor{a02d22}{\dim_k T_p X > d}$<br />
+              <span style="font-size: 10.5px; color: #5d6d7e"
+                >尖点 / 结点 / triple / ...<br />看初等齐次分量分类</span
+              >
+            </div>
+          </foreignObject>
+        </g>
+      </svg>
+
+      <!-- ===== 第5节：奇点的代数指标 ===== -->
+      <h2>5. 奇点的代数指标 — 重数</h2>
+
+      <div class="math-block definition">
+        <h4>奇点的重数（Multiplicity）</h4>
+        <p>
+          设 $X \subset \mathbb{A}^n$ 是不可约簇，$p \in X$。定义重数 $$
+          \mathrm{mult}_p X = \min\{d : f \in I(X),\ f \text{ 在 } p \text{
+          处的初等齐次分量是 } d\text{ 次}\}. $$ 光滑点 $\Leftrightarrow$
+          $\mathrm{mult}_p X = 1$；普通双重点 $\Leftrightarrow$ $\mathrm{mult}_p
+          = 2$，初等二次型分解为两个不同线性因子。
+        </p>
+      </div>
+
+      <p>
+        Bezout 定理（下一阶段会讲）：两条<strong>射影</strong>平面曲线 $C_1,
+        C_2$（次数 $d_1, d_2$）的相交点重数之和 $= d_1
+        d_2$——奇点处重数<em>叠加</em>，是经典代数几何最深刻的恒等式之一。
+      </p>
+
+      <!-- ===== 第6节：奇点解决（一窥） ===== -->
+      <h2>6. 一窥未来：奇点解决（Resolution of Singularities）</h2>
+
+      <p>
+        奇点是代数几何最棘手的对象——它们破坏了"局部欧氏"的直觉。但
+        Hironaka（1964）证明了一条惊人定理：
+      </p>
+
+      <div class="math-block theorem">
+        <h4>Hironaka 奇点解决定理（特征 0）</h4>
+        <p>
+          设 $X$ 是 $\mathbb{C}$
+          上的代数簇。则存在一个<strong>双有理</strong>的态射 $$ \pi: \tilde{X}
+          \to X, $$ 使得 $\tilde{X}$ 是<em>光滑</em>的，且 $\pi$ 在 $X$
+          的光滑部分上是同构。
+        </p>
+      </div>
+
+      <p>
+        例：尖点 $V(y^2-x^3)$ 通过 blow-up（"吹胀"）映射 $\mathbb{A}^1 \to
+        V(y^2-x^3),\ t\mapsto(t^2,t^3)$ 解开——本质上是把 $\mathbb{A}^1$
+        当作"参数化器"。Hironaka 因这条定理获 1970 年 Fields 奖。它是
+        Mori、Mumford 等后续工作的起点。
+      </p>
+
+      <!-- ===== 第7节：生活类比 ===== -->
+      <h2>7. 生活实例：地形 vs 山脊 vs 火山口</h2>
+      <p>把仿射簇想象成<strong>地形</strong>：</p>
+      <ul>
+        <li>
+          光滑点 = 平缓的山坡 —
+          你可以画出唯一的<em>切平面</em>，"沿坡平稳滑行"；
+        </li>
+        <li>
+          结点 = 两条山脊交汇的<em>鞍点</em> —
+          在交点处有两个切线方向，左右各通往不同方向；
+        </li>
+        <li>
+          尖点 = <em>火山口的顶端</em>或 <em>山峰的针尖</em> —
+          看似一条切线，但实际曲线<em>折回去</em>了；
+        </li>
+        <li>
+          $\dim T_p$ =
+          "在该点能伸展的方向数"，光滑时刚好等于地形的维数；奇点处<em>方向多余</em>了；
+        </li>
+        <li>
+          奇点解决 = 把山脊"拉开"成两条独立的山，把尖点"卷开"成光滑曲线 —
+          复杂的几何被"<em>分辨</em>"。
+        </li>
+      </ul>
+
+      <!-- ===== 练习 ===== -->
+      <h2>8. 练习</h2>
+
+      <div class="math-block exercise">
+        <h4>练习 1（维数计算）</h4>
+        <p>计算下列簇的维数。</p>
+        <ol>
+          <li>$V(xy - z) \subset \mathbb{A}^3$；</li>
+          <li>$V(xy, yz, xz) \subset \mathbb{A}^3$；</li>
+          <li>$V(x^2 - y^2, x^2 - z^2) \subset \mathbb{A}^3$。</li>
+        </ol>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 2（Jacobian 判别法）</h4>
+        <p>
+          找出 $V(y^2 - x^3) \subset \mathbb{A}^2$ 的所有奇点。再找出 $V(x^2 +
+          y^2 + z^2) \subset \mathbb{A}^3$ 的奇点。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              (1) $J = (-3x^2, 2y)$，奇点 $\iff$ $J = 0$ $\iff$ $(0,0)$。验证
+              $(0,0)\in V$，所以唯一奇点是原点。(2) $J = (2x, 2y, 2z)$，奇点
+              $\iff$ $J = 0$ $\iff$ $(0,0,0)$。所以唯一奇点是原点 —
+              锥面的"顶点"。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 3（结点 vs 尖点）</h4>
+        <p>
+          对结点 $V(y^2 - x^2(x+1))$：求 $(0,0)$
+          处的初等二次形式。证明它能分解为两个不同的线性因子，因此是普通双重点（结点）。
+        </p>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 4（切空间计算）</h4>
+        <p>
+          用代数方法（$\mathfrak{m}_p / \mathfrak{m}_p^2$）计算 $V(x^2+y^2-1)$
+          在 $(1,0)$ 处的切空间。验证它是 1 维的。
+        </p>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 5（深度学习联想：损失景观的奇点）</h4>
+        <p>
+          一个损失函数 $\mathcal{L}(\theta)$ 的<strong>临界集</strong>
+          $\{\nabla\mathcal{L} = 0\}$
+          是参数空间中的代数集（多项式损失下）。临界集中的"<em>退化临界点</em>"（Hessian
+          不满秩）是这个代数集的<strong>奇点</strong>。讨论：
+        </p>
+        <ol>
+          <li>结点对应"鞍点附近的两条逃逸方向"——SGD 易于沿此逃离；</li>
+          <li>尖点对应"高度退化的局部极小"——梯度下降可能卡住；</li>
+          <li>"双下降现象"对应临界集 Krull 维数变化时的相变。</li>
+        </ol>
+        <p>
+          能否用 Hironaka
+          风格的"奇点解决"思想给训练动力学加上"<em>预热与退火</em>"的几何解释？
+        </p>
+      </div>
+    </main>
+
+    <aside class="connection-cards">
+      <div class="connection-card ag-connection">
+        <h4>🔗 核心代数几何概念</h4>
+        <p>
+          维数与奇异性是<strong>古典代数几何的终点站</strong>，也是<strong>现代代数几何的起跳板</strong>。下一阶段我们进入<em>射影几何</em>，处理"无穷远点"，让
+          Bezout 定理（次数 $d_1\cdot d_2$
+          个交点）变为干净陈述。再之后是<strong>层与概形</strong>——把奇点信息（重数）正式纳入对象本身（非既约概形），把"切空间"升级为<em
+            >切丛 $T_X$</em
+          >，把"光滑性"升级为<em>正则序列与 Cohen-Macaulay</em>。Hironaka
+          的奇点解决贯穿了 50 年代至今的代数几何主线。
+        </p>
+      </div>
+      <div class="connection-card dl-connection">
+        <h4>🧠 与深度学习的联系</h4>
+        <p>
+          神经网络损失景观的几何由<strong>奇异学习理论</strong>（Watanabe 的
+          Singular Learning
+          Theory）刻画：在过参数化网络中，临界集是高维奇异代数簇，<em>奇点是常态而非例外</em>。<strong
+            >真实对数典则阈值（Real Log Canonical Threshold, RLCT）</strong
+          >
+          =
+          学习理论中的"广义维数"，直接来自代数几何中的<em>解决奇点的爆破次数</em>。<strong
+            >Mode connectivity</strong
+          >
+          现象（不同极小值之间存在低损失通道）=
+          损失景观临界集的"双有理几何"。Hironaka 解决奇点的算法启发了 Bayesian
+          深度学习的相变分析。
+        </p>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="03_morphisms.html" class="prev">
+        <small>上一章</small>
+        ← 簇的态射
+      </a>
+      <a href="../index.html" class="home">
+        <small>导航</small>
+        目录
+      </a>
+      <a href="05_projective_space.html" class="next">
+        <small>下一章 (Phase 11)</small>
+        射影空间 →
+      </a>
+    </nav>
+  </body>
 </html>

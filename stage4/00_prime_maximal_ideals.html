@@ -1,414 +1,543 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>素理想与极大理想 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>素理想与极大理想 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a><span class="breadcrumb__sep">›</span>
+      阶段4: 交换代数<span class="breadcrumb__sep">›</span>
+      素理想与极大理想
+    </nav>
 
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段4</a><span>›</span>素理想与极大理想
-</div>
+    <header>
+      <h1>素理想与极大理想（Prime & Maximal Ideals）</h1>
+      <p class="chapter-meta">
+        阶段4 · 交换代数 · 第1章 | 预计学习时间: 4 小时 | 难度: 🔴 高阶
+      </p>
+    </header>
 
-<h1>4.1 素理想与极大理想</h1>
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>环与理想基础（阶段 2：第04–05章）</li>
+        <li>商环 $R/I$ 的构造（阶段 2：第05章）</li>
+        <li>多项式环 $k[x]$（阶段 2：第06章）</li>
+        <li>拓扑空间基础（阶段 3：第00章）</li>
+      </ul>
+    </section>
 
-<div class="prerequisites">
-  <strong>前置知识：</strong><a href="../stage2/05_ideals.html">2.6 理想与商环</a>（理想、素理想、极大理想的基本定义），<a href="../stage3/00_topological_spaces.html">3.1 拓扑空间</a>（拓扑、开集、闭集的概念）。
-</div>
+    <main>
+      <p>
+        代数几何的核心信念是：<strong>几何空间上的"点"对应于环中的"素理想"</strong>。这个惊人的字典把古典的"解方程→找点"翻译成纯代数的"找素理想"。本章建立这一字典的两个关键词条——素理想与极大理想——并引出代数几何的舞台：<strong>素谱 $\mathrm{Spec}(R)$</strong>。
+      </p>
 
-<div class="toc"><h4>本章目录</h4><ol>
-  <li><a href="#review">回顾：理想的基本概念</a></li>
-  <li><a href="#prime-equiv">素理想的等价刻画</a></li>
-  <li><a href="#maximal-equiv">极大理想的等价刻画</a></li>
-  <li><a href="#max-implies-prime">极大理想蕴含素理想</a></li>
-  <li><a href="#spec">$\mathrm{Spec}(R)$ 的定义</a></li>
-  <li><a href="#zariski">Zariski 拓扑</a></li>
-  <li><a href="#examples">经典例子</a></li>
-  <li><a href="#generic-point">一般点</a></li>
-  <li><a href="#exercises">练习</a></li>
-</ol></div>
+      <blockquote style="border-left:3px solid var(--color-primary-light);padding-left:1em;color:var(--color-text-light);font-style:italic;margin:1em 0;">
+        "一个环的灵魂，就是它的素理想的集合。" —— Grothendieck 的几何化哲学
+      </blockquote>
 
-<main>
+      <!-- ===== 第1节：素理想 ===== -->
+      <h2>1. 素理想的定义</h2>
 
-<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
-  <strong>交换代数的起点。</strong>在阶段2中，我们已经初步接触了素理想和极大理想。现在，我们将深入理解它们的代数性质，并引入一个革命性的概念——$\mathrm{Spec}(R)$，即环 $R$ 的全体素理想的集合。这个集合配上 Zariski 拓扑，将成为现代代数几何的基础建筑材料。
-</p>
+      <div class="math-block definition">
+        <h4>素理想（Prime Ideal）</h4>
+        <p>
+          设 $R$ 是交换环，真理想 $\mathfrak{p} \subsetneq R$ 称为<strong>素理想</strong>（prime ideal），若对任意 $a, b\in R$：
+          $$ ab \in \mathfrak{p} \;\Longrightarrow\; a\in\mathfrak{p} \text{ 或 } b\in\mathfrak{p}. $$
+        </p>
+        <p>
+          等价刻画：$\mathfrak{p}$ 是素理想 $\iff$ 商环 $R/\mathfrak{p}$ 是<strong>整环</strong>（integral domain，无零因子）。
+        </p>
+        <p>
+          <em>直觉</em>：素理想就像"素数"对整数的角色——不可被"因式分解"地跨越。如果一个乘积进了 $\mathfrak{p}$，至少有一个因子本身就在里面。
+        </p>
+      </div>
 
-<!-- ========== 1. 回顾 ========== -->
-<h2 id="review">回顾：理想的基本概念</h2>
+      <div class="math-block example">
+        <h4>例 1：$\mathbb{Z}$ 中的素理想</h4>
+        <ul>
+          <li>$(p)$ 对素数 $p$ 是素理想：$ab\in(p) \Rightarrow p\mid ab \Rightarrow p\mid a$ 或 $p\mid b$。</li>
+          <li>$(0)$ 也是素理想：$\mathbb{Z}/(0)\cong\mathbb{Z}$ 是整环。</li>
+          <li>$(4)$ 不是素理想：$2\cdot 2 = 4\in(4)$，但 $2\notin(4)$。</li>
+        </ul>
+      </div>
 
-<p>设 $R$ 是一个<strong>交换含幺环</strong>（Commutative Ring with Unity）。在整个阶段4中，除非特别说明，我们默认所有环都是交换含幺的。</p>
+      <!-- ===== 第2节：极大理想 ===== -->
+      <h2>2. 极大理想</h2>
 
-<div class="math-block definition">
-  <div class="block-title">定义 4.1.1（理想，回顾）</div>
-  <p>$R$ 的子集 $I \subseteq R$ 称为<strong>理想</strong>（Ideal），若：</p>
-  <ol>
-    <li>$(I, +)$ 是 $(R, +)$ 的子群；</li>
-    <li>对所有 $r \in R, a \in I$，有 $ra \in I$（吸收性）。</li>
-  </ol>
-  <p>记 $I \trianglelefteq R$。<strong>真理想</strong>（Proper Ideal）指 $I \neq R$。注意 $I = R$ 当且仅当 $1 \in I$。</p>
-</div>
+      <div class="math-block definition">
+        <h4>极大理想（Maximal Ideal）</h4>
+        <p>
+          真理想 $\mathfrak{m} \subsetneq R$ 称为<strong>极大理想</strong>（maximal ideal），若不存在理想 $I$ 使得 $\mathfrak{m} \subsetneq I \subsetneq R$。
+        </p>
+        <p>
+          等价刻画：$\mathfrak{m}$ 是极大理想 $\iff$ $R/\mathfrak{m}$ 是<strong>域</strong>（field）。
+        </p>
+        <p>
+          <em>关键关系</em>：每个极大理想都是素理想（域 $\Rightarrow$ 整环），但反之不然。
+        </p>
+      </div>
 
-<p>关于理想的更多细节请参考 <a href="../stage2/05_ideals.html">2.6 理想与商环</a>。这里我们集中精力探索两种最重要的理想类型。</p>
+      <div class="math-block example">
+        <h4>例 2：对比素与极大</h4>
+        <ul>
+          <li>在 $\mathbb{Z}$ 中：$(p)$ 既是素理想又是极大理想（$\mathbb{Z}/(p)\cong\mathbb{F}_p$ 是域）；$(0)$ 是素理想但不是极大理想。</li>
+          <li>在 $k[x,y]$ 中：$(x)$ 是素理想（$k[x,y]/(x)\cong k[y]$ 是整环但非域）；$(x,y)$ 是极大理想（$k[x,y]/(x,y)\cong k$ 是域）。</li>
+        </ul>
+      </div>
 
-<!-- ========== 2. 素理想 ========== -->
-<h2 id="prime-equiv">素理想的等价刻画</h2>
+      <!-- ===== 第3节：素谱 ===== -->
+      <h2>3. 素谱 $\mathrm{Spec}(R)$</h2>
 
-<p>素理想的名字来源于<strong>素数</strong>。回忆一下：素数 $p$ 有一个关键性质——如果 $p \mid ab$，则 $p \mid a$ 或 $p \mid b$。素理想正是这个性质的推广。</p>
+      <div class="math-block definition">
+        <h4>素谱（Prime Spectrum）</h4>
+        <p>
+          环 $R$ 的<strong>素谱</strong>定义为
+          $$ \mathrm{Spec}(R) \;:=\; \{\,\mathfrak{p} \subseteq R \mid \mathfrak{p}\text{ 是素理想}\,\}. $$
+          这是一个集合，但我们将赋予它拓扑结构，使之成为"几何空间"。
+        </p>
+      </div>
 
-<div class="math-block definition">
-  <div class="block-title">定义 4.1.2（素理想）</div>
-  <p>$R$ 的真理想 $\mathfrak{p}$ 称为<strong>素理想</strong>（Prime Ideal），若对所有 $a, b \in R$：</p>
-  $$ab \in \mathfrak{p} \implies a \in \mathfrak{p} \text{ 或 } b \in \mathfrak{p}$$
-</div>
+      <!-- ===== 第4节：Zariski拓扑 ===== -->
+      <h2>4. Zariski 拓扑</h2>
 
-<p>素理想的深刻意义在于以下等价刻画——它将"素性"与商环的结构联系起来：</p>
+      <div class="math-block definition">
+        <h4>Zariski 拓扑</h4>
+        <p>
+          对 $\mathrm{Spec}(R)$ 中的理想 $I\subseteq R$，定义<strong>零点集</strong>（vanishing set）：
+          $$ V(I) \;:=\; \{\,\mathfrak{p}\in\mathrm{Spec}(R) \mid \mathfrak{p}\supseteq I\,\}. $$
+          以 $\{V(I)\}_{I\subseteq R}$ 为闭集族，得到 $\mathrm{Spec}(R)$ 上的拓扑，称为 <strong>Zariski 拓扑</strong>。
+        </p>
+        <p>验证：$V(R) = \varnothing$，$V((0)) = \mathrm{Spec}(R)$，$V(I)\cup V(J) = V(IJ)$，$\bigcap V(I_\alpha) = V(\sum I_\alpha)$。</p>
+      </div>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 4.1.1（素理想的等价刻画）</div>
-  <p>设 $\mathfrak{p}$ 是 $R$ 的真理想。以下条件等价：</p>
-  <ol>
-    <li>$\mathfrak{p}$ 是素理想；</li>
-    <li>$R/\mathfrak{p}$ 是<strong>整环</strong>（Integral Domain）。</li>
-  </ol>
-  <details><summary>展开证明</summary><div>
-    <p><strong>$(1) \Rightarrow (2)$：</strong>假设 $\mathfrak{p}$ 是素理想。需要证明 $R/\mathfrak{p}$ 没有零因子。设 $(a + \mathfrak{p})(b + \mathfrak{p}) = 0 + \mathfrak{p}$，即 $ab + \mathfrak{p} = \mathfrak{p}$，从而 $ab \in \mathfrak{p}$。由素理想的定义，$a \in \mathfrak{p}$ 或 $b \in \mathfrak{p}$，即 $a + \mathfrak{p} = 0$ 或 $b + \mathfrak{p} = 0$。所以 $R/\mathfrak{p}$ 是整环。</p>
-    <p><strong>$(2) \Rightarrow (1)$：</strong>假设 $R/\mathfrak{p}$ 是整环。设 $ab \in \mathfrak{p}$，则 $(a + \mathfrak{p})(b + \mathfrak{p}) = ab + \mathfrak{p} = 0 + \mathfrak{p}$。由 $R/\mathfrak{p}$ 无零因子，$a + \mathfrak{p} = 0$ 或 $b + \mathfrak{p} = 0$，即 $a \in \mathfrak{p}$ 或 $b \in \mathfrak{p}$。</p>
-  </div></details>
-</div>
+      <!-- ===== 第5节：Spec(Z) ===== -->
+      <h2>5. $\mathrm{Spec}(\mathbb{Z})$ 的经典图解</h2>
 
-<div class="math-block example">
-  <div class="block-title">例 4.1.1</div>
-  <ul>
-    <li>$\mathbb{Z}$ 中：$(p)$ 是素理想当且仅当 $p$ 是素数（或 $p = 0$）。因为 $\mathbb{Z}/(p)$ 是整环当且仅当 $p = 0$ 或 $p$ 是素数。</li>
-    <li>$k[x]$ 中（$k$ 是域）：$(f(x))$ 是素理想当且仅当 $f(x)$ 不可约（或 $f = 0$）。</li>
-    <li>$\mathbb{Z}[x]$ 中：$(x)$ 是素理想，因为 $\mathbb{Z}[x]/(x) \cong \mathbb{Z}$ 是整环。</li>
-  </ul>
-</div>
+      <p>
+        $\mathrm{Spec}(\mathbb{Z})$ 的素理想恰好是 $(0)$ 与所有 $(p)$（$p$ 为素数）。
+        一般点 $(0)$ 的闭包是整个空间（因为 $(0)\subseteq$ 所有 $(p)$，即 $(0)\in V((p))$ 对一切 $p$）；
+        而每个 $(p)$ 都是闭点（$V((p)) = \{(p)\}$）。这体现了"一般点覆盖所有特殊点"的几何直觉。
+      </p>
 
-<!-- ========== 3. 极大理想 ========== -->
-<h2 id="maximal-equiv">极大理想的等价刻画</h2>
+      <!-- SVG 1: Spec(Z) -->
+      <h3>图解 1：$\mathrm{Spec}(\mathbb{Z})$ — 一般点与闭点</h3>
+      <svg viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg"
+        style="width:100%;max-width:760px;display:block;margin:1.5em auto;">
+        <defs>
+          <marker id="sp-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3A7BC8"/>
+          </marker>
+        </defs>
 
-<div class="math-block definition">
-  <div class="block-title">定义 4.1.3（极大理想）</div>
-  <p>$R$ 的真理想 $\mathfrak{m}$ 称为<strong>极大理想</strong>（Maximal Ideal），若不存在理想 $J$ 使得 $\mathfrak{m} \subsetneq J \subsetneq R$。换言之，$\mathfrak{m}$ 是包含关系下的极大真理想。</p>
-</div>
+        <foreignObject x="0" y="6" width="760" height="22">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#5d6d7e;text-align:center;letter-spacing:0.05em">
+            $\textcolor{5d6d7e}{\mathrm{Spec}(\mathbb{Z})}$：一般点 $\textcolor{5d6d7e}{(0)}$ 的闭包覆盖所有闭点 $\textcolor{5d6d7e}{(p)}$
+          </div>
+        </foreignObject>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 4.1.2（极大理想的等价刻画）</div>
-  <p>设 $\mathfrak{m}$ 是 $R$ 的真理想。以下条件等价：</p>
-  <ol>
-    <li>$\mathfrak{m}$ 是极大理想；</li>
-    <li>$R/\mathfrak{m}$ 是<strong>域</strong>（Field）。</li>
-  </ol>
-  <details><summary>展开证明</summary><div>
-    <p><strong>$(1) \Rightarrow (2)$：</strong>假设 $\mathfrak{m}$ 是极大理想。设 $a + \mathfrak{m} \neq 0$（即 $a \notin \mathfrak{m}$），需要证明 $a + \mathfrak{m}$ 可逆。考虑理想 $\mathfrak{m} + (a) = \{m + ra : m \in \mathfrak{m}, r \in R\}$。这是一个严格包含 $\mathfrak{m}$ 的理想（因为 $a \notin \mathfrak{m}$），由极大性 $\mathfrak{m} + (a) = R$。因此 $1 = m + ra$ 对某个 $m \in \mathfrak{m}, r \in R$。在 $R/\mathfrak{m}$ 中，$1 + \mathfrak{m} = ra + \mathfrak{m} = (r + \mathfrak{m})(a + \mathfrak{m})$，所以 $a + \mathfrak{m}$ 可逆。</p>
-    <p><strong>$(2) \Rightarrow (1)$：</strong>假设 $R/\mathfrak{m}$ 是域。设 $J$ 是包含 $\mathfrak{m}$ 的理想。考虑投影 $\pi: R \to R/\mathfrak{m}$，则 $\pi(J)$ 是域 $R/\mathfrak{m}$ 的理想，必为 $(0)$ 或 $R/\mathfrak{m}$。前者意味着 $J = \mathfrak{m}$，后者意味着 $J = R$。</p>
-  </div></details>
-</div>
+        <!-- 一般点 (0) 的横向"覆盖线" -->
+        <line x1="60" y1="80" x2="700" y2="80" stroke="#3A7BC8" stroke-width="2.5" stroke-dasharray="8 4"/>
+        <foreignObject x="300" y="50" width="160" height="24">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;color:#1e5fa8;font-weight:700;text-align:center">
+            一般点 $\textcolor{1e5fa8}{(0)}$
+          </div>
+        </foreignObject>
+        <circle cx="380" cy="80" r="6" fill="#3A7BC8"/>
 
-<div class="math-block example">
-  <div class="block-title">例 4.1.2</div>
-  <ul>
-    <li>$\mathbb{Z}$ 中：$(p)$（$p$ 素数）是极大理想，因为 $\mathbb{Z}/(p) = \mathbb{F}_p$ 是有限域。而 $(0)$ 是素理想但不是极大理想。</li>
-    <li>$\mathbb{R}[x]$ 中：$(x^2 + 1)$ 是极大理想，因为 $\mathbb{R}[x]/(x^2 + 1) \cong \mathbb{C}$ 是域。</li>
-    <li>$k[x,y]$ 中（$k$ 代数闭）：$(x - a, y - b)$ 是极大理想，因为 $k[x,y]/(x-a,y-b) \cong k$。</li>
-  </ul>
-</div>
+        <!-- 闭点散布在下方 -->
+        <g transform="translate(0,150)">
+          <circle cx="100" cy="0" r="10" fill="#E67E22" stroke="#b85c10" stroke-width="1.5"/>
+          <foreignObject x="75" y="16" width="50" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#b85c10;font-weight:700;text-align:center">$\textcolor{b85c10}{(2)}$</div>
+          </foreignObject>
 
-<!-- ========== 4. 极大 ⇒ 素 ========== -->
-<h2 id="max-implies-prime">极大理想蕴含素理想</h2>
+          <circle cx="200" cy="0" r="10" fill="#E67E22" stroke="#b85c10" stroke-width="1.5"/>
+          <foreignObject x="175" y="16" width="50" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#b85c10;font-weight:700;text-align:center">$\textcolor{b85c10}{(3)}$</div>
+          </foreignObject>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 4.1.3（极大理想 $\Rightarrow$ 素理想）</div>
-  <p>每个极大理想都是素理想。即 $\mathrm{MaxSpec}(R) \subseteq \mathrm{Spec}(R)$。</p>
-  <details><summary>展开证明</summary><div>
-    <p>设 $\mathfrak{m}$ 是极大理想。由定理 4.1.2，$R/\mathfrak{m}$ 是域。每个域都是整环（域中 $ab = 0$ 且 $a \neq 0$ 意味着 $b = a^{-1}(ab) = 0$）。由定理 4.1.1，$\mathfrak{m}$ 是素理想。</p>
-  </div></details>
-</div>
+          <circle cx="300" cy="0" r="10" fill="#E67E22" stroke="#b85c10" stroke-width="1.5"/>
+          <foreignObject x="275" y="16" width="50" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#b85c10;font-weight:700;text-align:center">$\textcolor{b85c10}{(5)}$</div>
+          </foreignObject>
 
-<p><strong>反之不成立！</strong>例如 $\mathbb{Z}$ 中的零理想 $(0)$：$\mathbb{Z}/(0) = \mathbb{Z}$ 是整环（所以 $(0)$ 是素理想），但不是域（所以 $(0)$ 不是极大理想）。</p>
+          <circle cx="400" cy="0" r="10" fill="#E67E22" stroke="#b85c10" stroke-width="1.5"/>
+          <foreignObject x="375" y="16" width="50" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#b85c10;font-weight:700;text-align:center">$\textcolor{b85c10}{(7)}$</div>
+          </foreignObject>
 
-<div class="svg-container">
-  <svg width="600" height="220" viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="590" height="210" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="300" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">理想的分类层级</text>
-    <!-- 所有理想 -->
-    <ellipse cx="300" cy="130" rx="260" ry="75" fill="#FFF9E8" stroke="#2C3E50" stroke-width="1.5"/>
-    <text x="530" y="85" font-size="12" fill="#2C3E50">所有理想</text>
-    <!-- 素理想 -->
-    <ellipse cx="280" cy="135" rx="170" ry="55" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="415" y="110" font-size="12" fill="#27AE60" font-weight="bold">素理想</text>
-    <text x="415" y="126" font-size="10" fill="#27AE60">R/𝔭 整环</text>
-    <!-- 极大理想 -->
-    <ellipse cx="260" cy="140" rx="95" ry="35" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-    <text x="260" y="138" text-anchor="middle" font-size="12" fill="#8E44AD" font-weight="bold">极大理想</text>
-    <text x="260" y="155" text-anchor="middle" font-size="10" fill="#8E44AD">R/𝔪 域</text>
-    <!-- 注解 -->
-    <text x="130" y="180" font-size="10" fill="#7F8C8D">例: (0) ∈ Spec(ℤ) 是素但不极大</text>
-    <text x="300" y="205" text-anchor="middle" font-size="11" fill="#2C3E50">极大 ⊂ 素 ⊂ 所有理想</text>
-  </svg>
-  <p class="svg-caption">图1: 理想的层级关系——每个极大理想都是素理想，但反过来不成立</p>
-</div>
+          <circle cx="500" cy="0" r="10" fill="#E67E22" stroke="#b85c10" stroke-width="1.5"/>
+          <foreignObject x="470" y="16" width="60" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#b85c10;font-weight:700;text-align:center">$\textcolor{b85c10}{(11)}$</div>
+          </foreignObject>
 
-<!-- ========== 5. Spec(R) ========== -->
-<h2 id="spec">$\mathrm{Spec}(R)$ 的定义</h2>
+          <circle cx="600" cy="0" r="10" fill="#E67E22" stroke="#b85c10" stroke-width="1.5"/>
+          <foreignObject x="570" y="16" width="60" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#b85c10;font-weight:700;text-align:center">$\textcolor{b85c10}{(13)}$</div>
+          </foreignObject>
 
-<p>现在我们来到交换代数中最核心的构造之一，也是通往现代代数几何的大门。</p>
+          <foreignObject x="650" y="-10" width="60" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;color:#b85c10;font-weight:700">$\textcolor{b85c10}{\cdots}$</div>
+          </foreignObject>
+        </g>
 
-<div class="math-block definition">
-  <div class="block-title">定义 4.1.4（素理想谱）</div>
-  <p>设 $R$ 是交换环。$R$ 的<strong>素理想谱</strong>（Prime Spectrum），记作 $\mathrm{Spec}(R)$，是 $R$ 的所有素理想组成的集合：</p>
-  $$\mathrm{Spec}(R) = \{\mathfrak{p} \trianglelefteq R \mid \mathfrak{p} \text{ 是素理想}\}$$
-  <p>类似地，$R$ 的<strong>极大理想谱</strong>（Maximal Spectrum）定义为 $\mathrm{MaxSpec}(R) = \{\mathfrak{m} \trianglelefteq R \mid \mathfrak{m} \text{ 是极大理想}\}$。</p>
-</div>
+        <!-- 从(0)到各闭点的虚线 -->
+        <line x1="380" y1="86" x2="100" y2="140" stroke="#8E44AD" stroke-width="1" stroke-dasharray="3 2" opacity="0.5"/>
+        <line x1="380" y1="86" x2="200" y2="140" stroke="#8E44AD" stroke-width="1" stroke-dasharray="3 2" opacity="0.5"/>
+        <line x1="380" y1="86" x2="300" y2="140" stroke="#8E44AD" stroke-width="1" stroke-dasharray="3 2" opacity="0.5"/>
+        <line x1="380" y1="86" x2="400" y2="140" stroke="#8E44AD" stroke-width="1" stroke-dasharray="3 2" opacity="0.5"/>
+        <line x1="380" y1="86" x2="500" y2="140" stroke="#8E44AD" stroke-width="1" stroke-dasharray="3 2" opacity="0.5"/>
+        <line x1="380" y1="86" x2="600" y2="140" stroke="#8E44AD" stroke-width="1" stroke-dasharray="3 2" opacity="0.5"/>
 
-<p>为什么用"谱"（Spectrum）这个名字？因为 $\mathrm{Spec}(R)$ 就像光谱一样，把一个环 $R$ "分解"成它的基本成分——素理想。正如白光可以被棱镜分解为光谱，环可以通过 $\mathrm{Spec}$ 被分解为素理想的集合。</p>
+        <!-- 注释 -->
+        <foreignObject x="40" y="220" width="680" height="50">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#6b3d8a;text-align:center;line-height:1.6">
+            <strong>关键</strong>：$\textcolor{6b3d8a}{(0)}$ 是一般点（generic point），其闭包 $\textcolor{6b3d8a}{\overline{\{(0)\}} = \mathrm{Spec}(\mathbb{Z})}$（整个空间）<br/>
+            每个 $\textcolor{6b3d8a}{(p)}$ 是闭点：$\textcolor{6b3d8a}{V((p)) = \{(p)\}}$。一般点"看到"所有闭点。
+          </div>
+        </foreignObject>
+      </svg>
 
-<div class="side-note ag-link">
-  <strong>代数几何联系：仿射概形的底空间</strong>
-  <p>$\mathrm{Spec}(R)$ 就是<strong>仿射概形</strong>（Affine Scheme）$\mathrm{Spec}(R)$ 的底层拓扑空间！在 Grothendieck 的革命性框架中，每个交换环 $R$ 都自然地对应一个几何对象——仿射概形。这个对应是完全忠实的：不同的环给出不同的仿射概形，反之亦然。代数几何的现代基础就是从 $\mathrm{Spec}$ 构造出发的。</p>
-</div>
+      <!-- ===== 第6节：Spec(k[x,y]) ===== -->
+      <h2>6. $\mathrm{Spec}(k[x,y])$ 的分层结构</h2>
 
-<!-- ========== 6. Zariski 拓扑 ========== -->
-<h2 id="zariski">Zariski 拓扑</h2>
+      <p>
+        $\mathrm{Spec}(k[x,y])$ 是代数几何中"仿射平面 $\mathbb{A}^2_k$"的代数模型。它的素理想分三层：
+      </p>
+      <ul>
+        <li><strong>一般点</strong> $(0)$：对应"整个平面"（闭包=全空间）</li>
+        <li><strong>高度1素理想</strong> $(f)$（$f$ 不可约多项式）：对应平面中的<em>不可约曲线</em></li>
+        <li><strong>极大理想</strong> $(x-a, y-b)$：对应平面中的<em>点</em> $(a,b)$</li>
+      </ul>
 
-<p>$\mathrm{Spec}(R)$ 不仅仅是一个集合——它有自然的拓扑结构。</p>
+      <!-- SVG 2: Spec(k[x,y]) 三层结构 -->
+      <h3>图解 2：$\mathrm{Spec}(k[x,y])$ 的三层结构</h3>
+      <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg"
+        style="width:100%;max-width:760px;display:block;margin:1.5em auto;">
+        <defs>
+          <marker id="sp2-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 Z" fill="#5d6d7e"/>
+          </marker>
+        </defs>
 
-<div class="math-block definition">
-  <div class="block-title">定义 4.1.5（Zariski 拓扑）</div>
-  <p>$\mathrm{Spec}(R)$ 上的 <strong>Zariski 拓扑</strong>的闭集定义为：对每个理想 $I \trianglelefteq R$，</p>
-  $$V(I) = \{\mathfrak{p} \in \mathrm{Spec}(R) \mid I \subseteq \mathfrak{p}\}$$
-  <p>即"包含 $I$ 的所有素理想的集合"。特别地，对单个元素 $f \in R$，定义<strong>基本开集</strong>（Distinguished Open Set）：</p>
-  $$D(f) = \mathrm{Spec}(R) \setminus V(f) = \{\mathfrak{p} \in \mathrm{Spec}(R) \mid f \notin \mathfrak{p}\}$$
-</div>
+        <foreignObject x="0" y="6" width="760" height="22">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#5d6d7e;text-align:center">
+            $\textcolor{5d6d7e}{\mathrm{Spec}(k[x,y])}$：仿射平面的素理想分层（包含关系 ↑）
+          </div>
+        </foreignObject>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 4.1.4（Zariski 拓扑确实是拓扑）</div>
-  <p>上述闭集族 $\{V(I) \mid I \trianglelefteq R\}$ 满足拓扑空间的公理：</p>
-  <ol>
-    <li>$V(R) = \varnothing$，$V(\{0\}) = \mathrm{Spec}(R)$；</li>
-    <li>$V(I) \cup V(J) = V(I \cap J) = V(IJ)$；</li>
-    <li>$\bigcap_{\alpha} V(I_\alpha) = V\!\left(\sum_{\alpha} I_\alpha\right)$。</li>
-  </ol>
-  <details><summary>展开证明</summary><div>
-    <p>(1) $V(R) = \varnothing$，因为没有素理想包含 $R$（素理想必须是真理想）。$V(\{0\})$ 是包含 $(0)$ 的所有素理想，即所有素理想。</p>
-    <p>(2) $\mathfrak{p} \in V(IJ) \Leftrightarrow IJ \subseteq \mathfrak{p}$。由于 $\mathfrak{p}$ 是素理想，$IJ \subseteq \mathfrak{p}$ 当且仅当 $I \subseteq \mathfrak{p}$ 或 $J \subseteq \mathfrak{p}$（取 $I$ 中不属于 $\mathfrak{p}$ 的元素和 $J$ 中不属于 $\mathfrak{p}$ 的元素，它们的乘积不在 $\mathfrak{p}$ 中，矛盾）。所以 $V(IJ) = V(I) \cup V(J)$。</p>
-    <p>(3) $\mathfrak{p} \in \bigcap_\alpha V(I_\alpha) \Leftrightarrow \forall \alpha: I_\alpha \subseteq \mathfrak{p} \Leftrightarrow \sum_\alpha I_\alpha \subseteq \mathfrak{p} \Leftrightarrow \mathfrak{p} \in V(\sum_\alpha I_\alpha)$。</p>
-  </div></details>
-</div>
+        <!-- 顶层：极大理想（点） -->
+        <g transform="translate(40,50)">
+          <rect x="0" y="0" width="680" height="90" rx="10" fill="rgba(231,76,60,0.06)" stroke="#E74C3C" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <foreignObject x="10" y="6" width="200" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#c0392b;font-weight:700">顶层（高度2）：极大理想 = 点</div>
+          </foreignObject>
 
-<div class="svg-container">
-  <svg width="650" height="300" viewBox="0 0 650 300" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="640" height="290" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="325" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Zariski 拓扑：闭集 V(I) 与开集 D(f)</text>
-    <!-- Spec(R) -->
-    <rect x="40" y="50" width="270" height="220" rx="10" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="175" y="72" text-anchor="middle" font-size="13" fill="#4A90D9" font-weight="bold">Spec(R)</text>
-    <!-- V(I) 闭集 -->
-    <ellipse cx="155" cy="175" rx="80" ry="65" fill="#F0E8FE" stroke="#8E44AD" stroke-width="2"/>
-    <text x="155" y="165" text-anchor="middle" font-size="12" fill="#8E44AD" font-weight="bold">V(I)</text>
-    <text x="155" y="183" text-anchor="middle" font-size="10" fill="#8E44AD">I ⊆ 𝔭 的素理想</text>
-    <!-- 点们 -->
-    <circle cx="130" cy="150" r="4" fill="#8E44AD"/>
-    <circle cx="165" cy="200" r="4" fill="#8E44AD"/>
-    <circle cx="180" cy="160" r="4" fill="#8E44AD"/>
-    <circle cx="140" cy="190" r="4" fill="#8E44AD"/>
-    <!-- V(I) 外的点 -->
-    <circle cx="60" cy="100" r="4" fill="#27AE60"/>
-    <circle cx="250" cy="120" r="4" fill="#27AE60"/>
-    <circle cx="230" cy="230" r="4" fill="#27AE60"/>
-    <circle cx="80" cy="240" r="4" fill="#27AE60"/>
-    <!-- 右侧：D(f) -->
-    <rect x="350" y="50" width="270" height="220" rx="10" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="485" y="72" text-anchor="middle" font-size="13" fill="#4A90D9" font-weight="bold">Spec(R)</text>
-    <!-- D(f) 开集（高亮） -->
-    <rect x="360" y="80" width="250" height="175" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="2" stroke-dasharray="5,3"/>
-    <text x="485" y="100" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">D(f) = Spec(R) \ V(f)</text>
-    <text x="485" y="116" text-anchor="middle" font-size="10" fill="#27AE60">f ∉ 𝔭 的素理想</text>
-    <!-- D(f) 中的点 -->
-    <circle cx="400" cy="150" r="4" fill="#27AE60"/>
-    <circle cx="450" cy="180" r="4" fill="#27AE60"/>
-    <circle cx="530" cy="140" r="4" fill="#27AE60"/>
-    <circle cx="560" cy="210" r="4" fill="#27AE60"/>
-    <!-- V(f) 中的点 -->
-    <circle cx="380" cy="240" r="4" fill="#E74C3C"/>
-    <circle cx="500" cy="240" r="4" fill="#E74C3C"/>
-    <text x="440" y="248" font-size="10" fill="#E74C3C">V(f): f ∈ 𝔭</text>
-    <!-- 底部说明 -->
-    <text x="325" y="288" text-anchor="middle" font-size="11" fill="#2C3E50">闭集 V(I) 由理想 I 确定 | 基本开集 D(f) 是 Zariski 拓扑的基</text>
-  </svg>
-  <p class="svg-caption">图2: Zariski 拓扑的闭集 $V(I)$ 和基本开集 $D(f)$</p>
-</div>
+          <rect x="30" y="40" width="120" height="34" rx="6" fill="rgba(231,76,60,0.12)" stroke="#E74C3C" stroke-width="1.2"/>
+          <foreignObject x="30" y="46" width="120" height="28">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#c0392b;font-weight:700;text-align:center">$\textcolor{c0392b}{(x, y)}$</div>
+          </foreignObject>
 
-<!-- ========== 7. 经典例子 ========== -->
-<h2 id="examples">经典例子</h2>
+          <rect x="180" y="40" width="130" height="34" rx="6" fill="rgba(231,76,60,0.12)" stroke="#E74C3C" stroke-width="1.2"/>
+          <foreignObject x="180" y="46" width="130" height="28">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#c0392b;font-weight:700;text-align:center">$\textcolor{c0392b}{(x-1, y-2)}$</div>
+          </foreignObject>
 
-<div class="math-block example">
-  <div class="block-title">例 4.1.3（$\mathrm{Spec}(\mathbb{Z})$）</div>
-  <p>$\mathbb{Z}$ 的素理想：</p>
-  <ul>
-    <li>$(0)$——零理想是素理想（因为 $\mathbb{Z}/(0) = \mathbb{Z}$ 是整环），但不是极大理想；</li>
-    <li>$(2), (3), (5), (7), (11), (13), \ldots$——每个素数 $p$ 生成的理想 $(p)$，它们既是素理想也是极大理想。</li>
-  </ul>
-  <p>因此 $\mathrm{Spec}(\mathbb{Z}) = \{(0), (2), (3), (5), (7), (11), \ldots\}$。</p>
-  <p>Zariski 拓扑下，闭集 $V(n)$（$n \in \mathbb{Z}$）就是包含 $(n)$ 的所有素理想，即 $n$ 的素因子对应的素理想集合。例如 $V(12) = \{(2), (3)\}$。</p>
-</div>
+          <rect x="340" y="40" width="130" height="34" rx="6" fill="rgba(231,76,60,0.12)" stroke="#E74C3C" stroke-width="1.2"/>
+          <foreignObject x="340" y="46" width="130" height="28">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#c0392b;font-weight:700;text-align:center">$\textcolor{c0392b}{(x-a, y-b)}$</div>
+          </foreignObject>
 
-<div class="svg-container">
-  <svg width="650" height="200" viewBox="0 0 650 200" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="640" height="190" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="325" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Spec(ℤ) — 素理想谱的经典图示</text>
-    <!-- 主线 -->
-    <line x1="40" y1="100" x2="610" y2="100" stroke="#2C3E50" stroke-width="2"/>
-    <!-- 素数点 -->
-    <circle cx="100" cy="100" r="8" fill="#4A90D9" stroke="#2C3E50" stroke-width="1.5"/>
-    <text x="100" y="85" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">(2)</text>
-    <circle cx="170" cy="100" r="8" fill="#4A90D9" stroke="#2C3E50" stroke-width="1.5"/>
-    <text x="170" y="85" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">(3)</text>
-    <circle cx="240" cy="100" r="8" fill="#4A90D9" stroke="#2C3E50" stroke-width="1.5"/>
-    <text x="240" y="85" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">(5)</text>
-    <circle cx="310" cy="100" r="8" fill="#4A90D9" stroke="#2C3E50" stroke-width="1.5"/>
-    <text x="310" y="85" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">(7)</text>
-    <circle cx="380" cy="100" r="8" fill="#4A90D9" stroke="#2C3E50" stroke-width="1.5"/>
-    <text x="380" y="85" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">(11)</text>
-    <circle cx="450" cy="100" r="8" fill="#4A90D9" stroke="#2C3E50" stroke-width="1.5"/>
-    <text x="450" y="85" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">(13)</text>
-    <text x="530" y="104" font-size="16" fill="#2C3E50">···</text>
-    <!-- 一般点 (0) -->
-    <ellipse cx="325" cy="155" rx="280" ry="25" fill="#FFF9E8" fill-opacity="0.5" stroke="#E67E22" stroke-width="1.5" stroke-dasharray="5,3"/>
-    <text x="325" y="160" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">(0) — 一般点（Generic Point）</text>
-    <!-- 说明 -->
-    <text x="100" y="130" font-size="10" fill="#7F8C8D">闭点（极大理想）</text>
-    <text x="325" y="185" text-anchor="middle" font-size="11" fill="#2C3E50">(0) 的闭包 = 整个 Spec(ℤ)，它"弥漫"在整个空间中</text>
-  </svg>
-  <p class="svg-caption">图3: $\mathrm{Spec}(\mathbb{Z})$ 的经典图示——闭点是素数，$(0)$ 是一般点</p>
-</div>
+          <foreignObject x="510" y="46" width="160" height="28">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#c0392b;font-style:italic;text-align:center">$\textcolor{c0392b}{\cdots}$ 对应平面上的"点"</div>
+          </foreignObject>
+        </g>
 
-<div class="math-block example">
-  <div class="block-title">例 4.1.4（$\mathrm{Spec}(k[x])$，$k$ 代数闭域）</div>
-  <p>$k[x]$ 是主理想整环（PID），素理想为：</p>
-  <ul>
-    <li>$(0)$——一般点；</li>
-    <li>$(x - a)$（$a \in k$）——极大理想，对应 $k$ 中的每个点。</li>
-  </ul>
-  <p>$\mathrm{Spec}(k[x])$ 就像"代数直线"加上一个弥漫的一般点。这已经是代数几何了——仿射直线 $\mathbb{A}^1_k$ 的底空间！</p>
-</div>
+        <!-- 中间层：高度1素理想（曲线） -->
+        <g transform="translate(40,170)">
+          <rect x="0" y="0" width="680" height="90" rx="10" fill="rgba(231,126,34,0.06)" stroke="#E67E22" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <foreignObject x="10" y="6" width="300" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#b85c10;font-weight:700">中间层（高度1）：$\textcolor{b85c10}{(f)}$，$\textcolor{b85c10}{f}$ 不可约 = 曲线</div>
+          </foreignObject>
 
-<div class="math-block example">
-  <div class="block-title">例 4.1.5（$\mathrm{Spec}(k[x,y])$，$k$ 代数闭域）</div>
-  <p>$k[x,y]$ 的素理想有三种类型：</p>
-  <ul>
-    <li><strong>极大理想</strong>$(x-a, y-b)$（$a, b \in k$）——对应仿射平面 $k^2$ 中的<strong>点</strong>；</li>
-    <li><strong>高度1素理想</strong>$(f(x,y))$（$f$ 不可约）——对应仿射平面中的不可约<strong>曲线</strong>；</li>
-    <li><strong>零理想</strong>$(0)$——<strong>一般点</strong>，对应整个平面。</li>
-  </ul>
-  <p>三种类型的"厚度"不同：极大理想是闭点，高度1素理想的闭包是一条曲线（一维闭集），$(0)$ 的闭包是整个空间。</p>
-</div>
+          <rect x="30" y="40" width="80" height="34" rx="6" fill="rgba(231,126,34,0.12)" stroke="#E67E22" stroke-width="1.2"/>
+          <foreignObject x="30" y="46" width="80" height="28">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#b85c10;font-weight:700;text-align:center">$\textcolor{b85c10}{(x)}$</div>
+          </foreignObject>
 
-<div class="svg-container">
-  <svg width="650" height="380" viewBox="0 0 650 380" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="640" height="370" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-    <text x="325" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Spec(k[x,y]) — 仿射平面的素理想谱</text>
-    <!-- 坐标系 -->
-    <line x1="80" y1="300" x2="580" y2="300" stroke="#2C3E50" stroke-width="1.5"/>
-    <line x1="80" y1="300" x2="80" y2="50" stroke="#2C3E50" stroke-width="1.5"/>
-    <text x="590" y="305" font-size="12" fill="#2C3E50">x</text>
-    <text x="72" y="48" font-size="12" fill="#2C3E50">y</text>
-    <!-- 不可约曲线 (y - x²) -->
-    <path d="M 120 280 Q 180 100 240 80 Q 300 60 360 80 Q 420 120 470 260" fill="none" stroke="#E67E22" stroke-width="3"/>
-    <text x="380" y="110" font-size="11" fill="#E67E22" font-weight="bold">(y - x²)</text>
-    <text x="380" y="126" font-size="10" fill="#E67E22">高度1素理想 = 曲线</text>
-    <!-- 直线 (x + y - 3) -->
-    <line x1="100" y1="80" x2="530" y2="280" stroke="#27AE60" stroke-width="3"/>
-    <text x="480" y="255" font-size="11" fill="#27AE60" font-weight="bold">(x + y - 3)</text>
-    <!-- 极大理想 = 点 -->
-    <circle cx="200" cy="220" r="6" fill="#E74C3C" stroke="#2C3E50" stroke-width="1.5"/>
-    <text x="210" y="215" font-size="10" fill="#E74C3C" font-weight="bold">(x-2, y-3)</text>
-    <circle cx="350" cy="200" r="6" fill="#E74C3C" stroke="#2C3E50" stroke-width="1.5"/>
-    <text x="360" y="195" font-size="10" fill="#E74C3C">(x-4, y-1)</text>
-    <circle cx="150" cy="150" r="6" fill="#E74C3C" stroke="#2C3E50" stroke-width="1.5"/>
-    <text x="160" y="145" font-size="10" fill="#E74C3C">(x-1, y-4)</text>
-    <!-- 一般点 (0) -->
-    <rect x="100" y="60" width="470" height="235" rx="6" fill="#FFF9E8" fill-opacity="0.15" stroke="#F39C12" stroke-width="1.5" stroke-dasharray="6,3"/>
-    <text x="325" y="340" text-anchor="middle" font-size="13" fill="#F39C12" font-weight="bold">(0) = 一般点，闭包是整个 Spec(k[x,y])</text>
-    <!-- 图例 -->
-    <rect x="400" y="310" width="220" height="55" rx="5" fill="white" stroke="#2C3E50" stroke-width="1"/>
-    <circle cx="415" cy="325" r="5" fill="#E74C3C"/><text x="425" y="329" font-size="10" fill="#2C3E50">极大理想 = 点</text>
-    <line x1="410" y1="342" x2="430" y2="342" stroke="#E67E22" stroke-width="2.5"/>
-    <text x="435" y="346" font-size="10" fill="#2C3E50">高度1素理想 = 曲线</text>
-    <rect x="410" y="352" width="16" height="8" fill="#FFF9E8" fill-opacity="0.4" stroke="#F39C12" stroke-width="1" stroke-dasharray="3,2"/>
-    <text x="435" y="360" font-size="10" fill="#2C3E50">(0) = 一般点</text>
-  </svg>
-  <p class="svg-caption">图4: $\mathrm{Spec}(k[x,y])$ 的三种素理想——点、曲线、一般点</p>
-</div>
+          <rect x="140" y="40" width="80" height="34" rx="6" fill="rgba(231,126,34,0.12)" stroke="#E67E22" stroke-width="1.2"/>
+          <foreignObject x="140" y="46" width="80" height="28">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#b85c10;font-weight:700;text-align:center">$\textcolor{b85c10}{(y)}$</div>
+          </foreignObject>
 
-<!-- ========== 8. 一般点 ========== -->
-<h2 id="generic-point">一般点</h2>
+          <rect x="250" y="40" width="120" height="34" rx="6" fill="rgba(231,126,34,0.12)" stroke="#E67E22" stroke-width="1.2"/>
+          <foreignObject x="250" y="46" width="120" height="28">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#b85c10;font-weight:700;text-align:center">$\textcolor{b85c10}{(y-x^2)}$</div>
+          </foreignObject>
 
-<div class="math-block definition">
-  <div class="block-title">定义 4.1.6（一般点）</div>
-  <p>设 $X$ 是拓扑空间，$Z \subseteq X$ 是不可约闭子集。若存在点 $\eta \in Z$ 使得 $\overline{\{\eta\}} = Z$（$\eta$ 的闭包等于 $Z$），则称 $\eta$ 为 $Z$ 的<strong>一般点</strong>（Generic Point）。</p>
-</div>
+          <rect x="400" y="40" width="140" height="34" rx="6" fill="rgba(231,126,34,0.12)" stroke="#E67E22" stroke-width="1.2"/>
+          <foreignObject x="400" y="46" width="140" height="28">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#b85c10;font-weight:700;text-align:center">$\textcolor{b85c10}{(x^2+y^2-1)}$</div>
+          </foreignObject>
 
-<p>一般点是 Zariski 拓扑的特色——在通常的 Hausdorff 空间中不存在（因为 Hausdorff 空间中每个单点集都是闭集）。</p>
+          <foreignObject x="560" y="46" width="100" height="28">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#b85c10;font-style:italic;text-align:center">$\textcolor{b85c10}{\cdots}$</div>
+          </foreignObject>
+        </g>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 4.1.5（$\mathrm{Spec}(R)$ 中的一般点）</div>
-  <p>在 $\mathrm{Spec}(R)$ 中，素理想 $\mathfrak{p}$ 的闭包为：</p>
-  $$\overline{\{\mathfrak{p}\}} = V(\mathfrak{p})$$
-  <p>因此 $\mathfrak{p}$ 是闭集 $V(\mathfrak{p})$ 的一般点。特别地，$\mathfrak{p}$ 是闭点当且仅当 $\mathfrak{p}$ 是极大理想。</p>
-</div>
+        <!-- 底层：一般点 (0) -->
+        <g transform="translate(40,290)">
+          <rect x="0" y="0" width="680" height="60" rx="10" fill="rgba(74,144,217,0.06)" stroke="#3A7BC8" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <foreignObject x="10" y="6" width="300" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#1e5fa8;font-weight:700">底层（高度0）：一般点 = 整个平面</div>
+          </foreignObject>
 
-<p>以 $\mathrm{Spec}(\mathbb{Z})$ 为例：$(0)$ 的闭包是 $V((0)) = \mathrm{Spec}(\mathbb{Z})$，所以 $(0)$ 是整个空间的一般点，它"弥漫"在所有地方。直觉上，$(0)$ 携带的信息是 $\mathbb{Z}$ 的分式域 $\mathbb{Q}$ 的信息——这是"一般"的有理数的世界。</p>
+          <circle cx="340" cy="38" r="10" fill="#3A7BC8"/>
+          <foreignObject x="360" y="28" width="200" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#1e5fa8;font-weight:700">$\textcolor{1e5fa8}{(0)}$ — 闭包 = 全空间</div>
+          </foreignObject>
+        </g>
 
-<div class="side-note ag-link">
-  <strong>代数几何联系：一般点与不可约分支</strong>
-  <p>在概形理论中，每个不可约闭子集都有唯一的<strong>一般点</strong>。一般点是"该子簇上的一般元素"的代数化身。例如，仿射平面上的曲线 $V(f)$ 的一般点是素理想 $(f)$——它不是曲线上某个特定的点，而是代表了曲线上"一般"的点。这个看起来奇怪的概念在概形论中极其自然和有用。</p>
-</div>
+        <!-- 包含关系箭头 -->
+        <line x1="90" y1="170" x2="90" y2="145" stroke="#5d6d7e" stroke-width="1.2" marker-end="url(#sp2-arr)"/>
+        <line x1="250" y1="170" x2="250" y2="145" stroke="#5d6d7e" stroke-width="1.2" marker-end="url(#sp2-arr)"/>
+        <line x1="380" y1="290" x2="380" y2="265" stroke="#5d6d7e" stroke-width="1.2" marker-end="url(#sp2-arr)"/>
 
-<!-- ========== 9. 练习 ========== -->
-<h2 id="exercises">练习</h2>
+        <foreignObject x="100" y="148" width="120" height="22">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#5d6d7e;font-style:italic">$\textcolor{5d6d7e}{\subseteq}$ 包含</div>
+        </foreignObject>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 4.1.1</div>
-  <p>确定 $\mathrm{Spec}(\mathbb{Z}/6\mathbb{Z})$ 中的所有素理想，并描述其 Zariski 拓扑。</p>
-</div>
+        <!-- 底部说明 -->
+        <foreignObject x="40" y="370" width="680" height="44">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#6b3d8a;text-align:center;line-height:1.6">
+            <strong>几何对应</strong>：高度0 = 整个空间 | 高度1 = 曲线（余维1子簇） | 高度2 = 点（余维2）<br/>
+            包含关系 $\textcolor{6b3d8a}{(0)\subset (f)\subset (x-a,y-b)}$ 对应几何上"点在曲线上，曲线在平面中"
+          </div>
+        </foreignObject>
+      </svg>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 4.1.2</div>
-  <p>证明：在 $\mathrm{Spec}(R)$ 的 Zariski 拓扑中，基本开集 $\{D(f) : f \in R\}$ 构成拓扑的一个基。</p>
-</div>
+      <!-- SVG 3: 素理想 vs 极大理想层级 -->
+      <h3>图解 3：素理想 vs 极大理想的层级关系</h3>
+      <svg viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg"
+        style="width:100%;max-width:760px;display:block;margin:1.5em auto;">
+        <defs>
+          <marker id="sp3-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 Z" fill="#5d6d7e"/>
+          </marker>
+        </defs>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 4.1.3</div>
-  <p>设 $k$ 是代数闭域。描述 $\mathrm{Spec}(k[x]/(x^2))$ 中的素理想。这个空间有什么特别之处？（提示：它只有一个点，但这个点带有"幂零"信息。）</p>
-</div>
+        <foreignObject x="0" y="6" width="760" height="22">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#5d6d7e;text-align:center">
+            素理想与极大理想的逻辑层级：极大 $\textcolor{5d6d7e}{\subset}$ 素，域 $\textcolor{5d6d7e}{\Rightarrow}$ 整环
+          </div>
+        </foreignObject>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 4.1.4</div>
-  <p>证明 $D(f) \cap D(g) = D(fg)$。由此说明基本开集关于有限交封闭。</p>
-</div>
+        <!-- 左半：以 Z 为例的格图 -->
+        <g transform="translate(40,50)">
+          <foreignObject x="0" y="0" width="300" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#1e5fa8;font-weight:700;text-align:center">$\textcolor{1e5fa8}{\mathbb{Z}}$ 的理想格（部分）</div>
+          </foreignObject>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 4.1.5</div>
-  <p>设 $\varphi: R \to S$ 是环同态。定义映射 $\varphi^*: \mathrm{Spec}(S) \to \mathrm{Spec}(R)$，$\mathfrak{q} \mapsto \varphi^{-1}(\mathfrak{q})$。证明 $\varphi^*$ 是连续映射（关于 Zariski 拓扑）。</p>
-</div>
+          <!-- (0) 在底部 -->
+          <rect x="110" y="220" width="80" height="32" rx="6" fill="rgba(74,144,217,0.14)" stroke="#3A7BC8" stroke-width="1.4"/>
+          <foreignObject x="110" y="224" width="80" height="28">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#1e5fa8;font-weight:700;text-align:center">$\textcolor{1e5fa8}{(0)}$</div>
+          </foreignObject>
 
-</main>
+          <!-- (2), (3), (5) 在中间 -->
+          <rect x="20" y="130" width="60" height="32" rx="6" fill="rgba(231,76,60,0.14)" stroke="#E74C3C" stroke-width="1.4"/>
+          <foreignObject x="20" y="134" width="60" height="28">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#c0392b;font-weight:700;text-align:center">$\textcolor{c0392b}{(2)}$</div>
+          </foreignObject>
 
-<div class="chapter-nav">
-  <a href="../stage3.5/05_homological_intro.html">&larr; 上一章: 同调代数初步</a>
-  <a href="01_localization.html">下一章: 局部化 &rarr;</a>
-</div>
+          <rect x="120" y="130" width="60" height="32" rx="6" fill="rgba(231,76,60,0.14)" stroke="#E74C3C" stroke-width="1.4"/>
+          <foreignObject x="120" y="134" width="60" height="28">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#c0392b;font-weight:700;text-align:center">$\textcolor{c0392b}{(3)}$</div>
+          </foreignObject>
 
-</div>
-</body>
+          <rect x="220" y="130" width="60" height="32" rx="6" fill="rgba(231,76,60,0.14)" stroke="#E74C3C" stroke-width="1.4"/>
+          <foreignObject x="220" y="134" width="60" height="28">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#c0392b;font-weight:700;text-align:center">$\textcolor{c0392b}{(5)}$</div>
+          </foreignObject>
+
+          <!-- Z 在顶部 -->
+          <rect x="110" y="40" width="80" height="32" rx="6" fill="rgba(142,68,173,0.10)" stroke="#8E44AD" stroke-width="1.2"/>
+          <foreignObject x="110" y="44" width="80" height="28">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#6b3d8a;font-weight:700;text-align:center">$\textcolor{6b3d8a}{\mathbb{Z}}$</div>
+          </foreignObject>
+
+          <!-- 连线 -->
+          <line x1="150" y1="220" x2="50" y2="164" stroke="#5d6d7e" stroke-width="1"/>
+          <line x1="150" y1="220" x2="150" y2="164" stroke="#5d6d7e" stroke-width="1"/>
+          <line x1="150" y1="220" x2="250" y2="164" stroke="#5d6d7e" stroke-width="1"/>
+          <line x1="50" y1="130" x2="150" y2="74" stroke="#5d6d7e" stroke-width="1"/>
+          <line x1="150" y1="130" x2="150" y2="74" stroke="#5d6d7e" stroke-width="1"/>
+          <line x1="250" y1="130" x2="150" y2="74" stroke="#5d6d7e" stroke-width="1"/>
+
+          <!-- 标注 -->
+          <foreignObject x="0" y="100" width="60" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#c0392b">素+极大</div>
+          </foreignObject>
+          <foreignObject x="100" y="258" width="100" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#1e5fa8">素（非极大）</div>
+          </foreignObject>
+        </g>
+
+        <!-- 右半：对比表 -->
+        <g transform="translate(400,50)">
+          <foreignObject x="0" y="0" width="320" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#1e5fa8;font-weight:700;text-align:center">逻辑对比</div>
+          </foreignObject>
+
+          <rect x="0" y="30" width="320" height="240" rx="10" fill="rgba(74,144,217,0.03)" stroke="#3A7BC8" stroke-width="1"/>
+
+          <!-- 表头 -->
+          <foreignObject x="10" y="40" width="140" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#1e5fa8;font-weight:700">素理想 $\textcolor{1e5fa8}{\mathfrak{p}}$</div>
+          </foreignObject>
+          <foreignObject x="170" y="40" width="140" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#c0392b;font-weight:700">极大理想 $\textcolor{c0392b}{\mathfrak{m}}$</div>
+          </foreignObject>
+          <line x1="160" y1="35" x2="160" y2="260" stroke="#e8ecf1" stroke-width="1"/>
+          <line x1="5" y1="66" x2="315" y2="66" stroke="#e8ecf1" stroke-width="1"/>
+
+          <!-- 行 -->
+          <foreignObject x="10" y="74" width="140" height="40">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11.5px;color:#2c3e50;line-height:1.5">$\textcolor{2c3e50}{R/\mathfrak{p}}$ 是整环<br/>(无零因子)</div>
+          </foreignObject>
+          <foreignObject x="170" y="74" width="140" height="40">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11.5px;color:#2c3e50;line-height:1.5">$\textcolor{2c3e50}{R/\mathfrak{m}}$ 是域<br/>(每个非零元可逆)</div>
+          </foreignObject>
+
+          <line x1="5" y1="120" x2="315" y2="120" stroke="#e8ecf1" stroke-width="1"/>
+          <foreignObject x="10" y="128" width="140" height="40">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11.5px;color:#2c3e50;line-height:1.5">$\textcolor{2c3e50}{ab\in\mathfrak{p}\Rightarrow}$<br/>$\textcolor{2c3e50}{a\in\mathfrak{p}}$ 或 $\textcolor{2c3e50}{b\in\mathfrak{p}}$</div>
+          </foreignObject>
+          <foreignObject x="170" y="128" width="140" height="40">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11.5px;color:#2c3e50;line-height:1.5">无严格中间理想<br/>$\textcolor{2c3e50}{\mathfrak{m}\subsetneq I\Rightarrow I=R}$</div>
+          </foreignObject>
+
+          <line x1="5" y1="176" x2="315" y2="176" stroke="#e8ecf1" stroke-width="1"/>
+          <foreignObject x="10" y="184" width="140" height="40">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11.5px;color:#2c3e50;line-height:1.5">几何：不可约闭子簇<br/>(曲线、曲面…)</div>
+          </foreignObject>
+          <foreignObject x="170" y="184" width="140" height="40">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11.5px;color:#2c3e50;line-height:1.5">几何：闭点<br/>(空间中的"点")</div>
+          </foreignObject>
+
+          <line x1="5" y1="230" x2="315" y2="230" stroke="#e8ecf1" stroke-width="1"/>
+          <foreignObject x="10" y="238" width="300" height="22">
+            <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#6b3d8a;font-weight:700;text-align:center">极大理想 $\textcolor{6b3d8a}{\subseteq}$ 素理想集合 （域⇒整环）</div>
+          </foreignObject>
+        </g>
+      </svg>
+
+      <!-- 生活化实例 -->
+      <h2>7. 生活化实例：邮政编码 = $\mathrm{Spec}$ 的层级结构</h2>
+      <p>
+        想象中国邮政编码系统：
+      </p>
+      <ul>
+        <li><strong>一般点 $(0)$</strong> → "中国"（整个空间）</li>
+        <li><strong>高度1素理想</strong> → "省级"（如"北京"、"浙江"）——不可再"因式分解"的区域</li>
+        <li><strong>极大理想</strong> → 具体地址（最精细的一层，无法再细分）</li>
+      </ul>
+      <p>
+        "包含关系"对应"区域嵌套"：具体地址 ⊂ 某省 ⊂ 中国。Zariski 拓扑的闭集 $V(I)$ 就像"满足某约束条件的所有区域"。
+      </p>
+
+      <!-- 练习 -->
+      <h2>8. 练习</h2>
+
+      <div class="math-block exercise">
+        <h4>练习 1（素理想判定）</h4>
+        <p>
+          在 $\mathbb{Z}[x]$ 中，判断以下理想是否为素理想：$(x)$，$(2, x)$，$(x^2+1)$。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>看商环：$\mathbb{Z}[x]/(x)\cong\mathbb{Z}$（整环 ✓），$\mathbb{Z}[x]/(2,x)\cong\mathbb{F}_2$（域 ✓），$\mathbb{Z}[x]/(x^2+1)\cong\mathbb{Z}[i]$（高斯整数，整环 ✓）。</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 2（Zariski 拓扑）</h4>
+        <p>
+          在 $\mathrm{Spec}(\mathbb{Z})$ 中，描述开集 $D(6) = \mathrm{Spec}(\mathbb{Z})\setminus V((6))$。哪些素理想在 $D(6)$ 中？
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>$V((6)) = \{(2), (3)\}$（包含 $6$ 的素理想）。所以 $D(6) = \{(0), (5), (7), (11), \ldots\}$——所有不整除 $6$ 的素数对应的点加上一般点。</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 3（$\mathrm{Spec}$ 的函子性）</h4>
+        <p>
+          证明环同态 $\varphi: R\to S$ 诱导映射 $\varphi^*: \mathrm{Spec}(S)\to\mathrm{Spec}(R)$，$\mathfrak{q}\mapsto\varphi^{-1}(\mathfrak{q})$，并且 $\varphi^*$ 关于 Zariski 拓扑连续。
+        </p>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 4（极大理想的存在性）</h4>
+        <p>
+          用 Zorn 引理证明：非零环中每个真理想都包含于某个极大理想。
+        </p>
+      </div>
+    </main>
+
+    <aside class="connection-cards">
+      <h3>与后续知识的联系</h3>
+      <div class="math-block theorem">
+        <h4>🔗 通往代数几何</h4>
+        <p>
+          <strong>$\mathrm{Spec}(R)$ 就是仿射概形（affine scheme）的底层拓扑空间！</strong>素理想扮演"点"的角色，Zariski 拓扑提供几何结构。环同态诱导的连续映射 $\mathrm{Spec}(S)\to\mathrm{Spec}(R)$ 是概形态射的底层映射。<br/>
+          本章的 $V(I)$ 和 $D(f)$ 正是概形理论中"闭子概形"和"主开集"的前身。
+        </p>
+      </div>
+      <div class="math-block theorem">
+        <h4>🧠 通往深度学习</h4>
+        <p>
+          <strong>参数空间的临界点分层类似 Spec 的素理想分层</strong>。深度网络的损失函数 $L(\theta)$ 在参数空间中产生不同"层级"的临界结构：全局最小值（极大理想→闭点）、鞍面（中间素理想→子簇）、全局"平坦方向"（一般点）。<br/>
+          代数几何视角帮助理解<em>为什么 SGD 能逃离鞍点却容易被吸引到特定极小</em>。
+        </p>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="../stage3.5/05_homological_intro.html" class="prev">
+        <small>上一章</small>
+        ← 同调代数初步
+      </a>
+      <a href="../index.html" class="home">
+        <small>导航</small>
+        目录
+      </a>
+      <a href="01_localization.html" class="next">
+        <small>下一章</small>
+        局部化 →
+      </a>
+    </nav>
+  </body>
 </html>

@@ -1,347 +1,1145 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>微分学 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>微分学 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+    <style>
+      .prerequisites {
+        background: var(--color-bg-tint);
+        border: 1px solid var(--color-border);
+        border-left: 3px solid var(--color-primary);
+        padding: 14px 20px;
+        margin: 18px 0 28px;
+        border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      }
+      .prerequisites h3 {
+        margin: 0 0 6px;
+        font-size: 0.92rem;
+        color: var(--color-text-light);
+        font-weight: 600;
+      }
+      .prerequisites ul {
+        margin: 4px 0;
+        font-size: 0.92rem;
+        color: var(--color-text-light);
+      }
+      .connection-cards {
+        margin: 36px 0 16px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      @media (max-width: 720px) {
+        .connection-cards {
+          grid-template-columns: 1fr;
+        }
+      }
+      .connection-card {
+        padding: 18px 20px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--color-border);
+        background: var(--color-bg-tint);
+        position: relative;
+        overflow: hidden;
+      }
+      .connection-card h4 {
+        margin: 0 0 6px;
+        font-size: 1rem;
+      }
+      .connection-card p {
+        margin: 0;
+        font-size: 0.92rem;
+        color: var(--color-text-light);
+        line-height: 1.7;
+      }
+      .connection-card.ag-connection {
+        border-left: 3px solid var(--color-theorem);
+      }
+      .connection-card.ag-connection h4 {
+        color: var(--color-theorem);
+      }
+      .connection-card.dl-connection {
+        border-left: 3px solid var(--color-example);
+      }
+      .connection-card.dl-connection h4 {
+        color: var(--color-example);
+      }
+      .chapter-meta {
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        color: var(--color-text-light);
+        letter-spacing: 0.02em;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段1: 大学数学基础<span
+        class="breadcrumb__sep"
+        >›</span
+      >
+      微积分<span class="breadcrumb__sep">›</span>微分学
+    </nav>
 
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="#">阶段1</a><span>›</span>微分学
-</div>
+    <header>
+      <h1>微分学（Differential Calculus）</h1>
+      <p class="chapter-meta">
+        阶段1 · 微积分与分析 · 第8章 | 预计学习时间: 4小时 | 难度: 🟢 基础
+      </p>
+    </header>
 
-<h1>1.8 微分学</h1>
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>极限的 ε–δ 定义、连续性（第7章）</li>
+        <li>函数与初等函数（阶段0）</li>
+        <li>多项式因式分解、有理化技巧</li>
+      </ul>
+    </section>
 
-<div class="toc"><h4>本章目录</h4><ol></ol></div>
+    <main>
+      <p>
+        <strong>导数</strong
+        >（derivative）是用极限把"瞬时变化率"写出来的方法。它同时是几何的（切线斜率）、物理的（瞬时速度）、信息的（敏感度）、代数的（线性主部）。一旦掌握了这个对象，你就拿到了打开<em>整个现代分析、最优化、机器学习</em>的同一把钥匙。
+      </p>
 
-<div class="prerequisites">
-  <strong>前置知识：</strong>1.7 极限与连续（$\varepsilon$-$\delta$ 定义、极限运算法则）。
-</div>
+      <blockquote
+        style="
+          border-left: 3px solid var(--color-primary-light);
+          padding-left: 1em;
+          color: var(--color-text-light);
+          font-style: italic;
+        "
+      >
+        导数 =
+        函数在一点的<strong>最佳线性近似</strong>。把曲线放大到无穷小尺度看，它就是一条直线，那条直线的斜率就是导数。
+      </blockquote>
 
-<p>微分学（Differential Calculus）研究函数的局部变化率。导数（Derivative）是极限概念的第一个重大应用——它将"函数在某一点附近的变化速率"精确化为一个数值。从几何上看，导数就是曲线在某一点处切线的斜率；从物理上看，导数就是瞬时速度。这一章我们将严格定义导数，建立求导法则体系，并介绍微分中值定理。</p>
+      <!-- ====== 第1节：定义 + SVG 1 ====== -->
+      <h2>1. 导数的定义</h2>
 
-<!-- ============================================================ -->
-<h2>1.8.1 导数的定义</h2>
+      <div class="math-block definition">
+        <h4>导数：差商的极限</h4>
+        <p>函数 $f$ 在点 $a$ 处<strong>可导</strong>，若下列极限存在：</p>
+        <p>
+          $$f'(a) \;=\; \lim_{h\to 0}\frac{f(a+h) - f(a)}{h} \;=\; \lim_{x\to
+          a}\frac{f(x)-f(a)}{x-a}.$$
+        </p>
+        <p>
+          分子 $\Delta f = f(a+h)-f(a)$ 是函数变化量、分母 $h$
+          是自变量变化量。差商 $\Delta f / h$ 是<strong>割线斜率</strong>；当
+          $h\to 0$ 时割线变成<strong>切线</strong>，斜率就是 $f'(a)$。
+        </p>
+        <p>
+          等价记法：$\dfrac{df}{dx}\bigg|_{x=a}$、$Df(a)$、$\dot f(a)$（物理）。
+        </p>
+      </div>
 
-<div class="math-block definition">
-  <div class="block-title">定义 1.8.1（导数）</div>
-  <p>设函数 $f$ 在点 $x$ 的某邻域内有定义。若极限</p>
-  <p>$$f'(x) = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h}$$</p>
-  <p>存在，则称 $f$ 在点 $x$ <strong>可微</strong>（differentiable），此极限值称为 $f$ 在 $x$ 的<strong>导数</strong>（derivative），记作 $f'(x)$、$\frac{df}{dx}$ 或 $Df(x)$。</p>
-</div>
+      <div class="math-block theorem">
+        <h4>可导 ⟹ 连续（反之不真）</h4>
+        <p>
+          若 $f$ 在 $a$ 可导，则 $f$ 在 $a$ 连续。<em>证明</em>：$f(x)-f(a) =
+          \tfrac{f(x)-f(a)}{x-a}\cdot(x-a) \to f'(a)\cdot 0 = 0$。
+        </p>
+        <p>
+          反例：$|x|$ 在 $0$ 连续但不可导（左斜率 $-1$，右斜率
+          $+1$，不相等）。<strong>"光滑"是比"连续"更高的要求。</strong>
+        </p>
+      </div>
 
-<p><strong>直觉理解：</strong>比值 $\frac{f(x+h) - f(x)}{h}$ 是通过 $(x, f(x))$ 和 $(x+h, f(x+h))$ 两点的<strong>割线</strong>（secant line）的斜率。当 $h \to 0$ 时，割线逐渐旋转为<strong>切线</strong>（tangent line），割线斜率趋于切线斜率，即导数。</p>
+      <!-- SVG 1：切线 = 割线极限 -->
+      <h3>图解 1：割线如何变成切线</h3>
+      <svg
+        viewBox="0 0 760 420"
+        xmlns="http://www.w3.org/2000/svg"
+        style="width: 100%; max-width: 760px; display: block; margin: 0 auto"
+      >
+        <defs>
+          <marker
+            id="dv-arr"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#5D6D7E" />
+          </marker>
+        </defs>
+        <!-- 坐标轴 -->
+        <line
+          x1="60"
+          y1="360"
+          x2="700"
+          y2="360"
+          stroke="#5D6D7E"
+          stroke-width="1.2"
+          marker-end="url(#dv-arr)"
+        />
+        <line
+          x1="100"
+          y1="380"
+          x2="100"
+          y2="40"
+          stroke="#5D6D7E"
+          stroke-width="1.2"
+          marker-end="url(#dv-arr)"
+        />
+        <foreignObject x="688" y="364" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{x}$
+          </div></foreignObject
+        >
+        <foreignObject x="78" y="30" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{y}$
+          </div></foreignObject
+        >
 
-<div class="svg-container">
-  <svg width="520" height="380" viewBox="0 0 520 380" xmlns="http://www.w3.org/2000/svg">
-    <!-- Axes -->
-    <line x1="50" y1="330" x2="490" y2="330" stroke="#2C3E50" stroke-width="1.5"/>
-    <line x1="50" y1="20" x2="50" y2="330" stroke="#2C3E50" stroke-width="1.5"/>
-    <!-- Curve -->
-    <path d="M 70,300 Q 150,280 200,200 Q 250,120 300,100 Q 350,80 400,50 Q 450,30 480,25"
-          stroke="#4A90D9" stroke-width="2.5" fill="none"/>
-    <!-- Point P -->
-    <circle cx="200" cy="200" r="5" fill="#E74C3C"/>
-    <!-- Secant lines (fading) -->
-    <line x1="120" y1="310" x2="380" y2="60" stroke="#95A5A6" stroke-width="1.2" stroke-dasharray="5,4" opacity="0.4"/>
-    <line x1="140" y1="290" x2="350" y2="80" stroke="#95A5A6" stroke-width="1.2" stroke-dasharray="5,4" opacity="0.6"/>
-    <line x1="155" y1="268" x2="330" y2="92" stroke="#95A5A6" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.8"/>
-    <!-- Tangent line -->
-    <line x1="110" y1="310" x2="360" y2="105" stroke="#E74C3C" stroke-width="2"/>
-    <!-- Points Q1, Q2, Q3 on curve -->
-    <circle cx="350" cy="80" r="4" fill="#95A5A6" opacity="0.5"/>
-    <circle cx="300" cy="100" r="4" fill="#95A5A6" opacity="0.7"/>
-    <circle cx="250" cy="130" r="4" fill="#95A5A6" opacity="0.9"/>
-    <!-- Labels -->
-    <foreignObject x="175" y="205" width="80" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#E74C3C;font-weight:600;">$P(x, f(x))$</div>
-    </foreignObject>
-    <foreignObject x="350" y="60" width="30" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#95A5A6;">$Q_1$</div>
-    </foreignObject>
-    <foreignObject x="302" y="82" width="30" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#95A5A6;">$Q_2$</div>
-    </foreignObject>
-    <foreignObject x="253" y="112" width="30" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#95A5A6;">$Q_3$</div>
-    </foreignObject>
-    <foreignObject x="350" y="100" width="60" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E74C3C;">切线</div>
-    </foreignObject>
-    <foreignObject x="360" y="50" width="60" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#95A5A6;">割线</div>
-    </foreignObject>
-    <!-- Arrow showing Q approaching P -->
-    <path d="M 340,75 C 320,85 290,95 265,115" stroke="#27AE60" stroke-width="1.5" fill="none" marker-end="url(#arrowG)"/>
-    <defs>
-      <marker id="arrowG" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <path d="M0,0 L8,3 L0,6" fill="#27AE60"/>
-      </marker>
-    </defs>
-    <foreignObject x="280" y="68" width="60" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#27AE60;">$h \to 0$</div>
-    </foreignObject>
-  </svg>
-</div>
-<p class="svg-caption">图 1.8.1 — 割线趋于切线：当点 $Q$ 沿曲线趋近 $P$ 时（$h \to 0$），割线 $PQ$ 趋于 $P$ 处的切线，割线斜率趋于导数 $f'(x)$。</p>
+        <!-- 抛物线 f(x) ≈ (x/100-2)^2*200+100 居中, P 在 (300, 240) 切线斜率 -2 -->
+        <!-- 用 path 模拟 y = (x-300)^2/300 + 200 -->
+        <path
+          d="M 130 360 Q 200 120 300 240 Q 380 320 480 280 Q 580 240 680 100"
+          fill="none"
+          stroke="#2C3E50"
+          stroke-width="2.6"
+        />
+        <foreignObject x="600" y="110" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #2c3e50; font-weight: 600"
+          >
+            $\textcolor{2c3e50}{y=f(x)}$
+          </div></foreignObject
+        >
 
-<div class="math-block theorem">
-  <div class="block-title">定理 1.8.1（可微必连续）</div>
-  <p>若 $f$ 在点 $x$ 可微，则 $f$ 在 $x$ 连续。</p>
-  <p><em>注意：逆命题不成立。$f(x) = |x|$ 在 $x = 0$ 连续但不可微。</em></p>
-</div>
+        <!-- 切点 P -->
+        <circle
+          cx="300"
+          cy="240"
+          r="5"
+          fill="#3A7BC8"
+          stroke="#fff"
+          stroke-width="2"
+        />
+        <foreignObject x="280" y="240" width="50" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #3a7bc8; font-weight: 600"
+          >
+            $\textcolor{3a7bc8}{P}$
+          </div></foreignObject
+        >
+        <foreignObject x="282" y="364" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{a}$
+          </div></foreignObject
+        >
 
-<details><summary>展开证明</summary><div>
-  <p>$\lim_{h \to 0}[f(x+h) - f(x)] = \lim_{h \to 0}\frac{f(x+h)-f(x)}{h} \cdot h = f'(x) \cdot 0 = 0$。</p>
-  <p>所以 $\lim_{h \to 0} f(x+h) = f(x)$，即 $f$ 在 $x$ 连续。$\square$</p>
-</div></details>
+        <!-- 三个 Q 点（远 → 近） -->
+        <!-- Q1 在 x=540 -->
+        <circle cx="540" cy="262" r="3.5" fill="#bbb" />
+        <foreignObject x="544" y="246" width="50" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #999"
+          >
+            $\textcolor{999999}{Q_1}$
+          </div></foreignObject
+        >
+        <!-- 割线 1 -->
+        <line
+          x1="200"
+          y1="220"
+          x2="660"
+          y2="266"
+          stroke="#bbb"
+          stroke-width="1.6"
+          stroke-dasharray="4 3"
+        />
 
-<div class="math-block example">
-  <div class="block-title">例 1.8.1</div>
-  <p>用定义求 $f(x) = x^2$ 的导数。</p>
-  <p>$$f'(x) = \lim_{h \to 0}\frac{(x+h)^2 - x^2}{h} = \lim_{h \to 0}\frac{2xh + h^2}{h} = \lim_{h \to 0}(2x + h) = 2x$$</p>
-</div>
+        <!-- Q2 在 x=420 -->
+        <circle cx="420" cy="288" r="3.5" fill="#8B97A4" />
+        <foreignObject x="424" y="272" width="50" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{Q_2}$
+          </div></foreignObject
+        >
+        <!-- 割线 2 -->
+        <line
+          x1="200"
+          y1="200"
+          x2="600"
+          y2="333"
+          stroke="#8B97A4"
+          stroke-width="1.6"
+          stroke-dasharray="4 3"
+        />
 
-<div class="math-block example">
-  <div class="block-title">例 1.8.2</div>
-  <p>用定义求 $f(x) = \sin x$ 的导数。</p>
-  <p>$$f'(x) = \lim_{h \to 0}\frac{\sin(x+h) - \sin x}{h} = \lim_{h \to 0}\frac{2\cos(x + h/2)\sin(h/2)}{h}$$</p>
-  <p>$$= \lim_{h \to 0}\cos\!\left(x + \frac{h}{2}\right) \cdot \frac{\sin(h/2)}{h/2} = \cos x \cdot 1 = \cos x$$</p>
-</div>
+        <!-- Q3 在 x=350，更近切点 -->
+        <circle cx="350" cy="273" r="3.5" fill="#5D6D7E" />
+        <foreignObject x="344" y="284" width="50" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{Q_3}$
+          </div></foreignObject
+        >
+        <!-- 割线 3 -->
+        <line
+          x1="180"
+          y1="170"
+          x2="600"
+          y2="380"
+          stroke="#5D6D7E"
+          stroke-width="1.6"
+          stroke-dasharray="4 3"
+        />
 
-<!-- ============================================================ -->
-<h2>1.8.2 求导法则</h2>
+        <!-- 切线（Q→P 极限） 在 P 斜率 ≈ +0.5 -->
+        <line
+          x1="120"
+          y1="150"
+          x2="540"
+          y2="360"
+          stroke="#E67E22"
+          stroke-width="2.6"
+        />
+        <foreignObject x="430" y="290" width="180" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #e67e22; font-weight: 600"
+          >
+            切线 (slope=$\textcolor{e67e22}{f'(a)}$)
+          </div></foreignObject
+        >
 
-<p>直接从定义计算导数往往繁琐。通过建立系统的求导法则，我们可以将复杂函数的求导分解为简单运算的组合。</p>
+        <!-- 差商三角形 -->
+        <line
+          x1="300"
+          y1="240"
+          x2="350"
+          y2="240"
+          stroke="#27AE60"
+          stroke-width="1.4"
+          stroke-dasharray="3 2"
+        />
+        <line
+          x1="350"
+          y1="240"
+          x2="350"
+          y2="270"
+          stroke="#27AE60"
+          stroke-width="1.4"
+          stroke-dasharray="3 2"
+        />
+        <foreignObject x="312" y="218" width="40" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #27ae60"
+          >
+            $\textcolor{27ae60}{h}$
+          </div></foreignObject
+        >
+        <foreignObject x="350" y="240" width="50" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #27ae60"
+          >
+            $\textcolor{27ae60}{\Delta f}$
+          </div></foreignObject
+        >
 
-<div class="math-block theorem">
-  <div class="block-title">定理 1.8.2（基本求导法则）</div>
-  <p>设 $f, g$ 均可微，$c$ 为常数，则：</p>
-  <ol>
-    <li><strong>线性性：</strong>$(cf + g)' = cf' + g'$</li>
-    <li><strong>积法则（Product rule）：</strong>$(fg)' = f'g + fg'$</li>
-    <li><strong>商法则（Quotient rule）：</strong>$\left(\frac{f}{g}\right)' = \frac{f'g - fg'}{g^2}$（$g \ne 0$）</li>
-  </ol>
-</div>
+        <!-- 顶部公式 -->
+        <foreignObject x="60" y="14" width="640" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #2c3e50; text-align: center"
+          >
+            $\textcolor{2c3e50}{\displaystyle f'(a) = \lim_{h\to
+            0}\frac{f(a+h)-f(a)}{h}}$ —— 当 $\textcolor{2c3e50}{Q\to P}$，割线
+            $\textcolor{2c3e50}{\to}$ 切线
+          </div></foreignObject
+        >
 
-<div class="math-block theorem">
-  <div class="block-title">定理 1.8.3（链式法则 / Chain Rule）</div>
-  <p>设 $y = f(g(x))$，其中 $g$ 在 $x$ 可微，$f$ 在 $g(x)$ 可微，则：</p>
-  <p>$$\frac{dy}{dx} = f'(g(x)) \cdot g'(x)$$</p>
-  <p>或用 Leibniz 记号：若 $y = f(u)$，$u = g(x)$，则 $\frac{dy}{dx} = \frac{dy}{du} \cdot \frac{du}{dx}$。</p>
-</div>
+        <!-- 底部说明 -->
+        <foreignObject x="60" y="394" width="640" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e; text-align: center"
+          >
+            $\textcolor{5d6d7e}{Q_1\to Q_2 \to Q_3 \to P}$：割线斜率
+            $\textcolor{5d6d7e}{\to}$ 切线斜率 $\textcolor{5d6d7e}{f'(a)}$
+          </div></foreignObject
+        >
+      </svg>
 
-<details><summary>展开证明（链式法则）</summary><div>
-  <p>设 $u = g(x)$，$\Delta u = g(x + h) - g(x)$，$\Delta y = f(u + \Delta u) - f(u)$。</p>
-  <p>因为 $f$ 在 $u$ 可微，有 $\Delta y = f'(u)\Delta u + \alpha(\Delta u)\Delta u$，其中 $\alpha(\Delta u) \to 0$ 当 $\Delta u \to 0$。</p>
-  <p>$$\frac{\Delta y}{h} = f'(u)\frac{\Delta u}{h} + \alpha(\Delta u)\frac{\Delta u}{h}$$</p>
-  <p>当 $h \to 0$ 时，$\Delta u \to 0$（$g$ 连续），$\frac{\Delta u}{h} \to g'(x)$，$\alpha(\Delta u) \to 0$，故</p>
-  <p>$$\frac{dy}{dx} = f'(u) \cdot g'(x) = f'(g(x)) \cdot g'(x) \quad \square$$</p>
-</div></details>
+      <div class="math-block example">
+        <h4>例 1：用定义算 $f(x)=x^2$ 的导数</h4>
+        <p>
+          $\frac{(a+h)^2-a^2}{h} = \frac{2ah+h^2}{h} = 2a + h \xrightarrow{h\to
+          0} 2a$。所以 $f'(a)=2a$，即 $(x^2)' = 2x$。
+        </p>
+      </div>
 
-<div class="svg-container">
-  <svg width="500" height="180" viewBox="0 0 500 180" xmlns="http://www.w3.org/2000/svg">
-    <!-- Boxes -->
-    <rect x="20" y="55" width="100" height="60" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <rect x="190" y="55" width="100" height="60" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <rect x="360" y="55" width="100" height="60" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <!-- Box labels -->
-    <foreignObject x="30" y="70" width="80" height="35">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;text-align:center;color:#2C3E50;">$x$</div>
-    </foreignObject>
-    <foreignObject x="195" y="62" width="90" height="50">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50;">$u = g(x)$</div>
-    </foreignObject>
-    <foreignObject x="365" y="62" width="90" height="50">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50;">$y = f(u)$</div>
-    </foreignObject>
-    <!-- Arrows -->
-    <line x1="120" y1="85" x2="185" y2="85" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrowB)"/>
-    <line x1="290" y1="85" x2="355" y2="85" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrowB)"/>
-    <defs>
-      <marker id="arrowB" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <path d="M0,0 L8,3 L0,6" fill="#2C3E50"/>
-      </marker>
-    </defs>
-    <!-- Arrow labels -->
-    <foreignObject x="125" y="55" width="60" height="30">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;text-align:center;color:#E67E22;">$g'(x)$</div>
-    </foreignObject>
-    <foreignObject x="295" y="55" width="60" height="30">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;text-align:center;color:#27AE60;">$f'(u)$</div>
-    </foreignObject>
-    <!-- Bottom: composite -->
-    <path d="M 70,120 Q 70,155 240,155 Q 410,155 410,120" stroke="#E74C3C" stroke-width="1.5" fill="none" stroke-dasharray="5,3"/>
-    <foreignObject x="170" y="135" width="150" height="30">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#E74C3C;">$\frac{dy}{dx} = f'(u) \cdot g'(x)$</div>
-    </foreignObject>
-  </svg>
-</div>
-<p class="svg-caption">图 1.8.2 — 链式法则的"链"：复合函数 $y = f(g(x))$ 的导数是各环节导数的乘积。</p>
+      <!-- ====== 第2节：求导法则 ====== -->
+      <h2>2. 求导法则（Differentiation Rules）</h2>
 
-<div class="math-block example">
-  <div class="block-title">例 1.8.3</div>
-  <p>求 $f(x) = \sin(x^2)$ 的导数。</p>
-  <p>令 $u = x^2$，$y = \sin u$。由链式法则：</p>
-  <p>$$f'(x) = \cos(u) \cdot 2x = 2x\cos(x^2)$$</p>
-</div>
+      <div class="math-block theorem">
+        <h4>基本法则</h4>
+        <ol>
+          <li>
+            <strong>线性</strong>：$(\alpha f + \beta g)' = \alpha f' + \beta
+            g'$
+          </li>
+          <li><strong>积法则</strong>：$(fg)' = f'g + fg'$</li>
+          <li>
+            <strong>商法则</strong>：$\left(\dfrac{f}{g}\right)' = \dfrac{f'g -
+            fg'}{g^2}$（$g\neq 0$）
+          </li>
+          <li><strong>幂法则</strong>：$(x^n)' = n x^{n-1}$（对一切实 $n$）</li>
+          <li><strong>指对</strong>：$(e^x)' = e^x$、$(\ln x)' = 1/x$</li>
+          <li>
+            <strong>三角</strong>：$(\sin x)' = \cos x$、$(\cos x)' = -\sin x$
+          </li>
+        </ol>
+      </div>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 1.8.1</div>
-  <p>求下列函数的导数：</p>
-  <ol>
-    <li>$f(x) = e^{3x^2 + 1}$</li>
-    <li>$f(x) = \ln(\sin x)$</li>
-    <li>$f(x) = \frac{x^2 + 1}{x^2 - 1}$</li>
-  </ol>
-</div>
+      <div class="math-block example">
+        <h4>例 2：积法则示范</h4>
+        <p>$\dfrac{d}{dx}\big[x^2 \sin x\big] = 2x\sin x + x^2 \cos x$。</p>
+      </div>
 
-<!-- ============================================================ -->
-<h2>1.8.3 高阶导数</h2>
+      <!-- ====== 第3节：链式法则 + SVG 2 ====== -->
+      <h2>3. 链式法则（Chain Rule）</h2>
 
-<p>导数本身也是一个函数，自然可以再求导。$f$ 的导数的导数称为 $f$ 的<strong>二阶导数</strong>（second derivative），记作 $f''(x)$ 或 $\frac{d^2 f}{dx^2}$。类似地，可以定义任意阶导数 $f^{(n)}(x) = \frac{d^n f}{dx^n}$。</p>
+      <div class="math-block theorem">
+        <h4>复合函数求导</h4>
+        <p>
+          若 $u = f(x)$ 在 $x$ 可导，$y = g(u)$ 在 $u=f(x)$ 可导，则复合 $y =
+          g(f(x))$ 在 $x$ 可导，且
+        </p>
+        <p>
+          $$\big(g\circ f\big)'(x) \;=\; g'\!\big(f(x)\big)\cdot f'(x), \qquad
+          \frac{dy}{dx} = \frac{dy}{du}\cdot \frac{du}{dx}.$$
+        </p>
+        <p>
+          <em>直觉</em>：把 $f$ 看作"自变量到中间量的局部缩放因子 $f'(x)$"，$g$
+          看作"中间量到因变量的局部缩放因子
+          $g'(u)$"——两段缩放级联，总缩放就是<strong>乘积</strong>。
+        </p>
+      </div>
 
-<div class="math-block example">
-  <div class="block-title">例 1.8.4</div>
-  <p>求 $f(x) = e^x$ 的各阶导数。</p>
-  <p>$f'(x) = e^x$，$f''(x) = e^x$，$\ldots$，$f^{(n)}(x) = e^x$。指数函数的任意阶导数都是自身。</p>
-</div>
+      <!-- SVG 2：链式法则流水线 -->
+      <h3>图解 2：链式法则 = 局部缩放因子的连乘（齿轮传动）</h3>
+      <svg
+        viewBox="0 0 800 320"
+        xmlns="http://www.w3.org/2000/svg"
+        style="width: 100%; max-width: 800px; display: block; margin: 0 auto"
+      >
+        <defs>
+          <marker
+            id="cr-arr"
+            markerWidth="11"
+            markerHeight="9"
+            refX="10"
+            refY="4.5"
+            orient="auto"
+          >
+            <path d="M0,0 L11,4.5 L0,9 Z" fill="#3A7BC8" />
+          </marker>
+        </defs>
 
-<div class="math-block example">
-  <div class="block-title">例 1.8.5</div>
-  <p>求 $f(x) = x^n$ 的 $n$ 阶导数。</p>
-  <p>$f'(x) = nx^{n-1}$，$f''(x) = n(n-1)x^{n-2}$，$\ldots$，$f^{(n)}(x) = n!$，$f^{(n+1)}(x) = 0$。</p>
-</div>
+        <!-- 三个节点 -->
+        <g>
+          <circle
+            cx="120"
+            cy="120"
+            r="48"
+            fill="rgba(74,144,217,0.10)"
+            stroke="#3A7BC8"
+            stroke-width="1.8"
+          />
+          <foreignObject x="90" y="100" width="60" height="40"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 22px;
+                color: #3a7bc8;
+                font-weight: 600;
+                text-align: center;
+              "
+            >
+              $\textcolor{3a7bc8}{x}$
+            </div></foreignObject
+          >
+          <foreignObject x="80" y="180" width="80" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #5d6d7e; text-align: center"
+            >
+              输入
+            </div></foreignObject
+          >
+        </g>
+        <g>
+          <circle
+            cx="400"
+            cy="120"
+            r="48"
+            fill="rgba(230,126,34,0.10)"
+            stroke="#E67E22"
+            stroke-width="1.8"
+          />
+          <foreignObject x="370" y="100" width="60" height="40"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 22px;
+                color: #e67e22;
+                font-weight: 600;
+                text-align: center;
+              "
+            >
+              $\textcolor{e67e22}{u}$
+            </div></foreignObject
+          >
+          <foreignObject x="356" y="180" width="100" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #5d6d7e; text-align: center"
+            >
+              中间量 $\textcolor{5d6d7e}{u=f(x)}$
+            </div></foreignObject
+          >
+        </g>
+        <g>
+          <circle
+            cx="680"
+            cy="120"
+            r="48"
+            fill="rgba(39,174,96,0.10)"
+            stroke="#27AE60"
+            stroke-width="1.8"
+          />
+          <foreignObject x="650" y="100" width="60" height="40"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 22px;
+                color: #27ae60;
+                font-weight: 600;
+                text-align: center;
+              "
+            >
+              $\textcolor{27ae60}{y}$
+            </div></foreignObject
+          >
+          <foreignObject x="630" y="180" width="100" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #5d6d7e; text-align: center"
+            >
+              输出 $\textcolor{5d6d7e}{y=g(u)}$
+            </div></foreignObject
+          >
+        </g>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 1.8.4（Leibniz 公式）</div>
-  <p>$(fg)^{(n)} = \sum_{k=0}^{n} \binom{n}{k} f^{(k)} g^{(n-k)}$</p>
-  <p>这是乘积求导法则推广到 $n$ 阶的版本，形式类似二项式定理。</p>
-</div>
+        <!-- 连接箭头 -->
+        <line
+          x1="170"
+          y1="120"
+          x2="350"
+          y2="120"
+          stroke="#3A7BC8"
+          stroke-width="2"
+          marker-end="url(#cr-arr)"
+        />
+        <line
+          x1="450"
+          y1="120"
+          x2="630"
+          y2="120"
+          stroke="#3A7BC8"
+          stroke-width="2"
+          marker-end="url(#cr-arr)"
+        />
 
-<!-- ============================================================ -->
-<h2>1.8.4 隐函数定理（简介）</h2>
+        <!-- 函数标签 -->
+        <foreignObject x="200" y="80" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #3a7bc8;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            $\textcolor{3a7bc8}{f}$
+          </div></foreignObject
+        >
+        <foreignObject x="480" y="80" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #3a7bc8;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            $\textcolor{3a7bc8}{g}$
+          </div></foreignObject
+        >
 
-<p>并非所有函数都能显式地写成 $y = f(x)$ 的形式。例如方程 $x^2 + y^2 = 1$ 定义了一个圆，它不能用单个函数表示。但在局部，我们可以把 $y$ 视为 $x$ 的函数，并通过<strong>隐函数微分法</strong>求其导数。</p>
+        <!-- 局部缩放因子标签 -->
+        <foreignObject x="170" y="130" width="180" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #e67e22; text-align: center"
+          >
+            缩放 $\textcolor{e67e22}{f'(x) = \dfrac{du}{dx}}$
+          </div></foreignObject
+        >
+        <foreignObject x="450" y="130" width="180" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #e67e22; text-align: center"
+          >
+            缩放 $\textcolor{e67e22}{g'(u) = \dfrac{dy}{du}}$
+          </div></foreignObject
+        >
 
-<div class="math-block theorem">
-  <div class="block-title">定理 1.8.5（隐函数定理 / Implicit Function Theorem，一元版本）</div>
-  <p>设 $F(x, y)$ 在点 $(a, b)$ 附近有连续偏导数，且 $F(a, b) = 0$，$\frac{\partial F}{\partial y}(a, b) \ne 0$。则在 $(a, b)$ 的某邻域内，方程 $F(x, y) = 0$ 唯一确定一个可微函数 $y = y(x)$，使得 $y(a) = b$，且</p>
-  <p>$$\frac{dy}{dx} = -\frac{\partial F / \partial x}{\partial F / \partial y}$$</p>
-</div>
+        <!-- 总缩放 -->
+        <line
+          x1="120"
+          y1="240"
+          x2="680"
+          y2="240"
+          stroke="#27AE60"
+          stroke-width="1.6"
+          stroke-dasharray="6 3"
+        />
+        <foreignObject x="120" y="244" width="560" height="38"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #27ae60;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            总缩放 $\textcolor{27ae60}{\dfrac{dy}{dx} =
+            \dfrac{dy}{du}\cdot\dfrac{du}{dx} = g'(f(x))\cdot f'(x)}$
+          </div></foreignObject
+        >
 
-<div class="svg-container">
-  <svg width="420" height="380" viewBox="0 0 420 380" xmlns="http://www.w3.org/2000/svg">
-    <!-- Axes -->
-    <line x1="40" y1="340" x2="400" y2="340" stroke="#2C3E50" stroke-width="1.5"/>
-    <line x1="40" y1="10" x2="40" y2="340" stroke="#2C3E50" stroke-width="1.5"/>
-    <!-- Circle: x^2 + y^2 = 1, scaled -->
-    <circle cx="210" cy="180" r="130" fill="none" stroke="#4A90D9" stroke-width="2.5"/>
-    <!-- Point P -->
-    <circle cx="290" cy="95" r="5" fill="#E74C3C"/>
-    <!-- Local function highlight -->
-    <path d="M 240,55 Q 270,70 290,95 Q 310,120 330,148" stroke="#E74C3C" stroke-width="3" fill="none"/>
-    <!-- Tangent at P -->
-    <line x1="240" y1="55" x2="340" y2="135" stroke="#27AE60" stroke-width="1.5" stroke-dasharray="5,3"/>
-    <!-- Neighborhood box -->
-    <rect x="250" y="60" width="80" height="75" rx="4" fill="none" stroke="#E67E22" stroke-width="1.5" stroke-dasharray="4,3"/>
-    <!-- Labels -->
-    <foreignObject x="295" y="80" width="90" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E74C3C;">$(a, b)$</div>
-    </foreignObject>
-    <foreignObject x="130" y="165" width="160" height="30">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;color:#4A90D9;">$F(x,y) = x^2+y^2-1$</div>
-    </foreignObject>
-    <foreignObject x="332" y="140" width="85" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E67E22;">局部 $y = y(x)$</div>
-    </foreignObject>
-    <foreignObject x="390" y="335" width="20" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#2C3E50;">$x$</div>
-    </foreignObject>
-    <foreignObject x="20" y="5" width="20" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#2C3E50;">$y$</div>
-    </foreignObject>
-  </svg>
-</div>
-<p class="svg-caption">图 1.8.3 — 隐函数定理的几何意义：圆 $x^2 + y^2 = 1$ 虽然不是函数的图像，但在点 $(a, b)$ 附近（橙色框内），可以局部地将 $y$ 表示为 $x$ 的函数。</p>
+        <!-- 齿轮类比：左右各一个齿轮 -->
+        <g transform="translate(220, 270)">
+          <circle r="14" fill="none" stroke="#3A7BC8" stroke-width="1.6" />
+          <g stroke="#3A7BC8" stroke-width="1.6">
+            <line x1="0" y1="-16" x2="0" y2="-12" />
+            <line x1="0" y1="16" x2="0" y2="12" />
+            <line x1="-16" y1="0" x2="-12" y2="0" />
+            <line x1="16" y1="0" x2="12" y2="0" />
+            <line x1="11" y1="-11" x2="8.5" y2="-8.5" />
+            <line x1="-11" y1="11" x2="-8.5" y2="8.5" />
+            <line x1="-11" y1="-11" x2="-8.5" y2="-8.5" />
+            <line x1="11" y1="11" x2="8.5" y2="8.5" />
+          </g>
+        </g>
+        <g transform="translate(580, 270)">
+          <circle r="22" fill="none" stroke="#E67E22" stroke-width="1.6" />
+          <g stroke="#E67E22" stroke-width="1.6">
+            <line x1="0" y1="-24" x2="0" y2="-19" />
+            <line x1="0" y1="24" x2="0" y2="19" />
+            <line x1="-24" y1="0" x2="-19" y2="0" />
+            <line x1="24" y1="0" x2="19" y2="0" />
+            <line x1="17" y1="-17" x2="13.4" y2="-13.4" />
+            <line x1="-17" y1="17" x2="-13.4" y2="13.4" />
+            <line x1="-17" y1="-17" x2="-13.4" y2="-13.4" />
+            <line x1="17" y1="17" x2="13.4" y2="13.4" />
+          </g>
+        </g>
+        <foreignObject x="240" y="294" width="320" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e; text-align: center"
+          >
+            类比：齿轮传动比 = 各齿轮齿数比的乘积
+          </div></foreignObject
+        >
+      </svg>
 
-<div class="math-block example">
-  <div class="block-title">例 1.8.6</div>
-  <p>设 $x^2 + y^2 = 1$，求 $\frac{dy}{dx}$。</p>
-  <p>两边对 $x$ 求导：$2x + 2y\frac{dy}{dx} = 0$，解得 $\frac{dy}{dx} = -\frac{x}{y}$（$y \ne 0$）。</p>
-  <p>验证：$F(x,y) = x^2 + y^2 - 1$，$\frac{\partial F}{\partial x} = 2x$，$\frac{\partial F}{\partial y} = 2y$，$-\frac{F_x}{F_y} = -\frac{x}{y}$。一致。</p>
-</div>
+      <div class="math-block example">
+        <h4>例 3：链式法则实战</h4>
+        <p>
+          计算 $\dfrac{d}{dx}\sin(x^2)$。设 $u=x^2$，$y=\sin u$。$\dfrac{dy}{du}
+          = \cos u$，$\dfrac{du}{dx} = 2x$。所以 $\dfrac{dy}{dx} =
+          \cos(x^2)\cdot 2x$。
+        </p>
+        <p>
+          多重复合：$\dfrac{d}{dx}e^{\sin(x^2)} = e^{\sin(x^2)} \cdot
+          \cos(x^2)\cdot 2x$ —— 三层链式。
+        </p>
+      </div>
 
-<!-- ============================================================ -->
-<h2>1.8.5 微分中值定理</h2>
+      <!-- ====== 第4节：隐函数 + SVG 3 ====== -->
+      <h2>4. 隐函数定理（Implicit Function Theorem）</h2>
 
-<p>中值定理（Mean Value Theorem）是连接函数的局部性质（导数）和整体性质（函数值的变化量）的桥梁。它是分析学中最重要的理论工具之一。</p>
+      <p>
+        不是所有曲线都能写成 $y = f(x)$ 的形式。比如圆 $x^2 + y^2 = 1$
+        整体不是函数（一个 $x$ 对应两个 $y$）。隐函数定理告诉我们：<strong
+          >在哪些点可以"局部"解出 $y$</strong
+        >。
+      </p>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 1.8.6（Rolle 定理）</div>
-  <p>设 $f$ 在 $[a, b]$ 上连续，在 $(a, b)$ 上可微，且 $f(a) = f(b)$。则存在 $\xi \in (a, b)$ 使得 $f'(\xi) = 0$。</p>
-</div>
+      <div class="math-block theorem">
+        <h4>隐函数定理（一维版本）</h4>
+        <p>
+          设 $F(x,y)$ 在点 $(x_0, y_0)$ 附近连续可微，且 $F(x_0, y_0) =
+          0$、$\dfrac{\partial F}{\partial y}(x_0, y_0) \neq 0$。则存在 $x_0$
+          的邻域与唯一可微函数 $y = \varphi(x)$，使得 $F(x, \varphi(x)) \equiv
+          0$，并且
+        </p>
+        <p>
+          $$\varphi'(x) \;=\; -\,\frac{\partial F/\partial x}{\partial
+          F/\partial y}.$$
+        </p>
+        <p>
+          条件 $F_y \neq 0$
+          几何上意味着<strong>切线非竖直</strong>——只要切线不竖直，邻近的曲线就长得像一个函数图像。
+        </p>
+      </div>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 1.8.7（Lagrange 中值定理）</div>
-  <p>设 $f$ 在 $[a, b]$ 上连续，在 $(a, b)$ 上可微。则存在 $\xi \in (a, b)$ 使得</p>
-  <p>$$f'(\xi) = \frac{f(b) - f(a)}{b - a}$$</p>
-  <p>几何意义：曲线上至少有一点，其切线斜率等于端点连线（割线）的斜率。</p>
-</div>
+      <!-- SVG 3：隐函数定理 -->
+      <h3>图解 3：圆上的隐函数定理</h3>
+      <svg
+        viewBox="0 0 700 400"
+        xmlns="http://www.w3.org/2000/svg"
+        style="width: 100%; max-width: 700px; display: block; margin: 0 auto"
+      >
+        <defs>
+          <marker
+            id="if-arr"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#5D6D7E" />
+          </marker>
+        </defs>
+        <!-- 坐标轴 -->
+        <line
+          x1="40"
+          y1="200"
+          x2="660"
+          y2="200"
+          stroke="#5D6D7E"
+          stroke-width="1.2"
+          marker-end="url(#if-arr)"
+        />
+        <line
+          x1="350"
+          y1="380"
+          x2="350"
+          y2="40"
+          stroke="#5D6D7E"
+          stroke-width="1.2"
+          marker-end="url(#if-arr)"
+        />
+        <foreignObject x="640" y="206" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{x}$
+          </div></foreignObject
+        >
+        <foreignObject x="328" y="30" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{y}$
+          </div></foreignObject
+        >
 
-<details><summary>展开证明（Lagrange 中值定理）</summary><div>
-  <p>构造辅助函数 $\varphi(x) = f(x) - \frac{f(b) - f(a)}{b - a}(x - a)$。</p>
-  <p>则 $\varphi(a) = f(a)$，$\varphi(b) = f(a)$，所以 $\varphi(a) = \varphi(b)$。</p>
-  <p>$\varphi$ 满足 Rolle 定理的条件，故存在 $\xi \in (a, b)$ 使得 $\varphi'(\xi) = 0$，即</p>
-  <p>$$f'(\xi) - \frac{f(b) - f(a)}{b - a} = 0 \implies f'(\xi) = \frac{f(b) - f(a)}{b - a} \quad \square$$</p>
-</div></details>
+        <!-- 单位圆（半径 130，圆心 (350, 200)）-->
+        <circle
+          cx="350"
+          cy="200"
+          r="130"
+          fill="none"
+          stroke="#3A7BC8"
+          stroke-width="2.4"
+        />
+        <foreignObject x="450" y="60" width="180" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #3a7bc8; font-weight: 600"
+          >
+            $\textcolor{3a7bc8}{F(x,y)=x^2+y^2-1=0}$
+          </div></foreignObject
+        >
 
-<div class="math-block theorem">
-  <div class="block-title">定理 1.8.8（Cauchy 中值定理）</div>
-  <p>设 $f, g$ 在 $[a, b]$ 上连续，在 $(a, b)$ 上可微，且 $g'(x) \ne 0$ 对所有 $x \in (a, b)$。则存在 $\xi \in (a, b)$ 使得</p>
-  <p>$$\frac{f'(\xi)}{g'(\xi)} = \frac{f(b) - f(a)}{g(b) - g(a)}$$</p>
-</div>
+        <!-- 良好点 P：例如 60° 即 (350+65, 200-112.6) = (415, 87.4) -->
+        <circle
+          cx="415"
+          cy="87"
+          r="6"
+          fill="#27AE60"
+          stroke="#fff"
+          stroke-width="2"
+        />
+        <foreignObject x="420" y="60" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #27ae60; font-weight: 600"
+          >
+            $\textcolor{27ae60}{P}$
+          </div></foreignObject
+        >
+        <!-- 切线（斜率 = -x/y = -65/-112.6 = ...画近似的切线） 在该点切线水平方向 -->
+        <line
+          x1="345"
+          y1="120"
+          x2="485"
+          y2="55"
+          stroke="#27AE60"
+          stroke-width="1.6"
+          stroke-dasharray="4 3"
+        />
+        <!-- 局部 y=φ(x) 区域（小红块） -->
+        <rect
+          x="385"
+          y="60"
+          width="60"
+          height="60"
+          fill="#27AE60"
+          opacity="0.10"
+          stroke="#27AE60"
+          stroke-width="1"
+          stroke-dasharray="2 2"
+        />
+        <foreignObject x="445" y="100" width="200" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #27ae60"
+          >
+            局部可解
+            $\textcolor{27ae60}{y=\varphi(x)}$，$\textcolor{27ae60}{F_y\neq 0}$
+            ✓
+          </div></foreignObject
+        >
 
-<div class="math-block example">
-  <div class="block-title">例 1.8.7</div>
-  <p>验证 $f(x) = x^3$ 在 $[0, 1]$ 上满足 Lagrange 中值定理，找出 $\xi$。</p>
-  <p>$\frac{f(1) - f(0)}{1 - 0} = 1$，$f'(x) = 3x^2$，令 $3\xi^2 = 1$，得 $\xi = \frac{1}{\sqrt{3}} \approx 0.577 \in (0, 1)$。</p>
-</div>
+        <!-- 坏点 Q：(1, 0) 即 (480, 200) 竖直切线 -->
+        <circle
+          cx="480"
+          cy="200"
+          r="6"
+          fill="#E74C3C"
+          stroke="#fff"
+          stroke-width="2"
+        />
+        <foreignObject x="486" y="206" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #e74c3c; font-weight: 600"
+          >
+            $\textcolor{e74c3c}{Q=(1,0)}$
+          </div></foreignObject
+        >
+        <!-- 竖直切线 -->
+        <line
+          x1="480"
+          y1="80"
+          x2="480"
+          y2="320"
+          stroke="#E74C3C"
+          stroke-width="1.6"
+          stroke-dasharray="4 3"
+        />
+        <foreignObject x="490" y="300" width="180" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e74c3c"
+          >
+            竖直切线，$\textcolor{e74c3c}{F_y=2y=0}$ ✗
+          </div></foreignObject
+        >
 
-<div class="math-block exercise">
-  <div class="block-title">练习 1.8.2</div>
-  <p>设 $f$ 在 $[0, 2]$ 上连续，在 $(0, 2)$ 上可微，且 $f(0) = 0$，$f(2) = 2$。证明存在 $\xi \in (0, 2)$ 使得 $f'(\xi) = 1$。</p>
-</div>
+        <!-- 坏点 Q'：(-1, 0) -->
+        <circle
+          cx="220"
+          cy="200"
+          r="6"
+          fill="#E74C3C"
+          stroke="#fff"
+          stroke-width="2"
+        />
+        <line
+          x1="220"
+          y1="80"
+          x2="220"
+          y2="320"
+          stroke="#E74C3C"
+          stroke-width="1.6"
+          stroke-dasharray="4 3"
+        />
+        <foreignObject x="100" y="206" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #e74c3c; font-weight: 600"
+          >
+            $\textcolor{e74c3c}{Q'=(-1,0)}$
+          </div></foreignObject
+        >
 
-<div class="math-block exercise">
-  <div class="block-title">练习 1.8.3</div>
-  <p>利用中值定理证明：对所有 $x > 0$，$\ln(1 + x) < x$。</p>
-  <p><em>提示：对 $f(t) = \ln(1+t)$ 在 $[0, x]$ 上应用 Lagrange 中值定理。</em></p>
-</div>
+        <!-- 公式 -->
+        <foreignObject x="40" y="350" width="620" height="38"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #2c3e50; text-align: center"
+          >
+            $\textcolor{2c3e50}{\varphi'(x) = -\dfrac{F_x}{F_y} =
+            -\dfrac{2x}{2y} = -\dfrac{x}{y}}$，仅当 $\textcolor{2c3e50}{y\neq
+            0}$ 有意义
+          </div></foreignObject
+        >
+      </svg>
 
-<!-- ============================================================ -->
-<h2>1.8.6 与后续学习的联系</h2>
+      <!-- ====== 第5节：高阶导数与 Taylor ====== -->
+      <h2>5. 高阶导数与 Taylor 逼近</h2>
 
-<div class="side-note ag-link">
-  导数的几何意义——切线斜率——在代数几何中得到深刻的推广。对于代数曲线 $V(f) = \{(x, y) : f(x, y) = 0\}$，点 $p$ 处的<strong>切空间</strong>（tangent space）$T_pV$ 由方程 $\frac{\partial f}{\partial x}(p)(X - x_0) + \frac{\partial f}{\partial y}(p)(Y - y_0) = 0$ 定义。当梯度 $\nabla f(p) \ne 0$ 时，$p$ 是<strong>光滑点</strong>（smooth point）；当 $\nabla f(p) = 0$ 时，$p$ 是<strong>奇点</strong>（singular point），切空间退化。切空间 $T_pV$ 是代数几何的核心概念之一。
-</div>
+      <div class="math-block definition">
+        <h4>高阶导数</h4>
+        <p>
+          $f''(x) = (f')'(x)$，$f^{(n)}(x) = (f^{(n-1)})'(x)$。$f''$
+          描述<em>变化率的变化率</em>——加速度、曲率、凹凸。
+        </p>
+      </div>
 
-<div class="side-note dl-link">
-  <strong>反向传播</strong>（Backpropagation）本质上就是链式法则的系统应用。在一个多层神经网络中，输出关于输入的导数通过逐层应用链式法则计算。现代深度学习框架（PyTorch、TensorFlow）的<strong>自动微分</strong>（Automatic Differentiation）系统正是基于此原理实现的，它自动构建计算图并沿计算图反向传播梯度。
-</div>
+      <div class="math-block theorem">
+        <h4>Taylor 公式（带 Peano 余项）</h4>
+        <p>若 $f$ 在 $a$ 附近有 $n$ 阶导数：</p>
+        <p>$$f(a+h) \;=\; \sum_{k=0}^n \frac{f^{(k)}(a)}{k!} h^k + o(h^n).$$</p>
+        <p>
+          这是把函数<strong>分解</strong>为常数项、线性项、二次项 ⋯⋯
+          的展开。前两项 $f(a) + f'(a)h$ 就是<em>线性化</em>（切线）；加上
+          $\tfrac{f''(a)}{2}h^2$ 得到<em>二次逼近</em>。
+        </p>
+      </div>
 
-<div class="chapter-nav">
-  <a href="06_limits_continuity.html">← 上一章：极限与连续</a>
-  <a href="08_integrals.html">下一章：积分学 →</a>
-</div>
+      <div class="math-block example">
+        <h4>例 4：常用展开</h4>
+        <ul>
+          <li>$e^x = 1 + x + \tfrac{x^2}{2!} + \tfrac{x^3}{3!} + \cdots$</li>
+          <li>$\sin x = x - \tfrac{x^3}{3!} + \tfrac{x^5}{5!} - \cdots$</li>
+          <li>$\cos x = 1 - \tfrac{x^2}{2!} + \tfrac{x^4}{4!} - \cdots$</li>
+          <li>
+            $(1+x)^\alpha = 1 + \alpha x + \tfrac{\alpha(\alpha-1)}{2}x^2 +
+            \cdots$（二项展开）
+          </li>
+        </ul>
+      </div>
 
-</div>
-</body>
+      <!-- ====== 第6节：极值与凹凸 ====== -->
+      <h2>6. 极值与凹凸（Extrema &amp; Convexity）</h2>
+
+      <div class="math-block theorem">
+        <h4>Fermat 一阶必要条件</h4>
+        <p>
+          若 $f$ 在内点 $a$ 取得极值且 $f$ 在 $a$ 可导，则 $f'(a) =
+          0$。这种点称为<strong>临界点</strong>（critical point）。
+        </p>
+        <p>逆不真：$f(x) = x^3$ 有 $f'(0)=0$ 但 $0$ 不是极值。</p>
+      </div>
+
+      <div class="math-block theorem">
+        <h4>二阶判别（凹凸）</h4>
+        <p>
+          设 $f'(a)=0$、$f''(a)$ 存在。$f''(a)>0 \Rightarrow$ $a$
+          是<strong>极小值</strong>（曲线凹向上）；$f''(a)<0 \Rightarrow$ $a$
+          是<strong>极大值</strong>（凹向下）；$f''(a)=0 \Rightarrow$ 不能判定。
+        </p>
+        <p>
+          更一般地：$f$ 在区间上<strong>凸</strong>（convex）⟺ $f'' \ge 0$ ⟺
+          任何弦在曲线上方。
+        </p>
+      </div>
+
+      <div class="math-block example">
+        <h4>例 5：求 $f(x) = x^3 - 3x$ 的极值</h4>
+        <p>
+          $f'(x) = 3x^2 - 3 = 0 \Rightarrow x = \pm 1$。$f''(x) =
+          6x$，$f''(1)=6>0$（极小，值 $-2$）；$f''(-1)=-6<0$（极大，值 $2$）。
+        </p>
+      </div>
+
+      <h3>现实世界：自动驾驶 = 链式法则 + 梯度下降</h3>
+      <div class="math-block example">
+        <h4>偏离车道 → 损失 → 梯度 → 调整方向</h4>
+        <p>
+          把"方向盘角度 $\theta$"作为输入，"轨迹偏差
+          $u(\theta)$"作为中间量，"行车损失 $L(u)$"作为输出：$L =
+          L(u(\theta))$。
+        </p>
+        <p>
+          系统持续计算 $\dfrac{dL}{d\theta} =
+          \dfrac{dL}{du}\cdot\dfrac{du}{d\theta}$（<strong>链式法则</strong>），然后逆梯度方向微调
+          $\theta$（<strong>梯度下降</strong>）。这就是从巡航控制到端到端神经驾驶的统一原理——<em>所有"自动调节"系统的灵魂都是导数</em>。
+        </p>
+      </div>
+
+      <!-- ====== 练习 ====== -->
+      <h2>7. 练习</h2>
+
+      <div class="math-block exercise">
+        <h4>练习 1（用定义求导）</h4>
+        <p>用导数定义计算 $f(x)=\sqrt{x}$ 在 $a > 0$ 处的导数。</p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $\dfrac{\sqrt{a+h}-\sqrt a}{h} = \dfrac{1}{\sqrt{a+h}+\sqrt a}\to
+              \dfrac{1}{2\sqrt a}$。即 $(\sqrt x)' = \tfrac{1}{2\sqrt x}$。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 2（链式法则）</h4>
+        <p>求 $\dfrac{d}{dx}\big[\ln(\cos(x^3))\big]$。</p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              三层链式：$\dfrac{1}{\cos(x^3)}\cdot(-\sin(x^3))\cdot 3x^2 =
+              -3x^2\tan(x^3)$。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 3（隐函数）</h4>
+        <p>
+          设 $x^3 + y^3 = 6xy$（笛卡尔叶形线）。求点 $(3, 3)$ 处的
+          $\dfrac{dy}{dx}$。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              对方程两端关于 $x$ 求导：$3x^2 + 3y^2 y' = 6y + 6x y'$，解出 $y' =
+              \dfrac{6y - 3x^2}{3y^2 - 6x}$。在 $(3,3)$：$y' =
+              \dfrac{18-27}{27-18} = -1$。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 4（Taylor 展开）</h4>
+        <p>写出 $f(x) = \ln(1+x)$ 在 $x=0$ 处的四阶 Taylor 展开式。</p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $\ln(1+x) = x - \dfrac{x^2}{2} + \dfrac{x^3}{3} - \dfrac{x^4}{4} +
+              o(x^4)$。一般项 $(-1)^{k+1}x^k/k$。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 5（优化）</h4>
+        <p>把面积为 $A$ 的矩形周长最小化，求矩形的长宽。</p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              设长 $x$、宽 $A/x$。周长 $P(x) = 2x + 2A/x$。$P'(x) = 2 - 2A/x^2 =
+              0 \Rightarrow x = \sqrt A$。$P''(\sqrt A) = 4A/x^3 > 0$ ⟹
+              极小。<strong>正方形</strong>给出最小周长。
+            </p>
+          </div>
+        </details>
+      </div>
+    </main>
+
+    <aside class="connection-cards">
+      <div class="connection-card ag-connection">
+        <h4>🔗 与代数几何的联系</h4>
+        <p>
+          隐函数定理的代数对应是<strong>Jacobian 准则</strong>：簇
+          $V(F_1,\ldots,F_r)\subset\mathbb{A}^n$ 在点 $p$
+          <strong>光滑</strong>（smooth），当且仅当 Jacobian 矩阵 $\big(\partial
+          F_i/\partial x_j\big)(p)$
+          在该点取到最大秩。光滑点附近，簇局部地像一个仿射空间，可用余下变量参数化——这正是隐函数定理在概形（scheme）上的代数版本，配合形式幂级数完成。
+        </p>
+      </div>
+      <div class="connection-card dl-connection">
+        <h4>🧠 与深度学习的联系</h4>
+        <p>
+          <strong>反向传播 = 链式法则的系统应用</strong>。神经网络是 $L =
+          \ell\big(g_n \circ g_{n-1} \circ \cdots \circ g_1(x)\big)$
+          的多层复合，反向传播按链式法则<em>反向</em>地累乘 Jacobian
+          矩阵，从输出层把误差信号一路传回每个参数。<strong>整个深度学习训练过程，本质上就是大规模、并行、自动微分版的链式法则</strong>。PyTorch
+          / TensorFlow 的核心引擎 = 链式法则编译器。
+        </p>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="06_limits_continuity.html" class="prev">
+        <small>上一章</small>
+        ← 极限与连续
+      </a>
+      <a href="../index.html" class="home">
+        <small>导航</small>
+        目录
+      </a>
+      <a href="08_integrals.html" class="next">
+        <small>下一章</small>
+        积分学 →
+      </a>
+    </nav>
+  </body>
 </html>

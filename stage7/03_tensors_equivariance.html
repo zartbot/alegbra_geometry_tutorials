@@ -1,381 +1,1348 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>张量分解与等变网络 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>张量分解与等变网络 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+    <style>
+      .connection-cards {
+        margin: 36px 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .connection-card {
+        padding: 18px 20px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--color-border);
+        background: var(--color-bg-tint);
+      }
+      .connection-card h4 {
+        margin: 0 0 6px;
+        font-size: 1rem;
+        color: var(--color-text);
+      }
+      .connection-card.ag-connection {
+        border-left: 4px solid var(--color-theorem);
+      }
+      .connection-card.dl-connection {
+        border-left: 4px solid var(--color-example);
+      }
+      @media (max-width: 768px) {
+        .connection-cards {
+          grid-template-columns: 1fr;
+        }
+      }
+      blockquote.life-quote {
+        border-left: 3px solid var(--color-primary-light);
+        padding: 6px 16px;
+        margin: 1em 0;
+        color: var(--color-text-light);
+        font-style: italic;
+        background: rgba(74, 144, 217, 0.04);
+      }
+      .ref-tag {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: #8e44ad;
+        background: #f5eef8;
+        padding: 1px 8px;
+        border-radius: 100px;
+        margin-right: 4px;
+      }
+      .recall-card {
+        background: linear-gradient(
+          135deg,
+          rgba(230, 126, 34, 0.05),
+          rgba(74, 144, 217, 0.05)
+        );
+        border: 1px dashed var(--color-border-strong);
+        border-radius: var(--radius-md);
+        padding: 14px 18px;
+        margin: 22px 0;
+        font-size: 0.92rem;
+      }
+      .recall-card h4 {
+        margin: 0 0 8px;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--color-text-muted);
+        font-weight: 500;
+      }
+      .chapter-meta {
+        color: var(--color-text-muted);
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        letter-spacing: 0.04em;
+      }
+      .prerequisites {
+        background: var(--color-bg-tint);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        padding: 14px 20px;
+        margin: 22px 0;
+      }
+      .prerequisites h3 {
+        margin: 0 0 8px;
+        font-size: 0.96rem;
+      }
+      .prerequisites ul {
+        margin: 4px 0;
+        padding-left: 1.4em;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段7: DL/LLM应用<span
+        class="breadcrumb__sep"
+        >›</span
+      >
+      理论篇<span class="breadcrumb__sep">›</span>
+      张量分解与等变网络
+    </nav>
 
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段7</a><span>›</span>张量分解与等变网络
-</div>
+    <header>
+      <h1>张量分解与等变网络</h1>
+      <p class="chapter-meta">阶段7 · DL/LLM理论 | 难度: 🟡 进阶</p>
+    </header>
 
-<h1>7.4 张量分解与等变网络</h1>
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>线性代数：矩阵秩、Kronecker 积、外积（Phase 1）</li>
+        <li>
+          群与群作用（<a href="../stage2/03_group_actions.html">stage2/03</a
+          >）、群表示论入门
+        </li>
+        <li>
+          射影空间与射影簇（<a href="../stage5/05_projective_space.html"
+            >stage5/05</a
+          >，<a href="../stage5/06_projective_varieties.html">06</a>）
+        </li>
+        <li>
+          仿射簇与维数（<a href="../stage5/04_dimension_singularity.html"
+            >stage5/04</a
+          >）
+        </li>
+      </ul>
+    </section>
 
-<div class="prerequisites">
-  <strong>前置知识：</strong><a href="../stage1/02_vector_spaces.html">1.3 向量空间</a>，<a href="../stage2/03_group_actions.html">2.4 群作用</a>，<a href="../stage4/02_modules.html">4.3 模论（张量积）</a>。
-</div>
+    <main>
+      <p>
+        矩阵的"秩"是高中线性代数的核心概念；推广到张量（高阶矩阵），秩的概念变得<em>极度微妙</em>——
+        <strong>张量的秩判定是 NP 难的，且边界秩与秩可不相等</strong
+        >。代数几何提供了正确的语言： <em>$r$ 阶 secant variety</em> 描述"秩
+        $\leq r$ 的张量集"。
+      </p>
+      <blockquote class="life-quote">
+        把矩阵看成"长 × 宽"的矩形蛋糕，张量就是"长 × 宽 ×
+        高"的立方蛋糕。多了一维之后，许多看似简单的问题（"能否切成 $r$
+        块薄片之和？"）变成代数几何的核心难题。这正是<strong>张量网络</strong>（量子物理
+        + DL）与<strong>等变神经网络</strong>（GDL）的舞台。
+      </blockquote>
 
-<div class="toc"><h4>本章目录</h4><ol>
-  <li><a href="#tensor-ag">张量的代数几何视角</a></li>
-  <li><a href="#tensor-rank">张量秩与边界秩</a></li>
-  <li><a href="#secant-variety">Secant variety</a></li>
-  <li><a href="#equivariant-nn">等变神经网络</a></li>
-  <li><a href="#gdl">Geometric Deep Learning 框架</a></li>
-  <li><a href="#exercises">练习</a></li>
-</ol></div>
+      <!-- ===== 第1节 ===== -->
+      <h2>1. 张量的秩与边界秩</h2>
 
-<main>
+      <div class="math-block definition">
+        <h4>张量与秩 1 张量</h4>
+        <p>
+          一个 $d$ 阶张量 $T \in V_1 \otimes V_2 \otimes \cdots \otimes
+          V_d$，每个 $V_i = \mathbb{R}^{n_i}$。 称 $T$ 为<strong
+            >秩 1（rank-1）</strong
+          >张量，若它能写成纯外积： $$ T = v_1 \otimes v_2 \otimes \cdots
+          \otimes v_d, \qquad v_i \in V_i. $$ 一般张量的<strong>秩</strong>
+          $\mathrm{rk}(T)$ 是把 $T$ 写成秩 1 张量之和所需的最少项数： $$
+          \mathrm{rk}(T) = \min\Bigl\{ r : T = \sum_{i=1}^r v_1^{(i)} \otimes
+          \cdots \otimes v_d^{(i)} \Bigr\}. $$
+        </p>
+      </div>
 
-<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
-  <strong>对称性是理解的钥匙。</strong>张量是多线性代数的核心对象，而张量分解是数据科学和机器学习中的基本工具。从代数几何的视角看，张量分解对应于射影簇上的 secant variety 结构。另一方面，利用数据中的对称性（群作用）来设计神经网络——即<strong>等变网络</strong>——已经成为现代深度学习的核心原则。本章将这两个方向统一在代数几何的框架下。
-</p>
+      <p>
+        当 $d = 2$（矩阵）时，这就是熟悉的矩阵秩——SVD 给出最优分解。但 $d \geq
+        3$ 时：
+      </p>
 
-<!-- ========== 1. 张量的代数几何视角 ========== -->
-<h2 id="tensor-ag">张量的代数几何视角</h2>
+      <div class="math-block theorem">
+        <h4>张量秩的反常现象</h4>
+        <ul>
+          <li>
+            <strong>NP 难</strong>（Hillar-Lim 2013）：判定 3 阶张量的秩是 NP
+            难问题。
+          </li>
+          <li>
+            <strong>不闭</strong>：秩 $\leq r$
+            的张量集合在欧氏拓扑下<em>不闭</em>！可以有 $T_n \to T_\infty$，每个
+            $T_n$ 秩 $\leq r$，但 $T_\infty$ 秩 $&gt; r$。
+          </li>
+          <li>
+            这导致<strong>边界秩</strong>（border
+            rank）与<strong>秩</strong>分离：$\underline{\mathrm{rk}}(T) \leq
+            \mathrm{rk}(T)$，可严格小于。
+          </li>
+        </ul>
+      </div>
 
-<div class="math-block definition">
-  <div class="block-title">定义 7.4.1（张量）</div>
-  <p>设 $V_1, V_2, \ldots, V_k$ 是有限维向量空间。<strong>阶数为 $k$ 的张量</strong>（Order-$k$ Tensor）是张量积空间 $V_1 \otimes V_2 \otimes \cdots \otimes V_k$ 的元素。</p>
-  <p>选定基后，张量 $T \in \mathbb{R}^{n_1} \otimes \mathbb{R}^{n_2} \otimes \cdots \otimes \mathbb{R}^{n_k}$ 可以用多维数组 $T_{i_1 i_2 \cdots i_k}$ 表示。</p>
-  <ul>
-    <li>阶数 $k = 1$：向量</li>
-    <li>阶数 $k = 2$：矩阵</li>
-    <li>阶数 $k \geq 3$：高阶张量——行为与矩阵<strong>根本不同</strong></li>
-  </ul>
-</div>
+      <div class="math-block example">
+        <h4>例 · 经典反例（Bini 1980）</h4>
+        <p>
+          张量 $T = e_1 \otimes e_1 \otimes e_2 + e_1 \otimes e_2 \otimes e_1 +
+          e_2 \otimes e_1 \otimes e_1$ 的秩为 $3$，但其边界秩为 $2$： $$
+          T_\varepsilon = \tfrac{1}{\varepsilon}\bigl((e_1 + \varepsilon
+          e_2)^{\otimes 3} - e_1^{\otimes 3}\bigr) \xrightarrow{\varepsilon \to
+          0} T. $$ 每个 $T_\varepsilon$ 是秩 $2$，极限 $T$ 是秩 $3$。
+        </p>
+      </div>
 
-<div class="side-note ag-link">
-  <strong>代数几何回链：张量积</strong>
-  <p>在<a href="../stage4/02_modules.html">阶段4.3 模论</a>中，我们学习了张量积的抽象定义——通过泛性质将双线性映射"线性化"。这里我们看到张量积在深度学习中的具体应用：神经网络的权重本质上是张量，而前向传播是张量的收缩运算。</p>
-</div>
+      <!-- ===== 第2节 ===== -->
+      <h2>2. Secant Variety：秩 ≤ r 的代数几何</h2>
 
-<div class="math-block definition">
-  <div class="block-title">定义 7.4.2（秩1张量与 Segre 嵌入）</div>
-  <p><strong>秩1张量</strong>（Rank-1 Tensor）是可以写成纯张量的张量：$T = v_1 \otimes v_2 \otimes \cdots \otimes v_k$。</p>
-  <p>在射影化后，秩1张量的集合恰好是 <strong>Segre 簇</strong>（Segre Variety）：</p>
-  $$\text{Seg}(\mathbb{P}^{n_1-1} \times \cdots \times \mathbb{P}^{n_k-1}) \hookrightarrow \mathbb{P}(V_1 \otimes \cdots \otimes V_k)$$
-  <p>Segre 映射 $([v_1], \ldots, [v_k]) \mapsto [v_1 \otimes \cdots \otimes v_k]$ 是代数几何中的经典构造。</p>
-</div>
+      <div class="math-block definition">
+        <h4>Segre 嵌入与 Secant Variety</h4>
+        <p>
+          <strong>Segre 簇</strong> $\Sigma = \mathrm{Seg}(\mathbb{P}V_1 \times
+          \cdots \times \mathbb{P}V_d) \subset
+          \mathbb{P}(V_1\otimes\cdots\otimes V_d)$ 即所有秩 1
+          张量在射影空间中的轨迹。
+        </p>
+        <p>
+          其<strong>$r$ 阶 secant variety</strong>定义为： $$ \sigma_r(\Sigma) =
+          \overline{\bigcup_{p_1, \ldots, p_r \in \Sigma} \langle p_1, \ldots,
+          p_r \rangle}, $$ —— 通过 $\Sigma$ 上 $r$ 个点的线性 span
+          的<em>闭包</em>。
+        </p>
+      </div>
 
-<!-- ========== 2. 张量秩与边界秩 ========== -->
-<h2 id="tensor-rank">张量秩与边界秩</h2>
+      <p>
+        几何含义：$\sigma_r(\Sigma) =$
+        <strong>边界秩 $\leq r$ 的张量集合</strong
+        >。这是<em>代数簇</em>，可用代数几何工具研究——其方程、维数、奇点都有明确语义。
+      </p>
 
-<div class="math-block definition">
-  <div class="block-title">定义 7.4.3（张量秩）</div>
-  <p>张量 $T$ 的<strong>秩</strong>（Tensor Rank）$\text{rk}(T)$ 是将 $T$ 表示为秩1张量之和所需的最小项数：</p>
-  $$T = \sum_{r=1}^R v_1^{(r)} \otimes v_2^{(r)} \otimes \cdots \otimes v_k^{(r)}, \quad R = \text{rk}(T)$$
-</div>
+      <!-- SVG 1: Secant variety 图解 -->
+      <h3>SVG · Secant Variety 的几何构造</h3>
+      <svg
+        viewBox="0 0 760 360"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="arrTensA"
+            markerWidth="8"
+            markerHeight="6"
+            refX="8"
+            refY="3"
+            orient="auto"
+          >
+            <path d="M0,0 L8,3 L0,6" fill="#5d6d7e" />
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="760" height="360" fill="#fafbfd" rx="12" />
 
-<p>与矩阵秩的关键区别：</p>
-<ul>
-  <li>矩阵秩在实数域和复数域上相同；张量秩可能不同（$\text{rk}_\mathbb{R}(T) \neq \text{rk}_\mathbb{C}(T)$）。</li>
-  <li>矩阵的秩 $\leq r$ 的集合是<strong>闭集</strong>（由子式为零的方程定义）；高阶张量的秩 $\leq r$ 的集合<strong>不一定是闭集</strong>！</li>
-  <li>计算矩阵秩是多项式时间的；计算张量秩是 NP-困难的。</li>
-</ul>
+        <!-- 大框：射影空间 -->
+        <rect
+          x="40"
+          y="30"
+          width="680"
+          height="280"
+          fill="#ffffff"
+          stroke="#d5dbe3"
+          stroke-width="1"
+          rx="10"
+        />
+        <foreignObject x="50" y="40" width="200" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{\mathbb{P}(V_1 \otimes V_2 \otimes V_3)}$
+          </div>
+        </foreignObject>
 
-<div class="math-block definition">
-  <div class="block-title">定义 7.4.4（边界秩）</div>
-  <p>张量 $T$ 的<strong>边界秩</strong>（Border Rank）$\underline{\text{rk}}(T)$ 是：</p>
-  $$\underline{\text{rk}}(T) = \min\{r : T \in \overline{\{S : \text{rk}(S) \leq r\}}\}$$
-  <p>即 $T$ 可以被秩 $\leq r$ 的张量任意逼近的最小 $r$。边界秩 $\leq$ 秩，但可能严格小。</p>
-</div>
+        <!-- Segre 簇（曲线状） -->
+        <path
+          d="M 80,240 Q 200,160 360,200 Q 520,250 680,170"
+          fill="none"
+          stroke="#27ae60"
+          stroke-width="2.5"
+        />
+        <foreignObject x="600" y="135" width="120" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #27ae60; font-weight: 600"
+          >
+            $\textcolor{27ae60}{\Sigma}$ = 秩 1 张量
+          </div>
+        </foreignObject>
 
-<div class="svg-container">
-  <svg width="680" height="280" viewBox="0 0 680 280" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="670" height="270" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="340" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Secant Variety 的几何图示</text>
-    <!-- 射影空间背景 -->
-    <ellipse cx="340" cy="155" rx="280" ry="100" fill="#F0E8FE" fill-opacity="0.3" stroke="#8E44AD" stroke-width="1" stroke-dasharray="4,3"/>
-    <text x="580" y="100" font-size="10" fill="#8E44AD">$$\mathbb{P}(V_1 \otimes V_2 \otimes V_3)$$</text>
-    <!-- Segre 簇 (曲线) -->
-    <path d="M 100,200 Q 200,100 300,130 Q 400,160 500,90 Q 550,70 600,80"
-          fill="none" stroke="#4A90D9" stroke-width="3"/>
-    <text x="120" y="220" font-size="11" fill="#4A90D9" font-weight="bold">Seg（秩1张量）</text>
-    <!-- 割线 -->
-    <circle cx="200" cy="120" r="5" fill="#4A90D9"/>
-    <circle cx="450" cy="135" r="5" fill="#4A90D9"/>
-    <line x1="200" y1="120" x2="450" y2="135" stroke="#E67E22" stroke-width="2"/>
-    <circle cx="325" cy="128" r="5" fill="#E67E22"/>
-    <text x="325" y="118" text-anchor="middle" font-size="10" fill="#E67E22" font-weight="bold">秩2张量</text>
-    <!-- sigma_2 阴影 -->
-    <path d="M 130,180 Q 220,80 340,110 Q 460,140 540,70"
-          fill="none" stroke="#E67E22" stroke-width="1.5" stroke-dasharray="4,3"/>
-    <path d="M 150,210 Q 240,100 360,130 Q 470,160 560,85"
-          fill="none" stroke="#E67E22" stroke-width="1.5" stroke-dasharray="4,3"/>
-    <text x="350" y="175" text-anchor="middle" font-size="11" fill="#E67E22" font-weight="bold">$$\sigma_2(X)$$（Secant variety）</text>
-    <!-- 标注 -->
-    <text x="340" y="210" text-anchor="middle" font-size="10" fill="#2C3E50">$$\sigma_r(X) =$$ 秩 $$\leq r$$ 张量的 Zariski 闭包</text>
-    <text x="340" y="230" text-anchor="middle" font-size="10" fill="#E74C3C">注意：$$\sigma_r(X)$$ 可能严格大于秩 $$\leq r$$ 张量的集合！</text>
-    <text x="340" y="250" text-anchor="middle" font-size="10" fill="#7F8C8D">（秩 $$r$$ 张量的集合可能不是闭集——边界秩 $$<$$ 秩）</text>
-  </svg>
-  <p class="svg-caption">图1: Secant variety $\sigma_r(X)$ 是 Segre 簇 $X$ 上 $r$ 条割线扫过的闭包——包含所有边界秩 $\leq r$ 的张量</p>
-</div>
+        <!-- 三个秩 1 点 -->
+        <circle
+          cx="160"
+          cy="200"
+          r="5"
+          fill="#27ae60"
+          stroke="#1e8449"
+          stroke-width="1.4"
+        />
+        <circle
+          cx="350"
+          cy="201"
+          r="5"
+          fill="#27ae60"
+          stroke="#1e8449"
+          stroke-width="1.4"
+        />
+        <circle
+          cx="530"
+          cy="232"
+          r="5"
+          fill="#27ae60"
+          stroke="#1e8449"
+          stroke-width="1.4"
+        />
+        <foreignObject x="135" y="180" width="60" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #1e8449"
+          >
+            $\textcolor{1e8449}{p_1}$
+          </div>
+        </foreignObject>
+        <foreignObject x="325" y="181" width="60" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #1e8449"
+          >
+            $\textcolor{1e8449}{p_2}$
+          </div>
+        </foreignObject>
+        <foreignObject x="505" y="212" width="60" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #1e8449"
+          >
+            $\textcolor{1e8449}{p_3}$
+          </div>
+        </foreignObject>
 
-<!-- ========== 3. Secant variety ========== -->
-<h2 id="secant-variety">Secant variety</h2>
+        <!-- 秩 ≤ 2 的 secant 线 -->
+        <line
+          x1="160"
+          y1="200"
+          x2="350"
+          y2="201"
+          stroke="#e67e22"
+          stroke-width="2"
+          stroke-dasharray="5,3"
+        />
+        <line
+          x1="160"
+          y1="200"
+          x2="530"
+          y2="232"
+          stroke="#e67e22"
+          stroke-width="2"
+          stroke-dasharray="5,3"
+        />
+        <line
+          x1="350"
+          y1="201"
+          x2="530"
+          y2="232"
+          stroke="#e67e22"
+          stroke-width="2"
+          stroke-dasharray="5,3"
+        />
 
-<div class="math-block definition">
-  <div class="block-title">定义 7.4.5（Secant variety）</div>
-  <p>设 $X \subset \mathbb{P}^N$ 是射影簇。$X$ 的 <strong>$r$-阶割线簇</strong>（$r$-th Secant Variety）$\sigma_r(X)$ 是：</p>
-  $$\sigma_r(X) = \overline{\bigcup_{p_1, \ldots, p_r \in X} \langle p_1, \ldots, p_r \rangle}$$
-  <p>即通过 $X$ 上 $r$ 个点的线性空间的并集的 Zariski 闭包。</p>
-  <p>当 $X = \text{Seg}(\mathbb{P}^{n_1-1} \times \cdots \times \mathbb{P}^{n_k-1})$ 时，$\sigma_r(X)$ 恰好是<strong>边界秩 $\leq r$</strong> 的张量集合。</p>
-</div>
+        <!-- 秩 2 点（在线上） -->
+        <circle cx="255" cy="200" r="4" fill="#e67e22" />
+        <foreignObject x="240" y="170" width="100" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #e67e22"
+          >
+            秩 2 张量
+          </div>
+        </foreignObject>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 7.4.1（期望维数与亏维）</div>
-  <p>$\sigma_r(X)$ 的<strong>期望维数</strong>为：</p>
-  $$\text{expdim } \sigma_r(X) = \min(r \cdot \dim X + r - 1, \; N)$$
-  <p>若实际维数小于期望维数，则称 $X$ 是 <strong>$r$-亏维</strong>（$r$-defective）的。张量秩的代数几何研究很大程度上就是确定哪些 Segre 簇是亏维的。</p>
-</div>
+        <!-- 秩 3 区域：三角形 span -->
+        <polygon
+          points="160,200 350,201 530,232"
+          fill="#fef5e7"
+          opacity="0.4"
+          stroke="#a0530b"
+          stroke-width="1"
+          stroke-dasharray="3,3"
+        />
+        <foreignObject x="280" y="245" width="160" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #a0530b; font-weight: 600"
+          >
+            $\textcolor{a0530b}{\sigma_3(\Sigma)}$ — 秩 ≤ 3
+          </div>
+        </foreignObject>
 
-<div class="svg-container">
-  <svg width="680" height="250" viewBox="0 0 680 250" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="670" height="240" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="340" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">张量分解的"低秩逼近"</text>
-    <!-- 全空间 -->
-    <rect x="30" y="50" width="300" height="170" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="180" y="70" text-anchor="middle" font-size="11" fill="#4A90D9">全张量空间 $$\mathbb{R}^{n_1} \otimes \mathbb{R}^{n_2} \otimes \mathbb{R}^{n_3}$$</text>
-    <!-- sigma_r 嵌套 -->
-    <ellipse cx="170" cy="155" rx="120" ry="50" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="170" y="195" text-anchor="middle" font-size="10" fill="#E67E22">$$\sigma_3$$ (边界秩 $$\leq 3$$)</text>
-    <ellipse cx="160" cy="150" rx="80" ry="35" fill="#FFF9E8" stroke="#F39C12" stroke-width="1.5"/>
-    <text x="160" y="178" text-anchor="middle" font-size="10" fill="#F39C12">$$\sigma_2$$ (边界秩 $$\leq 2$$)</text>
-    <path d="M 110,145 Q 140,120 170,140 Q 200,160 220,130" fill="none" stroke="#4A90D9" stroke-width="2.5"/>
-    <text x="160" y="127" text-anchor="middle" font-size="10" fill="#4A90D9">$$\sigma_1 = \text{Seg}$$ (秩1)</text>
-    <!-- 目标张量 -->
-    <circle cx="250" cy="100" r="5" fill="#E74C3C" stroke="#2C3E50" stroke-width="1.5"/>
-    <text x="260" y="95" font-size="10" fill="#E74C3C" font-weight="bold">$$T$$</text>
-    <!-- 最佳逼近 -->
-    <circle cx="210" cy="140" r="4" fill="#27AE60"/>
-    <line x1="248" y1="102" x2="213" y2="138" stroke="#27AE60" stroke-width="1.5" stroke-dasharray="4,3"/>
-    <text x="240" y="130" font-size="9" fill="#27AE60">最佳秩2逼近</text>
-    <!-- 右侧说明 -->
-    <g transform="translate(370, 55)">
-      <rect x="0" y="0" width="280" height="165" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-      <text x="140" y="22" text-anchor="middle" font-size="11" fill="#27AE60" font-weight="bold">低秩逼近的困难</text>
-      <text x="15" y="48" font-size="10" fill="#2C3E50">矩阵（阶数2）：</text>
-      <text x="15" y="65" font-size="10" fill="#27AE60">  $$\checkmark$$ SVD 给出最优低秩逼近</text>
-      <text x="15" y="82" font-size="10" fill="#27AE60">  $$\checkmark$$ 秩 $$\leq r$$ 的集合是闭集</text>
-      <text x="15" y="105" font-size="10" fill="#2C3E50">高阶张量（阶数 $$\geq 3$$）：</text>
-      <text x="15" y="122" font-size="10" fill="#E74C3C">  $$\times$$ 最优低秩逼近可能不存在！</text>
-      <text x="15" y="139" font-size="10" fill="#E74C3C">  $$\times$$ 秩 $$\leq r$$ 的集合可能不闭</text>
-      <text x="15" y="156" font-size="10" fill="#E74C3C">  $$\times$$ 计算秩是 NP-困难的</text>
-    </g>
-  </svg>
-  <p class="svg-caption">图2: 张量的低秩逼近——与矩阵不同，高阶张量的最优低秩逼近可能不存在</p>
-</div>
+        <!-- 边界（极限）点 -->
+        <circle cx="200" cy="195" r="4" fill="#7b241c" />
+        <foreignObject x="180" y="265" width="180" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #7b241c"
+          >
+            闭包：边界秩 ≤ 3 的张量
+          </div>
+        </foreignObject>
 
-<div class="side-note ag-link">
-  <strong>代数几何回链：射影簇</strong>
-  <p>Segre 簇和 Secant variety 都是<strong>射影簇</strong>——射影空间中由齐次多项式方程定义的子集。判定张量的边界秩是否 $\leq r$，等价于判定点是否属于某个射影簇——这可以通过检验定义方程（如 flattenings 的子式）来完成。这直接联系到了代数几何中消除理想和 Grobner 基的计算。</p>
-</div>
+        <!-- 公式 -->
+        <foreignObject x="40" y="290" width="700" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e; text-align: center"
+          >
+            <strong
+              >$\textcolor{5d6d7e}{\sigma_r(\Sigma) =
+              \overline{\bigcup\,\mathrm{span}(p_1,\ldots,p_r)}}$</strong
+            >
+            — 取闭包正是引入"边界秩"的几何来源
+          </div>
+        </foreignObject>
+      </svg>
 
-<!-- ========== 4. 等变神经网络 ========== -->
-<h2 id="equivariant-nn">等变神经网络</h2>
+      <div class="math-block theorem">
+        <h4>期望维数与"亏缺"（defect）</h4>
+        <p>
+          朴素期望：$\dim \sigma_r(\Sigma) = r \cdot \dim \Sigma + (r -
+          1)$（参数计数）。但实际维数可能小于此——称"defective"。
+        </p>
+        <p>
+          <strong>例</strong>：$3 \times 3 \times 3$ 张量的 $\sigma_4$ 是
+          defective（缺 1 维）；这导致经典张量分解算法在 rank 4 附近不稳定。研究
+          secant variety 的方程是<em>计算代数几何</em>的活跃方向（Landsberg
+          2012）。
+        </p>
+      </div>
 
-<div class="math-block definition">
-  <div class="block-title">定义 7.4.6（等变映射与不变映射）</div>
-  <p>设群 $G$ 作用在空间 $X$ 和 $Y$ 上（分别通过表示 $\rho_X$ 和 $\rho_Y$）。映射 $f: X \to Y$ 是：</p>
-  <ul>
-    <li><strong>$G$-等变的</strong>（$G$-Equivariant）：若 $f(\rho_X(g) \cdot x) = \rho_Y(g) \cdot f(x)$，$\forall g \in G, x \in X$。</li>
-    <li><strong>$G$-不变的</strong>（$G$-Invariant）：若 $f(\rho_X(g) \cdot x) = f(x)$，$\forall g \in G, x \in X$。（$\rho_Y$ 是平凡表示时的等变。）</li>
-  </ul>
-  <p>等变性意味着"先变换再计算 = 先计算再变换"。</p>
-</div>
+      <!-- ===== 第3节 ===== -->
+      <h2>3. 张量网络：MPS 与 PEPS</h2>
 
-<div class="svg-container">
-  <svg width="680" height="280" viewBox="0 0 680 280" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="670" height="270" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="340" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">等变映射的交换图</text>
-    <!-- 交换图 -->
-    <g transform="translate(140, 60)">
-      <!-- 四个角 -->
-      <rect x="0" y="0" width="80" height="40" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-      <text x="40" y="25" text-anchor="middle" font-size="14" fill="#4A90D9" font-weight="bold">X</text>
-      <rect x="300" y="0" width="80" height="40" rx="5" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-      <text x="340" y="25" text-anchor="middle" font-size="14" fill="#E67E22" font-weight="bold">Y</text>
-      <rect x="0" y="140" width="80" height="40" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-      <text x="40" y="165" text-anchor="middle" font-size="14" fill="#4A90D9" font-weight="bold">X</text>
-      <rect x="300" y="140" width="80" height="40" rx="5" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-      <text x="340" y="165" text-anchor="middle" font-size="14" fill="#E67E22" font-weight="bold">Y</text>
-      <!-- 水平箭头 f -->
-      <line x1="85" y1="20" x2="295" y2="20" stroke="#27AE60" stroke-width="2" marker-end="url(#arrEq)"/>
-      <text x="190" y="14" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">$$f$$</text>
-      <line x1="85" y1="160" x2="295" y2="160" stroke="#27AE60" stroke-width="2" marker-end="url(#arrEq)"/>
-      <text x="190" y="154" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">$$f$$</text>
-      <!-- 垂直箭头 g -->
-      <line x1="40" y1="45" x2="40" y2="135" stroke="#8E44AD" stroke-width="2" marker-end="url(#arrEqP)"/>
-      <text x="18" y="95" font-size="12" fill="#8E44AD" font-weight="bold">$$\rho_X(g)$$</text>
-      <line x1="340" y1="45" x2="340" y2="135" stroke="#8E44AD" stroke-width="2" marker-end="url(#arrEqP)"/>
-      <text x="368" y="95" font-size="12" fill="#8E44AD" font-weight="bold">$$\rho_Y(g)$$</text>
-      <defs>
-        <marker id="arrEq" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#27AE60"/>
-        </marker>
-        <marker id="arrEqP" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#8E44AD"/>
-        </marker>
-      </defs>
-      <!-- 等号 -->
-      <text x="190" y="100" text-anchor="middle" font-size="18" fill="#E74C3C" font-weight="bold">$$\circlearrowleft$$</text>
-    </g>
-    <!-- 文字说明 -->
-    <text x="340" y="250" text-anchor="middle" font-size="12" fill="#2C3E50">$$f(\rho_X(g) \cdot x) = \rho_Y(g) \cdot f(x)$$：图表交换 $$\Leftrightarrow$$ $$f$$ 是 $$G$$-等变的</text>
-  </svg>
-  <p class="svg-caption">图3: 等变映射使得群作用与函数计算的交换图成立——"先变换再计算 = 先计算再变换"</p>
-</div>
+      <p>
+        当 $d$ 很大时，原始张量有 $n^d$ 个分量——直接存储是不可能的（维数诅咒）。
+        <strong>张量网络（Tensor Network）</strong
+        >是一种用<em>少量小张量收缩</em>来近似巨大张量的图模型，源于量子多体物理。
+      </p>
 
-<div class="math-block example">
-  <div class="block-title">例 7.4.1（等变网络的经典例子）</div>
-  <ul>
-    <li><strong>CNN（卷积神经网络）</strong>：输入是图像 $x \in \mathbb{R}^{H \times W \times C}$，群 $G = (\mathbb{Z}^2, +)$ 通过平移作用。卷积层天然是<strong>平移等变的</strong>：平移输入等价于平移输出的特征图。</li>
-    <li><strong>GNN（图神经网络）</strong>：输入是图 $(A, X)$（邻接矩阵 $A$ 和节点特征 $X$），群 $G = S_n$（$n$ 个节点的置换群）。GNN 层对节点置换是<strong>等变的</strong>：$f(PAP^T, PX) = Pf(A, X)$。</li>
-    <li><strong>Transformer</strong>：自注意力层对 token 排列（$S_n$）是<strong>等变的</strong>（不考虑位置编码时）。</li>
-  </ul>
-</div>
+      <div class="math-block definition">
+        <h4>矩阵乘积态（Matrix Product State, MPS）</h4>
+        <p>
+          MPS 把 $d$ 阶张量 $T_{i_1 i_2 \ldots i_d}$ 写成 $$ T_{i_1 \ldots i_d}
+          = \mathrm{Tr}\bigl(A^{[1]}_{i_1} A^{[2]}_{i_2} \cdots
+          A^{[d]}_{i_d}\bigr), $$ 其中每个 $A^{[k]}_{i_k}$ 是 $\chi \times \chi$
+          矩阵（$\chi$ 称<strong>键维度</strong>）。
+        </p>
+        <p>
+          <strong>参数</strong>：$d \chi^2 n$ 个（线性于 $d$） vs. 原始
+          $n^d$（指数于 $d$）。
+        </p>
+      </div>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 7.4.2（等变线性映射的分类）</div>
-  <p>设 $G$ 是有限群，$\rho_X: G \to GL(V)$ 和 $\rho_Y: G \to GL(W)$ 是 $G$ 的表示。则 $G$-等变线性映射 $f: V \to W$ 的空间为：</p>
-  $$\text{Hom}_G(V, W) = \{f \in \text{Hom}(V, W) : f \circ \rho_X(g) = \rho_Y(g) \circ f, \; \forall g \in G\}$$
-  <p>由 <strong>Schur 引理</strong>：若 $\rho_X$ 和 $\rho_Y$ 是不可约表示，则 $\text{Hom}_G(V, W) = 0$（若 $\rho_X \not\cong \rho_Y$）或 $\text{Hom}_G(V, V) = \mathbb{C} \cdot \text{Id}$（若 $\rho_X \cong \rho_Y$）。</p>
-  <p>这意味着：等变约束<strong>大幅减少</strong>了可学习参数的数量——这正是对称性提供的归纳偏置。</p>
-</div>
+      <!-- SVG 2: 张量网络 MPS 链式结构 -->
+      <h3>SVG · MPS 张量网络的链式结构</h3>
+      <svg
+        viewBox="0 0 760 280"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <rect x="0" y="0" width="760" height="280" fill="#fafbfd" rx="12" />
 
-<div class="side-note ag-link">
-  <strong>代数几何回链：群作用与表示</strong>
-  <p>等变网络的理论基础是<a href="../stage2/03_group_actions.html">阶段2.4 群作用</a>和群的表示论。Schur 引理是表示论的基本结果，它告诉我们不可约表示之间的态射空间非常"稀疏"。在等变网络中，这意味着等变约束将巨大的参数空间压缩到一个低维子空间——参数数量从 $\dim(V) \times \dim(W)$ 减少到 $\dim(\text{Hom}_G(V, W))$。</p>
-</div>
+        <!-- 顶部：朴素张量 -->
+        <text
+          x="380"
+          y="35"
+          text-anchor="middle"
+          font-family="JetBrains Mono"
+          font-size="11"
+          fill="#5d6d7e"
+        >
+          朴素张量：$n^d$ 参数
+        </text>
+        <rect
+          x="240"
+          y="50"
+          width="280"
+          height="40"
+          fill="#fdf2f2"
+          stroke="#e74c3c"
+          stroke-width="1.5"
+          rx="6"
+        />
+        <foreignObject x="250" y="60" width="260" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: #922b21;
+              text-align: center;
+              font-weight: 600;
+            "
+          >
+            $\textcolor{922b21}{T_{i_1 i_2 i_3 i_4 i_5 i_6}}$ ($\textcolor{922b21}{n^6}$ 个数)
+          </div>
+        </foreignObject>
 
-<!-- ========== 5. Geometric Deep Learning ========== -->
-<h2 id="gdl">Geometric Deep Learning 框架</h2>
+        <!-- 箭头 -->
+        <line
+          x1="380"
+          y1="95"
+          x2="380"
+          y2="125"
+          stroke="#5d6d7e"
+          stroke-width="1.5"
+          marker-end="url(#arrTensA2)"
+        />
+        <foreignObject x="385" y="100" width="120" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            MPS 分解
+          </div>
+        </foreignObject>
+        <defs>
+          <marker
+            id="arrTensA2"
+            markerWidth="8"
+            markerHeight="6"
+            refX="8"
+            refY="3"
+            orient="auto"
+          >
+            <path d="M0,0 L8,3 L0,6" fill="#5d6d7e" />
+          </marker>
+        </defs>
 
-<p>Bronstein, Bruna, Cohen, Velickovic 等人提出的 <strong>Geometric Deep Learning</strong>（GDL）框架将等变性作为统一原则，从对称性出发推导出几乎所有主流神经网络架构。</p>
+        <!-- MPS 链 -->
+        <g transform="translate(80,150)">
+          <!-- 节点 -->
+          <g>
+            <circle
+              cx="0"
+              cy="0"
+              r="20"
+              fill="#aed6f1"
+              stroke="#3a7bc8"
+              stroke-width="1.5"
+            />
+            <text
+              x="0"
+              y="5"
+              text-anchor="middle"
+              font-family="JetBrains Mono"
+              font-size="13"
+              fill="#1a5490"
+            >
+              $A^1$
+            </text>
+            <line
+              x1="0"
+              y1="20"
+              x2="0"
+              y2="55"
+              stroke="#3a7bc8"
+              stroke-width="1.5"
+            />
+            <foreignObject x="-15" y="60" width="50" height="22">
+              <div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 10px; color: #3a7bc8"
+              >
+                $\textcolor{3a7bc8}{i_1}$
+              </div>
+            </foreignObject>
+          </g>
+          <line
+            x1="20"
+            y1="0"
+            x2="80"
+            y2="0"
+            stroke="#3a7bc8"
+            stroke-width="2"
+          />
+          <foreignObject x="35" y="-22" width="40" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #5d6d7e"
+            >
+              $\textcolor{5d6d7e}{\chi}$
+            </div>
+          </foreignObject>
 
-<div class="math-block definition">
-  <div class="block-title">定义 7.4.7（GDL 蓝图）</div>
-  <p>GDL 框架的核心方程是<strong>等变消息传递</strong>：</p>
-  $$x_i^{(l+1)} = \phi\left(x_i^{(l)}, \bigoplus_{j \in \mathcal{N}(i)} \psi(x_i^{(l)}, x_j^{(l)}, e_{ij})\right)$$
-  <p>其中 $\phi$ 是更新函数，$\psi$ 是消息函数，$\bigoplus$ 是置换不变的聚合操作（如求和、平均、最大值），$e_{ij}$ 是边特征。不同的对称性群和域导致不同的具体架构。</p>
-</div>
+          <g transform="translate(100,0)">
+            <circle
+              cx="0"
+              cy="0"
+              r="20"
+              fill="#aed6f1"
+              stroke="#3a7bc8"
+              stroke-width="1.5"
+            />
+            <text
+              x="0"
+              y="5"
+              text-anchor="middle"
+              font-family="JetBrains Mono"
+              font-size="13"
+              fill="#1a5490"
+            >
+              $A^2$
+            </text>
+            <line
+              x1="0"
+              y1="20"
+              x2="0"
+              y2="55"
+              stroke="#3a7bc8"
+              stroke-width="1.5"
+            />
+            <foreignObject x="-15" y="60" width="50" height="22">
+              <div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 10px; color: #3a7bc8"
+              >
+                $\textcolor{3a7bc8}{i_2}$
+              </div>
+            </foreignObject>
+          </g>
+          <line
+            x1="120"
+            y1="0"
+            x2="180"
+            y2="0"
+            stroke="#3a7bc8"
+            stroke-width="2"
+          />
 
-<div class="svg-container">
-  <svg width="680" height="300" viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="670" height="290" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-    <text x="340" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Geometric Deep Learning：对称性 $$\to$$ 架构</text>
-    <!-- 表格 -->
-    <!-- 标题行 -->
-    <rect x="30" y="50" width="140" height="30" rx="3" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="100" y="70" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">域 (Domain)</text>
-    <rect x="175" y="50" width="160" height="30" rx="3" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="255" y="70" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">对称群 $$G$$</text>
-    <rect x="340" y="50" width="130" height="30" rx="3" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="405" y="70" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">架构</text>
-    <rect x="475" y="50" width="180" height="30" rx="3" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="565" y="70" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">等变操作</text>
-    <!-- 行1: 网格 / CNN -->
-    <rect x="30" y="85" width="140" height="35" rx="3" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="100" y="107" text-anchor="middle" font-size="10" fill="#2C3E50">网格 $$\mathbb{Z}^d$$</text>
-    <rect x="175" y="85" width="160" height="35" rx="3" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="255" y="107" text-anchor="middle" font-size="10" fill="#2C3E50">平移群 $$(\mathbb{Z}^d, +)$$</text>
-    <rect x="340" y="85" width="130" height="35" rx="3" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="405" y="107" text-anchor="middle" font-size="10" fill="#27AE60" font-weight="bold">CNN</text>
-    <rect x="475" y="85" width="180" height="35" rx="3" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="565" y="107" text-anchor="middle" font-size="10" fill="#2C3E50">卷积</text>
-    <!-- 行2: 图 / GNN -->
-    <rect x="30" y="125" width="140" height="35" rx="3" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="100" y="147" text-anchor="middle" font-size="10" fill="#2C3E50">图 $$G = (V, E)$$</text>
-    <rect x="175" y="125" width="160" height="35" rx="3" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="255" y="147" text-anchor="middle" font-size="10" fill="#2C3E50">置换群 $$S_n$$</text>
-    <rect x="340" y="125" width="130" height="35" rx="3" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="405" y="147" text-anchor="middle" font-size="10" fill="#E67E22" font-weight="bold">GNN</text>
-    <rect x="475" y="125" width="180" height="35" rx="3" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="565" y="147" text-anchor="middle" font-size="10" fill="#2C3E50">消息传递 + 聚合</text>
-    <!-- 行3: 集合 / DeepSets -->
-    <rect x="30" y="165" width="140" height="35" rx="3" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1"/>
-    <text x="100" y="187" text-anchor="middle" font-size="10" fill="#2C3E50">集合 $$\{x_i\}$$</text>
-    <rect x="175" y="165" width="160" height="35" rx="3" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1"/>
-    <text x="255" y="187" text-anchor="middle" font-size="10" fill="#2C3E50">置换群 $$S_n$$</text>
-    <rect x="340" y="165" width="130" height="35" rx="3" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1"/>
-    <text x="405" y="187" text-anchor="middle" font-size="10" fill="#8E44AD" font-weight="bold">DeepSets</text>
-    <rect x="475" y="165" width="180" height="35" rx="3" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1"/>
-    <text x="565" y="187" text-anchor="middle" font-size="10" fill="#2C3E50">$$\phi(\sum_i \psi(x_i))$$</text>
-    <!-- 行4: 流形 / Gauge CNN -->
-    <rect x="30" y="205" width="140" height="35" rx="3" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="100" y="227" text-anchor="middle" font-size="10" fill="#2C3E50">流形 $$\mathcal{M}$$</text>
-    <rect x="175" y="205" width="160" height="35" rx="3" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="255" y="227" text-anchor="middle" font-size="10" fill="#2C3E50">等距群 / 规范群</text>
-    <rect x="340" y="205" width="130" height="35" rx="3" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="405" y="227" text-anchor="middle" font-size="10" fill="#F39C12" font-weight="bold">Gauge CNN</text>
-    <rect x="475" y="205" width="180" height="35" rx="3" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="565" y="227" text-anchor="middle" font-size="10" fill="#2C3E50">规范等变卷积</text>
-    <!-- 底部注释 -->
-    <text x="340" y="265" text-anchor="middle" font-size="11" fill="#2C3E50" font-weight="bold">统一原则：对称性 $$G$$ $$\to$$ 等变约束 $$\to$$ 架构设计</text>
-    <text x="340" y="285" text-anchor="middle" font-size="10" fill="#7F8C8D">对称性越强 $$\Rightarrow$$ 参数越少 $$\Rightarrow$$ 样本效率越高</text>
-  </svg>
-  <p class="svg-caption">图4: GDL 框架：从对称性群推导出神经网络架构——几乎所有主流架构都是特例</p>
-</div>
+          <g transform="translate(200,0)">
+            <circle
+              cx="0"
+              cy="0"
+              r="20"
+              fill="#aed6f1"
+              stroke="#3a7bc8"
+              stroke-width="1.5"
+            />
+            <text
+              x="0"
+              y="5"
+              text-anchor="middle"
+              font-family="JetBrains Mono"
+              font-size="13"
+              fill="#1a5490"
+            >
+              $A^3$
+            </text>
+            <line
+              x1="0"
+              y1="20"
+              x2="0"
+              y2="55"
+              stroke="#3a7bc8"
+              stroke-width="1.5"
+            />
+            <foreignObject x="-15" y="60" width="50" height="22">
+              <div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 10px; color: #3a7bc8"
+              >
+                $\textcolor{3a7bc8}{i_3}$
+              </div>
+            </foreignObject>
+          </g>
+          <line
+            x1="220"
+            y1="0"
+            x2="280"
+            y2="0"
+            stroke="#3a7bc8"
+            stroke-width="2"
+          />
 
-<div class="math-block example">
-  <div class="block-title">例 7.4.2（对称性与参数效率）</div>
-  <p>考虑图像分类任务，输入 $28 \times 28$ 灰度图像（$d = 784$ 维）：</p>
-  <ul>
-    <li><strong>全连接层</strong>（无对称性）：$784 \times 784 = 614,656$ 参数</li>
-    <li><strong>卷积层</strong>（平移等变，$3 \times 3$ 核）：$9$ 参数（共享权重！）</li>
-    <li>参数减少比例：$\approx 68,000 : 1$</li>
-  </ul>
-  <p>这个巨大的参数减少完全来自<strong>平移对称性</strong>的约束。从表示论看，平移群的不可约表示是一维的（由 Fourier 模式标记），Schur 引理保证了等变映射在每个 Fourier 模式上独立作用——这就是卷积定理。</p>
-</div>
+          <g transform="translate(300,0)">
+            <circle
+              cx="0"
+              cy="0"
+              r="20"
+              fill="#aed6f1"
+              stroke="#3a7bc8"
+              stroke-width="1.5"
+            />
+            <text
+              x="0"
+              y="5"
+              text-anchor="middle"
+              font-family="JetBrains Mono"
+              font-size="13"
+              fill="#1a5490"
+            >
+              $A^4$
+            </text>
+            <line
+              x1="0"
+              y1="20"
+              x2="0"
+              y2="55"
+              stroke="#3a7bc8"
+              stroke-width="1.5"
+            />
+            <foreignObject x="-15" y="60" width="50" height="22">
+              <div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 10px; color: #3a7bc8"
+              >
+                $\textcolor{3a7bc8}{i_4}$
+              </div>
+            </foreignObject>
+          </g>
+          <line
+            x1="320"
+            y1="0"
+            x2="380"
+            y2="0"
+            stroke="#3a7bc8"
+            stroke-width="2"
+          />
 
-<!-- ========== 6. 练习 ========== -->
-<h2 id="exercises">练习</h2>
+          <g transform="translate(400,0)">
+            <circle
+              cx="0"
+              cy="0"
+              r="20"
+              fill="#aed6f1"
+              stroke="#3a7bc8"
+              stroke-width="1.5"
+            />
+            <text
+              x="0"
+              y="5"
+              text-anchor="middle"
+              font-family="JetBrains Mono"
+              font-size="13"
+              fill="#1a5490"
+            >
+              $A^5$
+            </text>
+            <line
+              x1="0"
+              y1="20"
+              x2="0"
+              y2="55"
+              stroke="#3a7bc8"
+              stroke-width="1.5"
+            />
+            <foreignObject x="-15" y="60" width="50" height="22">
+              <div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 10px; color: #3a7bc8"
+              >
+                $\textcolor{3a7bc8}{i_5}$
+              </div>
+            </foreignObject>
+          </g>
+          <line
+            x1="420"
+            y1="0"
+            x2="480"
+            y2="0"
+            stroke="#3a7bc8"
+            stroke-width="2"
+          />
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.4.1</div>
-  <p>证明 $2 \times 2 \times 2$ 张量 $T$ 的秩至多为 4。（提示：$T$ 有两个 $2 \times 2$ "切片"，每个切片的秩至多为 2。）</p>
-</div>
+          <g transform="translate(500,0)">
+            <circle
+              cx="0"
+              cy="0"
+              r="20"
+              fill="#aed6f1"
+              stroke="#3a7bc8"
+              stroke-width="1.5"
+            />
+            <text
+              x="0"
+              y="5"
+              text-anchor="middle"
+              font-family="JetBrains Mono"
+              font-size="13"
+              fill="#1a5490"
+            >
+              $A^6$
+            </text>
+            <line
+              x1="0"
+              y1="20"
+              x2="0"
+              y2="55"
+              stroke="#3a7bc8"
+              stroke-width="1.5"
+            />
+            <foreignObject x="-15" y="60" width="50" height="22">
+              <div
+                xmlns="http://www.w3.org/1999/xhtml"
+                style="font-size: 10px; color: #3a7bc8"
+              >
+                $\textcolor{3a7bc8}{i_6}$
+              </div>
+            </foreignObject>
+          </g>
+        </g>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.4.2</div>
-  <p>设 $T = e_1 \otimes e_1 \otimes e_2 + e_1 \otimes e_2 \otimes e_1 + e_2 \otimes e_1 \otimes e_1 \in \mathbb{R}^2 \otimes \mathbb{R}^2 \otimes \mathbb{R}^2$。</p>
-  <ol>
-    <li>证明 $T$ 不是秩1张量。</li>
-    <li>证明 $\text{rk}(T) \leq 3$。</li>
-    <li>（挑战）尝试证明 $\text{rk}(T) = 3$。</li>
-  </ol>
-</div>
+        <foreignObject x="40" y="240" width="720" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e; text-align: center"
+          >
+            <strong>键维度 $\textcolor{5d6d7e}{\chi}$</strong> 控制纠缠/表达力，参数复杂度 $\textcolor{5d6d7e}{O(d
+            \chi^2 n)}$ 仅<em>线性</em>于 $\textcolor{5d6d7e}{d}$。
+          </div>
+        </foreignObject>
+      </svg>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.4.3</div>
-  <p>设 $f: \mathbb{R}^n \to \mathbb{R}$ 是置换群 $S_n$ 不变的（$f(\pi \cdot x) = f(x)$，$\forall \pi \in S_n$）。证明 $f$ 可以写成对称多项式（初等对称多项式 $e_1, \ldots, e_n$）的函数。这与 DeepSets 的结构 $f(x_1, \ldots, x_n) = \phi(\sum_i \psi(x_i))$ 有什么关系？</p>
-</div>
+      <div class="math-block definition">
+        <h4>PEPS 与一般张量网络</h4>
+        <p>
+          推广 MPS 到二维网格连接 → <strong>PEPS</strong>（Projected Entangled
+          Pair States）； 再到一般有向图 →
+          <strong>Tensor Networks</strong>。这正是 $\Sigma_r$
+          等代数簇的"参数化"——MPS 流形是 secant 簇的子簇。
+        </p>
+      </div>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.4.4</div>
-  <p>验证标准卷积操作 $(f * k)(x) = \sum_\tau k(\tau) f(x - \tau)$ 满足平移等变性：若 $T_a f(x) = f(x - a)$，则 $T_a(f * k) = (T_a f) * k$。</p>
-</div>
+      <p>
+        <strong>DL 应用</strong>：MPS 用于 RNN
+        的压缩、概率图模型推断、Transformer
+        注意力的低秩分解（Linformer、Performer）。<em
+          >tensor train decomposition</em
+        >（Oseledets 2011）是 MPS 的别名。
+      </p>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.4.5</div>
-  <p>Segre 嵌入 $\text{Seg}: \mathbb{P}^1 \times \mathbb{P}^1 \to \mathbb{P}^3$ 的像是由方程 $x_0 x_3 - x_1 x_2 = 0$ 定义的二次曲面。验证这个方程，并解释它与 $2 \times 2$ 矩阵秩 $\leq 1$ 条件的关系。</p>
-</div>
+      <!-- ===== 第4节 ===== -->
+      <h2>4. 等变神经网络：群作用下的对称性</h2>
 
-</main>
+      <p>
+        现实数据通常带"对称性"：图片旋转后还是猫；分子在三维空间旋转/平移后能量不变；图的节点重排后预测应保持。
+        <strong>等变神经网络（Equivariant NN）</strong
+        >把这种<em>群作用不变性</em>编入网络架构本身。
+      </p>
 
-<div class="chapter-nav">
-  <a href="02_tropical_geometry.html">&larr; 上一章: 热带几何与 ReLU 网络</a>
-  <a href="04_manifold_representation.html">下一章: 流形假设与表示学习 &rarr;</a>
-</div>
+      <div class="math-block definition">
+        <h4>群等变（$G$-equivariance）与不变（$G$-invariance）</h4>
+        <p>
+          设群 $G$ 作用在输入空间 $X$ 上为 $\rho_X$、作用在输出空间 $Y$ 上为
+          $\rho_Y$。
+        </p>
+        <ul>
+          <li>
+            <strong>不变</strong>（invariant）：$f(\rho_X(g) \cdot x) =
+            f(x)$，输出不变。
+          </li>
+          <li>
+            <strong>等变</strong>（equivariant）：$f(\rho_X(g) \cdot x) =
+            \rho_Y(g) \cdot f(x)$，输出按相同方式变换。
+          </li>
+        </ul>
+        <p>例：CNN 平移等变（特征图随输入平移而平移）→ 池化后变为不变。</p>
+      </div>
 
-</div>
-</body>
+      <!-- SVG 3: 等变层的群作用示意 -->
+      <h3>SVG · 等变层与不变层的群作用</h3>
+      <svg
+        viewBox="0 0 760 380"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="arrEqA"
+            markerWidth="9"
+            markerHeight="7"
+            refX="9"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7" fill="#3a7bc8" />
+          </marker>
+          <marker
+            id="arrEqB"
+            markerWidth="9"
+            markerHeight="7"
+            refX="9"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7" fill="#a0530b" />
+          </marker>
+        </defs>
+
+        <rect x="0" y="0" width="760" height="380" fill="#fafbfd" rx="12" />
+
+        <!-- Title -->
+        <foreignObject x="20" y="15" width="720" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 12px;
+              color: #5d6d7e;
+              text-align: center;
+              font-weight: 600;
+            "
+          >
+            交换图：$\textcolor{5d6d7e}{f(\rho_X(g)\cdot x) = \rho_Y(g)\cdot f(x)}$
+          </div>
+        </foreignObject>
+
+        <!-- 左上：原始输入 -->
+        <g transform="translate(80,70)">
+          <rect
+            width="120"
+            height="80"
+            fill="#e8f4fd"
+            stroke="#3a7bc8"
+            stroke-width="1.5"
+            rx="8"
+          />
+          <foreignObject x="5" y="5" width="110" height="70">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #3a7bc8;
+                text-align: center;
+                line-height: 1.5;
+              "
+            >
+              输入 $\textcolor{3a7bc8}{x}$<br />(图片向上)
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- f -->
+        <line
+          x1="200"
+          y1="110"
+          x2="280"
+          y2="110"
+          stroke="#3a7bc8"
+          stroke-width="2"
+          marker-end="url(#arrEqA)"
+        />
+        <foreignObject x="220" y="85" width="60" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #3a7bc8"
+          >
+            $\textcolor{3a7bc8}{f}$
+          </div>
+        </foreignObject>
+
+        <!-- 右上：输出 -->
+        <g transform="translate(290,70)">
+          <rect
+            width="120"
+            height="80"
+            fill="#eafaf1"
+            stroke="#27ae60"
+            stroke-width="1.5"
+            rx="8"
+          />
+          <foreignObject x="5" y="5" width="110" height="70">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #27ae60;
+                text-align: center;
+                line-height: 1.5;
+              "
+            >
+              特征 $\textcolor{27ae60}{f(x)}$
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- 群作用（左下） -->
+        <line
+          x1="140"
+          y1="155"
+          x2="140"
+          y2="215"
+          stroke="#a0530b"
+          stroke-width="2"
+          marker-end="url(#arrEqB)"
+        />
+        <foreignObject x="145" y="170" width="120" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #a0530b"
+          >
+            $\textcolor{a0530b}{\rho_X(g) =}$ 旋转
+          </div>
+        </foreignObject>
+
+        <!-- 左下：旋转后的输入 -->
+        <g transform="translate(80,225)">
+          <rect
+            width="120"
+            height="80"
+            fill="#e8f4fd"
+            stroke="#3a7bc8"
+            stroke-width="1.5"
+            rx="8"
+          />
+          <foreignObject x="5" y="5" width="110" height="70">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #3a7bc8;
+                text-align: center;
+                line-height: 1.5;
+              "
+            >
+              $\textcolor{3a7bc8}{\rho_X(g)\cdot x}$<br />(图片向右)
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- f（下） -->
+        <line
+          x1="200"
+          y1="265"
+          x2="280"
+          y2="265"
+          stroke="#3a7bc8"
+          stroke-width="2"
+          marker-end="url(#arrEqA)"
+        />
+        <foreignObject x="220" y="240" width="60" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #3a7bc8"
+          >
+            $\textcolor{3a7bc8}{f}$
+          </div>
+        </foreignObject>
+
+        <!-- 右下：旋转后输出 -->
+        <g transform="translate(290,225)">
+          <rect
+            width="120"
+            height="80"
+            fill="#eafaf1"
+            stroke="#27ae60"
+            stroke-width="1.5"
+            rx="8"
+          />
+          <foreignObject x="5" y="5" width="110" height="70">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #27ae60;
+                text-align: center;
+                line-height: 1.5;
+              "
+            >
+              $\textcolor{27ae60}{\rho_Y(g)\cdot f(x)}$
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- 群作用（右下） -->
+        <line
+          x1="350"
+          y1="155"
+          x2="350"
+          y2="215"
+          stroke="#a0530b"
+          stroke-width="2"
+          marker-end="url(#arrEqB)"
+        />
+        <foreignObject x="355" y="170" width="120" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #a0530b"
+          >
+            $\textcolor{a0530b}{\rho_Y(g) =}$ 旋转特征
+          </div>
+        </foreignObject>
+
+        <!-- 右侧典例：CNN -->
+        <g transform="translate(470,80)">
+          <rect
+            width="260"
+            height="240"
+            fill="#fef5e7"
+            stroke="#e67e22"
+            stroke-width="1.5"
+            rx="10"
+          />
+          <text
+            x="130"
+            y="22"
+            text-anchor="middle"
+            font-family="Noto Sans SC"
+            font-size="13"
+            font-weight="600"
+            fill="#a0530b"
+          >
+            典型架构
+          </text>
+
+          <foreignObject x="15" y="35" width="240" height="200">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #5d6d7e; line-height: 1.7"
+            >
+              <strong>CNN</strong>：平移等变（$\textcolor{5d6d7e}{G = \mathbb{Z}^2}$）<br />
+              <strong>Spherical CNN</strong>：$\textcolor{5d6d7e}{G = \mathrm{SO}(3)}$<br />
+              <strong>GNN（图神经网络）</strong>：$\textcolor{5d6d7e}{G = S_n}$（节点置换）<br />
+              <strong>E(3)-NN</strong>：$\textcolor{5d6d7e}{G = E(3)}$（旋转+平移），用于分子<br />
+              <strong>Transformer</strong>：$\textcolor{5d6d7e}{S_n}$ 等变（无位置编码时）
+            </div>
+          </foreignObject>
+        </g>
+
+        <foreignObject x="20" y="335" width="720" height="40">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: #5d6d7e;
+              text-align: center;
+              line-height: 1.6;
+            "
+          >
+            等变层"参数共享" → 大幅减少参数 + 强归纳偏置 → 小数据下泛化更好。
+          </div>
+        </foreignObject>
+      </svg>
+
+      <!-- ===== 第5节 ===== -->
+      <h2>5. 群表示论：等变层的代数骨架</h2>
+
+      <div class="math-block definition">
+        <h4>群表示</h4>
+        <p>
+          群 $G$ 在向量空间 $V$ 上的<strong>表示</strong>是同态 $\rho: G \to
+          \mathrm{GL}(V)$。 一个等变层 $L: V \to W$ 必须满足 $$ L \circ
+          \rho_V(g) = \rho_W(g) \circ L, \quad \forall g \in G. $$ —— 这是
+          $G$-表示之间的<strong>同态（intertwiner）</strong>。
+        </p>
+      </div>
+
+      <div class="math-block theorem">
+        <h4>Schur 引理 → 等变层的"魔术"</h4>
+        <p>
+          若 $V, W$ 是 $G$ 的<strong>不可约表示</strong>（$\mathbb{C}$ 上），则
+          intertwiner 空间维数为 $0$（$V \not\cong W$）或 $1$（$V \cong W$）。
+        </p>
+        <p>
+          推论：等变层只能在<em>同型不可约分量</em>之间作用，且每分量内只是标量乘
+          → <strong>等变约束 = 大幅缩减自由参数</strong>！
+        </p>
+      </div>
+
+      <p>
+        实操：把每层激活 $V$ 按 $G$ 的不可约表示分解 $V = \bigoplus_\lambda
+        V_\lambda^{\oplus m_\lambda}$，权重矩阵在每个 $V_\lambda$ 块上是
+        $m_\lambda \times m'_\lambda$ 的"通道混合"，其余被 Schur
+        引理强制为零。这是 e3nn、SE(3)-Transformer 等库的代数基础。
+      </p>
+
+      <!-- ===== 第6节 ===== -->
+      <h2>6. 几何深度学习（GDL）框架</h2>
+
+      <p>
+        Bronstein, Bruna, Cohen, Veličković 的"<em
+          >Geometric Deep Learning Blueprint</em
+        >"（2021）把所有现代 NN 架构纳入统一旗下：
+      </p>
+
+      <div class="math-block theorem">
+        <h4>5G 框架</h4>
+        <p>每种网络由其<strong>底空间 + 对称群 + 等变约束</strong>定义：</p>
+        <ul>
+          <li>
+            <strong>Grids</strong>（CNN，Euclidean 网格）：平移群 $\mathbb{Z}^d$
+            等变
+          </li>
+          <li><strong>Groups</strong>（Group CNN，球面 CNN）：一般紧 Lie 群</li>
+          <li><strong>Graphs</strong>（GNN）：节点置换群 $S_n$</li>
+          <li>
+            <strong>Geodesics &amp; Manifolds</strong>（Manifold CNN）：微分同胚
+          </li>
+          <li><strong>Gauges</strong>（Gauge CNN）：局部参考系变换</li>
+        </ul>
+      </div>
+
+      <p>
+        这一统一视角让"该用什么架构"这一直觉性问题，化为<strong>明确的代数问题</strong>：先识别问题的对称群，再选择实现该对称的等变层。
+      </p>
+
+      <!-- ===== 第7节 ===== -->
+      <h2>7. 张量分解 ↔ 等变学习的桥梁</h2>
+
+      <p>两条线索在以下定理处汇合：</p>
+
+      <div class="math-block theorem">
+        <h4>对称张量与等变多项式</h4>
+        <p>
+          $G$-不变多项式空间 $\mathbb{R}[V]^G$ 同构于 $\bigoplus_d (S^d
+          V)^G$（$d$ 阶对称张量的 $G$-不变部分）。
+          每个不变多项式对应一个对称张量，其分解（rank、border
+          rank）控制网络可表达的不变特征复杂度。
+        </p>
+      </div>
+
+      <p>
+        例：分子能量预测 —
+        旋转不变多项式空间由<strong>对距离的多项式</strong>张成（Weyl
+        第一基本定理）；这给出了 ECFP、SOAP、ACE 等描述符的代数几何基础。
+      </p>
+
+      <div class="recall-card">
+        <h4>↩ 与代数几何工具的精确对应</h4>
+        <p>
+          • <strong>射影簇</strong>（<a
+            href="../stage5/06_projective_varieties.html"
+            >stage5/06</a
+          >）→ Segre / Veronese / Grassmannian 簇<br />
+          • <strong>仿射簇维数</strong>（<a
+            href="../stage5/04_dimension_singularity.html"
+            >stage5/04</a
+          >）→ secant 簇 defect<br />
+          • <strong>群作用与商</strong>（<a
+            href="../stage2/03_group_actions.html"
+            >stage2/03</a
+          >）→ 不变量环、GIT 商<br />
+          • <strong>同态与正合列</strong>（<a href="../stage3.5/02_yoneda.html"
+            >stage3.5/02 Yoneda</a
+          >
+          范畴论）→ Schur 引理与 intertwiner
+        </p>
+      </div>
+
+      <!-- ===== 练习 ===== -->
+      <div class="math-block exercise">
+        <h4>练习</h4>
+        <ol>
+          <li>
+            对 $2 \times 2 \times 2$ 张量空间（$\mathbb{R}^8$），写出
+            $\sigma_2(\Sigma)$ 的参数计数；查阅其方程（Cayley 超行列式）。
+          </li>
+          <li>
+            把单变量多项式 $f(x) = (x - a_1)(x - a_2)(x - a_3)$ 看作 $3$
+            阶对称张量。它的秩是多少？
+          </li>
+          <li>
+            给出一个 MPS 表达 GHZ 态 $|000\rangle + |111\rangle$ 的 bond dim
+            估计。
+          </li>
+          <li>
+            设 $G = \mathbb{Z}/4$ 作用在 $\mathbb{R}^2$ 上为旋转
+            $90°$。写出所有等变线性映射 $\mathbb{R}^2 \to \mathbb{R}^2$。
+          </li>
+          <li>查阅 e3nn 库，解释如何用球谐函数实现 SO(3)-等变卷积。</li>
+        </ol>
+      </div>
+
+      <h2>关键文献</h2>
+      <ul>
+        <li>
+          <span class="ref-tag">Hillar 2013</span> Most Tensor Problems Are
+          NP-Hard.
+        </li>
+        <li>
+          <span class="ref-tag">Landsberg 2012</span>
+          <em>Tensors: Geometry and Applications</em>.
+        </li>
+        <li>
+          <span class="ref-tag">Oseledets 2011</span> Tensor-Train
+          Decomposition.
+        </li>
+        <li>
+          <span class="ref-tag">Cohen 2016</span> Group Equivariant
+          Convolutional Networks.
+        </li>
+        <li>
+          <span class="ref-tag">Bronstein 2021</span> Geometric Deep Learning:
+          Grids, Groups, Graphs, Geodesics, and Gauges.
+        </li>
+        <li>
+          <span class="ref-tag">Thomas 2018</span> Tensor Field Networks
+          (SE(3)-equivariant).
+        </li>
+      </ul>
+    </main>
+
+    <aside class="connection-cards">
+      <div class="connection-card ag-connection">
+        <h4>🔗 使用的代数几何工具</h4>
+        <p>
+          Segre 簇、Veronese 嵌入、Secant
+          variety、对称张量与多项式、群表示论、不变量理论、GIT 商。
+        </p>
+      </div>
+      <div class="connection-card dl-connection">
+        <h4>🧠 深度学习应用</h4>
+        <p>
+          张量网络压缩 LLM、CNN/GNN/Transformer
+          的统一描述、SE(3)-等变网络做分子建模、几何深度学习蓝图、低秩注意力机制。
+        </p>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="02_tropical_geometry.html"
+        ><small>上一章</small>热带几何与 ReLU 网络</a
+      >
+      <a href="04_manifold_representation.html" class="next"
+        ><small>下一章</small>流形假设与表示学习</a
+      >
+    </nav>
+  </body>
 </html>

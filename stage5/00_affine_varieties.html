@@ -1,464 +1,1312 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>仿射簇与 Zariski 拓扑 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
-
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段5</a><span>›</span>仿射簇与 Zariski 拓扑
-</div>
-
-<h1>5.1 仿射簇与 Zariski 拓扑</h1>
-
-<div class="prerequisites">
-  <strong>前置知识：</strong><a href="../stage4/00_prime_maximal_ideals.html">4.1 素理想与极大理想</a>，<a href="../stage4/02_modules.html">4.3 模论</a>，<a href="../stage4/04_nullstellensatz.html">4.5 Hilbert 零点定理</a>。
-</div>
-
-<div class="toc"><h4>本章目录</h4><ol>
-  <li><a href="#affine-space">仿射空间</a></li>
-  <li><a href="#algebraic-sets">代数集</a></li>
-  <li><a href="#zariski-topology">Zariski 拓扑</a></li>
-  <li><a href="#zariski-properties">Zariski 拓扑的性质</a></li>
-  <li><a href="#irreducible">不可约代数集与素理想</a></li>
-  <li><a href="#noetherian-decomposition">Noether 空间与不可约分解</a></li>
-  <li><a href="#exercises">练习</a></li>
-</ol></div>
-
-<main>
-
-<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
-  <strong>欢迎来到代数几何！</strong>从这一章开始，我们终于将代数（多项式环、理想）与几何（曲线、曲面）真正联结起来。我们的第一步是回答一个基础问题：什么样的几何对象可以用多项式方程来描述？答案就是<strong>仿射簇</strong>（Affine Variety）。
-</p>
-
-<!-- ========== 1. 仿射空间 ========== -->
-<h2 id="affine-space">仿射空间</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 5.1.1（仿射空间）</div>
-  <p>设 $k$ 是一个代数封闭域（Algebraically Closed Field）。<strong>$n$ 维仿射空间</strong>（Affine $n$-Space）定义为</p>
-  $$\mathbb{A}^n_k = \{(a_1, a_2, \ldots, a_n) \mid a_i \in k\}$$
-  <p>即 $k$ 上的 $n$ 元组的集合。当域 $k$ 由上下文确定时，简记为 $\mathbb{A}^n$。</p>
-</div>
-
-<p>注意 $\mathbb{A}^n_k$ 作为集合与 $k^n$ 相同，但我们有意不赋予它向量空间结构——没有"原点"的特殊地位，也没有加法运算。仿射空间只是一个"坐标点的容器"。</p>
-
-<div class="math-block example">
-  <div class="block-title">例 5.1.2</div>
-  <ul>
-    <li>$\mathbb{A}^1_k$：仿射直线（Affine Line），即 $k$ 本身。</li>
-    <li>$\mathbb{A}^2_k$：仿射平面（Affine Plane），我们画代数曲线的舞台。</li>
-    <li>$\mathbb{A}^3_k$：仿射三维空间，代数曲面生活于此。</li>
-  </ul>
-</div>
-
-<p>在整个阶段 5 中，我们约定 $k$ 是代数封闭域（如 $\mathbb{C}$）。<strong>代数封闭</strong>保证了 Hilbert 零点定理的成立，这是一切工作的基石。</p>
-
-<!-- ========== 2. 代数集 ========== -->
-<h2 id="algebraic-sets">代数集（仿射簇）</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 5.1.3（代数集 / 仿射代数集）</div>
-  <p>设 $S \subseteq k[x_1, \ldots, x_n]$ 是一组多项式。$S$ 的<strong>零点集</strong>（Vanishing Set / Zero Set）定义为</p>
-  $$V(S) = \{a \in \mathbb{A}^n \mid f(a) = 0, \; \forall f \in S\}$$
-  <p>$\mathbb{A}^n$ 中形如 $V(S)$ 的子集称为<strong>代数集</strong>（Algebraic Set）或<strong>仿射代数集</strong>。</p>
-</div>
-
-<p>直觉上，代数集就是"一组多项式方程的公共解集"。这与解方程组完全一致——只是我们现在用理想论的语言来系统地研究它。</p>
-
-<div class="math-block example">
-  <div class="block-title">例 5.1.4（$\mathbb{A}^2$ 中的代数集）</div>
-  <ul>
-    <li>$V(y - x^2)$：抛物线。</li>
-    <li>$V(x^2 + y^2 - 1)$：单位圆（在 $\mathbb{R}$ 上）或复单位圆（在 $\mathbb{C}$ 上）。</li>
-    <li>$V(xy)$：两条坐标轴的并。</li>
-    <li>$V(y^2 - x^3)$：尖点曲线（Cuspidal Cubic）。</li>
-    <li>$V(y^2 - x^2(x+1))$：结点曲线（Nodal Cubic）。</li>
-    <li>$V(1) = \emptyset$：空集。</li>
-    <li>$V(0) = \mathbb{A}^2$：整个仿射平面。</li>
-  </ul>
-</div>
-
-<!-- SVG 1: A^2 中的代数曲线族 -->
-<div class="svg-container">
-  <svg width="700" height="500" viewBox="-350 -250 700 500" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arrowhead-s51" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <polygon points="0,0 8,3 0,6" fill="#2C3E50"/>
-      </marker>
-    </defs>
-    <!-- background -->
-    <rect x="-350" y="-250" width="700" height="500" rx="12" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
-    <text x="0" y="-220" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">仿射平面 A² 中的代数曲线族</text>
-    <!-- axes -->
-    <line x1="-300" y1="0" x2="300" y2="0" stroke="#95A5A6" stroke-width="1.5" marker-end="url(#arrowhead-s51)"/>
-    <line x1="0" y1="220" x2="0" y2="-200" stroke="#95A5A6" stroke-width="1.5" marker-end="url(#arrowhead-s51)"/>
-    <text x="310" y="5" font-size="13" fill="#95A5A6">x</text>
-    <text x="5" y="-205" font-size="13" fill="#95A5A6">y</text>
-    <!-- grid -->
-    <line x1="-300" y1="100" x2="300" y2="100" stroke="#E8ECF1" stroke-width="0.5"/>
-    <line x1="-300" y1="-100" x2="300" y2="-100" stroke="#E8ECF1" stroke-width="0.5"/>
-    <line x1="-200" y1="-200" x2="-200" y2="220" stroke="#E8ECF1" stroke-width="0.5"/>
-    <line x1="-100" y1="-200" x2="-100" y2="220" stroke="#E8ECF1" stroke-width="0.5"/>
-    <line x1="100" y1="-200" x2="100" y2="220" stroke="#E8ECF1" stroke-width="0.5"/>
-    <line x1="200" y1="-200" x2="200" y2="220" stroke="#E8ECF1" stroke-width="0.5"/>
-
-    <!-- Parabola y = x^2: (t, t^2) scaled: x=100t, y=-100t^2 -->
-    <path d="M -200,-200 Q -150,-125 -100,-100 Q -50,-25 0,0 Q 50,-25 100,-100 Q 150,-125 200,-200"
-          fill="none" stroke="#4A90D9" stroke-width="2.5"/>
-    <text x="210" y="-185" font-size="12" fill="#4A90D9" font-weight="bold">V(y - x²)</text>
-
-    <!-- V(xy): the two axes (highlighted) -->
-    <line x1="-280" y1="0" x2="280" y2="0" stroke="#E74C3C" stroke-width="3" opacity="0.5"/>
-    <line x1="0" y1="200" x2="0" y2="-180" stroke="#E74C3C" stroke-width="3" opacity="0.5"/>
-    <text x="-280" y="20" font-size="12" fill="#E74C3C" font-weight="bold">V(xy)</text>
-
-    <!-- Cusp y^2 = x^3: parametrically (t^2, t^3), scaled x=100t^2, y=-100t^3 -->
-    <path d="M 0,0 C 10,30 40,95 100,150 Q 140,190 200,220"
-          fill="none" stroke="#27AE60" stroke-width="2.5"/>
-    <path d="M 0,0 C 10,-30 40,-95 100,-150 Q 140,-190 200,-220"
-          fill="none" stroke="#27AE60" stroke-width="2.5"/>
-    <circle cx="0" cy="0" r="4" fill="#27AE60"/>
-    <text x="205" y="165" font-size="12" fill="#27AE60" font-weight="bold">V(y² - x³)</text>
-
-    <!-- Circle x^2 + y^2 = 1 (radius=100) -->
-    <circle cx="0" cy="0" r="100" fill="none" stroke="#8E44AD" stroke-width="2" stroke-dasharray="6,4"/>
-    <text x="75" y="-80" font-size="12" fill="#8E44AD" font-weight="bold">V(x² + y² - 1)</text>
-
-    <!-- Cusp marker -->
-    <text x="10" y="15" font-size="10" fill="#27AE60">尖点</text>
-  </svg>
-</div>
-<div class="svg-caption">图 5.1.1 — $\mathbb{A}^2$ 中的经典代数曲线：抛物线（蓝）、坐标轴（红）、尖点曲线（绿）、单位圆（紫虚线）</div>
-
-<div class="math-block lemma">
-  <div class="block-title">引理 5.1.5</div>
-  <p>设 $S \subseteq k[x_1,\ldots,x_n]$，设 $(S)$ 是 $S$ 生成的理想。则 $V(S) = V((S))$。</p>
-  <p>因此，我们总可以假设 $S$ 是一个理想。</p>
-</div>
-
-<details><summary>展开证明</summary><div>
-<p>显然 $S \subseteq (S)$，所以 $V((S)) \subseteq V(S)$。</p>
-<p>反过来，设 $a \in V(S)$，即 $f(a) = 0$ 对所有 $f \in S$ 成立。对任意 $g \in (S)$，可以写 $g = \sum h_i f_i$，其中 $f_i \in S$。则</p>
-$$g(a) = \sum h_i(a) f_i(a) = \sum h_i(a) \cdot 0 = 0$$
-<p>所以 $a \in V((S))$。$\square$</p>
-</div></details>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 5.1.6（代数集的基本性质）</div>
-  <p>代数集满足以下性质：</p>
-  <ol>
-    <li>$V(k[x_1,\ldots,x_n]) = \emptyset$, $V(0) = \mathbb{A}^n$。</li>
-    <li>若 $\{I_\alpha\}$ 是一族理想，则 $V\!\left(\sum_\alpha I_\alpha\right) = \bigcap_\alpha V(I_\alpha)$。</li>
-    <li>$V(I \cap J) = V(IJ) = V(I) \cup V(J)$。</li>
-  </ol>
-  <p>即：代数集在任意交、有限并下封闭，且包含空集和全空间。</p>
-</div>
-
-<details><summary>展开证明</summary><div>
-<p><strong>(1)</strong> 平凡。$1 \in k[x_1,\ldots,x_n]$，所以 $V(k[\cdots]) = V(1) = \emptyset$。$0$ 在所有点取零，所以 $V(0) = \mathbb{A}^n$。</p>
-<p><strong>(2)</strong> $a \in V(\sum I_\alpha) \Leftrightarrow f(a)=0, \forall f \in \sum I_\alpha \Leftrightarrow f(a)=0, \forall f \in I_\alpha, \forall \alpha \Leftrightarrow a \in \bigcap_\alpha V(I_\alpha)$。</p>
-<p><strong>(3)</strong> $IJ \subseteq I \cap J \subseteq I, J$，所以 $V(I) \cup V(J) \subseteq V(I \cap J) \subseteq V(IJ)$。</p>
-<p>反过来设 $a \notin V(I) \cup V(J)$，则存在 $f \in I, g \in J$ 使得 $f(a) \neq 0, g(a) \neq 0$。于是 $fg \in IJ$ 但 $(fg)(a) = f(a)g(a) \neq 0$，所以 $a \notin V(IJ)$。$\square$</p>
-</div></details>
-
-<div class="side-note ag-link">
-  定理 5.1.6 的三条性质恰好是<strong>拓扑公理</strong>中对闭集的要求！这直接导出了下面的 Zariski 拓扑。
-</div>
-
-<!-- ========== 3. Zariski 拓扑 ========== -->
-<h2 id="zariski-topology">Zariski 拓扑</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 5.1.7（Zariski 拓扑）</div>
-  <p>在 $\mathbb{A}^n$ 上，定义<strong>Zariski 拓扑</strong>（Zariski Topology）为：以代数集为闭集的拓扑。即</p>
-  $$\text{闭集} = \{V(I) \mid I \text{ 是 } k[x_1,\ldots,x_n] \text{ 的理想}\}$$
-  <p>对应地，<strong>Zariski 开集</strong>是代数集的补集：$U = \mathbb{A}^n \setminus V(I)$。</p>
-</div>
-
-<p>由定理 5.1.6，这确实定义了一个拓扑。Zariski 拓扑是代数几何中最基本的拓扑，它完全由多项式方程决定——这正体现了"用代数描述几何"的精神。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 5.1.8（主开集 / 基本开集）</div>
-  <p>对 $f \in k[x_1,\ldots,x_n]$，定义<strong>主开集</strong>（Distinguished Open Set / Principal Open Set）为</p>
-  $$D(f) = \mathbb{A}^n \setminus V(f) = \{a \in \mathbb{A}^n \mid f(a) \neq 0\}$$
-  <p>主开集 $\{D(f) \mid f \in k[x_1,\ldots,x_n]\}$ 构成 Zariski 拓扑的一组基。</p>
-</div>
-
-<!-- SVG 2: Zariski 开集 -->
-<div class="svg-container">
-  <svg width="650" height="320" viewBox="0 0 650 320" xmlns="http://www.w3.org/2000/svg">
-    <rect x="0" y="0" width="650" height="320" rx="12" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
-    <text x="325" y="28" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">Zariski 开集 = 代数集的补集</text>
-
-    <!-- Left: A^2 with a curve removed -->
-    <rect x="30" y="50" width="260" height="240" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="160" y="72" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">D(y - x²) ⊂ A²</text>
-    <!-- Fill the plane, mark the parabola as "removed" -->
-    <text x="160" y="160" text-anchor="middle" font-size="40" fill="#4A90D9" opacity="0.15">A²</text>
-    <!-- Parabola path -->
-    <path d="M 60,260 Q 90,180 130,130 Q 155,105 160,100 Q 165,105 190,130 Q 230,180 260,260"
-          fill="none" stroke="#E74C3C" stroke-width="3" stroke-dasharray="6,3"/>
-    <text x="100" y="250" font-size="11" fill="#E74C3C">V(y-x²) 被移除</text>
-    <text x="160" y="200" text-anchor="middle" font-size="11" fill="#4A90D9">开集 = 蓝色区域</text>
-
-    <!-- Right: A^1 with finite points removed -->
-    <rect x="360" y="50" width="260" height="240" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="490" y="72" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">D(x(x-1)(x-2)) ⊂ A¹</text>
-    <!-- Number line -->
-    <line x1="380" y1="170" x2="600" y2="170" stroke="#2C3E50" stroke-width="1.5"/>
-    <!-- The entire line is open except 3 points -->
-    <line x1="380" y1="170" x2="600" y2="170" stroke="#27AE60" stroke-width="4" opacity="0.4"/>
-    <!-- Removed points -->
-    <circle cx="420" cy="170" r="6" fill="white" stroke="#E74C3C" stroke-width="2"/>
-    <circle cx="490" cy="170" r="6" fill="white" stroke="#E74C3C" stroke-width="2"/>
-    <circle cx="560" cy="170" r="6" fill="white" stroke="#E74C3C" stroke-width="2"/>
-    <text x="420" y="195" text-anchor="middle" font-size="11" fill="#E74C3C">0</text>
-    <text x="490" y="195" text-anchor="middle" font-size="11" fill="#E74C3C">1</text>
-    <text x="560" y="195" text-anchor="middle" font-size="11" fill="#E74C3C">2</text>
-    <text x="490" y="230" text-anchor="middle" font-size="11" fill="#27AE60">去掉 3 个点后仍是开集</text>
-    <text x="490" y="250" text-anchor="middle" font-size="10" fill="#95A5A6">A¹ 的 Zariski 开集 = 去掉有限个点</text>
-  </svg>
-</div>
-<div class="svg-caption">图 5.1.2 — Zariski 开集的两个例子：$\mathbb{A}^2$ 中去掉一条曲线，$\mathbb{A}^1$ 中去掉有限个点</div>
-
-<!-- ========== 4. Zariski 拓扑的性质 ========== -->
-<h2 id="zariski-properties">Zariski 拓扑的性质</h2>
-
-<p>Zariski 拓扑与我们熟悉的欧几里得拓扑（Euclidean Topology）有着<strong>根本不同</strong>。</p>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 5.1.9（Zariski 拓扑不是 Hausdorff 的）</div>
-  <p>设 $n \geq 1$，$k$ 是无限域。则 $\mathbb{A}^n$ 上的 Zariski 拓扑<strong>不是 Hausdorff</strong>（$T_2$）的。实际上，$\mathbb{A}^n$ 上任意两个非空开集都有交集。</p>
-</div>
-
-<details><summary>展开证明</summary><div>
-<p>设 $U_1 = \mathbb{A}^n \setminus V(I)$, $U_2 = \mathbb{A}^n \setminus V(J)$ 是两个非空 Zariski 开集。则</p>
-$$U_1 \cap U_2 = \mathbb{A}^n \setminus (V(I) \cup V(J)) = \mathbb{A}^n \setminus V(I \cdot J)$$
-<p>若 $U_1 \cap U_2 = \emptyset$，则 $V(IJ) = \mathbb{A}^n$，这意味着 $IJ$ 中的每个多项式在所有点取零。</p>
-<p>由于 $k$ 无限，若一个多项式在所有点为零，则它是零多项式。所以 $IJ = (0)$。</p>
-<p>但 $k[x_1,\ldots,x_n]$ 是整环，$IJ = 0$ 意味着 $I = 0$ 或 $J = 0$，即 $V(I) = \mathbb{A}^n$ 或 $V(J) = \mathbb{A}^n$，矛盾。$\square$</p>
-</div></details>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 5.1.10（Zariski 拓扑是拟紧致的）</div>
-  <p>$\mathbb{A}^n$ 上的 Zariski 拓扑是<strong>拟紧致</strong>（Quasi-compact）的：任意开覆盖都有有限子覆盖。</p>
-</div>
-
-<details><summary>展开证明</summary><div>
-<p>设 $\{U_\alpha\}_{\alpha \in A}$ 是 $\mathbb{A}^n$ 的一个开覆盖。每个 $U_\alpha = \mathbb{A}^n \setminus V(I_\alpha)$。</p>
-<p>$\bigcup U_\alpha = \mathbb{A}^n$ 意味着 $\bigcap V(I_\alpha) = \emptyset$，即 $V(\sum I_\alpha) = \emptyset$。</p>
-<p>由零点定理，$\sum I_\alpha = k[x_1,\ldots,x_n]$，所以 $1 \in \sum I_\alpha$。</p>
-<p>但 $1$ 可以写成有限个元素之和：$1 = \sum_{i=1}^m f_i$，$f_i \in I_{\alpha_i}$。</p>
-<p>于是 $\sum_{i=1}^m I_{\alpha_i} = k[x_1,\ldots,x_n]$，即 $V(\sum_{i=1}^m I_{\alpha_i}) = \emptyset$，故 $\{U_{\alpha_1}, \ldots, U_{\alpha_m}\}$ 是有限子覆盖。$\square$</p>
-</div></details>
-
-<!-- SVG 4: Zariski 拓扑 vs 欧氏拓扑 -->
-<div class="svg-container">
-  <svg width="700" height="360" viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg">
-    <rect x="0" y="0" width="700" height="360" rx="12" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
-    <text x="350" y="28" text-anchor="middle" font-size="16" fill="#2C3E50" font-weight="bold">A¹ 上：Zariski 拓扑 vs 欧氏拓扑</text>
-
-    <!-- Euclidean topology row -->
-    <rect x="30" y="50" width="640" height="130" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-    <text x="350" y="72" text-anchor="middle" font-size="13" fill="#4A90D9" font-weight="bold">欧氏拓扑 (Euclidean Topology)</text>
-    <!-- Number line -->
-    <line x1="60" y1="110" x2="640" y2="110" stroke="#2C3E50" stroke-width="1.5"/>
-    <!-- Open interval (a,b) -->
-    <line x1="200" y1="110" x2="400" y2="110" stroke="#4A90D9" stroke-width="5" opacity="0.5"/>
-    <circle cx="200" cy="110" r="4" fill="white" stroke="#4A90D9" stroke-width="2"/>
-    <circle cx="400" cy="110" r="4" fill="white" stroke="#4A90D9" stroke-width="2"/>
-    <text x="300" y="102" text-anchor="middle" font-size="11" fill="#4A90D9">开区间 (a, b)</text>
-    <text x="200" y="130" text-anchor="middle" font-size="10" fill="#95A5A6">a</text>
-    <text x="400" y="130" text-anchor="middle" font-size="10" fill="#95A5A6">b</text>
-    <text x="350" y="155" text-anchor="middle" font-size="11" fill="#2C3E50">开集 = 开区间的并 | Hausdorff | 有"小"开集</text>
-    <text x="350" y="170" text-anchor="middle" font-size="10" fill="#95A5A6">闭集可以是任何形状：单点、闭区间、Cantor 集...</text>
-
-    <!-- Zariski topology row -->
-    <rect x="30" y="200" width="640" height="140" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="350" y="222" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">Zariski 拓扑 (Zariski Topology)</text>
-    <!-- Number line -->
-    <line x1="60" y1="270" x2="640" y2="270" stroke="#2C3E50" stroke-width="1.5"/>
-    <!-- The whole line colored as "open", with finite points removed -->
-    <line x1="60" y1="270" x2="640" y2="270" stroke="#E67E22" stroke-width="5" opacity="0.3"/>
-    <!-- Closed points -->
-    <circle cx="200" cy="270" r="5" fill="#E74C3C" stroke="#2C3E50" stroke-width="1"/>
-    <circle cx="350" cy="270" r="5" fill="#E74C3C" stroke="#2C3E50" stroke-width="1"/>
-    <circle cx="500" cy="270" r="5" fill="#E74C3C" stroke="#2C3E50" stroke-width="1"/>
-    <text x="200" y="290" text-anchor="middle" font-size="10" fill="#E74C3C">p₁</text>
-    <text x="350" y="290" text-anchor="middle" font-size="10" fill="#E74C3C">p₂</text>
-    <text x="500" y="290" text-anchor="middle" font-size="10" fill="#E74C3C">p₃</text>
-    <text x="350" y="310" text-anchor="middle" font-size="11" fill="#2C3E50">闭集 = 有限点集 ∪ {A¹} | 开集 = 余有限集 | 非 Hausdorff</text>
-    <text x="350" y="328" text-anchor="middle" font-size="10" fill="#95A5A6">闭集只有两种：有限个点的集合，或整个 A¹。极度"粗糙"！</text>
-  </svg>
-</div>
-<div class="svg-caption">图 5.1.3 — 同一底集 $\mathbb{A}^1$ 上两种拓扑的巨大差异。Zariski 拓扑极其粗糙。</div>
-
-<!-- ========== 5. 不可约代数集 ========== -->
-<h2 id="irreducible">不可约代数集与素理想</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 5.1.11（不可约代数集 / 仿射簇）</div>
-  <p>一个代数集 $V$ 称为<strong>不可约的</strong>（Irreducible），如果它不能写成两个真闭子集的并：</p>
-  $$V = V_1 \cup V_2, \; V_1, V_2 \text{ 是闭集} \implies V_1 = V \text{ 或 } V_2 = V$$
-  <p>不可约的代数集称为<strong>仿射簇</strong>（Affine Variety）。</p>
-</div>
-
-<p>等价地，$V$ 不可约当且仅当 $V$ 中任意两个非空开子集有交。不可约性是 Zariski 拓扑下的"连通性"的强化。</p>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 5.1.12（不可约 $\Leftrightarrow$ 素理想）</div>
-  <p>代数集 $V(I)$ 是不可约的，当且仅当 $I(V(I)) = \sqrt{I}$ 是<strong>素理想</strong>。</p>
-  <p>特别地，在 $V$ 与 $I$ 的对应下：</p>
-  <ul>
-    <li>不可约闭集 $\longleftrightarrow$ 素理想</li>
-    <li>点 $\longleftrightarrow$ 极大理想</li>
-  </ul>
-</div>
-
-<details><summary>展开证明</summary><div>
-<p>$(\Rightarrow)$ 设 $V = V(\mathfrak{p})$ 不可约，$fg \in \mathfrak{p}$。则 $V \subseteq V(fg) = V(f) \cup V(g)$。</p>
-<p>所以 $V = (V \cap V(f)) \cup (V \cap V(g))$。由不可约性，$V = V \cap V(f)$ 或 $V = V \cap V(g)$。</p>
-<p>即 $V \subseteq V(f)$ 或 $V \subseteq V(g)$，即 $f \in I(V) = \mathfrak{p}$ 或 $g \in I(V) = \mathfrak{p}$。所以 $\mathfrak{p}$ 是素理想。</p>
-<p>$(\Leftarrow)$ 反过来，设 $\mathfrak{p}$ 是素理想，$V(\mathfrak{p}) = V_1 \cup V_2$，其中 $V_i = V(I_i)$。则 $\mathfrak{p} = I(V(\mathfrak{p})) = I(V_1) \cap I(V_2)$。</p>
-<p>若 $I(V_1) \neq \mathfrak{p}$，取 $f \in I(V_1) \setminus \mathfrak{p}$。对任意 $g \in I(V_2)$，有 $fg \in I(V_1) \cap I(V_2) = \mathfrak{p}$。由 $\mathfrak{p}$ 是素理想且 $f \notin \mathfrak{p}$，得 $g \in \mathfrak{p}$。所以 $I(V_2) \subseteq \mathfrak{p}$，即 $V_2 = V(\mathfrak{p})$。$\square$</p>
-</div></details>
-
-<div class="math-block example">
-  <div class="block-title">例 5.1.13</div>
-  <ul>
-    <li>$V(y - x^2)$ 是不可约的，因为 $(y - x^2)$ 在 $k[x,y]$ 中是素理想（$k[x,y]/(y-x^2) \cong k[x]$ 是整环）。</li>
-    <li>$V(xy)$ <strong>不是</strong>不可约的：$V(xy) = V(x) \cup V(y)$（两条坐标轴的并）。对应地，$(xy)$ 不是素理想。</li>
-  </ul>
-</div>
-
-<!-- SVG 3: 不可约分解 V(xy) = V(x) ∪ V(y) -->
-<div class="svg-container">
-  <svg width="700" height="280" viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="arrow-decomp" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <polygon points="0,0 8,3 0,6" fill="#2C3E50"/>
-      </marker>
-    </defs>
-    <rect x="0" y="0" width="700" height="280" rx="12" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1"/>
-    <text x="350" y="28" text-anchor="middle" font-size="15" fill="#2C3E50" font-weight="bold">不可约分解: V(xy) = V(x) ∪ V(y)</text>
-
-    <!-- Left: V(xy) -->
-    <rect x="20" y="45" width="200" height="210" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-    <text x="120" y="65" text-anchor="middle" font-size="12" fill="#8E44AD" font-weight="bold">V(xy) — 可约</text>
-    <!-- Two axes -->
-    <line x1="40" y1="150" x2="200" y2="150" stroke="#E74C3C" stroke-width="3"/>
-    <line x1="120" y1="75" x2="120" y2="240" stroke="#4A90D9" stroke-width="3"/>
-    <circle cx="120" cy="150" r="4" fill="#2C3E50"/>
-    <text x="120" y="248" text-anchor="middle" font-size="10" fill="#95A5A6">理想 (xy) 非素</text>
-
-    <!-- Arrow -->
-    <line x1="240" y1="150" x2="280" y2="150" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrow-decomp)"/>
-    <text x="260" y="140" text-anchor="middle" font-size="12" fill="#2C3E50">=</text>
-
-    <!-- Middle: V(x) -->
-    <rect x="295" y="45" width="170" height="210" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="380" y="65" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">V(x) — 不可约</text>
-    <line x1="380" y1="75" x2="380" y2="240" stroke="#4A90D9" stroke-width="3"/>
-    <text x="380" y="248" text-anchor="middle" font-size="10" fill="#4A90D9">y 轴, 理想 (x) 素</text>
-
-    <!-- Union symbol -->
-    <text x="485" y="155" text-anchor="middle" font-size="20" fill="#2C3E50">∪</text>
-
-    <!-- Right: V(y) -->
-    <rect x="510" y="45" width="170" height="210" rx="8" fill="#FEF3E8" stroke="#E74C3C" stroke-width="1.5"/>
-    <text x="595" y="65" text-anchor="middle" font-size="12" fill="#E74C3C" font-weight="bold">V(y) — 不可约</text>
-    <line x1="530" y1="150" x2="660" y2="150" stroke="#E74C3C" stroke-width="3"/>
-    <text x="595" y="248" text-anchor="middle" font-size="10" fill="#E74C3C">x 轴, 理想 (y) 素</text>
-  </svg>
-</div>
-<div class="svg-caption">图 5.1.4 — $V(xy)$ 分解为两个不可约分支 $V(x)$ 和 $V(y)$，对应理想分解 $(xy) \to (x), (y)$</div>
-
-<!-- ========== 6. Noether 空间与不可约分解 ========== -->
-<h2 id="noetherian-decomposition">Noether 空间与不可约分解</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 5.1.14（Noether 拓扑空间）</div>
-  <p>拓扑空间 $X$ 称为<strong>Noether 空间</strong>（Noetherian Space），如果它满足闭集的降链条件（DCC）：不存在严格递减的无穷闭集链</p>
-  $$V_1 \supsetneq V_2 \supsetneq V_3 \supsetneq \cdots$$
-</div>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 5.1.15</div>
-  <p>$\mathbb{A}^n$（配 Zariski 拓扑）是 Noether 空间。</p>
-</div>
-
-<details><summary>展开证明</summary><div>
-<p>闭集的严格降链 $V(I_1) \supsetneq V(I_2) \supsetneq \cdots$ 对应理想的严格升链 $I(V(I_1)) \subsetneq I(V(I_2)) \subsetneq \cdots$。</p>
-<p>但 $k[x_1,\ldots,x_n]$ 是 Noether 环（Hilbert 基定理），所以理想升链必须稳定。$\square$</p>
-</div></details>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 5.1.16（不可约分解定理）</div>
-  <p>Noether 空间中的每个闭子集 $V$ 都可以唯一地写成有限个不可约闭子集的并：</p>
-  $$V = V_1 \cup V_2 \cup \cdots \cup V_r$$
-  <p>其中 $V_i$ 不可约，且 $V_i \not\subseteq V_j$（$i \neq j$）。$V_1, \ldots, V_r$ 称为 $V$ 的<strong>不可约分支</strong>（Irreducible Components）。</p>
-</div>
-
-<details><summary>展开证明</summary><div>
-<p><strong>存在性</strong>：反证法。设存在闭集 $V$ 不能写成有限个不可约集的并。则 $V$ 本身可约：$V = V'_1 \cup V'_2$，$V'_i \subsetneq V$。其中至少一个（设为 $V'_1$）也不能分解。继续分解 $V'_1$，得到严格降链，矛盾。</p>
-<p><strong>唯一性</strong>：设 $V = V_1 \cup \cdots \cup V_r = W_1 \cup \cdots \cup W_s$。则 $V_i = V_i \cap V = \bigcup_j (V_i \cap W_j)$。由 $V_i$ 不可约，$V_i \subseteq W_{j(i)}$ 对某个 $j(i)$。同理 $W_{j(i)} \subseteq V_{k}$ 对某个 $k$。所以 $V_i \subseteq V_k$，由极小性 $i = k$，从而 $V_i = W_{j(i)}$。这建立了双射。$\square$</p>
-</div></details>
-
-<div class="math-block example">
-  <div class="block-title">例 5.1.17</div>
-  <p>$V(xy, xz) \subseteq \mathbb{A}^3$ 的不可约分解：</p>
-  <p>$V(xy, xz) = V(x) \cup V(y, z)$</p>
-  <p>其中 $V(x)$ 是 $yz$-平面（2 维），$V(y,z)$ 是 $x$-轴（1 维）。注意不可约分支可以有不同的维数！</p>
-</div>
-
-<div class="side-note ag-link">
-  不可约分解定理将代数集的研究化归为对仿射簇（不可约闭集）的研究。从此，我们可以集中精力研究"不可分割"的几何对象——这正是代数几何的基本对象。
-</div>
-
-<!-- ========== 7. 练习 ========== -->
-<h2 id="exercises">练习</h2>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 5.1.1</div>
-  <p>证明：$\mathbb{A}^n$ 本身是不可约的。（提示：$(0)$ 在 $k[x_1,\ldots,x_n]$ 中是素理想吗？）</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 5.1.2</div>
-  <p>求 $V(x^2 - yz, x - z) \subseteq \mathbb{A}^3$ 的不可约分解。</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 5.1.3</div>
-  <p>证明：$\mathbb{A}^1$ 上的 Zariski 拓扑恰好是余有限拓扑（Cofinite Topology），即闭集恰是有限集和 $\mathbb{A}^1$ 本身。</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 5.1.4</div>
-  <p>设 $V \subseteq \mathbb{A}^n$ 是不可约的。证明 $V$ 的任何非空开子集 $U$ 在 $V$ 中是稠密的（即 $\overline{U} = V$）。</p>
-</div>
-
-<div class="math-block exercise">
-  <div class="block-title">练习 5.1.5 <span class="badge advanced">进阶</span></div>
-  <p>证明 Zariski 拓扑不满足 $T_1$ 分离公理当且仅当底空间有不可约分支维数 $> 0$。（$T_1$：每个单点集是闭集。）对 $\mathbb{A}^n$ 本身，$T_1$ 是否成立？</p>
-</div>
-
-</main>
-
-<div class="chapter-nav">
-  <a href="../stage4/04_nullstellensatz.html">← 4.5 Hilbert 零点定理</a>
-  <a href="01_coordinate_ring.html">5.2 坐标环 →</a>
-</div>
-
-</div>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>仿射簇与Zariski拓扑 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+    <style>
+      .connection-cards {
+        margin: 36px 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .connection-card {
+        padding: 18px 20px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--color-border);
+        background: var(--color-bg-tint);
+      }
+      .connection-card h4 {
+        margin: 0 0 6px;
+        font-size: 1rem;
+        color: var(--color-text);
+      }
+      .connection-card.ag-connection {
+        border-left: 4px solid var(--color-theorem);
+      }
+      .connection-card.dl-connection {
+        border-left: 4px solid var(--color-example);
+      }
+      @media (max-width: 768px) {
+        .connection-cards {
+          grid-template-columns: 1fr;
+        }
+      }
+      blockquote.life-quote {
+        border-left: 3px solid var(--color-primary-light);
+        padding: 6px 16px;
+        margin: 1em 0;
+        color: var(--color-text-light);
+        font-style: italic;
+        background: rgba(74, 144, 217, 0.04);
+      }
+      /* 代数↔几何 字典 常驻小卡片 */
+      .ag-dict-card {
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        background: linear-gradient(
+          135deg,
+          rgba(74, 144, 217, 0.04),
+          rgba(39, 174, 96, 0.04)
+        );
+        padding: 14px 16px;
+        margin: 22px 0;
+        font-size: 0.88rem;
+      }
+      .ag-dict-card h4 {
+        margin: 0 0 8px;
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--color-text-muted);
+        font-weight: 500;
+      }
+      .ag-dict-card table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.86rem;
+      }
+      .ag-dict-card td {
+        padding: 4px 8px;
+        border-bottom: 1px dashed var(--color-border);
+        vertical-align: top;
+      }
+      .ag-dict-card td:first-child {
+        color: var(--color-primary-dark);
+        width: 50%;
+      }
+      .ag-dict-card td:last-child {
+        color: #1d7a45;
+      }
+      .ag-dict-card tr:last-child td {
+        border-bottom: none;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段5: 古典代数几何 —
+      仿射理论<span class="breadcrumb__sep">›</span>
+      仿射簇与Zariski拓扑
+    </nav>
+
+    <header>
+      <h1>仿射簇与 Zariski 拓扑（Affine Varieties &amp; Zariski Topology）</h1>
+      <p class="chapter-meta">
+        阶段5 · 仿射代数几何 · 第1章 | 预计学习时间: 4 小时 | 难度: 🔴 高阶
+      </p>
+    </header>
+
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>多项式环 $k[x_1, \ldots, x_n]$（阶段2）</li>
+        <li>素理想、极大理想（阶段4 第00章）</li>
+        <li>Hilbert 零点定理（阶段4 第04章）</li>
+        <li>拓扑空间与闭集公理（阶段3 第00章）</li>
+      </ul>
+    </section>
+
+    <main>
+      <p>
+        从这一章起，我们正式踏入<strong>代数几何（algebraic geometry）</strong
+        >的世界。整个领域的<em>第一个对象</em>，就是<strong
+          >仿射簇（affine variety）</strong
+        >——它是用多项式方程切出的"几何形状"。我们用一束多项式
+        $f_1,\ldots,f_m$，在仿射空间 $\mathbb{A}^n_k$
+        里"挖出"它们的公共零点集，这块零点集就是一个仿射代数集；若它"不能再分"，便是一个<strong>仿射簇</strong>。
+      </p>
+
+      <blockquote class="life-quote">
+        仿射簇 =
+        用多项式方程"雕刻"出的几何对象。多项式是<em>刻刀</em>，仿射空间是<em>原石</em>，零点集是被雕出来的<em>形状</em>。
+      </blockquote>
+
+      <aside class="ag-dict-card">
+        <h4>🗝 代数 ↔ 几何 字典（本章新增）</h4>
+        <table>
+          <tr>
+            <td>多项式 $f \in k[x_1,\ldots,x_n]$</td>
+            <td>方程 $f=0$，$\mathbb{A}^n$ 中的"超曲面"</td>
+          </tr>
+          <tr>
+            <td>多项式集 $S \subseteq k[x_1,\ldots,x_n]$</td>
+            <td>代数集 $V(S)$（公共零点）</td>
+          </tr>
+          <tr>
+            <td>理想 $I \subseteq k[x_1,\ldots,x_n]$</td>
+            <td>Zariski 闭集 $V(I)$</td>
+          </tr>
+          <tr>
+            <td>素理想 $\mathfrak{p}$</td>
+            <td>不可约闭集 = 仿射簇</td>
+          </tr>
+        </table>
+      </aside>
+
+      <!-- ===== 第1节：仿射空间 ===== -->
+      <h2>1. 仿射空间 $\mathbb{A}^n$</h2>
+
+      <div class="math-block definition">
+        <h4>仿射空间（Affine Space）</h4>
+        <p>
+          设 $k$ 是一个域。$n$ 维<strong>仿射空间</strong> $\mathbb{A}^n_k$
+          定义为集合 $k^n$，其元素称为<strong>点</strong>。 $$ \mathbb{A}^n_k =
+          k^n = \{(a_1,\ldots,a_n) : a_i \in k\}. $$
+        </p>
+        <p>
+          <strong>仿射 vs 向量</strong>：作为集合二者一样，但 $\mathbb{A}^n$
+          <em>没有特殊的"原点"</em
+          >——所有点平等。这与向量空间不同。在代数几何里我们关心"形状"，不关心"线性结构"。
+        </p>
+      </div>
+
+      <p>
+        当 $k = \mathbb{C}$ 时，$\mathbb{A}^1_{\mathbb{C}}$
+        是复数直线，$\mathbb{A}^2_{\mathbb{C}}$ 是复平面（4
+        维实空间！）。本章默认 $k$ 是<strong>代数闭域</strong>（如
+        $\mathbb{C}$），这是 Hilbert 零点定理生效的舞台。
+      </p>
+
+      <!-- ===== 第2节：代数集 V(S) ===== -->
+      <h2>2. 代数集 $V(S)$</h2>
+
+      <div class="math-block definition">
+        <h4>代数集（Algebraic Set）</h4>
+        <p>
+          设 $S \subseteq k[x_1,\ldots,x_n]$
+          是一族多项式。它们的<strong>公共零点集</strong>定义为 $$ V(S) \;=\; \{
+          (a_1,\ldots,a_n) \in \mathbb{A}^n_k : f(a_1,\ldots,a_n)=0,\ \forall f
+          \in S\}. $$ 形如 $V(S)$ 的子集称为 $\mathbb{A}^n$
+          的<strong>代数集</strong>（或仿射代数集）。
+        </p>
+      </div>
+
+      <div class="math-block example">
+        <h4>例：常见代数曲线一览</h4>
+        <ul>
+          <li><strong>圆：</strong> $V(x^2+y^2-1)$ — 单位圆。</li>
+          <li><strong>抛物线：</strong> $V(y - x^2)$。</li>
+          <li><strong>双曲线：</strong> $V(xy - 1)$。</li>
+          <li>
+            <strong>结点三次曲线（nodal cubic）：</strong> $V(y^2 - x^2(x+1))$ —
+            自相交。
+          </li>
+          <li>
+            <strong>尖点三次曲线（cuspidal cubic）：</strong> $V(y^2 - x^3)$ —
+            有一个尖点。
+          </li>
+          <li>
+            <strong>椭圆曲线：</strong> $V(y^2 - x^3 + x)$ — 无奇点的三次曲线。
+          </li>
+          <li>
+            <strong>两条坐标轴：</strong> $V(xy)$ — $x$-轴 $\cup$ $y$-轴。
+          </li>
+        </ul>
+      </div>
+
+      <!-- ===== SVG 1：平面代数曲线族 ===== -->
+      <h3>图解 1：平面代数曲线族 $V(f)$ — 多项式如何"画出"形状</h3>
+      <svg
+        viewBox="0 0 780 460"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 780px;
+          display: block;
+          margin: 1.5em auto;
+          background: linear-gradient(135deg, #fafbfd, #f5f7fa);
+          border: 1px solid var(--color-border);
+          border-radius: 12px;
+        "
+      >
+        <defs>
+          <pattern
+            id="curve-grid"
+            width="20"
+            height="20"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M 20 0 L 0 0 0 20"
+              fill="none"
+              stroke="rgba(74,144,217,0.08)"
+              stroke-width="0.6"
+            />
+          </pattern>
+        </defs>
+        <foreignObject x="0" y="6" width="780" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            六条经典代数曲线 = 六条多项式雕刻的几何线条
+          </div>
+        </foreignObject>
+
+        <!-- 6 个小坐标系 (3x2) ; 每格 240×190 -->
+        <!-- (1) 圆 x²+y²-1 -->
+        <g transform="translate(20,40)">
+          <rect
+            x="0"
+            y="0"
+            width="240"
+            height="190"
+            fill="url(#curve-grid)"
+            stroke="#d5dbe3"
+            stroke-width="1"
+            rx="6"
+          />
+          <line
+            x1="20"
+            y1="95"
+            x2="220"
+            y2="95"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <line
+            x1="120"
+            y1="15"
+            x2="120"
+            y2="175"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <circle
+            cx="120"
+            cy="95"
+            r="60"
+            fill="none"
+            stroke="#3A7BC8"
+            stroke-width="2.4"
+          />
+          <foreignObject x="6" y="4" width="232" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1e5fa8}{V(x^2+y^2-1)}$ · 圆
+            </div>
+          </foreignObject>
+        </g>
+        <!-- (2) 抛物线 y - x² -->
+        <g transform="translate(270,40)">
+          <rect
+            x="0"
+            y="0"
+            width="240"
+            height="190"
+            fill="url(#curve-grid)"
+            stroke="#d5dbe3"
+            stroke-width="1"
+            rx="6"
+          />
+          <line
+            x1="20"
+            y1="160"
+            x2="220"
+            y2="160"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <line
+            x1="120"
+            y1="15"
+            x2="120"
+            y2="175"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <!-- y = x²/40 + 平移 -->
+          <path
+            d="M 60 30 Q 120 220 180 30"
+            fill="none"
+            stroke="#27AE60"
+            stroke-width="2.4"
+          />
+          <foreignObject x="6" y="4" width="232" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #1d7a45;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{1d7a45}{V(y-x^2)}$ · 抛物线（不可约）
+            </div>
+          </foreignObject>
+        </g>
+        <!-- (3) 双曲线 xy-1 -->
+        <g transform="translate(520,40)">
+          <rect
+            x="0"
+            y="0"
+            width="240"
+            height="190"
+            fill="url(#curve-grid)"
+            stroke="#d5dbe3"
+            stroke-width="1"
+            rx="6"
+          />
+          <line
+            x1="20"
+            y1="95"
+            x2="220"
+            y2="95"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <line
+            x1="120"
+            y1="15"
+            x2="120"
+            y2="175"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <!-- xy=1 双叶 -->
+          <path
+            d="M 130 25 Q 145 60 165 80 Q 200 95 215 95"
+            fill="none"
+            stroke="#E67E22"
+            stroke-width="2.4"
+          />
+          <path
+            d="M 110 165 Q 95 130 75 110 Q 40 95 25 95"
+            fill="none"
+            stroke="#E67E22"
+            stroke-width="2.4"
+          />
+          <foreignObject x="6" y="4" width="232" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #b85c10;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{b85c10}{V(xy-1)}$ · 双曲线
+            </div>
+          </foreignObject>
+        </g>
+        <!-- (4) 结点 y²=x²(x+1) -->
+        <g transform="translate(20,250)">
+          <rect
+            x="0"
+            y="0"
+            width="240"
+            height="190"
+            fill="url(#curve-grid)"
+            stroke="#d5dbe3"
+            stroke-width="1"
+            rx="6"
+          />
+          <line
+            x1="20"
+            y1="95"
+            x2="220"
+            y2="95"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <line
+            x1="80"
+            y1="15"
+            x2="80"
+            y2="175"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <!-- 自相交叶形 alpha curve : 左小环 + 右伸 -->
+          <path
+            d="M 80 95 C 60 70 40 80 60 95 C 40 110 60 120 80 95"
+            fill="none"
+            stroke="#8E44AD"
+            stroke-width="2.4"
+          />
+          <path
+            d="M 80 95 C 110 50 170 30 220 25"
+            fill="none"
+            stroke="#8E44AD"
+            stroke-width="2.4"
+          />
+          <path
+            d="M 80 95 C 110 140 170 160 220 165"
+            fill="none"
+            stroke="#8E44AD"
+            stroke-width="2.4"
+          />
+          <circle cx="80" cy="95" r="3.5" fill="#C0392B" />
+          <foreignObject x="6" y="4" width="232" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #6b3d8a;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{6b3d8a}{V(y^2-x^2(x+1))}$ · 结点（node）
+            </div>
+          </foreignObject>
+          <foreignObject x="84" y="100" width="80" height="18">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #c0392b"
+            >
+              奇点
+            </div>
+          </foreignObject>
+        </g>
+        <!-- (5) 尖点 y²=x³ -->
+        <g transform="translate(270,250)">
+          <rect
+            x="0"
+            y="0"
+            width="240"
+            height="190"
+            fill="url(#curve-grid)"
+            stroke="#d5dbe3"
+            stroke-width="1"
+            rx="6"
+          />
+          <line
+            x1="20"
+            y1="95"
+            x2="220"
+            y2="95"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <line
+            x1="50"
+            y1="15"
+            x2="50"
+            y2="175"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <!-- 尖点曲线: 在 (50,95) 形成尖 -->
+          <path
+            d="M 50 95 C 80 50 140 25 220 12"
+            fill="none"
+            stroke="#C0392B"
+            stroke-width="2.4"
+          />
+          <path
+            d="M 50 95 C 80 140 140 165 220 178"
+            fill="none"
+            stroke="#C0392B"
+            stroke-width="2.4"
+          />
+          <circle cx="50" cy="95" r="3.5" fill="#C0392B" />
+          <foreignObject x="6" y="4" width="232" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #a02d22;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{a02d22}{V(y^2-x^3)}$ · 尖点（cusp）
+            </div>
+          </foreignObject>
+        </g>
+        <!-- (6) 椭圆曲线 y²=x³-x -->
+        <g transform="translate(520,250)">
+          <rect
+            x="0"
+            y="0"
+            width="240"
+            height="190"
+            fill="url(#curve-grid)"
+            stroke="#d5dbe3"
+            stroke-width="1"
+            rx="6"
+          />
+          <line
+            x1="20"
+            y1="95"
+            x2="220"
+            y2="95"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <line
+            x1="120"
+            y1="15"
+            x2="120"
+            y2="175"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <!-- 椭圆曲线两支：左小卵 + 右支 -->
+          <ellipse
+            cx="95"
+            cy="95"
+            rx="20"
+            ry="32"
+            fill="none"
+            stroke="#1a8cff"
+            stroke-width="2.4"
+          />
+          <path
+            d="M 145 95 C 155 50 200 25 220 18"
+            fill="none"
+            stroke="#1a8cff"
+            stroke-width="2.4"
+          />
+          <path
+            d="M 145 95 C 155 140 200 165 220 172"
+            fill="none"
+            stroke="#1a8cff"
+            stroke-width="2.4"
+          />
+          <foreignObject x="6" y="4" width="232" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #0066cc;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{0066cc}{V(y^2-x^3+x)}$ · 椭圆曲线（光滑）
+            </div>
+          </foreignObject>
+        </g>
+      </svg>
+
+      <div class="math-block lemma">
+        <h4>$V(\cdot)$ 的基本性质</h4>
+        <p>对任意多项式集 $S, T \subseteq k[x_1,\ldots,x_n]$：</p>
+        <ol>
+          <li>$V(S) = V(\langle S\rangle)$（即 $V$ 只看 $S$ 生成的理想）；</li>
+          <li>$V(\{0\}) = \mathbb{A}^n,\quad V(\{1\}) = \emptyset$；</li>
+          <li>$V(I)\cup V(J) = V(IJ) = V(I\cap J)$（并对应理想之积/交）；</li>
+          <li>
+            $\bigcap_\alpha V(I_\alpha) = V\!\left(\sum_\alpha
+            I_\alpha\right)$（任意交对应理想之和）。
+          </li>
+        </ol>
+        <p>
+          <strong>关键</strong>：性质 (3) 和 (4)
+          让代数集对"有限并、任意交"封闭——这就是<em>闭集</em>的拓扑公理！
+        </p>
+      </div>
+
+      <!-- ===== 第3节：Zariski 拓扑 ===== -->
+      <h2>3. Zariski 拓扑</h2>
+
+      <div class="math-block definition">
+        <h4>Zariski 拓扑（Zariski Topology）</h4>
+        <p>
+          $\mathbb{A}^n_k$ 上的<strong>Zariski 拓扑</strong
+          >定义为：闭集恰好是所有的代数集，即形如 $V(I)$
+          的子集；开集是它们的补集。
+        </p>
+        <p>由上面 $V(\cdot)$ 的性质可知它确实满足拓扑闭集公理。</p>
+      </div>
+
+      <p>
+        Zariski
+        拓扑非常"<strong>粗</strong>"——它的开集异常巨大、闭集异常稀少。在
+        $\mathbb{A}^1_k$ 上，闭集只有：$\emptyset$、有限点集、整个
+        $\mathbb{A}^1$。这意味着任意两个非空开集都<em>必相交</em>（不是
+        Hausdorff 空间！）。
+      </p>
+
+      <!-- ===== SVG 2：Zariski 开集 vs 欧氏开集 ===== -->
+      <h3>
+        图解 2：Zariski 开集 vs 欧氏开集（在 $\mathbb{A}^2_{\mathbb{C}}$ 中）
+      </h3>
+      <svg
+        viewBox="0 0 780 390"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 780px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <pattern
+            id="z-dots"
+            width="6"
+            height="6"
+            patternUnits="userSpaceOnUse"
+          >
+            <circle cx="3" cy="3" r="0.8" fill="rgba(74,144,217,0.4)" />
+          </pattern>
+          <pattern
+            id="e-dots"
+            width="6"
+            height="6"
+            patternUnits="userSpaceOnUse"
+          >
+            <circle cx="3" cy="3" r="0.8" fill="rgba(39,174,96,0.4)" />
+          </pattern>
+        </defs>
+
+        <foreignObject x="0" y="6" width="780" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #5d6d7e; text-align: center"
+          >
+            同一个平面，两种"开集"——Zariski 开集大得离谱
+          </div>
+        </foreignObject>
+
+        <!-- 左：Zariski -->
+        <g transform="translate(30,40)">
+          <rect
+            x="0"
+            y="0"
+            width="340"
+            height="300"
+            rx="10"
+            fill="rgba(74,144,217,0.05)"
+            stroke="#3A7BC8"
+            stroke-width="1.4"
+          />
+          <foreignObject x="0" y="6" width="340" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #1e5fa8;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              Zariski 拓扑 · $\textcolor{1e5fa8}{\mathbb{A}^2}$
+            </div>
+          </foreignObject>
+          <!-- 整个平面填满（开集巨大） -->
+          <rect
+            x="20"
+            y="40"
+            width="300"
+            height="220"
+            fill="url(#z-dots)"
+            stroke="#3A7BC8"
+            stroke-width="1"
+            rx="6"
+          />
+          <!-- 闭集：一条曲线 (V(f)) -->
+          <path
+            d="M 30 200 Q 170 50 320 220"
+            fill="none"
+            stroke="#C0392B"
+            stroke-width="2.6"
+          />
+          <!-- 几个点 -->
+          <circle cx="100" cy="80" r="3" fill="#C0392B" />
+          <circle cx="280" cy="100" r="3" fill="#C0392B" />
+          <foreignObject x="20" y="260" width="300" height="40">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #1e5fa8;
+                text-align: center;
+                line-height: 1.5;
+              "
+            >
+              红色：闭集 = $\textcolor{1e5fa8}{V(f)}$ 一条曲线 + 几个点<br />
+              蓝色：开集 = 几乎整个平面（"补集"是稀疏的）
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- 右：欧氏 -->
+        <g transform="translate(410,40)">
+          <rect
+            x="0"
+            y="0"
+            width="340"
+            height="300"
+            rx="10"
+            fill="rgba(39,174,96,0.05)"
+            stroke="#27AE60"
+            stroke-width="1.4"
+          />
+          <foreignObject x="0" y="6" width="340" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #1d7a45;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              欧氏拓扑 · $\textcolor{1d7a45}{\mathbb{R}^2}$
+            </div>
+          </foreignObject>
+          <!-- 几个圆盘开集 -->
+          <circle
+            cx="100"
+            cy="120"
+            r="40"
+            fill="url(#e-dots)"
+            stroke="#27AE60"
+            stroke-width="1.4"
+          />
+          <circle
+            cx="220"
+            cy="160"
+            r="35"
+            fill="url(#e-dots)"
+            stroke="#27AE60"
+            stroke-width="1.4"
+          />
+          <circle
+            cx="270"
+            cy="80"
+            r="25"
+            fill="url(#e-dots)"
+            stroke="#27AE60"
+            stroke-width="1.4"
+          />
+          <!-- 闭集：边界圆 -->
+          <circle
+            cx="160"
+            cy="220"
+            r="22"
+            fill="none"
+            stroke="#C0392B"
+            stroke-width="2"
+          />
+          <foreignObject x="20" y="260" width="300" height="40">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #1d7a45;
+                text-align: center;
+                line-height: 1.5;
+              "
+            >
+              开集 = 圆盘的并（局部、小巧）<br />
+              闭集 = 任意闭子集（多得多）
+            </div>
+          </foreignObject>
+        </g>
+
+        <foreignObject x="30" y="350" width="720" height="26">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13.5px;
+              color: #6b3d8a;
+              text-align: center;
+              font-style: italic;
+            "
+          >
+            一句话：Zariski 拓扑 $\textcolor{6b3d8a}{\subsetneq}$ 欧氏拓扑（每个
+            Zariski 开集都是欧氏开集，但反之不然）
+          </div>
+        </foreignObject>
+      </svg>
+
+      <div class="math-block example">
+        <h4>例：$\mathbb{A}^1$ 上的 Zariski 拓扑</h4>
+        <p>
+          $k[x]$ 是主理想整环（PID），任何理想 $I = (f)$，所以 $V(I) = V(f)$ =
+          $f$ 的有限零点集。因此 $\mathbb{A}^1_k$ 上的 Zariski
+          闭集只有：$\emptyset$、有限点集、$\mathbb{A}^1$
+          本身。这就是<strong>余有限拓扑</strong>（cofinite topology）。
+        </p>
+      </div>
+
+      <!-- ===== 第4节：理想化映射 I(·) ===== -->
+      <h2>4. 反向操作：$I(\cdot)$</h2>
+
+      <div class="math-block definition">
+        <h4>子集的理想化（Ideal of a Subset）</h4>
+        <p>
+          设 $X \subseteq \mathbb{A}^n_k$
+          是任意子集。它的<strong>理想</strong>定义为 $$ I(X) \;=\; \{ f \in
+          k[x_1,\ldots,x_n] : f(a)=0,\ \forall a \in X\}. $$ 这总是
+          $k[x_1,\ldots,x_n]$ 的一个<em>根理想</em>（即 $\sqrt{I(X)} = I(X)$）。
+        </p>
+      </div>
+
+      <p>
+        $V$ 和 $I$ 是<em>方向相反</em>的两个映射： $$ \{\text{多项式集}\}
+        \xrightarrow{\;V\;} \{\text{代数集}\},\qquad \{\text{子集}\}
+        \xrightarrow{\;I\;} \{\text{理想}\}. $$ Hilbert 零点定理告诉我们：在 $k$
+        代数闭时，限制到"根理想"和"代数集"上，$V$ 与 $I$
+        <strong>互为反序双射</strong>（详见本阶段第02章）。
+      </p>
+
+      <!-- ===== 第5节：不可约性 ===== -->
+      <h2>5. 不可约性（Irreducibility）</h2>
+
+      <div class="math-block definition">
+        <h4>不可约（Irreducible）</h4>
+        <p>
+          一个非空拓扑空间 $X$ 称为<strong>不可约</strong>，若 $X$
+          不能写为两个真闭子集的并： $$ X = X_1 \cup X_2 \;\Rightarrow\; X = X_1
+          \;\text{或}\; X = X_2. $$ 等价地：$X$ 中任意两个非空开集相交。
+        </p>
+      </div>
+
+      <div class="math-block theorem">
+        <h4>不可约 ↔ 素理想</h4>
+        <p>
+          一个代数集 $X = V(I) \subseteq \mathbb{A}^n_k$ 是不可约的 ⟺ 它的理想
+          $I(X)$ 是<strong>素理想</strong>。
+        </p>
+      </div>
+
+      <p>
+        换句话说：可约的代数集对应"可分解"的理想（不是素的），不可约的代数集对应素理想。这种对应是
+        Nullstellensatz 字典的核心条目之一。
+      </p>
+
+      <!-- ===== SVG 3：可约 vs 不可约对比 ===== -->
+      <h3>图解 3：可约 $V(xy)$ vs 不可约 $V(y-x^2)$</h3>
+      <svg
+        viewBox="0 0 780 380"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 780px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <pattern
+            id="grid-irr"
+            width="20"
+            height="20"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M 20 0 L 0 0 0 20"
+              fill="none"
+              stroke="rgba(74,144,217,0.08)"
+              stroke-width="0.6"
+            />
+          </pattern>
+        </defs>
+
+        <foreignObject x="0" y="6" width="780" height="22">
+          <div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            代数集能否"分裂"为两个真子代数集？
+          </div>
+        </foreignObject>
+
+        <!-- 左：可约 V(xy) -->
+        <g transform="translate(30,40)">
+          <rect
+            x="0"
+            y="0"
+            width="340"
+            height="320"
+            rx="10"
+            fill="rgba(231,126,34,0.06)"
+            stroke="#E67E22"
+            stroke-width="1.6"
+          />
+          <foreignObject x="0" y="6" width="340" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #b85c10;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              可约：$\textcolor{b85c10}{V(xy) = V(x) \cup V(y)}$
+            </div>
+          </foreignObject>
+          <rect
+            x="20"
+            y="40"
+            width="300"
+            height="220"
+            fill="url(#grid-irr)"
+            stroke="#d5dbe3"
+            rx="4"
+          />
+          <!-- 坐标 -->
+          <line
+            x1="20"
+            y1="150"
+            x2="320"
+            y2="150"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <line
+            x1="170"
+            y1="40"
+            x2="170"
+            y2="260"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <!-- x-轴粗线（绿） -->
+          <line
+            x1="40"
+            y1="150"
+            x2="300"
+            y2="150"
+            stroke="#27AE60"
+            stroke-width="3.2"
+          />
+          <!-- y-轴粗线（紫） -->
+          <line
+            x1="170"
+            y1="55"
+            x2="170"
+            y2="245"
+            stroke="#8E44AD"
+            stroke-width="3.2"
+          />
+          <circle
+            cx="170"
+            cy="150"
+            r="5"
+            fill="#C0392B"
+            stroke="#fff"
+            stroke-width="1.5"
+          />
+          <foreignObject x="220" y="60" width="80" height="20">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #1d7a45; font-weight: 700"
+            >
+              $\textcolor{1d7a45}{V(y) = x}$-轴
+            </div>
+          </foreignObject>
+          <foreignObject x="40" y="218" width="100" height="20">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #6b3d8a; font-weight: 700"
+            >
+              $\textcolor{6b3d8a}{V(x) = y}$-轴
+            </div>
+          </foreignObject>
+          <foreignObject x="20" y="270" width="300" height="38">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #b85c10;
+                text-align: center;
+                line-height: 1.5;
+              "
+            >
+              $\textcolor{b85c10}{I = (xy)}$
+              不是素理想（$\textcolor{b85c10}{x\cdot y\in I}$ 但
+              $\textcolor{b85c10}{x,y\notin I}$）<br />
+              所以代数集"裂"成两轴
+            </div>
+          </foreignObject>
+        </g>
+
+        <!-- 右：不可约 V(y - x²) -->
+        <g transform="translate(410,40)">
+          <rect
+            x="0"
+            y="0"
+            width="340"
+            height="320"
+            rx="10"
+            fill="rgba(39,174,96,0.06)"
+            stroke="#27AE60"
+            stroke-width="1.6"
+          />
+          <foreignObject x="0" y="6" width="340" height="22">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #1d7a45;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              不可约：$\textcolor{1d7a45}{V(y-x^2)}$ · 一条整体曲线
+            </div>
+          </foreignObject>
+          <rect
+            x="20"
+            y="40"
+            width="300"
+            height="220"
+            fill="url(#grid-irr)"
+            stroke="#d5dbe3"
+            rx="4"
+          />
+          <line
+            x1="20"
+            y1="240"
+            x2="320"
+            y2="240"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <line
+            x1="170"
+            y1="40"
+            x2="170"
+            y2="260"
+            stroke="#8b97a4"
+            stroke-width="0.8"
+          />
+          <!-- 抛物线 -->
+          <path
+            d="M 50 50 Q 170 360 290 50"
+            fill="none"
+            stroke="#27AE60"
+            stroke-width="3"
+          />
+          <foreignObject x="200" y="80" width="120" height="20">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #1d7a45; font-weight: 700"
+            >
+              $\textcolor{1d7a45}{y=x^2}$
+            </div>
+          </foreignObject>
+          <foreignObject x="20" y="270" width="300" height="38">
+            <div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 11px;
+                color: #1d7a45;
+                text-align: center;
+                line-height: 1.5;
+              "
+            >
+              $\textcolor{1d7a45}{I = (y-x^2)}$ 是素理想（商环
+              $\textcolor{1d7a45}{\cong k[x]}$ 是整环）<br />
+              所以这条曲线"不可分"
+            </div>
+          </foreignObject>
+        </g>
+      </svg>
+
+      <!-- ===== 第6节：仿射簇 ===== -->
+      <h2>6. 仿射簇（Affine Variety）</h2>
+
+      <div class="math-block definition">
+        <h4>仿射簇</h4>
+        <p>
+          一个<strong>仿射簇</strong>是 $\mathbb{A}^n_k$
+          的<em>不可约</em>代数集。等价地：$X = V(\mathfrak{p})$，其中
+          $\mathfrak{p}$ 是 $k[x_1,\ldots,x_n]$ 的素理想。
+        </p>
+        <p>
+          <strong>注意</strong>：有些教材（如
+          Hartshorne）也把"仿射代数集"统称为仿射簇，本课程采用 Mumford
+          的约定，强调不可约性。
+        </p>
+      </div>
+
+      <div class="math-block theorem">
+        <h4>不可约分解（Irreducible Decomposition）</h4>
+        <p>
+          $\mathbb{A}^n_k$ 中每个代数集 $X$
+          都可<strong>唯一地</strong>写成有限多个不可约代数集的并： $$ X = X_1
+          \cup X_2 \cup \cdots \cup X_r,\quad X_i \not\subseteq X_j\ (i\ne j).
+          $$ 各 $X_i$ 称为 $X$ 的<strong>不可约分支</strong>（irreducible
+          component）。
+        </p>
+      </div>
+
+      <p>
+        证明依赖于 $k[x_1,\ldots,x_n]$ 是 Noether 环（Hilbert
+        基定理）——这正是阶段4第03章的内容。代数几何的<em>有限性</em>从交换代数的<em
+          >Noether 性</em
+        >继承而来。
+      </p>
+
+      <!-- ===== 第7节：生活类比 ===== -->
+      <h2>7. 生活实例：用激光雕刻几何形状</h2>
+
+      <p>
+        把 $\mathbb{A}^n$
+        想象成一块巨大的玻璃，多项式是<strong>激光指令</strong>：
+      </p>
+      <ul>
+        <li>
+          每给一条指令（多项式 $f$），玻璃上就被"切下"一片满足 $f=0$ 的曲面；
+        </li>
+        <li>多条指令同时执行 → 公共零点 $V(\{f_1,\ldots,f_m\})$；</li>
+        <li>
+          "<strong>不可约</strong>" =
+          这块雕刻品是<em>一整件作品</em>，无法剪成两半都还是雕刻；
+        </li>
+        <li>
+          "<strong>可约</strong>" = 雕刻成了<em>两件并排</em>的小作品（如
+          $V(xy)$ = 两条线段拼起来）；
+        </li>
+        <li>3D 动画里的曲面、QR 码的纠错码、行星轨道——都是代数集的实例。</li>
+      </ul>
+
+      <!-- ===== 练习 ===== -->
+      <h2>8. 练习</h2>
+
+      <div class="math-block exercise">
+        <h4>练习 1（识别代数集）</h4>
+        <p>
+          判断下列子集是否为 $\mathbb{A}^2_{\mathbb{C}}$
+          的代数集，若是，给出生成它的多项式。
+        </p>
+        <ol>
+          <li>$\{(t, t^2) : t \in \mathbb{C}\}$；</li>
+          <li>$\{(z, w) : |z|^2 + |w|^2 = 1\}$；</li>
+          <li>$\{(0,0)\}$；</li>
+          <li>$\mathbb{Z} \times \mathbb{Z} \subset \mathbb{C}^2$。</li>
+        </ol>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              (1) 是 $V(y-x^2)$。(2) 不是——$|z|^2$ 不是多项式（涉及共轭）。(3)
+              $V(x,y)$。(4) 不是有限的，且不能被有限多个多项式切出（$\mathbb{Z}$
+              在 $\mathbb{C}$ 中稠密只能用余有限拓扑，需要无穷多个方程，但
+              Noether 性禁止）。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 2（Zariski 拓扑的反直觉性）</h4>
+        <p>
+          证明 $\mathbb{A}^1_{\mathbb{C}}$ 上的 Zariski
+          拓扑下，任意两个非空开集相交（即 $\mathbb{A}^1$
+          是不可约的）。这是否与你对欧氏拓扑的直觉相悖？
+        </p>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 3（不可约分解）</h4>
+        <p>求 $V(xy, xz) \subset \mathbb{A}^3$ 的不可约分解。</p>
+        <details>
+          <summary>答案</summary>
+          <div class="details-body">
+            <p>
+              $V(xy, xz) = V(x) \cup V(y, z) = \{x=0\text{ 平面}\} \cup
+              \{x\text{-轴}\}$。两个分支：一个 2 维平面 + 一条 1 维直线。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 4（产品 = 簇 × 簇）</h4>
+        <p>
+          设 $X \subset \mathbb{A}^n$ 与 $Y \subset \mathbb{A}^m$
+          都是仿射代数集。证明 $X \times Y \subset \mathbb{A}^{n+m}$
+          也是代数集。
+        </p>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 5（深度学习联想）</h4>
+        <p>
+          一个 ReLU 神经元的"决策边界" $\{x : w^Tx + b = 0\}$ 是 $\mathbb{A}^n$
+          中一个超平面（$V$ 的最简单情形）。多个神经元叠加 →
+          多个超平面的<em>并</em>，这是一个代数集（可约）。试论：网络越深，可约分支越多，表达能力越强。
+        </p>
+      </div>
+    </main>
+
+    <aside class="connection-cards">
+      <div class="connection-card ag-connection">
+        <h4>🔗 核心代数几何概念</h4>
+        <p>
+          仿射簇是代数几何的<strong>第一对象</strong>。整个理论从这里出发，沿三条主线发展：（1）<em
+            >正则函数与坐标环</em
+          >
+          — 把"几何对象"翻成"代数对象"，下一章登场；（2）<em>态射</em> —
+          簇之间的"映射"，本阶段第03章；（3）<em>射影化</em> — 把 $\mathbb{A}^n$
+          嵌入 $\mathbb{P}^n$
+          以处理"无穷远点"，下一阶段（射影理论）的核心。最终所有这些都被
+          Grothendieck 的<em>概形</em>（scheme）一举推广。
+        </p>
+      </div>
+      <div class="connection-card dl-connection">
+        <h4>🧠 与深度学习的联系</h4>
+        <p>
+          深度网络的"决策面"几乎总是一个<strong>分段代数集</strong>：每层 ReLU
+          把空间切成超平面（$V(w^Tx+b)$）的并；softmax
+          边界是有理函数零点集；注意力的概率单纯形是仿射簇 $V(\sum x_i -
+          1)$。<strong>Zariski 拓扑视角</strong
+          >给出"几乎处处"的精确语言：神经网络的训练动力学在参数空间中遇到"奇异集"（一个代数闭集，测度为零），可用代数几何工具刻画
+          saddle point 与 loss landscape 的几何。
+        </p>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="../stage4/04_nullstellensatz.html" class="prev">
+        <small>上一章</small>
+        ← Hilbert 零点定理
+      </a>
+      <a href="../index.html" class="home">
+        <small>导航</small>
+        目录
+      </a>
+      <a href="01_coordinate_ring.html" class="next">
+        <small>下一章</small>
+        坐标环 →
+      </a>
+    </nav>
+  </body>
 </html>

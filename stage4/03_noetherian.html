@@ -1,341 +1,506 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Noether 环与 Hilbert 定理 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Noether环与Hilbert基定理 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a><span class="breadcrumb__sep">›</span>
+      阶段4: 交换代数<span class="breadcrumb__sep">›</span>
+      Noether环与Hilbert基定理
+    </nav>
 
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段4</a><span>›</span>Noether 环与 Hilbert 定理
-</div>
+    <header>
+      <h1>Noether环与Hilbert基定理（Noetherian Rings & Hilbert Basis Theorem）</h1>
+      <p class="chapter-meta">
+        阶段4 · 交换代数 · 第4章 | 预计学习时间: 4 小时 | 难度: 🔴 高阶
+      </p>
+    </header>
 
-<h1>4.4 Noether 环与 Hilbert 定理</h1>
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>环与理想基本概念（阶段 2）</li>
+        <li>素理想与极大理想（本阶段 00 章）</li>
+        <li>多项式环的性质（阶段 2 第 06 章）</li>
+        <li>模的基本概念（本阶段 02 章）</li>
+      </ul>
+    </section>
 
-<div class="prerequisites">
-  <strong>前置知识：</strong><a href="02_modules.html">4.3 模论</a>（模、有限生成模），<a href="00_prime_maximal_ideals.html">4.1 素理想与极大理想</a>。
-</div>
+    <main>
+      <p>
+        Emmy Noether 在 1921 年提出的"升链条件"彻底重塑了代数学的面貌。一个环满足升链条件（ACC），直觉上就是说"理想不能无限膨胀"——就像<strong>俄罗斯套娃</strong>一样，层数是有限的。这个看似简朴的条件，却保证了代数几何中最核心的事实：<em>每个代数簇都由有限多个方程定义</em>。
+      </p>
 
-<div class="toc"><h4>本章目录</h4><ol>
-  <li><a href="#noetherian-def">Noether 环的定义</a></li>
-  <li><a href="#equivalent">等价条件</a></li>
-  <li><a href="#examples">Noether 环的例子</a></li>
-  <li><a href="#hilbert-basis">Hilbert 基定理</a></li>
-  <li><a href="#consequences">重要推论</a></li>
-  <li><a href="#prime-decomposition">素理想分解</a></li>
-  <li><a href="#krull-dimension">Krull 维数</a></li>
-  <li><a href="#exercises">练习</a></li>
-</ol></div>
+      <blockquote
+        style="
+          border-left: 3px solid var(--color-primary-light);
+          padding-left: 1em;
+          color: var(--color-text-light);
+          font-style: italic;
+          margin: 1em 0;
+        "
+      >
+        "Noetherian 条件是代数几何的可计算性保证——没有它，我们就陷入无穷方程的泥潭。"
+      </blockquote>
 
-<main>
+      <!-- ===== 第1节：升链条件 ===== -->
+      <h2>1. 升链条件（Ascending Chain Condition, ACC）</h2>
 
-<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
-  <strong>Noether 性 = 有限可控。</strong>以 Emmy Noether 命名的 Noether 环保证了"每个理想都是有限生成的"——这个看似纯代数的条件，在几何上意味着<strong>每个代数簇都可以由有限多个方程定义</strong>。Hilbert 基定理则保证了多项式环的 Noether 性，为整个代数几何提供了坚实的有限性基础。
-</p>
+      <div class="math-block definition">
+        <h4>升链条件（ACC）</h4>
+        <p>
+          环 $R$ 满足<strong>理想的升链条件</strong>，若 $R$ 中任何一条理想升链
+          $$ I_1 \subseteq I_2 \subseteq I_3 \subseteq \cdots $$
+          都<em>最终稳定</em>：即存在正整数 $N$，使得对一切 $n \ge N$ 都有 $I_n = I_N$。
+        </p>
+        <p>
+          等价表述：$R$ 中不存在<strong>无穷严格递增</strong>的理想链。
+        </p>
+      </div>
 
-<!-- ========== 1. 定义 ========== -->
-<h2 id="noetherian-def">Noether 环的定义</h2>
+      <p>
+        <strong>生活类比：俄罗斯套娃。</strong>每只套娃里面最多再装有限只更小的套娃——你不可能打开一只套娃后发现里面还有无穷多层。ACC 说的就是"理想只能嵌套有限层"。
+      </p>
 
-<div class="math-block definition">
-  <div class="block-title">定义 4.4.1（Noether 环）</div>
-  <p>交换含幺环 $R$ 称为 <strong>Noether 环</strong>（Noetherian Ring），若 $R$ 的每个理想都是<strong>有限生成的</strong>。即对每个理想 $I \trianglelefteq R$，存在有限子集 $\{a_1, \ldots, a_n\} \subseteq I$ 使得 $I = (a_1, \ldots, a_n)$。</p>
-</div>
+      <!-- ===== SVG 1：升链稳定条件 ===== -->
+      <h3>图解 1：升链稳定条件（ACC）</h3>
+      <svg
+        viewBox="0 0 760 260"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker id="n1-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3A7BC8" />
+          </marker>
+        </defs>
 
-<p>这个条件的直觉是：Noether 环中不存在"无穷复杂"的理想。每个理想都可以用有限多个生成元来"控制"。</p>
+        <foreignObject x="0" y="6" width="760" height="22"
+          ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#5d6d7e;text-align:center;letter-spacing:0.05em">
+            ACC = 任何理想升链最终稳定，不能无限严格上升
+          </div></foreignObject>
 
-<!-- ========== 2. 等价条件 ========== -->
-<h2 id="equivalent">等价条件</h2>
+        <!-- 递增的矩形框 -->
+        <g transform="translate(30,50)">
+          <!-- I_1 -->
+          <rect x="0" y="100" width="50" height="40" rx="4" fill="rgba(74,144,217,0.12)" stroke="#3A7BC8" stroke-width="1.4" />
+          <foreignObject x="0" y="108" width="50" height="26"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#1e5fa8;font-weight:700;text-align:center">$\textcolor{1e5fa8}{I_1}$</div></foreignObject>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 4.4.1（Noether 环的等价刻画）</div>
-  <p>以下条件等价：</p>
-  <ol>
-    <li>$R$ 是 Noether 环（每个理想有限生成）；</li>
-    <li><strong>升链条件</strong>（Ascending Chain Condition, ACC）：$R$ 中不存在严格递增的无穷理想链
-    $$I_1 \subsetneq I_2 \subsetneq I_3 \subsetneq \cdots$$
-    即任何理想的升链 $I_1 \subseteq I_2 \subseteq \cdots$ 最终<strong>稳定</strong>（存在 $N$ 使得 $I_n = I_N$ 对所有 $n \geq N$）；</li>
-    <li>$R$ 的理想的每个<strong>非空集合</strong>都有关于包含关系的<strong>极大元</strong>。</li>
-  </ol>
-  <details><summary>展开证明</summary><div>
-    <p><strong>$(1) \Rightarrow (2)$：</strong>设 $I_1 \subseteq I_2 \subseteq \cdots$。令 $I = \bigcup_{n=1}^\infty I_n$，则 $I$ 是理想。由 (1)，$I = (a_1, \ldots, a_k)$。每个 $a_i \in I_{n_i}$，取 $N = \max(n_1, \ldots, n_k)$，则 $\{a_1, \ldots, a_k\} \subseteq I_N$，故 $I \subseteq I_N \subseteq I$，链稳定。</p>
-    <p><strong>$(2) \Rightarrow (3)$：</strong>若某个非空理想集合 $\mathcal{S}$ 没有极大元，则可以从任意 $I_1 \in \mathcal{S}$ 出发，不断选取严格更大的理想 $I_1 \subsetneq I_2 \subsetneq \cdots$，违反 ACC。</p>
-    <p><strong>$(3) \Rightarrow (1)$：</strong>设 $I$ 是理想。考虑 $I$ 的有限生成子理想的集合 $\mathcal{S} = \{J \subseteq I : J \text{ 有限生成}\}$。$\mathcal{S}$ 非空（含 $(0)$），由 (3) 有极大元 $J_0 = (a_1, \ldots, a_k)$。若 $J_0 \neq I$，取 $a \in I \setminus J_0$，则 $J_0 + (a)$ 是更大的有限生成子理想，矛盾。故 $J_0 = I$。</p>
-  </div></details>
-</div>
+          <!-- I_2 -->
+          <rect x="80" y="85" width="65" height="55" rx="4" fill="rgba(74,144,217,0.15)" stroke="#3A7BC8" stroke-width="1.4" />
+          <foreignObject x="80" y="100" width="65" height="26"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#1e5fa8;font-weight:700;text-align:center">$\textcolor{1e5fa8}{I_2}$</div></foreignObject>
 
-<div class="svg-container">
-  <svg width="650" height="250" viewBox="0 0 650 250" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="640" height="240" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="325" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">升链条件（ACC）：理想链最终稳定</text>
-    <!-- 理想链 -->
-    <rect x="40" y="50" width="60" height="30" rx="4" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="70" y="70" text-anchor="middle" font-size="11" fill="#E67E22">I₁</text>
-    <text x="115" y="70" font-size="14" fill="#2C3E50">⊂</text>
-    <rect x="130" y="45" width="70" height="40" rx="4" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="165" y="70" text-anchor="middle" font-size="11" fill="#E67E22">I₂</text>
-    <text x="215" y="70" font-size="14" fill="#2C3E50">⊂</text>
-    <rect x="230" y="40" width="80" height="50" rx="4" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="270" y="70" text-anchor="middle" font-size="11" fill="#E67E22">I₃</text>
-    <text x="325" y="70" font-size="14" fill="#2C3E50">⊂ ···⊂</text>
-    <rect x="380" y="35" width="90" height="60" rx="4" fill="#E8FEF0" stroke="#27AE60" stroke-width="2.5"/>
-    <text x="425" y="70" text-anchor="middle" font-size="11" fill="#27AE60" font-weight="bold">I_N</text>
-    <text x="485" y="70" font-size="14" fill="#27AE60">=</text>
-    <rect x="500" y="35" width="90" height="60" rx="4" fill="#E8FEF0" stroke="#27AE60" stroke-width="2.5"/>
-    <text x="545" y="70" text-anchor="middle" font-size="11" fill="#27AE60" font-weight="bold">I_{N+1}</text>
-    <text x="600" y="70" font-size="14" fill="#27AE60">= ···</text>
-    <!-- 时间轴 -->
-    <line x1="40" y1="120" x2="610" y2="120" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrN)"/>
-    <defs>
-      <marker id="arrN" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <polygon points="0 0, 8 3, 0 6" fill="#2C3E50"/>
-      </marker>
-    </defs>
-    <!-- 增长阶段 -->
-    <rect x="40" y="130" width="340" height="25" rx="4" fill="#FEF3E8" fill-opacity="0.5" stroke="#E67E22" stroke-width="1"/>
-    <text x="210" y="148" text-anchor="middle" font-size="11" fill="#E67E22">增长阶段：可以严格增大</text>
-    <!-- 稳定阶段 -->
-    <rect x="380" y="130" width="220" height="25" rx="4" fill="#E8FEF0" fill-opacity="0.5" stroke="#27AE60" stroke-width="1"/>
-    <text x="490" y="148" text-anchor="middle" font-size="11" fill="#27AE60" font-weight="bold">稳定！不再增长</text>
-    <!-- 对比：非 Noether 环 -->
-    <text x="325" y="185" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">对比：非 Noether 环中可以有无穷严格增长链</text>
-    <text x="325" y="205" text-anchor="middle" font-size="11" fill="#7F8C8D">例：k[x₁, x₂, x₃, ...] 中 (x₁) ⊂ (x₁, x₂) ⊂ (x₁, x₂, x₃) ⊂ ··· 永不稳定</text>
-    <text x="325" y="230" text-anchor="middle" font-size="11" fill="#E74C3C">理想 (x₁, x₂, x₃, ...) 不是有限生成的</text>
-  </svg>
-  <p class="svg-caption">图1: 升链条件——Noether 环中理想链最终稳定，保证"有限可控"</p>
-</div>
+          <!-- I_3 -->
+          <rect x="175" y="68" width="80" height="72" rx="4" fill="rgba(74,144,217,0.18)" stroke="#3A7BC8" stroke-width="1.4" />
+          <foreignObject x="175" y="90" width="80" height="26"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#1e5fa8;font-weight:700;text-align:center">$\textcolor{1e5fa8}{I_3}$</div></foreignObject>
 
-<!-- ========== 3. 例子 ========== -->
-<h2 id="examples">Noether 环的例子</h2>
+          <!-- 省略号 -->
+          <foreignObject x="275" y="90" width="40" height="26"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;color:#5d6d7e;text-align:center;font-weight:700">$\textcolor{5d6d7e}{\cdots}$</div></foreignObject>
 
-<div class="math-block example">
-  <div class="block-title">例 4.4.1（Noether 环的例子）</div>
-  <ul>
-    <li><strong>域 $k$：</strong>只有两个理想 $(0)$ 和 $k$，都有限生成。维数 = 0。</li>
-    <li><strong>$\mathbb{Z}$：</strong>主理想整环（PID），每个理想都是一个元素生成的。维数 = 1。</li>
-    <li><strong>$k[x]$：</strong>PID，Noether 环。维数 = 1。</li>
-    <li><strong>$\mathbb{Z}[i]$（Gauss 整数）：</strong>PID，Noether 环。</li>
-    <li><strong>$k[x_1, \ldots, x_n]$：</strong>由 Hilbert 基定理（下面证明），Noether 环。维数 = $n$。</li>
-    <li><strong>反例：$k[x_1, x_2, x_3, \ldots]$</strong>（无穷多变量多项式环）不是 Noether 环。</li>
-  </ul>
-</div>
+          <!-- I_N (稳定开始) -->
+          <rect x="330" y="40" width="100" height="100" rx="4" fill="rgba(231,126,34,0.14)" stroke="#E67E22" stroke-width="2" />
+          <foreignObject x="330" y="75" width="100" height="26"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#b85c10;font-weight:700;text-align:center">$\textcolor{b85c10}{I_N}$</div></foreignObject>
 
-<div class="svg-container">
-  <svg width="600" height="220" viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="590" height="210" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="300" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Noether 环的例子层级</text>
-    <!-- 层级关系 -->
-    <!-- 域 -->
-    <rect x="230" y="45" width="120" height="30" rx="5" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-    <text x="290" y="65" text-anchor="middle" font-size="11" fill="#8E44AD" font-weight="bold">域 k (dim 0)</text>
-    <!-- PID -->
-    <rect x="100" y="95" width="140" height="30" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="170" y="115" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">PID: ℤ, k[x] (dim 1)</text>
-    <rect x="340" y="95" width="160" height="30" rx="5" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="420" y="115" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">ℤ[i], ℤ[ω] (dim 1)</text>
-    <!-- 多项式环 -->
-    <rect x="150" y="145" width="280" height="30" rx="5" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="290" y="165" text-anchor="middle" font-size="11" fill="#E67E22" font-weight="bold">k[x₁,...,xₙ] (dim n) — Hilbert 基定理！</text>
-    <!-- 商环 -->
-    <rect x="180" y="185" width="220" height="25" rx="5" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <text x="290" y="203" text-anchor="middle" font-size="10" fill="#F39C12">Noether 环的商环仍是 Noether 环</text>
-    <!-- 连接线 -->
-    <line x1="290" y1="75" x2="170" y2="92" stroke="#2C3E50" stroke-width="1"/>
-    <line x1="290" y1="75" x2="420" y2="92" stroke="#2C3E50" stroke-width="1"/>
-    <line x1="170" y1="125" x2="290" y2="142" stroke="#2C3E50" stroke-width="1"/>
-    <line x1="420" y1="125" x2="290" y2="142" stroke="#2C3E50" stroke-width="1"/>
-    <line x1="290" y1="175" x2="290" y2="182" stroke="#2C3E50" stroke-width="1"/>
-  </svg>
-  <p class="svg-caption">图2: Noether 环的例子——域、PID、多项式环形成层级</p>
-</div>
+          <!-- I_{N+1} = I_N -->
+          <rect x="460" y="40" width="100" height="100" rx="4" fill="rgba(231,126,34,0.14)" stroke="#E67E22" stroke-width="2" stroke-dasharray="5 3" />
+          <foreignObject x="460" y="75" width="100" height="26"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#b85c10;font-weight:700;text-align:center">$\textcolor{b85c10}{I_{N+1}}$</div></foreignObject>
 
-<!-- ========== 4. Hilbert 基定理 ========== -->
-<h2 id="hilbert-basis">Hilbert 基定理</h2>
+          <!-- I_{N+2} = I_N -->
+          <rect x="590" y="40" width="100" height="100" rx="4" fill="rgba(231,126,34,0.14)" stroke="#E67E22" stroke-width="2" stroke-dasharray="5 3" />
+          <foreignObject x="590" y="75" width="100" height="26"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#b85c10;font-weight:700;text-align:center">$\textcolor{b85c10}{I_{N+2}}$</div></foreignObject>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 4.4.2（Hilbert 基定理，Hilbert Basis Theorem）</div>
-  <p>若 $R$ 是 Noether 环，则多项式环 $R[x]$ 也是 Noether 环。</p>
-  <details><summary>展开证明</summary><div>
-    <p>设 $I \trianglelefteq R[x]$。我们要证 $I$ 是有限生成的。</p>
-    <p><strong>策略：</strong>收集 $I$ 中多项式的首项系数。</p>
-    <p>对每个 $n \geq 0$，定义 $L_n = \{a \in R : \exists f \in I, \deg f = n, \text{首项系数} = a\} \cup \{0\}$。可以验证 $L_n$ 是 $R$ 的理想，且 $L_0 \subseteq L_1 \subseteq L_2 \subseteq \cdots$（因为 $f \in I$ 意味着 $xf \in I$，首项系数不变但次数加 1）。</p>
-    <p>令 $L = \bigcup_{n=0}^\infty L_n$，$L$ 也是 $R$ 的理想。由 $R$ 的 Noether 性，$L$ 有限生成。设 $L = (a_1, \ldots, a_k)$，每个 $a_i$ 是某个 $f_i \in I$ 的首项系数，$\deg f_i = d_i$。取 $N = \max(d_1, \ldots, d_k)$。</p>
-    <p>由升链条件，$L_n = L$ 对所有 $n \geq N$。</p>
-    <p>对于 $n < N$，$L_n$ 也有限生成（$R$ 是 Noether 环），设其生成元对应 $g_{n,1}, \ldots, g_{n,l_n} \in I$。</p>
-    <p>断言：$I$ 由 $\{f_1, \ldots, f_k\} \cup \{g_{n,j} : 0 \leq n < N, 1 \leq j \leq l_n\}$ 生成。</p>
-    <p>这通过对 $I$ 中多项式的次数进行归纳来证明：对 $f \in I$（$\deg f = d$），若 $d \geq N$，用 $f_1, \ldots, f_k$ 消去首项（乘以适当的 $x$ 的幂），降低到更低次数的情况；若 $d < N$，用 $g_{d,j}$ 消去首项。归纳终止，证明完毕。</p>
-  </div></details>
-</div>
+          <!-- ⊂ 符号 -->
+          <foreignObject x="52" y="108" width="26" height="22"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;color:#3A7BC8;text-align:center">$\textcolor{3A7BC8}{\subset}$</div></foreignObject>
+          <foreignObject x="147" y="100" width="26" height="22"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;color:#3A7BC8;text-align:center">$\textcolor{3A7BC8}{\subset}$</div></foreignObject>
+          <foreignObject x="257" y="90" width="26" height="22"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;color:#3A7BC8;text-align:center">$\textcolor{3A7BC8}{\subset}$</div></foreignObject>
 
-<div class="svg-container">
-  <svg width="650" height="300" viewBox="0 0 650 300" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="640" height="290" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <text x="325" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Hilbert 基定理：证明策略</text>
-    <!-- 步骤 1 -->
-    <rect x="30" y="50" width="280" height="90" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="170" y="70" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">步骤1：提取首项系数</text>
-    <text x="170" y="90" text-anchor="middle" font-size="10" fill="#2C3E50">I 中 n 次多项式的首项系数 → 理想 Lₙ</text>
-    <text x="170" y="108" text-anchor="middle" font-size="10" fill="#2C3E50">L₀ ⊆ L₁ ⊆ L₂ ⊆ ··· 升链</text>
-    <text x="170" y="126" text-anchor="middle" font-size="10" fill="#27AE60">R 是 Noether → 链稳定！</text>
-    <!-- 步骤 2 -->
-    <rect x="340" y="50" width="280" height="90" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="480" y="70" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">步骤2：选取有限生成元</text>
-    <text x="480" y="90" text-anchor="middle" font-size="10" fill="#2C3E50">高次部分：f₁,...,fₖ（首系数生成 L）</text>
-    <text x="480" y="108" text-anchor="middle" font-size="10" fill="#2C3E50">低次部分：gₙ,ⱼ（L₀,...,L_{N-1} 的生成元）</text>
-    <text x="480" y="126" text-anchor="middle" font-size="10" fill="#27AE60">有限多个！</text>
-    <!-- 箭头 -->
-    <line x1="315" y1="95" x2="335" y2="95" stroke="#2C3E50" stroke-width="2" marker-end="url(#arrN)"/>
-    <!-- 步骤 3 -->
-    <rect x="120" y="170" width="400" height="60" rx="6" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-    <text x="320" y="192" text-anchor="middle" font-size="12" fill="#8E44AD" font-weight="bold">步骤3：对次数归纳，消去首项</text>
-    <text x="320" y="212" text-anchor="middle" font-size="10" fill="#2C3E50">∀f ∈ I：用 fᵢ 或 gₙ,ⱼ 消去最高次项，次数下降，归纳得证</text>
-    <!-- 结论 -->
-    <rect x="100" y="250" width="440" height="35" rx="6" fill="#FFF9E8" stroke="#F39C12" stroke-width="2"/>
-    <text x="320" y="272" text-anchor="middle" font-size="13" fill="#E67E22" font-weight="bold">结论：I 由有限多个多项式生成 → R[x] 是 Noether 环</text>
-  </svg>
-  <p class="svg-caption">图3: Hilbert 基定理证明的三步策略——提取首项系数、选取生成元、归纳消去</p>
-</div>
+          <!-- = 符号 -->
+          <foreignObject x="432" y="78" width="26" height="22"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;color:#E67E22;font-weight:700;text-align:center">$\textcolor{E67E22}{=}$</div></foreignObject>
+          <foreignObject x="562" y="78" width="26" height="22"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;color:#E67E22;font-weight:700;text-align:center">$\textcolor{E67E22}{=}$</div></foreignObject>
 
-<!-- ========== 5. 推论 ========== -->
-<h2 id="consequences">重要推论</h2>
+          <!-- 注释标签 -->
+          <foreignObject x="0" y="150" width="270" height="22"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11.5px;color:#3A7BC8;font-style:italic;text-align:center">严格递增（大小不同）</div></foreignObject>
+          <foreignObject x="330" y="150" width="360" height="22"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11.5px;color:#E67E22;font-weight:700;text-align:center">稳定了！大小全部相同 ← 从第 $\textcolor{E67E22}{N}$ 步起不再增长</div></foreignObject>
+        </g>
 
-<div class="math-block theorem">
-  <div class="block-title">推论 4.4.1</div>
-  <p>若 $k$ 是域（或 Noether 环），则多项式环 $k[x_1, \ldots, x_n]$ 是 Noether 环。</p>
-  <details><summary>展开证明</summary><div>
-    <p>归纳：$k$ 是 Noether 环 $\Rightarrow$ $k[x_1]$ 是 Noether 环 $\Rightarrow$ $k[x_1][x_2] = k[x_1, x_2]$ 是 Noether 环 $\Rightarrow$ $\cdots$</p>
-  </div></details>
-</div>
+        <!-- 底部总结 -->
+        <g transform="translate(30,222)">
+          <rect x="0" y="0" width="700" height="32" rx="8" fill="rgba(142,68,173,0.08)" stroke="#8E44AD" stroke-width="1" stroke-dasharray="4 3" />
+          <foreignObject x="10" y="5" width="680" height="26"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12.5px;color:#6b3d8a;text-align:center">
+              俄罗斯套娃原理：层数有限 ⟹ 理想的"膨胀能力"有限 ⟹ 代数计算是有穷的
+            </div></foreignObject>
+        </g>
+      </svg>
 
-<div class="math-block theorem">
-  <div class="block-title">推论 4.4.2</div>
-  <p>Noether 环的商环仍是 Noether 环。因此 $k[x_1, \ldots, x_n]/I$ 对任何理想 $I$ 都是 Noether 环。</p>
-</div>
+      <!-- ===== 第2节：等价定义 ===== -->
+      <h2>2. Noether环的等价定义</h2>
 
-<p>这两个推论的几何意义极其深刻：</p>
+      <div class="math-block theorem">
+        <h4>Noether环的三种等价描述</h4>
+        <p>
+          对交换环 $R$，以下三个条件等价：
+        </p>
+        <ol>
+          <li><strong>ACC</strong>：$R$ 的理想满足升链条件。</li>
+          <li><strong>有限生成</strong>：$R$ 的每一个理想都是有限生成的，即对任意理想 $I$，存在 $f_1, \ldots, f_m \in I$ 使得 $I = (f_1, \ldots, f_m)$。</li>
+          <li><strong>极大条件</strong>：$R$ 的理想的任何非空集合都有极大元。</li>
+        </ol>
+      </div>
 
-<div class="side-note ag-link">
-  <strong>代数几何联系：代数簇由有限方程定义</strong>
-  <p>$k[x_1, \ldots, x_n]$ 的 Noether 性意味着 $k^n$ 中的每个代数集 $V(I)$ 都可以由<strong>有限多个</strong>多项式方程定义！这不是显然的——先验地，一个理想 $I$ 可能需要无穷多个生成元。Hilbert 基定理保证了这不会发生。代数簇的坐标环 $k[V] = k[x_1, \ldots, x_n]/I(V)$ 也是 Noether 环——这确保了代数几何中的对象始终是"有限可控"的。</p>
-</div>
+      <div class="math-block example">
+        <h4>等价性的直觉</h4>
+        <p>
+          (1)⟹(2)：若 $I$ 不是有限生成，取 $f_1 \in I$，$(f_1) \subsetneq I$，再取 $f_2 \in I \setminus (f_1)$，于是 $(f_1) \subsetneq (f_1, f_2) \subsetneq I$……如此下去得到无穷严格升链，矛盾。
+        </p>
+        <p>
+          (2)⟹(1)：设 $I_1 \subseteq I_2 \subseteq \cdots$。令 $I = \bigcup_n I_n$，它也是理想。由有限生成性 $I = (f_1, \ldots, f_m)$，每个 $f_i$ 在某个 $I_{n_i}$ 中，取 $N = \max n_i$，则 $I_N = I$，链稳定。
+        </p>
+      </div>
 
-<!-- ========== 6. 素理想分解 ========== -->
-<h2 id="prime-decomposition">素理想分解</h2>
+      <!-- ===== 第3节：Hilbert基定理 ===== -->
+      <h2>3. Hilbert基定理（Hilbert Basis Theorem）</h2>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 4.4.3（Noether 环中的理想分解）</div>
-  <p>在 Noether 环 $R$ 中，每个理想 $I$ 都有<strong>准素分解</strong>（Primary Decomposition）：</p>
-  $$I = \mathfrak{q}_1 \cap \mathfrak{q}_2 \cap \cdots \cap \mathfrak{q}_n$$
-  <p>其中每个 $\mathfrak{q}_i$ 是<strong>准素理想</strong>（Primary Ideal），即 $ab \in \mathfrak{q}_i$ 且 $a \notin \mathfrak{q}_i$ 蕴含 $b^m \in \mathfrak{q}_i$ 对某个 $m$。</p>
-  <p>几何上，这对应于代数集的不可约分解：$V(I) = V(\mathfrak{q}_1) \cup \cdots \cup V(\mathfrak{q}_n)$。</p>
-</div>
+      <div class="math-block theorem">
+        <h4>Hilbert基定理（1890）</h4>
+        <p>
+          若 $R$ 是Noether环（Noetherian ring），则多项式环 $R[x]$ 也是Noether环。
+        </p>
+        <p>
+          <strong>推论</strong>（归纳法）：$R$ Noetherian ⟹ $R[x_1, x_2, \ldots, x_n]$ Noetherian。
+        </p>
+      </div>
 
-<!-- ========== 7. Krull 维数 ========== -->
-<h2 id="krull-dimension">Krull 维数</h2>
+      <p>
+        这条定理的杀伤力巨大——因为域 $k$ 显然是 Noetherian（它只有 $(0)$ 和 $k$ 两个理想），所以<strong>$k[x_1, \ldots, x_n]$ 是 Noetherian</strong>。这意味着 $k[x_1, \ldots, x_n]$ 的每个理想都有限生成 → 每个代数簇（= 理想的零点集）只需要有限多个方程来定义！
+      </p>
 
-<div class="math-block definition">
-  <div class="block-title">定义 4.4.2（Krull 维数）</div>
-  <p>环 $R$ 的 <strong>Krull 维数</strong>（Krull Dimension）$\dim R$ 定义为 $\mathrm{Spec}(R)$ 中素理想链的最大长度：</p>
-  $$\dim R = \sup\{n : \exists \, \mathfrak{p}_0 \subsetneq \mathfrak{p}_1 \subsetneq \cdots \subsetneq \mathfrak{p}_n \text{ 素理想链}\}$$
-</div>
+      <!-- ===== SVG 2：Hilbert基定理证明思路 ===== -->
+      <h3>图解 2：Hilbert基定理的证明思路</h3>
+      <svg
+        viewBox="0 0 760 400"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker id="n2-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M0,0 L10,5 L0,10 Z" fill="#3A7BC8" />
+          </marker>
+          <marker id="n2-arr-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+            <path d="M0,0 L10,5 L0,10 Z" fill="#E67E22" />
+          </marker>
+        </defs>
 
-<div class="math-block example">
-  <div class="block-title">例 4.4.2（Krull 维数的计算）</div>
-  <ul>
-    <li>$\dim k = 0$（域只有一个素理想 $(0)$）。</li>
-    <li>$\dim \mathbb{Z} = 1$（最长的链是 $(0) \subsetneq (p)$）。</li>
-    <li>$\dim k[x] = 1$（最长的链是 $(0) \subsetneq (f(x))$，$f$ 不可约）。</li>
-    <li>$\dim k[x,y] = 2$（最长的链是 $(0) \subsetneq (f(x,y)) \subsetneq (x-a, y-b)$）。</li>
-    <li><strong>$\dim k[x_1, \ldots, x_n] = n$</strong>——多项式环的 Krull 维数等于变量个数！</li>
-  </ul>
-</div>
+        <foreignObject x="0" y="6" width="760" height="22"
+          ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#5d6d7e;text-align:center;letter-spacing:0.05em">
+            $\textcolor{5d6d7e}{R}$ Noetherian → $\textcolor{5d6d7e}{R[x]}$ Noetherian 的证明核心思路
+          </div></foreignObject>
 
-<div class="svg-container">
-  <svg width="650" height="300" viewBox="0 0 650 300" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="640" height="290" rx="8" fill="#F0E8FE" stroke="#8E44AD" stroke-width="1.5"/>
-    <text x="325" y="28" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">k[x,y] 中的素理想链与 Krull 维数</text>
-    <!-- 层级图 -->
-    <!-- 底层：(0) -->
-    <rect x="250" y="240" width="140" height="35" rx="6" fill="#FFF9E8" stroke="#F39C12" stroke-width="2"/>
-    <text x="320" y="262" text-anchor="middle" font-size="12" fill="#F39C12" font-weight="bold">(0) — 一般点</text>
-    <text x="450" y="262" font-size="10" fill="#7F8C8D">高度 0</text>
-    <!-- 中间层：高度 1 素理想 -->
-    <rect x="50" y="150" width="130" height="35" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="115" y="172" text-anchor="middle" font-size="11" fill="#27AE60" font-weight="bold">(y - x²)</text>
-    <rect x="250" y="150" width="100" height="35" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="300" y="172" text-anchor="middle" font-size="11" fill="#27AE60" font-weight="bold">(x + y)</text>
-    <rect x="420" y="150" width="100" height="35" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-    <text x="470" y="172" text-anchor="middle" font-size="11" fill="#27AE60" font-weight="bold">(y)</text>
-    <text x="575" y="172" font-size="10" fill="#7F8C8D">高度 1 (曲线)</text>
-    <!-- 顶层：极大理想 -->
-    <rect x="40" y="60" width="120" height="35" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="100" y="82" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">(x-1, y-1)</text>
-    <rect x="220" y="60" width="120" height="35" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="280" y="82" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">(x, y)</text>
-    <rect x="410" y="60" width="130" height="35" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="475" y="82" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">(x-2, y)</text>
-    <text x="590" y="82" font-size="10" fill="#7F8C8D">高度 2 (点)</text>
-    <!-- 连接线 -->
-    <line x1="320" y1="240" x2="115" y2="188" stroke="#2C3E50" stroke-width="1"/>
-    <line x1="320" y1="240" x2="300" y2="188" stroke="#2C3E50" stroke-width="1"/>
-    <line x1="320" y1="240" x2="470" y2="188" stroke="#2C3E50" stroke-width="1"/>
-    <line x1="115" y1="150" x2="100" y2="98" stroke="#2C3E50" stroke-width="1"/>
-    <line x1="300" y1="150" x2="280" y2="98" stroke="#2C3E50" stroke-width="1"/>
-    <line x1="470" y1="150" x2="280" y2="98" stroke="#2C3E50" stroke-width="1"/>
-    <line x1="470" y1="150" x2="475" y2="98" stroke="#2C3E50" stroke-width="1"/>
-    <!-- Krull 维数 -->
-    <rect x="40" y="15" width="200" height="25" rx="4" fill="#E74C3C" fill-opacity="0.1" stroke="#E74C3C" stroke-width="1"/>
-    <text x="140" y="33" text-anchor="middle" font-size="11" fill="#E74C3C" font-weight="bold">Krull 维数 = 最长链长 = 2</text>
-  </svg>
-  <p class="svg-caption">图4: $k[x,y]$ 中的素理想链——最长链 $(0) \subsetneq (y) \subsetneq (x,y)$ 给出 Krull 维数 2</p>
-</div>
+        <!-- Step 1 -->
+        <g transform="translate(40,40)">
+          <rect x="0" y="0" width="680" height="56" rx="8" fill="rgba(74,144,217,0.08)" stroke="#3A7BC8" stroke-width="1.4" />
+          <foreignObject x="14" y="8" width="652" height="44"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#1e5fa8;line-height:1.6">
+              <strong>目标：</strong>证 $\textcolor{1e5fa8}{R[x]}$ 的任意理想 $\textcolor{1e5fa8}{I}$ 有限生成。
+            </div></foreignObject>
+        </g>
 
-<div class="side-note ag-link">
-  <strong>代数几何联系：Krull 维数 = 几何维数</strong>
-  <p>$k[x_1, \ldots, x_n]$ 的 Krull 维数是 $n$，这恰好是仿射空间 $\mathbb{A}^n$ 的几何维数！更一般地，不可约代数簇 $V$ 的坐标环 $k[V]$ 的 Krull 维数等于 $V$ 的<strong>几何维数</strong>——这是代数与几何之间又一个深刻的对应。素理想链 $(0) \subsetneq (y) \subsetneq (x,y)$ 在几何上就是子簇链 $\mathbb{A}^2 \supsetneq V(y) \supsetneq V(x,y)$，即"平面 $\supset$ 直线 $\supset$ 点"。</p>
-</div>
+        <!-- 箭头 -->
+        <line x1="380" y1="96" x2="380" y2="112" stroke="#3A7BC8" stroke-width="1.5" marker-end="url(#n2-arr)" />
 
-<!-- ========== 8. 练习 ========== -->
-<h2 id="exercises">练习</h2>
+        <!-- Step 2 -->
+        <g transform="translate(40,115)">
+          <rect x="0" y="0" width="680" height="56" rx="8" fill="rgba(231,126,34,0.08)" stroke="#E67E22" stroke-width="1.4" />
+          <foreignObject x="14" y="8" width="652" height="44"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#b85c10;line-height:1.6">
+              <strong>关键构造：</strong>对每个 $\textcolor{b85c10}{d \ge 0}$，令 $\textcolor{b85c10}{L_d = \{}$首项系数 $\textcolor{b85c10}{\mid}$ $\textcolor{b85c10}{I}$ 中次数 $\textcolor{b85c10}{\le d}$ 的多项式$\textcolor{b85c10}{\} \cup \{0\}}$。则 $\textcolor{b85c10}{L_d}$ 是 $\textcolor{b85c10}{R}$ 的理想。
+            </div></foreignObject>
+        </g>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 4.4.1</div>
-  <p>证明 $k[x_1, x_2, x_3, \ldots]$（可数无穷多变量的多项式环）不是 Noether 环。</p>
-</div>
+        <line x1="380" y1="171" x2="380" y2="187" stroke="#3A7BC8" stroke-width="1.5" marker-end="url(#n2-arr)" />
 
-<div class="math-block exercise">
-  <div class="block-title">练习 4.4.2</div>
-  <p>证明：Noether 环 $R$ 的局部化 $S^{-1}R$ 也是 Noether 环。</p>
-</div>
+        <!-- Step 3 -->
+        <g transform="translate(40,190)">
+          <rect x="0" y="0" width="680" height="56" rx="8" fill="rgba(39,174,96,0.08)" stroke="#27AE60" stroke-width="1.4" />
+          <foreignObject x="14" y="8" width="652" height="44"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#1d7a45;line-height:1.6">
+              <strong>升链：</strong>$\textcolor{1d7a45}{L_0 \subseteq L_1 \subseteq L_2 \subseteq \cdots}$（次数越高，可用的首项系数越多）。由 $\textcolor{1d7a45}{R}$ 的 ACC → $\textcolor{1d7a45}{\exists\, N}$ 使 $\textcolor{1d7a45}{L_N = L_{N+1} = \cdots}$
+            </div></foreignObject>
+        </g>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 4.4.3</div>
-  <p>找出 $k[x,y,z]$ 中的一条素理想链，长度为 3。这说明 $\dim k[x,y,z] \geq 3$。（事实上等于 3。）</p>
-</div>
+        <line x1="380" y1="246" x2="380" y2="262" stroke="#3A7BC8" stroke-width="1.5" marker-end="url(#n2-arr)" />
 
-<div class="math-block exercise">
-  <div class="block-title">练习 4.4.4</div>
-  <p>设 $R = k[x,y]/(xy)$。$R$ 是 Noether 环吗？$\dim R = ?$ 几何上 $\mathrm{Spec}(R)$ 是什么？</p>
-</div>
+        <!-- Step 4 -->
+        <g transform="translate(40,265)">
+          <rect x="0" y="0" width="680" height="56" rx="8" fill="rgba(142,68,173,0.08)" stroke="#8E44AD" stroke-width="1.4" />
+          <foreignObject x="14" y="8" width="652" height="44"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#6b3d8a;line-height:1.6">
+              <strong>有限生成：</strong>每个 $\textcolor{6b3d8a}{L_d}$（$\textcolor{6b3d8a}{d \le N}$）有限生成（$\textcolor{6b3d8a}{R}$ Noetherian！），取对应的多项式作为 $\textcolor{6b3d8a}{I}$ 的生成元。
+            </div></foreignObject>
+        </g>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 4.4.5</div>
-  <p>证明：若 $M$ 是 Noether 环 $R$ 上的有限生成模，则 $M$ 也是 Noether 模（即 $M$ 的子模都满足 ACC）。</p>
-</div>
+        <line x1="380" y1="321" x2="380" y2="337" stroke="#3A7BC8" stroke-width="1.5" marker-end="url(#n2-arr)" />
 
-</main>
+        <!-- 结论 -->
+        <g transform="translate(40,340)">
+          <rect x="0" y="0" width="680" height="46" rx="8" fill="rgba(192,57,43,0.08)" stroke="#C0392B" stroke-width="1.8" />
+          <foreignObject x="14" y="8" width="652" height="34"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;color:#c0392b;font-weight:700;text-align:center;line-height:1.6">
+              结论：$\textcolor{c0392b}{I}$ 有限生成 → $\textcolor{c0392b}{R[x]}$ 是 Noetherian ✓
+            </div></foreignObject>
+        </g>
+      </svg>
 
-<div class="chapter-nav">
-  <a href="02_modules.html">&larr; 上一章: 模论</a>
-  <a href="04_nullstellensatz.html">下一章: Hilbert 零点定理 &rarr;</a>
-</div>
+      <!-- ===== 第4节：推论与代数几何的联系 ===== -->
+      <h2>4. 石破天惊的推论：代数簇的有限性</h2>
 
-</div>
-</body>
+      <div class="math-block theorem">
+        <h4>核心推论</h4>
+        <p>
+          设 $k$ 是域。则 $k[x_1, \ldots, x_n]$ 是 Noetherian 环。因此：
+        </p>
+        <ul>
+          <li>$k[x_1, \ldots, x_n]$ 的<strong>每个理想都有限生成</strong>；</li>
+          <li>仿射空间 $\mathbb{A}^n_k$ 中的<strong>每个代数集（algebraic set）都由有限多个多项式方程</strong>定义；</li>
+          <li>代数集满足<strong>降链条件（DCC）</strong>：不存在无穷严格递减的闭集链。</li>
+        </ul>
+      </div>
+
+      <p>
+        这就是代数几何"可计算"的根本原因。无论你面对的几何对象看起来多复杂（曲线、曲面、高维簇），只要它是代数的，它就能用<em>有限多个多项式方程</em>写出来。这不是显然的——在分析世界（解析几何）里，很多集合需要无穷条件才能描述。
+      </p>
+
+      <!-- ===== SVG 3：Noetherian 的几何后果 ===== -->
+      <h3>图解 3：Noetherian 性质的几何后果</h3>
+      <svg
+        viewBox="0 0 760 320"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <foreignObject x="0" y="6" width="760" height="22"
+          ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#5d6d7e;text-align:center;letter-spacing:0.05em">
+            Noetherian = 代数几何的可计算性保证
+          </div></foreignObject>
+
+        <!-- 左侧：Noetherian 世界 -->
+        <g transform="translate(20,40)">
+          <rect x="0" y="0" width="340" height="240" rx="12" fill="rgba(39,174,96,0.06)" stroke="#27AE60" stroke-width="1.6" />
+          <foreignObject x="0" y="10" width="340" height="26"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;color:#1d7a45;font-weight:700;text-align:center">✓ Noetherian 世界（$\textcolor{1d7a45}{k[x_1,...,x_n]}$）</div></foreignObject>
+
+          <!-- 曲线示意 -->
+          <ellipse cx="170" cy="110" rx="80" ry="50" fill="rgba(39,174,96,0.12)" stroke="#27AE60" stroke-width="1.2" />
+          <foreignObject x="90" y="92" width="160" height="36"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#1d7a45;text-align:center;line-height:1.5">代数簇 $\textcolor{1d7a45}{V(f_1,...,f_m)}$<br/><strong>有限个方程</strong></div></foreignObject>
+
+          <foreignObject x="30" y="170" width="280" height="60"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#2c3e50;text-align:center;line-height:1.7">
+              例：$\textcolor{2c3e50}{V(x^2+y^2-1, z-xy)}$<br/>
+              仅 2 个方程 → 精确描述空间曲线<br/>
+              <strong>计算机可处理！Gröbner基可解！</strong>
+            </div></foreignObject>
+        </g>
+
+        <!-- 右侧：非 Noetherian 世界 -->
+        <g transform="translate(400,40)">
+          <rect x="0" y="0" width="340" height="240" rx="12" fill="rgba(192,57,43,0.06)" stroke="#C0392B" stroke-width="1.6" />
+          <foreignObject x="0" y="10" width="340" height="26"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;color:#c0392b;font-weight:700;text-align:center">✗ 非 Noetherian（$\textcolor{c0392b}{k[x_1, x_2, x_3, ...]}$）</div></foreignObject>
+
+          <!-- 混沌示意 -->
+          <ellipse cx="170" cy="110" rx="80" ry="50" fill="rgba(192,57,43,0.08)" stroke="#C0392B" stroke-width="1.2" stroke-dasharray="4 3" />
+          <foreignObject x="90" y="82" width="160" height="56"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#c0392b;text-align:center;line-height:1.5">需要<strong>无穷多</strong>方程<br/>$\textcolor{c0392b}{f_1=0, f_2=0, ...}$<br/>永远写不完</div></foreignObject>
+
+          <foreignObject x="30" y="170" width="280" height="60"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#2c3e50;text-align:center;line-height:1.7">
+              例：$\textcolor{2c3e50}{(x_1) \subsetneq (x_1,x_2) \subsetneq (x_1,x_2,x_3) \subsetneq \cdots}$<br/>
+              无穷严格升链 → 理想不可有限生成<br/>
+              <strong>计算机无法穷尽！</strong>
+            </div></foreignObject>
+        </g>
+
+        <!-- 底部总结 -->
+        <g transform="translate(20,288)">
+          <rect x="0" y="0" width="720" height="28" rx="6" fill="rgba(74,144,217,0.08)" stroke="#3A7BC8" stroke-width="1" stroke-dasharray="4 3" />
+          <foreignObject x="10" y="3" width="700" height="24"
+            ><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#1e5fa8;font-weight:600;text-align:center">
+              Hilbert基定理保证：代数几何中遇到的环（$\textcolor{1e5fa8}{k[x_1,...,x_n]}$ 及其商环）都是 Noetherian → 一切皆有限可控
+            </div></foreignObject>
+        </g>
+      </svg>
+
+      <!-- ===== 第5节：例子 ===== -->
+      <h2>5. Noether环的例子与非例子</h2>
+
+      <div class="math-block example">
+        <h4>Noether环的例子</h4>
+        <ul>
+          <li><strong>域 $k$</strong>：只有两个理想 $(0)$ 和 $k$，任何链最多两步。</li>
+          <li><strong>$\mathbb{Z}$</strong>：PID（主理想整环），每个理想形如 $(n)$，当然有限生成。</li>
+          <li><strong>$k[x_1, \ldots, x_n]$</strong>：Hilbert基定理。</li>
+          <li><strong>任何 PID</strong>：PID 中每个理想由一个元素生成，当然有限生成 → Noetherian。</li>
+          <li><strong>Noetherian 环的商环</strong>：$R$ Noetherian, $I$ 是理想 ⟹ $R/I$ Noetherian。</li>
+        </ul>
+      </div>
+
+      <div class="math-block example">
+        <h4>非 Noetherian 环的例子</h4>
+        <ul>
+          <li><strong>$k[x_1, x_2, x_3, \ldots]$</strong>（无穷变量多项式环）：理想 $(x_1) \subsetneq (x_1, x_2) \subsetneq (x_1, x_2, x_3) \subsetneq \cdots$ 构成无穷严格升链。</li>
+          <li><strong>$\mathbb{Z}$ 中所有代数整数构成的环</strong>：类似原因，不满足 ACC。</li>
+        </ul>
+      </div>
+
+      <!-- ===== 第6节：证明细节（可展开） ===== -->
+      <h2>6. Hilbert基定理的完整证明（选读）</h2>
+
+      <details>
+        <summary>点击展开完整证明</summary>
+        <div class="details-body">
+          <p>
+            设 $I \trianglelefteq R[x]$ 是一个理想。对每个 $d \ge 0$，定义
+            $$ L_d = \{ a \in R \mid \exists\, f \in I,\; \deg f = d,\; \text{首项系数} = a \} \cup \{0\}. $$
+            可以验证 $L_d$ 是 $R$ 的理想，且 $L_0 \subseteq L_1 \subseteq L_2 \subseteq \cdots$。
+          </p>
+          <p>
+            由 $R$ 的 ACC，存在 $N$ 使得 $L_N = L_{N+1} = \cdots$。
+          </p>
+          <p>
+            对每个 $d \le N$，由 $R$ Noetherian，$L_d$ 有限生成：$L_d = (a_{d,1}, \ldots, a_{d,r_d})$。选取对应的多项式 $f_{d,j} \in I$（$\deg f_{d,j} = d$，首项系数 $= a_{d,j}$）。
+          </p>
+          <p>
+            <strong>断言</strong>：集合 $\{f_{d,j} \mid 0 \le d \le N,\; 1 \le j \le r_d\}$ 生成 $I$。
+          </p>
+          <p>
+            对 $g \in I$ 按次数归纳：若 $\deg g = d \le N$，$g$ 的首项系数 $a \in L_d$，可写成 $a = \sum c_j a_{d,j}$，于是 $g - \sum c_j f_{d,j}$ 次数 $\lt d$，归纳假设搞定。若 $\deg g = d > N$，$g$ 的首项系数 $\in L_d = L_N$，乘以适当的 $x^{d-N}$ 后用 $L_N$ 的生成元消去首项，次数降低，继续归纳。 ∎
+          </p>
+        </div>
+      </details>
+
+      <!-- ===== 练习 ===== -->
+      <h2>7. 练习</h2>
+
+      <div class="math-block exercise">
+        <h4>练习 1（直接验证）</h4>
+        <p>
+          证明 $\mathbb{Z}$ 是 Noetherian 环。提示：$\mathbb{Z}$ 是 PID。
+        </p>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 2（商环保持 Noetherian）</h4>
+        <p>
+          设 $R$ 是 Noetherian 环，$I$ 是 $R$ 的理想。证明 $R/I$ 也是 Noetherian 环。提示：$R/I$ 的理想与 $R$ 中包含 $I$ 的理想一一对应。
+        </p>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 3（无穷变量）</h4>
+        <p>
+          令 $R = k[x_1, x_2, x_3, \ldots]$（可数无穷变量上的多项式环）。构造一条无穷严格升链，从而证明 $R$ 不是 Noetherian。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>$(x_1) \subsetneq (x_1, x_2) \subsetneq (x_1, x_2, x_3) \subsetneq \cdots$</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 4（几何应用）</h4>
+        <p>
+          设 $V \subseteq \mathbb{A}^n_k$ 是代数集。证明：$V$ 可以写成有限多个不可约代数集的并。提示：对闭集的降链条件（DCC）做归纳。
+        </p>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 5（深度学习联想）</h4>
+        <p>
+          一个神经网络的参数空间是有限维的（比如 $\mathbb{R}^N$），而它要近似的函数空间通常是无穷维的。用"Noetherian 思想"的类比解释：为什么有限参数模型能有效近似无穷维函数空间？（提示：类比"有限生成理想"逼近"整个环"。）
+        </p>
+      </div>
+    </main>
+
+    <aside class="connection-cards">
+      <h3>与后续知识的联系</h3>
+      <div class="math-block theorem">
+        <h4>🔗 通往代数几何</h4>
+        <p>
+          <strong>每个代数簇 = 有限多个多项式方程定义</strong>，因为 $k[x_1, \ldots, x_n]$ Noetherian。这是代数几何区别于"一般拓扑"的核心结构性事实。在下一章的 Hilbert 零点定理中，Noetherian 性质将被用来建立"代数 ↔ 几何"的完美字典。<br/>
+          <strong>概形论的基础</strong>：Noetherian 概形（Noetherian scheme）是代数几何中最常见的研究对象——EGA/SGA 的大部分定理都假设"$X$ 是 Noetherian 的"。
+        </p>
+      </div>
+      <div class="math-block theorem">
+        <h4>🧠 通往深度学习</h4>
+        <p>
+          <strong>有限参数模型 = Noetherian 思想的体现</strong>。深度学习用有限多个参数（权重）来"生成"一个函数——就像 Noetherian 环中每个理想都可以用有限多个生成元表达。<br/>
+          <strong>模型压缩与蒸馏</strong>：从大模型到小模型的"知识蒸馏"，本质上依赖于"有限生成"的可能性——复杂的知识可以被有限维表示压缩。<br/>
+          <strong>正则化</strong>：L1/L2 正则化迫使模型在"有限复杂度"范围内表达——这与 Noetherian 条件"禁止无限增长"在精神上一致。
+        </p>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="02_modules.html" class="prev">
+        <small>上一章</small>
+        ← 模论基础
+      </a>
+      <a href="../index.html" class="home">
+        <small>导航</small>
+        目录
+      </a>
+      <a href="04_nullstellensatz.html" class="next">
+        <small>下一章</small>
+        Hilbert零点定理 →
+      </a>
+    </nav>
+  </body>
 </html>

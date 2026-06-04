@@ -1,456 +1,1327 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>1.6 内积空间 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>内积空间 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段1: 大学数学基础<span
+        class="breadcrumb__sep"
+        >›</span
+      >
+      线性代数<span class="breadcrumb__sep">›</span>内积空间
+    </nav>
 
-  <div class="breadcrumb">
-    <a href="../index.html">首页</a><span>›</span><a href="#">阶段1</a><span>›</span>1.6 内积空间
-  </div>
+    <header>
+      <h1>内积空间（Inner Product Spaces）</h1>
+      <p class="chapter-meta">
+        阶段1 · 线性代数 · 第6章 | 预计学习时间: 3.5小时 | 难度: 🟢 基础
+      </p>
+    </header>
 
-  <h1>1.6 内积空间</h1>
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>向量空间、子空间、基（第3章）</li>
+        <li>线性映射的矩阵表示（第4章）</li>
+        <li>特征值、对角化、谱定理（第5章）</li>
+      </ul>
+    </section>
 
-  <div class="toc"><h4>本章目录</h4><ol></ol></div>
+    <main>
+      <p>
+        到目前为止我们在向量空间里只能做"加法"和"数乘"——但缺少了几何中最熟悉的两件事：<strong>长度</strong>和<strong>角度</strong>。<strong>内积</strong>（inner
+        product）正是把这两个概念抽象出来的工具。它给空间装上了"尺子"和"量角器"。
+      </p>
 
-  <div class="prerequisites">
-    <strong>前置知识：</strong><a href="04_eigenvalues.html">1.5 特征值与对角化</a> — 特征值、特征向量、对角化
-  </div>
+      <blockquote
+        style="
+          border-left: 3px solid var(--color-primary-light);
+          padding-left: 1em;
+          color: var(--color-text-light);
+          font-style: italic;
+        "
+      >
+        内积 =
+        测量"两个向量有多相似"的双线性函数。它同时编码了长度（自己和自己的内积）与角度（夹角的余弦）。
+      </blockquote>
 
-  <main>
+      <!-- ====== 第1节：定义 ====== -->
+      <h2>1. 内积的定义</h2>
 
-  <!-- ========== 1. 内积的定义 ========== -->
-  <h2 id="inner-product-def">内积的定义</h2>
+      <div class="math-block definition">
+        <h4>实内积空间（Real Inner Product Space）</h4>
+        <p>
+          设 $V$ 是 $\mathbb{R}$ 上的向量空间。一个映射 $\langle \cdot,\cdot
+          \rangle : V\times V\to \mathbb{R}$ 称为<strong>内积</strong>，若对任意
+          $u,v,w\in V$、$\alpha,\beta\in\mathbb{R}$ 满足：
+        </p>
+        <ol>
+          <li>
+            <strong>双线性</strong>：$\langle \alpha u+\beta v, w\rangle =
+            \alpha\langle u,w\rangle + \beta\langle
+            v,w\rangle$（对第二个参数同样线性）
+          </li>
+          <li>
+            <strong>对称</strong>：$\langle u,v\rangle = \langle v,u\rangle$
+          </li>
+          <li>
+            <strong>正定</strong>：$\langle v,v\rangle \ge 0$，且 $= 0 \iff v =
+            0$
+          </li>
+        </ol>
+        <p>
+          $(V, \langle\cdot,\cdot\rangle)$
+          称为<strong>内积空间</strong>。在复数域上，对称改成<em>共轭对称</em>
+          $\langle u,v\rangle = \overline{\langle
+          v,u\rangle}$，内积是<em>共轭双线性</em>（一个变量线性、另一个共轭线性）——此时
+          $V$ 称为<strong>酉空间</strong>。
+        </p>
+      </div>
 
-  <p>到目前为止，我们的向量空间只有"加法"和"数乘"两种结构——我们可以做线性组合，但还无法度量"长度"和"角度"。内积（inner product）就是为向量空间增添这些几何度量的工具。</p>
+      <div class="math-block definition">
+        <h4>由内积导出的范数与距离</h4>
+        <p>
+          $\|v\| = \sqrt{\langle v,v\rangle}$ 称为 $v$
+          的<strong>范数</strong>（长度）；$d(u,v) = \|u-v\|$ 称为 $u,v$
+          间的<strong>距离</strong>。
+        </p>
+        <p>
+          <strong>Cauchy–Schwarz 不等式</strong>：$|\langle u,v\rangle| \le
+          \|u\|\,\|v\|$，等号成立当且仅当 $u,v$ 共线。
+        </p>
+        <p>由此<strong>夹角</strong>可定义为</p>
+        <p>$$\cos\theta = \frac{\langle u, v\rangle}{\|u\|\,\|v\|}$$</p>
+      </div>
 
-  <div class="math-block definition">
-    <div class="block-title">定义 1.6.1（内积）</div>
-    <p>实向量空间 $V$ 上的<strong>内积</strong>（inner product）是一个映射 $\langle\cdot,\cdot\rangle: V \times V \to \mathbb{R}$，满足对所有 $u, v, w \in V$ 和 $a \in \mathbb{R}$：</p>
-    <table>
-      <tr><th>性质</th><th>公式</th><th>名称</th></tr>
-      <tr><td>1</td><td>$\langle u, v\rangle = \langle v, u\rangle$</td><td>对称性（symmetry）</td></tr>
-      <tr><td>2</td><td>$\langle au + v, w\rangle = a\langle u, w\rangle + \langle v, w\rangle$</td><td>第一个变量的线性性（linearity）</td></tr>
-      <tr><td>3</td><td>$\langle v, v\rangle \geq 0$，等号成立当且仅当 $v = \mathbf{0}$</td><td>正定性（positive definiteness）</td></tr>
-    </table>
-    <p>配备了内积的向量空间称为<strong>内积空间</strong>（inner product space）。</p>
-  </div>
+      <!-- ====== 第2节：标准内积 ====== -->
+      <h2>2. 标准内积（Dot Product）</h2>
 
-  <p><strong>直觉：</strong>内积把"点乘"这一高中就熟悉的运算推广到了一般的向量空间。对称性说两个方向无先后之分；线性性是向量空间的标配；正定性保证了"长度"永远非负。</p>
+      <div class="math-block definition">
+        <h4>$\mathbb{R}^n$ 上的标准内积</h4>
+        <p>对 $u=(u_1,\ldots,u_n)^\top$、$v=(v_1,\ldots,v_n)^\top$：</p>
+        <p>$$\langle u,v\rangle = u^\top v = \sum_{i=1}^n u_i v_i$$</p>
+        <p>$\|v\| = \sqrt{v_1^2+\cdots+v_n^2}$ 就是熟悉的"勾股距离"。</p>
+      </div>
 
-  <div class="math-block example">
-    <div class="block-title">例 1.6.1（标准内积）</div>
-    <p>$\mathbb{R}^n$ 上的<strong>标准内积</strong>（dot product）：</p>
-    $$\langle\mathbf{u}, \mathbf{v}\rangle = \mathbf{u} \cdot \mathbf{v} = \sum_{i=1}^n u_i v_i = \mathbf{u}^T \mathbf{v}$$
-    <p>例如 $\langle(1,2,3)^T, (4,-1,2)^T\rangle = 4 - 2 + 6 = 8$。</p>
-  </div>
+      <div class="math-block example">
+        <h4>例 1：其它常见内积</h4>
+        <ul>
+          <li>
+            <strong>权重内积</strong>：$\langle u,v\rangle_W = u^\top W v$，其中
+            $W$ 是正定对称矩阵。
+          </li>
+          <li>
+            <strong>函数空间</strong>：在 $C[a,b]$ 上 $\langle f,g\rangle =
+            \int_a^b f(x)g(x)\,dx$。这是 Fourier 分析、量子力学的基本框架。
+          </li>
+          <li>
+            <strong>矩阵 Frobenius 内积</strong>：$\langle A,B\rangle =
+            \mathrm{tr}(A^\top B)$。
+          </li>
+          <li>
+            <strong>$\ell^2$ 序列空间</strong>：$\langle a,b\rangle =
+            \sum_{n=1}^\infty a_n b_n$（要求平方可和）。
+          </li>
+        </ul>
+      </div>
 
-  <div class="math-block example">
-    <div class="block-title">例 1.6.2（函数空间上的内积）</div>
-    <p>$C[0,1]$（$[0,1]$ 上连续函数）上的内积：</p>
-    $$\langle f, g\rangle = \int_0^1 f(x)g(x)\,dx$$
-    <p>这将"求和"推广为"积分"，是 Fourier 分析的基础。</p>
-  </div>
+      <div class="math-block example">
+        <h4>例 2：用内积算夹角</h4>
+        <p>
+          $u=(1,2,2)$、$v=(2,0,1)$。$\langle
+          u,v\rangle=2+0+2=4$，$\|u\|=3$，$\|v\|=\sqrt{5}$。所以 $\cos\theta =
+          \frac{4}{3\sqrt{5}}$，$\theta\approx 53.4°$。
+        </p>
+      </div>
 
-  <!-- ========== 2. 范数与距离 ========== -->
-  <h2 id="norm-distance">范数与距离</h2>
+      <!-- ====== 第3节：正交性 ====== -->
+      <h2>3. 正交性（Orthogonality）</h2>
 
-  <div class="math-block definition">
-    <div class="block-title">定义 1.6.2（由内积诱导的范数与距离）</div>
-    <p>由内积可以定义：</p>
-    <ul>
-      <li><strong>范数</strong>（norm / 长度）：$\|\mathbf{v}\| = \sqrt{\langle\mathbf{v}, \mathbf{v}\rangle}$</li>
-      <li><strong>距离</strong>（distance）：$d(\mathbf{u}, \mathbf{v}) = \|\mathbf{u} - \mathbf{v}\|$</li>
-      <li><strong>角度</strong>：$\cos\theta = \dfrac{\langle\mathbf{u}, \mathbf{v}\rangle}{\|\mathbf{u}\|\,\|\mathbf{v}\|}$</li>
-    </ul>
-  </div>
+      <div class="math-block definition">
+        <h4>正交</h4>
+        <p>
+          $u \perp v \iff \langle u,v\rangle =
+          0$（对应几何上的"垂直"）。零向量与任何向量都正交。
+        </p>
+        <p>
+          一组向量 $\{v_1,\ldots,v_k\}$ 称为<strong>正交集</strong>（pairwise
+          orthogonal）若两两正交；称为<strong>标准正交集</strong>（orthonormal
+          set）若额外满足每个 $\|v_i\|=1$。
+        </p>
+      </div>
 
-  <div class="math-block theorem">
-    <div class="block-title">定理 1.6.1（Cauchy-Schwarz 不等式）</div>
-    <p>对内积空间中的任意 $\mathbf{u}, \mathbf{v}$：</p>
-    $$|\langle\mathbf{u}, \mathbf{v}\rangle| \leq \|\mathbf{u}\| \cdot \|\mathbf{v}\|$$
-    <p>等号成立当且仅当 $\mathbf{u}$ 和 $\mathbf{v}$ 线性相关。</p>
-    <p>这保证了上面角度公式中 $\cos\theta$ 的值在 $[-1, 1]$ 内。</p>
-  </div>
+      <div class="math-block theorem">
+        <h4>正交集自动线性无关</h4>
+        <p>若 $\{v_1,\ldots,v_k\}$ 是非零向量的正交集，则它们线性无关。</p>
+        <p>
+          <em>证明</em>：若 $\sum c_i v_i = 0$，对两边与 $v_j$
+          取内积，由正交性只剩 $c_j \|v_j\|^2 = 0$，所以 $c_j = 0$。
+          $\blacksquare$
+        </p>
+      </div>
 
-  <details><summary>展开证明</summary><div>
-    <p>若 $\mathbf{v} = \mathbf{0}$，两边都是 $0$，不等式成立。设 $\mathbf{v} \neq \mathbf{0}$。对任意 $t \in \mathbb{R}$，由正定性：</p>
-    $$0 \leq \|\mathbf{u} - t\mathbf{v}\|^2 = \langle\mathbf{u} - t\mathbf{v}, \mathbf{u} - t\mathbf{v}\rangle = \|\mathbf{u}\|^2 - 2t\langle\mathbf{u},\mathbf{v}\rangle + t^2\|\mathbf{v}\|^2$$
-    <p>这是关于 $t$ 的二次函数，非负意味着判别式 $\leq 0$：</p>
-    $$4\langle\mathbf{u},\mathbf{v}\rangle^2 - 4\|\mathbf{u}\|^2\|\mathbf{v}\|^2 \leq 0 \implies \langle\mathbf{u},\mathbf{v}\rangle^2 \leq \|\mathbf{u}\|^2\|\mathbf{v}\|^2$$
-    <p>取平方根得 $|\langle\mathbf{u},\mathbf{v}\rangle| \leq \|\mathbf{u}\|\|\mathbf{v}\|$。$\square$</p>
-  </div></details>
+      <div class="math-block theorem">
+        <h4>勾股定理（一般化）</h4>
+        <p>若 $u\perp v$，则 $\|u+v\|^2 = \|u\|^2 + \|v\|^2$。</p>
+      </div>
 
-  <!-- ========== 3. 正交性 ========== -->
-  <h2 id="orthogonality">正交性与正交补</h2>
+      <!-- ====== 第4节：正交投影 + SVG 1 ====== -->
+      <h2>4. 正交投影（Orthogonal Projection）</h2>
 
-  <div class="math-block definition">
-    <div class="block-title">定义 1.6.3（正交）</div>
-    <p>若 $\langle\mathbf{u}, \mathbf{v}\rangle = 0$，则称 $\mathbf{u}$ 和 $\mathbf{v}$ 是<strong>正交的</strong>（orthogonal），记为 $\mathbf{u} \perp \mathbf{v}$。</p>
-    <p>一组向量 $\{v_1, \ldots, v_k\}$ 如果两两正交且都非零，称为<strong>正交组</strong>（orthogonal set）。若还满足 $\|v_i\| = 1$，则称为<strong>标准正交组</strong>（orthonormal set）。</p>
-  </div>
+      <div class="math-block definition">
+        <h4>向量到向量的投影</h4>
+        <p>
+          设 $u\ne 0$。$v$ 在 $u$ 上的<strong>正交投影</strong>是与 $u$
+          共线、且使 "$v - \mathrm{proj}_u v$ 与 $u$ 正交" 的向量：
+        </p>
+        <p>
+          $$\mathrm{proj}_u v = \frac{\langle v, u\rangle}{\langle u,
+          u\rangle}\, u$$
+        </p>
+        <p>
+          "垂直分量" $v_\perp = v - \mathrm{proj}_u v$ 与 $u$
+          正交。这给出最优分解 $v = \mathrm{proj}_u v + v_\perp$。
+        </p>
+      </div>
 
-  <div class="math-block definition">
-    <div class="block-title">定义 1.6.4（正交补）</div>
-    <p>设 $W$ 是内积空间 $V$ 的子空间，$W$ 的<strong>正交补</strong>（orthogonal complement）是</p>
-    $$W^\perp = \{v \in V : \langle v, w\rangle = 0, \forall w \in W\}$$
-    <p>$W^\perp$ 也是 $V$ 的子空间，且 $V = W \oplus W^\perp$（直和分解）。</p>
-  </div>
+      <div class="math-block theorem">
+        <h4>到子空间的投影 = 最佳逼近</h4>
+        <p>
+          设 $U\subseteq V$ 是有限维子空间，$\{e_1,\ldots,e_k\}$ 是 $U$
+          的标准正交基。任意 $v\in V$ 在 $U$ 上的正交投影为
+        </p>
+        <p>$$P_U v = \sum_{i=1}^k \langle v, e_i\rangle\, e_i$$</p>
+        <p>
+          而且：在所有 $w \in U$ 中，$P_U v$ 是<strong>距离 $v$ 最近</strong
+          >的那一个，即 $\|v - P_U v\| \le \|v -
+          w\|$。这就是"最小二乘法"的几何来源。
+        </p>
+      </div>
 
-  <div class="math-block theorem">
-    <div class="block-title">定理 1.6.2（正交组的线性无关性）</div>
-    <p>正交组中的非零向量一定线性无关。因此，$n$ 个标准正交向量构成 $n$ 维空间的一组<strong>标准正交基</strong>（orthonormal basis, ONB）。</p>
-  </div>
+      <!-- SVG 1：到子空间的正交投影 -->
+      <h3>图解 1：向量到平面的正交投影</h3>
+      <svg
+        viewBox="0 0 720 420"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 720px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="ip-vec-blue"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#3A7BC8" />
+          </marker>
+          <marker
+            id="ip-vec-orange"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#E67E22" />
+          </marker>
+          <marker
+            id="ip-vec-red"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#E74C3C" />
+          </marker>
+        </defs>
 
-  <!-- ========== 4. Gram-Schmidt 正交化 ========== -->
-  <h2 id="gram-schmidt">Gram-Schmidt 正交化过程</h2>
+        <!-- 子空间平面 U（用平行四边形示意）-->
+        <polygon
+          points="100,310 540,310 640,200 200,200"
+          fill="rgba(74,144,217,0.10)"
+          stroke="#3A7BC8"
+          stroke-width="1.6"
+          stroke-dasharray="0"
+        />
+        <foreignObject x="500" y="280" width="120" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 16px; color: #3a7bc8; font-weight: 600"
+          >
+            $\textcolor{3A7BC8}{U \subseteq V}$
+          </div></foreignObject
+        >
 
-  <div class="math-block theorem">
-    <div class="block-title">定理 1.6.3（Gram-Schmidt 过程）</div>
-    <p>给定线性无关向量组 $\{v_1, \ldots, v_k\}$，<strong>Gram-Schmidt 过程</strong>产生一组正交向量 $\{u_1, \ldots, u_k\}$，使得 $\mathrm{span}(u_1,\ldots,u_j) = \mathrm{span}(v_1,\ldots,v_j)$ 对每个 $j$ 成立：</p>
-    $$u_1 = v_1$$
-    $$u_j = v_j - \sum_{i=1}^{j-1} \frac{\langle v_j, u_i\rangle}{\langle u_i, u_i\rangle}\,u_i, \quad j = 2, \ldots, k$$
-    <p>标准化后得到标准正交组：$e_i = u_i / \|u_i\|$。</p>
-  </div>
+        <!-- 平面网格线 -->
+        <g stroke="#3A7BC8" stroke-width="0.6" opacity="0.35">
+          <line x1="180" y1="310" x2="280" y2="200" />
+          <line x1="260" y1="310" x2="360" y2="200" />
+          <line x1="340" y1="310" x2="440" y2="200" />
+          <line x1="420" y1="310" x2="520" y2="200" />
+          <line x1="500" y1="310" x2="600" y2="200" />
+          <line x1="120" y1="285" x2="620" y2="285" />
+          <line x1="160" y1="247" x2="660" y2="247" />
+        </g>
 
-  <p><strong>直觉：</strong>每一步的核心操作是"减去投影"——把 $v_j$ 在已有正交向量方向上的分量减掉，剩下的就是垂直于所有已有向量的新方向。</p>
+        <!-- 投影起点 origin (340,260) -->
+        <circle cx="340" cy="260" r="3" fill="#2C3E50" />
+        <foreignObject x="320" y="263" width="20" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            $\textcolor{5D6D7E}{0}$
+          </div></foreignObject
+        >
 
-  <!-- SVG 1: 向量投影的几何图解 -->
-  <div class="svg-container">
-    <svg viewBox="0 0 460 280" xmlns="http://www.w3.org/2000/svg" style="max-width:460px;">
-      <defs>
-        <marker id="arrIP1" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#4A90D9"/>
-        </marker>
-        <marker id="arrIP2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#E67E22"/>
-        </marker>
-        <marker id="arrIP3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#27AE60"/>
-        </marker>
-        <marker id="arrIP4" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#8E44AD"/>
-        </marker>
-      </defs>
-      <rect x="0" y="0" width="460" height="280" fill="#FFFFFF" rx="8"/>
+        <!-- v 向量：从原点出发，离开平面（向上） -->
+        <line
+          x1="340"
+          y1="260"
+          x2="500"
+          y2="100"
+          stroke="#3A7BC8"
+          stroke-width="2.6"
+          marker-end="url(#ip-vec-blue)"
+        />
+        <foreignObject x="495" y="80" width="40" height="24"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 14px; color: #3a7bc8; font-weight: 600"
+          >
+            $\textcolor{3A7BC8}{v}$
+          </div></foreignObject
+        >
 
-      <g transform="translate(80,220)">
-        <!-- 坐标轴 -->
-        <line x1="-30" y1="0" x2="340" y2="0" stroke="#E8ECF1" stroke-width="0.8"/>
-        <line x1="0" y1="30" x2="0" y2="-180" stroke="#E8ECF1" stroke-width="0.8"/>
+        <!-- 投影 proj_U v：在平面上 -->
+        <line
+          x1="340"
+          y1="260"
+          x2="500"
+          y2="232"
+          stroke="#E67E22"
+          stroke-width="2.6"
+          marker-end="url(#ip-vec-orange)"
+        />
+        <foreignObject x="430" y="240" width="120" height="26"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #e67e22; font-weight: 600"
+          >
+            $\textcolor{E67E22}{P_U v}$
+          </div></foreignObject
+        >
 
-        <!-- 向量 u (沿x方向) -->
-        <line x1="0" y1="0" x2="230" y2="0" stroke="#4A90D9" stroke-width="2.5" marker-end="url(#arrIP1)"/>
-
-        <!-- 向量 v -->
-        <line x1="0" y1="0" x2="195" y2="-140" stroke="#E67E22" stroke-width="2.5" marker-end="url(#arrIP2)"/>
-
-        <!-- 投影 proj_u(v) -->
-        <line x1="0" y1="0" x2="195" y2="0" stroke="#27AE60" stroke-width="2.5" marker-end="url(#arrIP3)"/>
-
-        <!-- 垂直分量 v - proj -->
-        <line x1="200" y1="0" x2="200" y2="-136" stroke="#8E44AD" stroke-width="2" marker-end="url(#arrIP4)" stroke-dasharray="6,3"/>
+        <!-- 误差向量 v - P_U v：垂直于平面 -->
+        <line
+          x1="500"
+          y1="232"
+          x2="500"
+          y2="100"
+          stroke="#E74C3C"
+          stroke-width="2.6"
+          stroke-dasharray="6 3"
+          marker-end="url(#ip-vec-red)"
+        />
+        <foreignObject x="510" y="160" width="180" height="26"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #e74c3c; font-weight: 600"
+          >
+            $\textcolor{E74C3C}{v - P_U v}$ (误差)
+          </div></foreignObject
+        >
 
         <!-- 直角标记 -->
-        <rect x="190" y="-12" width="12" height="12" fill="none" stroke="#95A5A6" stroke-width="1"/>
+        <polyline
+          points="488,232 488,220 500,220"
+          fill="none"
+          stroke="#E74C3C"
+          stroke-width="1.4"
+        />
 
-        <!-- 标注 -->
-        <foreignObject x="240" y="-15" width="50" height="25">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;color:#4A90D9;font-weight:bold;">$\mathbf{u}$</div>
-        </foreignObject>
-        <foreignObject x="185" y="-165" width="50" height="25">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;color:#E67E22;font-weight:bold;">$\mathbf{v}$</div>
-        </foreignObject>
-        <foreignObject x="60" y="5" width="180" height="30">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#27AE60;font-weight:bold;">$\mathrm{proj}_\mathbf{u}(\mathbf{v}) = \frac{\langle\mathbf{v},\mathbf{u}\rangle}{\langle\mathbf{u},\mathbf{u}\rangle}\mathbf{u}$</div>
-        </foreignObject>
-        <foreignObject x="205" y="-95" width="100" height="25">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#8E44AD;font-weight:bold;">$\mathbf{v}_\perp$</div>
-        </foreignObject>
+        <!-- 标题 -->
+        <foreignObject x="40" y="14" width="640" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 14px; color: #2c3e50; text-align: center"
+          >
+            $\textcolor{2C3E50}{v = P_U v + (v - P_U v)}$ ：投影分量在
+            $\textcolor{2C3E50}{U}$ 内，误差分量与 $\textcolor{2C3E50}{U}$ 正交
+          </div></foreignObject
+        >
 
-        <!-- 原点 -->
-        <circle cx="0" cy="0" r="3" fill="#2C3E50"/>
-      </g>
-    </svg>
-  </div>
-  <p class="svg-caption">图1: 向量投影 —— $\mathbf{v}$ 分解为沿 $\mathbf{u}$ 方向的投影 $\mathrm{proj}_\mathbf{u}(\mathbf{v})$（绿色）和垂直分量 $\mathbf{v}_\perp$（紫色虚线）</p>
+        <!-- 图例 -->
+        <rect
+          x="40"
+          y="350"
+          width="640"
+          height="60"
+          rx="6"
+          fill="var(--color-bg-tint)"
+          stroke="var(--color-border)"
+          stroke-width="1"
+        />
+        <foreignObject x="60" y="360" width="260" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            📐 在所有 $\textcolor{5D6D7E}{w \in U}$ 中，$\textcolor{5D6D7E}{P_U
+            v}$ 是离 $\textcolor{5D6D7E}{v}$ 最近的那一个
+          </div></foreignObject
+        >
+        <foreignObject x="60" y="382" width="600" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e"
+          >
+            🎯 这就是"最小二乘法"的本质：用子空间内的元素逼近子空间外的目标
+          </div></foreignObject
+        >
+      </svg>
 
-  <!-- SVG 2: Gram-Schmidt 过程分步图 -->
-  <div class="svg-container">
-    <svg viewBox="0 0 620 260" xmlns="http://www.w3.org/2000/svg" style="max-width:620px;">
-      <defs>
-        <marker id="arrGS1" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
-          <polygon points="0 0, 7 2.5, 0 5" fill="#4A90D9"/>
-        </marker>
-        <marker id="arrGS2" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
-          <polygon points="0 0, 7 2.5, 0 5" fill="#E67E22"/>
-        </marker>
-        <marker id="arrGS3" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
-          <polygon points="0 0, 7 2.5, 0 5" fill="#27AE60"/>
-        </marker>
-        <marker id="arrGS4" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
-          <polygon points="0 0, 7 2.5, 0 5" fill="#E74C3C"/>
-        </marker>
-      </defs>
-      <rect x="0" y="0" width="620" height="260" fill="#FFFFFF" rx="8"/>
+      <!-- ====== 第5节：Gram-Schmidt + SVG 2 ====== -->
+      <h2>5. Gram–Schmidt 正交化</h2>
 
-      <!-- 步骤 1: 取 u1 = v1 -->
-      <g transform="translate(50,180)">
-        <rect x="-40" y="-175" width="175" height="200" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1" rx="6"/>
-        <text x="47" y="-158" text-anchor="middle" font-size="12" font-weight="600" fill="#2C3E50">Step 1: $\mathbf{u}_1 = \mathbf{v}_1$</text>
+      <p>
+        有了任意一组基，我们能不能"造"出一组标准正交基？答案是肯定的——这就是
+        Gram–Schmidt 过程，它正是反复使用正交投影。
+      </p>
 
-        <line x1="0" y1="0" x2="100" y2="0" stroke="#E8ECF1" stroke-width="0.5"/>
-        <line x1="0" y1="0" x2="0" y2="-130" stroke="#E8ECF1" stroke-width="0.5"/>
+      <div class="math-block theorem">
+        <h4>Gram–Schmidt 过程</h4>
+        <p>给定线性无关向量 $v_1, v_2, \ldots, v_k$，迭代构造：</p>
+        <ol>
+          <li>$u_1 = v_1$，$\quad e_1 = u_1 / \|u_1\|$</li>
+          <li>
+            $u_2 = v_2 - \langle v_2, e_1\rangle e_1$，$\quad e_2 = u_2/\|u_2\|$
+          </li>
+          <li>
+            $u_3 = v_3 - \langle v_3,e_1\rangle e_1 - \langle v_3,e_2\rangle
+            e_2$，$\quad e_3 = u_3/\|u_3\|$
+          </li>
+          <li>
+            ... 一般 $u_k = v_k - \sum_{i\lt k}\langle v_k, e_i\rangle
+            e_i$，$e_k = u_k/\|u_k\|$
+          </li>
+        </ol>
+        <p>
+          得到的 $\{e_1,\ldots,e_k\}$ 是 $\mathrm{span}\{v_1,\ldots,v_k\}$
+          的标准正交基。
+        </p>
+        <p>
+          矩阵层面，这个过程给出 <strong>QR 分解</strong>：$A = QR$，$Q$
+          列向量正交、$R$ 上三角。
+        </p>
+      </div>
 
-        <!-- v1 = u1 -->
-        <line x1="0" y1="0" x2="95" y2="-35" stroke="#4A90D9" stroke-width="2.5" marker-end="url(#arrGS1)"/>
-        <foreignObject x="85" y="-55" width="40" height="20">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#4A90D9;font-weight:bold;">$\mathbf{u}_1$</div>
-        </foreignObject>
+      <!-- SVG 2：Gram-Schmidt 分步 -->
+      <h3>图解 2：Gram–Schmidt 三步分解</h3>
+      <svg
+        viewBox="0 0 800 280"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 800px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="gs-vec-v"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#8B97A4" />
+          </marker>
+          <marker
+            id="gs-vec-e1"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#3A7BC8" />
+          </marker>
+          <marker
+            id="gs-vec-e2"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#E67E22" />
+          </marker>
+          <marker
+            id="gs-vec-aux"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#E74C3C" />
+          </marker>
+        </defs>
 
-        <!-- v2 (待处理) -->
-        <line x1="0" y1="0" x2="65" y2="-105" stroke="#E67E22" stroke-width="1.5" marker-end="url(#arrGS2)" stroke-dasharray="4,3"/>
-        <foreignObject x="55" y="-120" width="30" height="20">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E67E22;">$\mathbf{v}_2$</div>
-        </foreignObject>
-        <circle cx="0" cy="0" r="2.5" fill="#2C3E50"/>
-      </g>
+        <!-- Panel 1 -->
+        <g>
+          <rect
+            x="20"
+            y="40"
+            width="240"
+            height="200"
+            rx="8"
+            fill="var(--color-bg-tint)"
+            stroke="var(--color-border)"
+            stroke-width="1.5"
+          />
+          <foreignObject x="20" y="14" width="240" height="24"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #2c3e50;
+                font-weight: 600;
+                text-align: center;
+              "
+            >
+              Step 1：起始 $\textcolor{2C3E50}{v_1, v_2}$
+            </div></foreignObject
+          >
+          <line
+            x1="50"
+            y1="180"
+            x2="240"
+            y2="180"
+            stroke="#5D6D7E"
+            stroke-width="0.8"
+          />
+          <line
+            x1="140"
+            y1="60"
+            x2="140"
+            y2="220"
+            stroke="#5D6D7E"
+            stroke-width="0.8"
+          />
+          <!-- v1：水平较长 -->
+          <line
+            x1="140"
+            y1="180"
+            x2="240"
+            y2="180"
+            stroke="#8B97A4"
+            stroke-width="2.4"
+            marker-end="url(#gs-vec-v)"
+          />
+          <foreignObject x="200" y="155" width="40" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #5d6d7e; font-weight: 600"
+            >
+              $\textcolor{5D6D7E}{v_1}$
+            </div></foreignObject
+          >
+          <!-- v2：斜上 -->
+          <line
+            x1="140"
+            y1="180"
+            x2="220"
+            y2="80"
+            stroke="#8B97A4"
+            stroke-width="2.4"
+            marker-end="url(#gs-vec-v)"
+          />
+          <foreignObject x="220" y="60" width="40" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #5d6d7e; font-weight: 600"
+            >
+              $\textcolor{5D6D7E}{v_2}$
+            </div></foreignObject
+          >
+        </g>
 
-      <!-- 步骤 2: 减投影得 u2 -->
-      <g transform="translate(255,180)">
-        <rect x="-40" y="-175" width="175" height="200" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1" rx="6"/>
-        <text x="47" y="-158" text-anchor="middle" font-size="12" font-weight="600" fill="#2C3E50">Step 2: 减去投影</text>
+        <!-- Panel 2 -->
+        <g>
+          <rect
+            x="280"
+            y="40"
+            width="240"
+            height="200"
+            rx="8"
+            fill="var(--color-bg-tint)"
+            stroke="var(--color-border)"
+            stroke-width="1.5"
+          />
+          <foreignObject x="280" y="14" width="240" height="24"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #2c3e50;
+                font-weight: 600;
+                text-align: center;
+              "
+            >
+              Step 2：归一化 $\textcolor{2C3E50}{e_1}$
+            </div></foreignObject
+          >
+          <line
+            x1="310"
+            y1="180"
+            x2="500"
+            y2="180"
+            stroke="#5D6D7E"
+            stroke-width="0.8"
+          />
+          <line
+            x1="400"
+            y1="60"
+            x2="400"
+            y2="220"
+            stroke="#5D6D7E"
+            stroke-width="0.8"
+          />
+          <!-- e1：单位长 -->
+          <line
+            x1="400"
+            y1="180"
+            x2="460"
+            y2="180"
+            stroke="#3A7BC8"
+            stroke-width="3"
+            marker-end="url(#gs-vec-e1)"
+          />
+          <foreignObject x="455" y="155" width="50" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #3a7bc8; font-weight: 600"
+            >
+              $\textcolor{3A7BC8}{e_1}$
+            </div></foreignObject
+          >
+          <!-- v2 仍在 -->
+          <line
+            x1="400"
+            y1="180"
+            x2="480"
+            y2="80"
+            stroke="#8B97A4"
+            stroke-width="2"
+            stroke-dasharray="4 3"
+            marker-end="url(#gs-vec-v)"
+          />
+          <foreignObject x="480" y="60" width="40" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #5d6d7e"
+            >
+              $\textcolor{5D6D7E}{v_2}$
+            </div></foreignObject
+          >
+          <foreignObject x="305" y="60" width="100" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #3a7bc8"
+            >
+              $\textcolor{3A7BC8}{e_1=v_1/\|v_1\|}$
+            </div></foreignObject
+          >
+        </g>
 
-        <line x1="0" y1="0" x2="100" y2="0" stroke="#E8ECF1" stroke-width="0.5"/>
-        <line x1="0" y1="0" x2="0" y2="-130" stroke="#E8ECF1" stroke-width="0.5"/>
-
-        <!-- u1 -->
-        <line x1="0" y1="0" x2="95" y2="-35" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrGS1)"/>
-        <!-- v2 -->
-        <line x1="0" y1="0" x2="65" y2="-105" stroke="#E67E22" stroke-width="1.5" marker-end="url(#arrGS2)"/>
-        <!-- 投影 -->
-        <line x1="0" y1="0" x2="55" y2="-20" stroke="#95A5A6" stroke-width="1.5" stroke-dasharray="4,3"/>
-        <!-- u2 = v2 - proj -->
-        <line x1="55" y1="-20" x2="65" y2="-105" stroke="#E74C3C" stroke-width="2" marker-end="url(#arrGS4)"/>
-
-        <!-- 直角标记 -->
-        <rect x="50" y="-30" width="8" height="8" fill="none" stroke="#95A5A6" stroke-width="0.8"/>
-
-        <foreignObject x="70" y="-80" width="30" height="20">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E74C3C;font-weight:bold;">$\mathbf{u}_2$</div>
-        </foreignObject>
-        <circle cx="0" cy="0" r="2.5" fill="#2C3E50"/>
-      </g>
-
-      <!-- 步骤 3: 结果 -->
-      <g transform="translate(460,180)">
-        <rect x="-40" y="-175" width="175" height="200" fill="#F5F7FA" stroke="#E8ECF1" stroke-width="1" rx="6"/>
-        <text x="47" y="-158" text-anchor="middle" font-size="12" font-weight="600" fill="#27AE60">结果: 正交基</text>
-
-        <line x1="0" y1="0" x2="100" y2="0" stroke="#E8ECF1" stroke-width="0.5"/>
-        <line x1="0" y1="0" x2="0" y2="-130" stroke="#E8ECF1" stroke-width="0.5"/>
-
-        <!-- u1 -->
-        <line x1="0" y1="0" x2="95" y2="-35" stroke="#4A90D9" stroke-width="2.5" marker-end="url(#arrGS1)"/>
-        <!-- u2 (正交于 u1) -->
-        <line x1="0" y1="0" x2="25" y2="-90" stroke="#27AE60" stroke-width="2.5" marker-end="url(#arrGS3)"/>
-
-        <foreignObject x="85" y="-55" width="40" height="20">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#4A90D9;font-weight:bold;">$\mathbf{u}_1$</div>
-        </foreignObject>
-        <foreignObject x="30" y="-100" width="40" height="20">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#27AE60;font-weight:bold;">$\mathbf{u}_2$</div>
-        </foreignObject>
-
-        <!-- 直角标记 -->
-        <path d="M10,-3 L13,-10 L5,-13" fill="none" stroke="#95A5A6" stroke-width="1"/>
-
-        <circle cx="0" cy="0" r="2.5" fill="#2C3E50"/>
-      </g>
-    </svg>
-  </div>
-  <p class="svg-caption">图2: Gram-Schmidt 过程分步图 —— 从 $\{\mathbf{v}_1, \mathbf{v}_2\}$ 出发，先取 $\mathbf{u}_1 = \mathbf{v}_1$，再从 $\mathbf{v}_2$ 减去在 $\mathbf{u}_1$ 方向的投影，得到正交的 $\mathbf{u}_2$</p>
-
-  <div class="math-block example">
-    <div class="block-title">例 1.6.3</div>
-    <p>对 $\mathbb{R}^3$ 中的向量组 $\mathbf{v}_1 = (1, 1, 0)^T$，$\mathbf{v}_2 = (1, 0, 1)^T$，$\mathbf{v}_3 = (0, 1, 1)^T$ 执行 Gram-Schmidt 过程。</p>
-    <p><strong>解：</strong></p>
-    <p>$\mathbf{u}_1 = \mathbf{v}_1 = (1, 1, 0)^T$</p>
-    <p>$\mathbf{u}_2 = \mathbf{v}_2 - \frac{\langle\mathbf{v}_2, \mathbf{u}_1\rangle}{\langle\mathbf{u}_1, \mathbf{u}_1\rangle}\mathbf{u}_1 = (1,0,1)^T - \frac{1}{2}(1,1,0)^T = (\frac{1}{2}, -\frac{1}{2}, 1)^T$</p>
-    <p>$\mathbf{u}_3 = \mathbf{v}_3 - \frac{\langle\mathbf{v}_3, \mathbf{u}_1\rangle}{\langle\mathbf{u}_1, \mathbf{u}_1\rangle}\mathbf{u}_1 - \frac{\langle\mathbf{v}_3, \mathbf{u}_2\rangle}{\langle\mathbf{u}_2, \mathbf{u}_2\rangle}\mathbf{u}_2$</p>
-    <p>计算：$\langle\mathbf{v}_3, \mathbf{u}_1\rangle = 1$，$\langle\mathbf{u}_1, \mathbf{u}_1\rangle = 2$，$\langle\mathbf{v}_3, \mathbf{u}_2\rangle = -\frac{1}{2}+1 = \frac{1}{2}$，$\langle\mathbf{u}_2, \mathbf{u}_2\rangle = \frac{1}{4}+\frac{1}{4}+1 = \frac{3}{2}$</p>
-    $$\mathbf{u}_3 = (0,1,1)^T - \frac{1}{2}(1,1,0)^T - \frac{1}{3}(\frac{1}{2},-\frac{1}{2},1)^T = (-\frac{2}{3}, \frac{2}{3}, \frac{2}{3})^T$$
-    <p>可以验证 $\langle\mathbf{u}_1,\mathbf{u}_2\rangle = 0$，$\langle\mathbf{u}_1,\mathbf{u}_3\rangle = 0$，$\langle\mathbf{u}_2,\mathbf{u}_3\rangle = 0$。标准化后得到 ONB。</p>
-  </div>
-
-  <!-- ========== 5. 正交投影 ========== -->
-  <h2 id="orthogonal-projection">正交投影</h2>
-
-  <div class="math-block definition">
-    <div class="block-title">定义 1.6.5（正交投影）</div>
-    <p>设 $W$ 是内积空间 $V$ 的子空间。对任意 $v \in V$，存在唯一的分解</p>
-    $$v = v_\parallel + v_\perp, \quad v_\parallel \in W,\quad v_\perp \in W^\perp$$
-    <p>$v_\parallel = \mathrm{proj}_W(v)$ 称为 $v$ 在 $W$ 上的<strong>正交投影</strong>（orthogonal projection）。它是 $W$ 中离 $v$ 最近的点（最佳逼近）。</p>
-    <p>若 $\{e_1, \ldots, e_k\}$ 是 $W$ 的一组标准正交基，则</p>
-    $$\mathrm{proj}_W(v) = \sum_{i=1}^k \langle v, e_i\rangle\, e_i$$
-  </div>
-
-  <!-- SVG 3: 正交分解 v = v_parallel + v_perp -->
-  <div class="svg-container">
-    <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg" style="max-width:480px;">
-      <defs>
-        <marker id="arrProj1" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#4A90D9"/>
-        </marker>
-        <marker id="arrProj2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#27AE60"/>
-        </marker>
-        <marker id="arrProj3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#8E44AD"/>
-        </marker>
-        <marker id="arrProj4" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <polygon points="0 0, 8 3, 0 6" fill="#E74C3C"/>
-        </marker>
-      </defs>
-      <rect x="0" y="0" width="480" height="300" fill="#FFFFFF" rx="8"/>
-
-      <g transform="translate(60, 230)">
-        <!-- 子空间 W (一个平面，用平行四边形表示) -->
-        <polygon points="-40,20 200,-30 280,-60 40,-10" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5" opacity="0.5"/>
-        <foreignObject x="200" y="-30" width="60" height="20">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#4A90D9;font-weight:bold;">$W$</div>
-        </foreignObject>
-
-        <!-- 原点 -->
-        <circle cx="80" cy="-5" r="3" fill="#2C3E50"/>
-
-        <!-- 向量 v (从原点到空间中某点) -->
-        <line x1="80" y1="-5" x2="230" y2="-170" stroke="#E74C3C" stroke-width="2.5" marker-end="url(#arrProj4)"/>
-        <foreignObject x="235" y="-180" width="50" height="25">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px;color:#E74C3C;font-weight:bold;">$\mathbf{v}$</div>
-        </foreignObject>
-
-        <!-- v_parallel (投影到 W 上) -->
-        <line x1="80" y1="-5" x2="220" y2="-45" stroke="#27AE60" stroke-width="2.5" marker-end="url(#arrProj2)"/>
-        <foreignObject x="225" y="-55" width="80" height="22">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#27AE60;font-weight:bold;">$\mathbf{v}_\parallel$</div>
-        </foreignObject>
-
-        <!-- v_perp (垂直分量) -->
-        <line x1="220" y1="-45" x2="230" y2="-167" stroke="#8E44AD" stroke-width="2" marker-end="url(#arrProj3)" stroke-dasharray="5,3"/>
-        <foreignObject x="235" y="-120" width="80" height="22">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;color:#8E44AD;font-weight:bold;">$\mathbf{v}_\perp$</div>
-        </foreignObject>
-
-        <!-- 直角标记 -->
-        <rect x="213" y="-55" width="8" height="8" transform="rotate(-10,217,-51)" fill="none" stroke="#95A5A6" stroke-width="1"/>
+        <!-- Panel 3 -->
+        <g>
+          <rect
+            x="540"
+            y="40"
+            width="240"
+            height="200"
+            rx="8"
+            fill="var(--color-bg-tint)"
+            stroke="var(--color-border)"
+            stroke-width="1.5"
+          />
+          <foreignObject x="540" y="14" width="240" height="24"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #2c3e50;
+                font-weight: 600;
+                text-align: center;
+              "
+            >
+              Step 3：去平行分量得 $\textcolor{2C3E50}{e_2}$
+            </div></foreignObject
+          >
+          <line
+            x1="570"
+            y1="180"
+            x2="760"
+            y2="180"
+            stroke="#5D6D7E"
+            stroke-width="0.8"
+          />
+          <line
+            x1="660"
+            y1="60"
+            x2="660"
+            y2="220"
+            stroke="#5D6D7E"
+            stroke-width="0.8"
+          />
+          <!-- e1 -->
+          <line
+            x1="660"
+            y1="180"
+            x2="720"
+            y2="180"
+            stroke="#3A7BC8"
+            stroke-width="3"
+            marker-end="url(#gs-vec-e1)"
+          />
+          <foreignObject x="715" y="155" width="50" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #3a7bc8; font-weight: 600"
+            >
+              $\textcolor{3A7BC8}{e_1}$
+            </div></foreignObject
+          >
+          <!-- v2（淡出）-->
+          <line
+            x1="660"
+            y1="180"
+            x2="740"
+            y2="80"
+            stroke="#8B97A4"
+            stroke-width="1.6"
+            stroke-dasharray="3 3"
+            opacity="0.5"
+          />
+          <!-- proj_e1 v2 = (沿 e1 的分量) -->
+          <line
+            x1="660"
+            y1="180"
+            x2="740"
+            y2="180"
+            stroke="#E74C3C"
+            stroke-width="2"
+            stroke-dasharray="4 3"
+            marker-end="url(#gs-vec-aux)"
+          />
+          <foreignObject x="660" y="183" width="120" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #e74c3c"
+            >
+              $\textcolor{E74C3C}{\langle v_2,e_1\rangle e_1}$
+            </div></foreignObject
+          >
+          <!-- u2 = v2 - 投影 = 垂直分量 -->
+          <line
+            x1="740"
+            y1="180"
+            x2="740"
+            y2="80"
+            stroke="#E67E22"
+            stroke-width="2"
+            stroke-dasharray="3 2"
+          />
+          <foreignObject x="745" y="120" width="40" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #e67e22"
+            >
+              $\textcolor{E67E22}{u_2}$
+            </div></foreignObject
+          >
+          <!-- e2 = 归一化 u2 -->
+          <line
+            x1="660"
+            y1="180"
+            x2="660"
+            y2="120"
+            stroke="#E67E22"
+            stroke-width="3"
+            marker-end="url(#gs-vec-e2)"
+          />
+          <foreignObject x="610" y="105" width="50" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 12px; color: #e67e22; font-weight: 600"
+            >
+              $\textcolor{E67E22}{e_2}$
+            </div></foreignObject
+          >
+          <!-- 直角 -->
+          <polyline
+            points="668,180 668,172 660,172"
+            fill="none"
+            stroke="#E67E22"
+            stroke-width="1.2"
+          />
+        </g>
 
         <!-- 底部公式 -->
-        <foreignObject x="-20" y="30" width="350" height="30">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;font-size:14px;color:#2C3E50;font-weight:bold;">
-            $\mathbf{v} = \underbrace{\mathbf{v}_\parallel}_{\in W} + \underbrace{\mathbf{v}_\perp}_{\in W^\perp}$
+        <foreignObject x="20" y="248" width="760" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #2c3e50; text-align: center"
+          >
+            $\textcolor{2C3E50}{u_2 = v_2 - \langle v_2,e_1\rangle
+            e_1}$，再归一化得 $\textcolor{2C3E50}{e_2 =
+            u_2/\|u_2\|}$。$\textcolor{2C3E50}{\{e_1,e_2\}}$ 是标准正交基。
+          </div></foreignObject
+        >
+      </svg>
+
+      <div class="math-block example">
+        <h4>例 3：在 $\mathbb{R}^3$ 上做一遍</h4>
+        <p>设 $v_1=(1,1,0)$、$v_2=(1,0,1)$、$v_3=(0,1,1)$。</p>
+        <ul>
+          <li>$u_1 = (1,1,0)$，$e_1 = \frac{1}{\sqrt{2}}(1,1,0)$。</li>
+          <li>
+            $\langle v_2,e_1\rangle = \frac{1}{\sqrt 2}$。$u_2 = v_2 -
+            \frac{1}{\sqrt 2}\,e_1 = (1,0,1) - (\tfrac{1}{2},\tfrac{1}{2},0) =
+            (\tfrac{1}{2},-\tfrac{1}{2},1)$。$\|u_2\|=\sqrt{3/2}$，故 $e_2 =
+            \sqrt{2/3}\,(\tfrac{1}{2},-\tfrac{1}{2},1)$。
+          </li>
+          <li>类似算 $u_3$，最终得到 $\mathbb{R}^3$ 的一组标准正交基。</li>
+        </ul>
+      </div>
+
+      <!-- ====== 第6节：正交矩阵 + SVG 3 ====== -->
+      <h2>6. 正交矩阵与酉矩阵</h2>
+
+      <div class="math-block definition">
+        <h4>正交矩阵 / 酉矩阵</h4>
+        <p>
+          实方阵 $Q$ 称为<strong>正交矩阵</strong>（orthogonal matrix），若
+          $Q^\top Q = Q Q^\top = I$（即 $Q^{-1}=Q^\top$）。复方阵 $U$
+          称为<strong>酉矩阵</strong>（unitary matrix），若 $U^*U =
+          UU^*=I$（$U^*$ 是共轭转置）。
+        </p>
+      </div>
+
+      <div class="math-block theorem">
+        <h4>正交矩阵的等价刻画</h4>
+        <p>对实方阵 $Q$，下列性质等价：</p>
+        <ol>
+          <li>$Q$ 是正交矩阵；</li>
+          <li>$Q$ 的列向量构成 $\mathbb{R}^n$ 的标准正交基；</li>
+          <li>
+            $Q$ <strong>保持内积</strong>：$\langle Qu, Qv\rangle = \langle
+            u,v\rangle$ 对一切 $u,v$ 成立；
+          </li>
+          <li>$Q$ 是<strong>等距变换</strong>：$\|Qv\| = \|v\|$；</li>
+          <li>$Q$ 把标准正交基映为标准正交基。</li>
+        </ol>
+        <p>
+          正交矩阵就是"刚体变换"的代数刻画——它们组成的群是 $O(n)$；其中 $\det =
+          +1$ 的部分是<strong>旋转群</strong> $SO(n)$，$\det = -1$
+          的部分对应"反射"。
+        </p>
+      </div>
+
+      <!-- SVG 3：正交变换保持几何 -->
+      <h3>图解 3：正交变换 = 保距、保角</h3>
+      <svg
+        viewBox="0 0 760 360"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <defs>
+          <marker
+            id="ot-arr"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#3A7BC8" />
+          </marker>
+          <marker
+            id="ot-vec1"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#3A7BC8" />
+          </marker>
+          <marker
+            id="ot-vec2"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#E67E22" />
+          </marker>
+          <marker
+            id="ot-vec3"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#27AE60" />
+          </marker>
+        </defs>
+
+        <!-- 左图：原始 -->
+        <foreignObject x="40" y="14" width="320" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #2c3e50;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            原始向量组
+          </div></foreignObject
+        >
+        <!-- 网格 -->
+        <g stroke="#E8ECF1" stroke-width="1">
+          <line x1="40" y1="100" x2="340" y2="100" />
+          <line x1="40" y1="240" x2="340" y2="240" />
+          <line x1="100" y1="60" x2="100" y2="320" />
+          <line x1="280" y1="60" x2="280" y2="320" />
+        </g>
+        <line
+          x1="40"
+          y1="170"
+          x2="340"
+          y2="170"
+          stroke="#5D6D7E"
+          stroke-width="1.2"
+        />
+        <line
+          x1="190"
+          y1="320"
+          x2="190"
+          y2="50"
+          stroke="#5D6D7E"
+          stroke-width="1.2"
+        />
+
+        <!-- 三个向量：a=(2,0)*50 b=(0,2)*50 c=(1,1)*50 -->
+        <line
+          x1="190"
+          y1="170"
+          x2="290"
+          y2="170"
+          stroke="#3A7BC8"
+          stroke-width="2.4"
+          marker-end="url(#ot-vec1)"
+        />
+        <foreignObject x="280" y="148" width="50" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #3a7bc8; font-weight: 600"
+          >
+            $\textcolor{3A7BC8}{a}$
+          </div></foreignObject
+        >
+        <line
+          x1="190"
+          y1="170"
+          x2="190"
+          y2="70"
+          stroke="#E67E22"
+          stroke-width="2.4"
+          marker-end="url(#ot-vec2)"
+        />
+        <foreignObject x="195" y="55" width="50" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #e67e22; font-weight: 600"
+          >
+            $\textcolor{E67E22}{b}$
+          </div></foreignObject
+        >
+        <line
+          x1="190"
+          y1="170"
+          x2="240"
+          y2="120"
+          stroke="#27AE60"
+          stroke-width="2.4"
+          marker-end="url(#ot-vec3)"
+        />
+        <foreignObject x="244" y="105" width="50" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #27ae60; font-weight: 600"
+          >
+            $\textcolor{27AE60}{c}$
+          </div></foreignObject
+        >
+
+        <!-- 标注 -->
+        <foreignObject x="40" y="290" width="320" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e; text-align: center"
+          >
+            $\textcolor{5D6D7E}{\|a\|=2,\;\|b\|=2,\;\angle(a,b)=90°,\;\angle(a,c)=45°}$
+          </div></foreignObject
+        >
+
+        <!-- 中间箭头 -->
+        <line
+          x1="360"
+          y1="170"
+          x2="420"
+          y2="170"
+          stroke="#3A7BC8"
+          stroke-width="2.4"
+          marker-end="url(#ot-arr)"
+        />
+        <foreignObject x="350" y="138" width="80" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #3a7bc8;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            $\textcolor{3A7BC8}{Q}$（旋转 $\textcolor{3A7BC8}{30°}$）
+          </div></foreignObject
+        >
+
+        <!-- 右图：变换后 -->
+        <foreignObject x="430" y="14" width="320" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #2c3e50;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            正交变换后
+          </div></foreignObject
+        >
+        <g stroke="#E8ECF1" stroke-width="1">
+          <line x1="430" y1="100" x2="730" y2="100" />
+          <line x1="430" y1="240" x2="730" y2="240" />
+          <line x1="490" y1="60" x2="490" y2="320" />
+          <line x1="670" y1="60" x2="670" y2="320" />
+        </g>
+        <line
+          x1="430"
+          y1="170"
+          x2="730"
+          y2="170"
+          stroke="#5D6D7E"
+          stroke-width="1.2"
+        />
+        <line
+          x1="580"
+          y1="320"
+          x2="580"
+          y2="50"
+          stroke="#5D6D7E"
+          stroke-width="1.2"
+        />
+
+        <!-- 旋转后向量：a → 30° 即 (1.732,1)*50；b → 顺转 60°；c → 与 a 仍 45° -->
+        <!-- a 旋转 30°：(2cos30°, 2sin30°)=( 1.732, 1) *50=(86.6, 50)，方向(580+86.6, 170-50)=(666.6, 120) -->
+        <line
+          x1="580"
+          y1="170"
+          x2="667"
+          y2="120"
+          stroke="#3A7BC8"
+          stroke-width="2.4"
+          marker-end="url(#ot-vec1)"
+        />
+        <foreignObject x="670" y="105" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #3a7bc8; font-weight: 600"
+          >
+            $\textcolor{3A7BC8}{Qa}$
+          </div></foreignObject
+        >
+        <!-- b 旋转 30° = 原 90°→120°：(-1, 1.732)*50=(-50, 86.6) → (530, 83.4) -->
+        <line
+          x1="580"
+          y1="170"
+          x2="530"
+          y2="83"
+          stroke="#E67E22"
+          stroke-width="2.4"
+          marker-end="url(#ot-vec2)"
+        />
+        <foreignObject x="490" y="65" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #e67e22; font-weight: 600"
+          >
+            $\textcolor{E67E22}{Qb}$
+          </div></foreignObject
+        >
+        <!-- c 旋转 30° = 原 45°→75°：(cos75°, sin75°)*sqrt 2*50≈ (18.3, 68.3) → (598.3, 101.7) -->
+        <line
+          x1="580"
+          y1="170"
+          x2="598"
+          y2="102"
+          stroke="#27AE60"
+          stroke-width="2.4"
+          marker-end="url(#ot-vec3)"
+        />
+        <foreignObject x="600" y="85" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #27ae60; font-weight: 600"
+          >
+            $\textcolor{27AE60}{Qc}$
+          </div></foreignObject
+        >
+
+        <!-- 标注 -->
+        <foreignObject x="400" y="290" width="360" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #5d6d7e; text-align: center"
+          >
+            $\textcolor{5D6D7E}{\|Qa\|=2,\;\|Qb\|=2,\;\angle(Qa,Qb)=90°,\;\angle(Qa,Qc)=45°
+            }$
+          </div></foreignObject
+        >
+
+        <!-- 底部强调 -->
+        <foreignObject x="40" y="328" width="690" height="28"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #3a7bc8;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            长度不变 ✦ 夹角不变 ✦ 内积不变 ⟹ "正交矩阵 = 保距变换"
+          </div></foreignObject
+        >
+      </svg>
+
+      <!-- ====== 第7节：生活化实例 ====== -->
+      <h2>7. 现实世界：降噪耳机 = 正交投影</h2>
+
+      <div class="math-block example">
+        <h4>把"噪声"投影掉</h4>
+        <p>
+          把音频信号看成 $V$ 中的向量。设"目标干净人声"所在的子空间为 $S
+          \subseteq V$，"环境噪声"位于另一个子空间 $N$，假设 $S \perp
+          N$（信号与噪声不相关，至少近似）。麦克风录到的混合信号 $v = s + n$。
+        </p>
+        <p>
+          降噪耳机的算法本质上就是把 $v$ <strong>正交投影到 $S$</strong>：$\hat
+          s = P_S v = s + P_S n \approx s$（因为 $n \in N \perp S$ 时 $P_S n
+          \approx 0$）。
+        </p>
+        <p>
+          同样的思想统治了：JPEG（投影到 DCT
+          子空间保留低频）、MP3（投影到听觉敏感子空间）、最小二乘回归（投影到特征张成的子空间）、Kalman
+          滤波（递推地正交投影）。<strong
+            >正交分解，是信号处理的世界观。</strong
+          >
+        </p>
+      </div>
+
+      <!-- ====== 练习 ====== -->
+      <h2>8. 练习</h2>
+
+      <div class="math-block exercise">
+        <h4>练习 1（验证内积公理）</h4>
+        <p>
+          判断 $\langle (a_1,a_2),(b_1,b_2)\rangle := a_1 b_1 - a_2 b_2$ 是否是
+          $\mathbb{R}^2$ 上的内积。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              不是。考查 $v=(0,1)$：$\langle v,v\rangle = 0\cdot 0 - 1\cdot 1 =
+              -1 <
+              0$，违反正定性。这其实是<em>洛伦兹</em>不定型——狭义相对论的几何就是建立在这个
+              "伪内积" 上。
+            </p>
           </div>
-        </foreignObject>
-      </g>
-    </svg>
-  </div>
-  <p class="svg-caption">图3: 正交分解 $\mathbf{v} = \mathbf{v}_\parallel + \mathbf{v}_\perp$ —— $\mathbf{v}_\parallel$ 是 $\mathbf{v}$ 在子空间 $W$ 上的投影，$\mathbf{v}_\perp$ 垂直于 $W$</p>
+        </details>
+      </div>
 
-  <div class="math-block exercise">
-    <div class="block-title">练习 1.6.1</div>
-    <p>在 $\mathbb{R}^3$ 中，设 $W = \mathrm{span}\{(1,0,1)^T, (0,1,0)^T\}$。</p>
-    <ol>
-      <li>验证给定基已经正交。</li>
-      <li>将 $\mathbf{v} = (3, 2, 1)^T$ 正交分解为 $\mathbf{v}_\parallel + \mathbf{v}_\perp$，其中 $\mathbf{v}_\parallel \in W$。</li>
-      <li>计算 $\mathbf{v}$ 到 $W$ 的距离。</li>
-    </ol>
-    <details><summary>展开答案</summary><div>
-      <ol>
-        <li>$\langle(1,0,1)^T, (0,1,0)^T\rangle = 0$。正交。 &#10003;</li>
-        <li>$\mathbf{v}_\parallel = \frac{\langle\mathbf{v},(1,0,1)^T\rangle}{\|(1,0,1)^T\|^2}(1,0,1)^T + \frac{\langle\mathbf{v},(0,1,0)^T\rangle}{\|(0,1,0)^T\|^2}(0,1,0)^T = \frac{4}{2}(1,0,1)^T + 2(0,1,0)^T = (2,2,2)^T$。
-        <br/>$\mathbf{v}_\perp = (3,2,1)^T - (2,2,2)^T = (1,0,-1)^T$。
-        <br/>验证：$\langle(1,0,-1)^T, (1,0,1)^T\rangle = 0$，$\langle(1,0,-1)^T, (0,1,0)^T\rangle = 0$。 &#10003;</li>
-        <li>$d = \|\mathbf{v}_\perp\| = \sqrt{1+0+1} = \sqrt{2}$。</li>
-      </ol>
-    </div></details>
-  </div>
+      <div class="math-block exercise">
+        <h4>练习 2（投影计算）</h4>
+        <p>
+          求 $v=(3,1,2)$ 在 $u=(1,2,2)$ 上的正交投影 $\mathrm{proj}_u v$ 与误差
+          $v - \mathrm{proj}_u v$。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $\langle v,u\rangle = 3+2+4 = 9$，$\|u\|^2=9$。$\mathrm{proj}_u v
+              = \frac{9}{9}u = (1,2,2)$。误差 $= v - (1,2,2) = (2,-1,0)$。验证
+              $\langle (2,-1,0),(1,2,2)\rangle = 2-2+0 = 0$ ✓ 正交。
+            </p>
+          </div>
+        </details>
+      </div>
 
-  <!-- ========== 6. 谱定理 ========== -->
-  <h2 id="spectral-theorem">谱定理</h2>
+      <div class="math-block exercise">
+        <h4>练习 3（Gram–Schmidt）</h4>
+        <p>
+          对 $v_1=(1,1,1)$、$v_2=(1,1,0)$、$v_3=(1,0,0)$ 做 Gram–Schmidt
+          正交化。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $e_1 = \frac{1}{\sqrt 3}(1,1,1)$；$u_2 = v_2 - \frac{2}{3}(1,1,1)
+              = (\tfrac 1 3, \tfrac 1 3, -\tfrac 2 3)$，$e_2 = \frac{1}{\sqrt
+              6}(1,1,-2)$；$u_3 = v_3 - \tfrac 1 3(1,1,1) - \tfrac 1 6(1,1,-2) =
+              (\tfrac 1 2, -\tfrac 1 2, 0)$，$e_3 = \frac{1}{\sqrt 2}(1,-1,0)$。
+            </p>
+          </div>
+        </details>
+      </div>
 
-  <div class="math-block definition">
-    <div class="block-title">定义 1.6.6（对称矩阵与正交矩阵）</div>
-    <ul>
-      <li>矩阵 $A$ 称为<strong>对称的</strong>（symmetric），如果 $A^T = A$。</li>
-      <li>矩阵 $Q$ 称为<strong>正交矩阵</strong>（orthogonal matrix），如果 $Q^TQ = QQ^T = I$，即 $Q^{-1} = Q^T$。等价地，$Q$ 的列向量构成标准正交基。</li>
-    </ul>
-  </div>
+      <div class="math-block exercise">
+        <h4>练习 4（正交矩阵识别）</h4>
+        <p>
+          判断 $Q = \frac{1}{3}\begin{pmatrix}1 &amp; 2 &amp; 2\\ 2 &amp; 1
+          &amp; -2\\ 2 &amp; -2 &amp; 1\end{pmatrix}$ 是否是正交矩阵。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              验证 $Q^\top Q = I$。每列范数 $\frac{1}{9}(1+4+4)=1$ ✓；列两两点积
+              $\frac{1}{9}(2+2-4)=0$ ✓ 等。$Q$ 是正交矩阵；$\det Q$ 计算可验是
+              $+1$，所以是 $SO(3)$ 中的旋转。
+            </p>
+          </div>
+        </details>
+      </div>
 
-  <div class="math-block theorem">
-    <div class="block-title">定理 1.6.4（实谱定理 / Spectral Theorem）</div>
-    <p>实对称矩阵 $A$（$A^T = A$）满足：</p>
-    <ol>
-      <li>所有特征值都是<strong>实数</strong></li>
-      <li>不同特征值的特征向量<strong>正交</strong></li>
-      <li>$A$ 可以<strong>正交对角化</strong>：存在正交矩阵 $Q$ 使得 $A = Q\Lambda Q^T$，其中 $\Lambda$ 是特征值组成的对角矩阵</li>
-    </ol>
-  </div>
+      <div class="math-block exercise">
+        <h4>练习 5（最佳逼近）</h4>
+        <p>
+          在 $C[-1,1]$ 上用内积 $\langle f,g\rangle = \int_{-1}^1
+          fg\,dx$。求函数 $f(x)=x^2$ 在子空间 $\mathrm{span}\{1, x\}$
+          上的最佳一次逼近。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              注意 $\{1,x\}$ 在该内积下已正交（$\int_{-1}^1 x\,dx=0$）。$\langle
+              x^2, 1\rangle = \tfrac 2 3$，$\|1\|^2 = 2$，$\langle x^2, x\rangle
+              = 0$。所以最佳逼近 $= \tfrac 1 3 \cdot 1 + 0\cdot x = \tfrac 1
+              3$（一个常数函数！）。
+            </p>
+          </div>
+        </details>
+      </div>
+    </main>
 
-  <details><summary>展开证明（第1点和第2点）</summary><div>
-    <p><strong>特征值为实数：</strong>设 $A\mathbf{v} = \lambda\mathbf{v}$（$\mathbf{v} \neq 0$，可能是复向量）。取共轭转置：</p>
-    $$\bar{\mathbf{v}}^T A = \bar{\lambda}\bar{\mathbf{v}}^T$$
-    <p>右乘 $\mathbf{v}$：$\bar{\mathbf{v}}^T A\mathbf{v} = \bar{\lambda}\bar{\mathbf{v}}^T\mathbf{v}$。左边也等于 $\bar{\mathbf{v}}^T(\lambda\mathbf{v}) = \lambda\bar{\mathbf{v}}^T\mathbf{v}$。</p>
-    <p>由于 $\bar{\mathbf{v}}^T\mathbf{v} = \sum|v_i|^2 > 0$，得 $\lambda = \bar{\lambda}$，即 $\lambda \in \mathbb{R}$。</p>
-    <p><strong>不同特征值的特征向量正交：</strong>设 $A\mathbf{u} = \lambda_1\mathbf{u}$，$A\mathbf{v} = \lambda_2\mathbf{v}$，$\lambda_1 \neq \lambda_2$。</p>
-    $$\lambda_1\langle\mathbf{u},\mathbf{v}\rangle = \langle A\mathbf{u},\mathbf{v}\rangle = \langle\mathbf{u},A^T\mathbf{v}\rangle = \langle\mathbf{u},A\mathbf{v}\rangle = \lambda_2\langle\mathbf{u},\mathbf{v}\rangle$$
-    <p>$(\lambda_1 - \lambda_2)\langle\mathbf{u},\mathbf{v}\rangle = 0$。由 $\lambda_1 \neq \lambda_2$，得 $\langle\mathbf{u},\mathbf{v}\rangle = 0$。$\square$</p>
-  </div></details>
+    <aside class="connection-cards">
+      <h3>与后续知识的联系</h3>
+      <div class="math-block theorem">
+        <h4>🔗 通往代数几何</h4>
+        <p>
+          <strong>Hodge 理论</strong>是代数几何与微分几何的桥梁——它在紧 Kähler
+          流形的<strong>微分形式上同调</strong>上引入了一个内积，从而把每个上同调类<strong>正交分解</strong>为调和形式（恰好对应到
+          $p$,$q$ 双重指标分解）。这就是 Hodge 分解 $H^k = \bigoplus_{p+q=k}
+          H^{p,q}$。本质上是"$\Delta = dd^* + d^*d$ 的特征值分解 +
+          正交投影"——内积空间技术的高级版本。
+        </p>
+      </div>
+      <div class="math-block theorem">
+        <h4>🧠 通往深度学习</h4>
+        <p>
+          <strong>Attention 机制</strong> $\mathrm{Attn}(Q,K,V) =
+          \mathrm{softmax}\!\left(\tfrac{QK^\top}{\sqrt{d_k}}\right) V$ 的核心
+          $QK^\top$
+          就是<strong>查询向量与键向量的内积</strong>——内积大表示"匹配度高"，softmax
+          后变成权重。<strong>Word2Vec / 句向量</strong>用 $\cos$
+          相似度判定语义近似；<strong>对比学习（CLIP, SimCLR）</strong
+          >把同类样本的特征向量"拉近"——这里"近"用的是内积。<strong
+            >整个表征学习的几何，就是内积的几何。</strong
+          >
+        </p>
+      </div>
+    </aside>
 
-  <div class="math-block example">
-    <div class="block-title">例 1.6.4</div>
-    <p>正交对角化 $A = \begin{pmatrix}2 & 1\\1 & 2\end{pmatrix}$。</p>
-    <p><strong>解：</strong>$A$ 是对称矩阵。特征多项式 $(2-\lambda)^2 - 1 = 0$，$\lambda_1 = 3, \lambda_2 = 1$。</p>
-    <p>$\lambda_1=3$：$(A-3I)\mathbf{v} = \begin{pmatrix}-1&1\\1&-1\end{pmatrix}\mathbf{v}=\mathbf{0}$，$\mathbf{v}_1 = (1,1)^T$。标准化：$\mathbf{q}_1 = \frac{1}{\sqrt{2}}(1,1)^T$。</p>
-    <p>$\lambda_2=1$：$(A-I)\mathbf{v} = \begin{pmatrix}1&1\\1&1\end{pmatrix}\mathbf{v}=\mathbf{0}$，$\mathbf{v}_2 = (1,-1)^T$。标准化：$\mathbf{q}_2 = \frac{1}{\sqrt{2}}(1,-1)^T$。</p>
-    <p>验证正交性：$\langle\mathbf{q}_1, \mathbf{q}_2\rangle = 0$。 &#10003;</p>
-    $$Q = \frac{1}{\sqrt{2}}\begin{pmatrix}1 & 1\\1 & -1\end{pmatrix}, \quad A = Q\begin{pmatrix}3&0\\0&1\end{pmatrix}Q^T$$
-  </div>
-
-  <div class="math-block exercise">
-    <div class="block-title">练习 1.6.2</div>
-    <p>正交对角化矩阵 $A = \begin{pmatrix}5 & 4\\4 & -1\end{pmatrix}$。写出 $Q$ 和 $\Lambda$。</p>
-    <details><summary>展开答案</summary><div>
-      <p>$p(\lambda) = (5-\lambda)(-1-\lambda) - 16 = \lambda^2 - 4\lambda - 21 = (\lambda-7)(\lambda+3)$。</p>
-      <p>$\lambda_1 = 7$，$\lambda_2 = -3$。</p>
-      <p>$\lambda_1=7$：$\begin{pmatrix}-2&4\\4&-8\end{pmatrix}\mathbf{v}=\mathbf{0}$，$\mathbf{v}_1 = (2,1)^T$，$\mathbf{q}_1 = \frac{1}{\sqrt{5}}(2,1)^T$。</p>
-      <p>$\lambda_2=-3$：$\begin{pmatrix}8&4\\4&2\end{pmatrix}\mathbf{v}=\mathbf{0}$，$\mathbf{v}_2 = (1,-2)^T$，$\mathbf{q}_2 = \frac{1}{\sqrt{5}}(1,-2)^T$。</p>
-      $$Q = \frac{1}{\sqrt{5}}\begin{pmatrix}2 & 1\\1 & -2\end{pmatrix}, \quad \Lambda = \begin{pmatrix}7&0\\0&-3\end{pmatrix}$$
-    </div></details>
-  </div>
-
-  <div class="side-note ag-link">
-    谱定理是理解代数几何中<strong>二次型</strong>和<strong>二次曲面</strong>分类的基础。椭圆、双曲线、抛物线的分类本质上就是对二次型矩阵做正交对角化——特征值的符号决定了曲面的类型。在更高级的代数几何中，Hodge 分解定理可以看作谱定理在流形上微分形式空间的推广。
-  </div>
-
-  <div class="side-note dl-link">
-    注意力机制（attention mechanism）中的点积 $\mathbf{q} \cdot \mathbf{k}$ 就是内积，衡量 query 和 key 的"相似度"。Scaled dot-product attention 的公式 $\mathrm{softmax}(\frac{QK^T}{\sqrt{d_k}})V$ 中，$QK^T$ 是一个大规模的内积矩阵。正交性在这里也很重要：研究表明，训练良好的 Transformer 中不同注意力头的查询/键向量倾向于近似正交，以捕获不同类型的语义关系。PCA（主成分分析）和 SVD（奇异值分解）也都建立在谱定理之上。
-  </div>
-
-  </main>
-
-  <div class="chapter-nav">
-    <a href="04_eigenvalues.html">← 上一章: 1.5 特征值与对角化</a>
-    <a href="06_limits_continuity.html">下一章: 1.7 极限与连续 →</a>
-  </div>
-
-</div>
-</body>
+    <nav class="chapter-nav">
+      <a href="04_eigenvalues.html" class="prev">
+        <small>上一章</small>
+        ← 特征值与对角化
+      </a>
+      <a href="../index.html" class="home">
+        <small>导航</small>
+        目录
+      </a>
+      <a href="../stage1/06_limits_continuity.html" class="next">
+        <small>下一章 (Phase 3)</small>
+        极限与连续性 →
+      </a>
+    </nav>
+  </body>
 </html>

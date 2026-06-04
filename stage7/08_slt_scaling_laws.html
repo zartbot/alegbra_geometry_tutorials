@@ -1,454 +1,931 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SLT 与 Scaling Laws — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SLT 与 Scaling Laws — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段7: DL/LLM 应用<span
+        class="breadcrumb__sep"
+        >›</span
+      >
+      LLM 篇<span class="breadcrumb__sep">›</span>
+      SLT 与 Scaling Laws
+    </nav>
 
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="../index.html#stage7">阶段7</a><span>›</span>SLT 与 Scaling Laws
-</div>
+    <header>
+      <h1>SLT 与 Scaling Laws</h1>
+      <p class="chapter-meta">阶段7 · LLM 应用 | 难度: 🔴 高阶</p>
+    </header>
 
-<h1>7.9 SLT 与 Scaling Laws</h1>
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>Phase 14.01 代数学习理论（SLT）：RLCT $\lambda$、奇点消解</li>
+        <li>本阶段 05–07 章：Transformer 几何、低秩结构</li>
+        <li>奇异点、消解（阶段5、Phase 14）</li>
+        <li>贝叶斯后验与自由能基础</li>
+      </ul>
+    </section>
 
-<div class="prerequisites">
-  <strong>前置知识：</strong><a href="07_compression_quantization.html">7.8 模型压缩的代数视角</a>，奇异学习理论（7.2），奇点消解（阶段5），Krull 维数（阶段4.4）。
-</div>
+    <main>
+      <p>
+        <em>"模型越大、数据越多，loss 就越低"</em>——这条 Scaling Law
+        看起来像炼金术。但 Watanabe 的<strong>奇异学习理论</strong>（Singular
+        Learning Theory,
+        SLT）告诉我们：这个幂律的指数<em>不是凑出来的</em>，而是被损失函数关键点的<strong>代数几何奇异结构</strong>决定的。本章把
+        Phase 14.01 的 SLT 与 LLM 实证 Scaling Laws 拼成一张完整的图。
+      </p>
 
-<div class="toc"><h4>本章目录</h4><ol>
-  <li><a href="#scaling-laws">Neural Scaling Laws 的经验观察</a></li>
-  <li><a href="#slt-explanation">SLT 对 Scaling Laws 的理论解释</a></li>
-  <li><a href="#overparameterization">过参数化的奇点解释</a></li>
-  <li><a href="#developmental">Developmental Interpretability</a></li>
-  <li><a href="#exercises">练习</a></li>
-</ol></div>
+      <!-- ===== 第1节 ===== -->
+      <h2>1. Scaling Laws：一条横跨数量级的幂律</h2>
 
-<main>
-
-<p style="background: #FFF9E8; border-left: 4px solid #F39C12; padding: 12px 16px; border-radius: 4px; margin: 20px 0;">
-  <strong>Scaling Laws 是现代 AI 最重要的经验发现之一。</strong>为什么增大模型和数据总是带来可预测的性能提升？为什么过参数化的模型不会过拟合？奇异学习理论（SLT）通过代数几何——特别是奇点理论——为这些问题提供了深刻的理论解释。本节是 SLT（7.2 节）的延续和应用。
-</p>
-
-<!-- ========== 1. Scaling Laws ========== -->
-<h2 id="scaling-laws">Neural Scaling Laws 的经验观察</h2>
-
-<div class="math-block definition">
-  <div class="block-title">定义 7.9.1（Neural Scaling Laws）</div>
-  <p><strong>神经网络缩放定律</strong>（Neural Scaling Laws）是以下经验观察：测试损失 $L$ 与模型参数量 $N$、训练数据量 $D$ 之间满足<strong>幂律</strong>（Power Law）关系：</p>
-  $$L(N) \approx L_\infty + \frac{A}{N^\alpha}, \quad L(D) \approx L_\infty + \frac{B}{D^\beta}$$
-  <p>其中 $L_\infty$ 是不可约损失（由数据本身的噪声决定），$\alpha, \beta$ 是与架构相关的缩放指数，$A, B$ 是常数。</p>
-</div>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 7.9.1（Chinchilla 定律, Hoffmann et al., 2022）</div>
-  <p>给定固定的计算预算 $C \propto ND$（FLOPs），最优的参数量 $N^*$ 和数据量 $D^*$ 应按如下比例分配：</p>
-  $$N^* \propto C^{a}, \quad D^* \propto C^{b}$$
-  <p>其中 $a + b = 1$。Chinchilla 实验发现 $a \approx b \approx 0.5$，即参数量和数据量应等比例增长。这意味着许多早期大模型（如 GPT-3）相对于其参数量是<strong>训练不足</strong>的。</p>
-</div>
-
-<!-- SVG 1: Scaling Law 的经验曲线 -->
-<div class="svg-container">
-  <svg width="700" height="400" viewBox="0 0 700 400" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="sl-arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <path d="M0,0 L8,3 L0,6" fill="none" stroke="#2C3E50" stroke-width="1"/>
-      </marker>
-    </defs>
-    <rect x="5" y="5" width="690" height="390" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="350" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">Neural Scaling Laws（log-log 坐标下的幂律）</text>
-
-    <!-- 左图：参数量 vs 损失 -->
-    <rect x="25" y="45" width="310" height="320" rx="8" fill="#FAFBFD" stroke="#E8ECF1" stroke-width="1"/>
-    <text x="180" y="68" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">参数量 Scaling</text>
-
-    <!-- 坐标轴 -->
-    <line x1="70" y1="330" x2="320" y2="330" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#sl-arr)"/>
-    <line x1="70" y1="330" x2="70" y2="80" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#sl-arr)"/>
-    <foreignObject x="130" y="340" width="150" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#2C3E50;text-align:center;">$\log N$（参数量）</div>
-    </foreignObject>
-    <foreignObject x="25" y="180" width="40" height="60">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#2C3E50;text-align:center;writing-mode:vertical-rl;">$\log L$</div>
-    </foreignObject>
-
-    <!-- 幂律曲线（向下的直线在 log-log 中） -->
-    <path d="M 90,120 L 130,160 L 170,195 L 210,225 L 250,250 L 290,270" fill="none" stroke="#4A90D9" stroke-width="3"/>
-    <!-- 数据点 -->
-    <circle cx="90" cy="120" r="5" fill="#4A90D9"/>
-    <circle cx="130" cy="160" r="5" fill="#4A90D9"/>
-    <circle cx="170" cy="195" r="5" fill="#4A90D9"/>
-    <circle cx="210" cy="225" r="5" fill="#4A90D9"/>
-    <circle cx="250" cy="250" r="5" fill="#4A90D9"/>
-    <circle cx="290" cy="270" r="5" fill="#4A90D9"/>
-
-    <!-- L_infty 虚线 -->
-    <line x1="70" y1="310" x2="320" y2="310" stroke="#E74C3C" stroke-width="1" stroke-dasharray="5,4"/>
-    <foreignObject x="250" y="295" width="70" height="15">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;color:#E74C3C;">$L_\infty$</div>
-    </foreignObject>
-
-    <!-- 斜率标注 -->
-    <line x1="150" y1="180" x2="220" y2="180" stroke="#95A5A6" stroke-width="1" stroke-dasharray="3,2"/>
-    <line x1="220" y1="180" x2="220" y2="230" stroke="#95A5A6" stroke-width="1" stroke-dasharray="3,2"/>
-    <foreignObject x="222" y="198" width="50" height="15">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;color:#95A5A6;">$-\alpha$</div>
-    </foreignObject>
-
-    <!-- 模型标注 -->
-    <text x="85" y="115" font-size="8" fill="#5D6D7E">10M</text>
-    <text x="125" y="155" font-size="8" fill="#5D6D7E">100M</text>
-    <text x="170" y="190" font-size="8" fill="#5D6D7E">1B</text>
-    <text x="210" y="220" font-size="8" fill="#5D6D7E">10B</text>
-    <text x="250" y="245" font-size="8" fill="#5D6D7E">100B</text>
-    <text x="290" y="265" font-size="8" fill="#5D6D7E">1T</text>
-
-    <!-- 右图：数据量 vs 损失 -->
-    <rect x="365" y="45" width="310" height="320" rx="8" fill="#FAFBFD" stroke="#E8ECF1" stroke-width="1"/>
-    <text x="520" y="68" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">数据量 Scaling</text>
-
-    <!-- 坐标轴 -->
-    <line x1="410" y1="330" x2="660" y2="330" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#sl-arr)"/>
-    <line x1="410" y1="330" x2="410" y2="80" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#sl-arr)"/>
-    <foreignObject x="470" y="340" width="150" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#2C3E50;text-align:center;">$\log D$（数据量）</div>
-    </foreignObject>
-    <foreignObject x="365" y="180" width="40" height="60">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#2C3E50;text-align:center;writing-mode:vertical-rl;">$\log L$</div>
-    </foreignObject>
-
-    <!-- 幂律曲线 -->
-    <path d="M 430,110 L 470,155 L 510,195 L 550,230 L 590,258 L 630,278" fill="none" stroke="#27AE60" stroke-width="3"/>
-    <circle cx="430" cy="110" r="5" fill="#27AE60"/>
-    <circle cx="470" cy="155" r="5" fill="#27AE60"/>
-    <circle cx="510" cy="195" r="5" fill="#27AE60"/>
-    <circle cx="550" cy="230" r="5" fill="#27AE60"/>
-    <circle cx="590" cy="258" r="5" fill="#27AE60"/>
-    <circle cx="630" cy="278" r="5" fill="#27AE60"/>
-
-    <!-- L_infty -->
-    <line x1="410" y1="310" x2="660" y2="310" stroke="#E74C3C" stroke-width="1" stroke-dasharray="5,4"/>
-    <foreignObject x="590" y="295" width="70" height="15">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;color:#E74C3C;">$L_\infty$</div>
-    </foreignObject>
-
-    <!-- 斜率标注 -->
-    <line x1="490" y1="178" x2="560" y2="178" stroke="#95A5A6" stroke-width="1" stroke-dasharray="3,2"/>
-    <line x1="560" y1="178" x2="560" y2="233" stroke="#95A5A6" stroke-width="1" stroke-dasharray="3,2"/>
-    <foreignObject x="562" y="200" width="50" height="15">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;color:#95A5A6;">$-\beta$</div>
-    </foreignObject>
-
-    <foreignObject x="120" y="375" width="460" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#5D6D7E;text-align:center;font-style:italic;">在 log-log 坐标下，幂律关系表现为直线：$\log L \approx -\alpha \log N + \text{const}$</div>
-    </foreignObject>
-  </svg>
-</div>
-<div class="svg-caption">图 7.9.1 — Neural Scaling Laws：log-log 坐标下参数量和数据量与损失的幂律关系</div>
-
-<!-- ========== 2. SLT 解释 ========== -->
-<h2 id="slt-explanation">SLT 对 Scaling Laws 的理论解释</h2>
-
-<p>回顾 7.2 节，奇异学习理论（SLT）的核心量是<strong>实对数典则阈值</strong>（RLCT）$\lambda$。SLT 预测渐近学习曲线由 $\lambda$ 控制：</p>
-
-<div class="math-block theorem">
-  <div class="block-title">定理 7.9.2（SLT 的学习曲线, Watanabe, 2009）</div>
-  <p>对于贝叶斯学习，给定 $n$ 个训练样本，泛化损失渐近地满足：</p>
-  $$\mathbb{E}[L_{\text{gen}}] = L_\infty + \frac{\lambda}{n} + o\!\left(\frac{1}{n}\right)$$
-  <p>其中 $\lambda$ 是 RLCT（真分布 $q(x)$ 附近损失函数零点集的奇点复杂度的度量），$L_\infty$ 是贝叶斯最优损失。</p>
-  <p>对于<strong>正则模型</strong>（无奇点），$\lambda = d/2$（$d$ 为参数维数），退化为经典 BIC。但对于<strong>奇异模型</strong>（神经网络），$\lambda < d/2$，模型的有效复杂度远小于参数数量。</p>
-</div>
-
-<!-- SVG 2: RLCT 与有效维数 -->
-<div class="svg-container">
-  <svg width="680" height="380" viewBox="0 0 680 380" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="rlct-arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <path d="M0,0 L8,3 L0,6" fill="none" stroke="#2C3E50" stroke-width="1"/>
-      </marker>
-    </defs>
-    <rect x="5" y="5" width="670" height="370" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="340" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">RLCT $\lambda$ 与有效维数的关系</text>
-
-    <!-- 左：正则模型 -->
-    <rect x="25" y="50" width="300" height="300" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-    <text x="175" y="72" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">正则模型（无奇点）</text>
-
-    <!-- 抛物线 loss landscape（简单的碗） -->
-    <path d="M 60,270 Q 175,100 290,270" fill="none" stroke="#E67E22" stroke-width="2.5"/>
-    <!-- 最小值点 -->
-    <circle cx="175" cy="185" r="6" fill="#E74C3C" stroke="#fff" stroke-width="2"/>
-    <foreignObject x="180" y="175" width="80" height="18">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#E74C3C;font-weight:bold;">$w^*$（唯一）</div>
-    </foreignObject>
-
-    <!-- Hessian 正定 -->
-    <foreignObject x="50" y="280" width="240" height="55">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#2C3E50;text-align:center;">
-        Hessian 正定，非退化极小<br/>
-        $\lambda = d/2$<br/>
-        <span style="color:#E67E22;font-weight:bold;">有效维数 = 参数维数</span>
+      <div class="math-block theorem">
+        <h4>Kaplan / Chinchilla Scaling Laws</h4>
+        <p>
+          实证发现：测试损失 $L$ 关于参数数 $N$、数据量 $D$、计算量 $C$
+          满足近似幂律 $$ L(N) \;\approx\; L_\infty +
+          \big(N_c/N\big)^{\alpha_N},\qquad L(D) \;\approx\; L_\infty +
+          \big(D_c/D\big)^{\alpha_D}. $$ 典型值 $\alpha_N \approx
+          0.07$、$\alpha_D \approx 0.10$（Kaplan 2020；Hoffmann 2022 修正）。
+        </p>
       </div>
-    </foreignObject>
 
-    <!-- 右：奇异模型 -->
-    <rect x="345" y="50" width="310" height="300" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="1"/>
-    <text x="500" y="72" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">奇异模型（有奇点，如神经网络）</text>
+      <p>
+        <strong>问题</strong>：为什么是幂律？为什么指数恰是这些数？传统
+        PAC-Bayes 与 VC 维只能给出 $L\sim N^{-1/2}$
+        的次线性界——远比实测平缓。SLT 给出更精细的答案。
+      </p>
 
-    <!-- 奇异 loss landscape（平坦底部） -->
-    <path d="M 380,270 Q 420,160 450,150 Q 480,145 520,145 Q 560,145 590,160 Q 620,180 640,270" fill="none" stroke="#27AE60" stroke-width="2.5"/>
-    <!-- 奇点区域 -->
-    <rect x="440" y="140" width="100" height="20" rx="4" fill="#E8FEF0" stroke="#27AE60" stroke-width="1" stroke-dasharray="3,2"/>
-    <foreignObject x="445" y="128" width="90" height="15">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:9px;color:#27AE60;text-align:center;">奇点区域</div>
-    </foreignObject>
-    <!-- 多个等价最小值 -->
-    <circle cx="465" cy="147" r="4" fill="#E74C3C"/>
-    <circle cx="490" cy="145" r="4" fill="#E74C3C"/>
-    <circle cx="515" cy="147" r="4" fill="#E74C3C"/>
+      <!-- SVG 1: Scaling Law 曲线（对数-对数图） -->
+      <h3>Scaling Law：log-log 图上的直线</h3>
+      <svg
+        viewBox="0 0 760 360"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <rect x="0" y="0" width="760" height="360" fill="#fafbfd" rx="12" />
 
-    <!-- Hessian 退化 -->
-    <foreignObject x="370" y="280" width="270" height="55">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#2C3E50;text-align:center;">
-        Hessian 退化（秩亏），参数方向上"平坦"<br/>
-        $\lambda < d/2$（通常 $\lambda \ll d/2$）<br/>
-        <span style="color:#27AE60;font-weight:bold;">有效维数 $\ll$ 参数维数</span>
+        <!-- 坐标 -->
+        <line
+          x1="80"
+          y1="40"
+          x2="80"
+          y2="300"
+          stroke="#2c3e50"
+          stroke-width="1.4"
+        />
+        <line
+          x1="80"
+          y1="300"
+          x2="700"
+          y2="300"
+          stroke="#2c3e50"
+          stroke-width="1.4"
+        />
+        <foreignObject x="40" y="20" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #2c3e50"
+          >
+            $\textcolor{2c3e50}{\log L}$
+          </div></foreignObject
+        >
+        <foreignObject x="660" y="305" width="80" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #2c3e50"
+          >
+            $\textcolor{2c3e50}{\log N}$
+          </div></foreignObject
+        >
+
+        <!-- 网格 -->
+        <g stroke="#e8ecf1" stroke-width="0.8">
+          <line x1="200" y1="40" x2="200" y2="300" />
+          <line x1="320" y1="40" x2="320" y2="300" />
+          <line x1="440" y1="40" x2="440" y2="300" />
+          <line x1="560" y1="40" x2="560" y2="300" />
+          <line x1="680" y1="40" x2="680" y2="300" />
+          <line x1="80" y1="80" x2="700" y2="80" />
+          <line x1="80" y1="140" x2="700" y2="140" />
+          <line x1="80" y1="200" x2="700" y2="200" />
+          <line x1="80" y1="260" x2="700" y2="260" />
+        </g>
+
+        <!-- x ticks -->
+        <foreignObject x="180" y="305" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{10^7}$
+          </div></foreignObject
+        >
+        <foreignObject x="300" y="305" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{10^8}$
+          </div></foreignObject
+        >
+        <foreignObject x="420" y="305" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{10^9}$
+          </div></foreignObject
+        >
+        <foreignObject x="540" y="305" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{10^{10}}$
+          </div></foreignObject
+        >
+        <foreignObject x="660" y="305" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{10^{11}}$
+          </div></foreignObject
+        >
+
+        <!-- 主曲线 (Kaplan-like) -->
+        <path
+          d="M 200,90 L 320,135 L 440,180 L 560,225 L 680,270"
+          fill="none"
+          stroke="#4a90d9"
+          stroke-width="3"
+        />
+        <g fill="#4a90d9">
+          <circle cx="200" cy="90" r="5" />
+          <circle cx="320" cy="135" r="5" />
+          <circle cx="440" cy="180" r="5" />
+          <circle cx="560" cy="225" r="5" />
+          <circle cx="680" cy="270" r="5" />
+        </g>
+        <foreignObject x="430" y="155" width="200" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #4a90d9"
+          >
+            $\textcolor{4a90d9}{L\propto N^{-\alpha_N},\; \alpha_N\approx 0.07}$
+          </div></foreignObject
+        >
+
+        <!-- 第二条预测：经典理论 (1/sqrt) -->
+        <path
+          d="M 200,100 L 320,160 L 440,220 L 560,260 L 680,285"
+          fill="none"
+          stroke="#e74c3c"
+          stroke-width="2"
+          stroke-dasharray="6,4"
+        />
+        <foreignObject x="380" y="240" width="220" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #e74c3c"
+          >
+            经典 $\textcolor{e74c3c}{\sim N^{-1/2}}$（PAC-Bayes）
+          </div></foreignObject
+        >
+
+        <!-- SLT 预测 -->
+        <path
+          d="M 200,93 L 320,138 L 440,183 L 560,228 L 680,273"
+          fill="none"
+          stroke="#27ae60"
+          stroke-width="2"
+          stroke-dasharray="2,3"
+        />
+        <foreignObject x="220" y="60" width="280" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #27ae60"
+          >
+            SLT 预测：$\textcolor{27ae60}{\alpha_N = \lambda/(\lambda+1)}$（拟合极佳）
+          </div></foreignObject
+        >
+
+        <foreignObject x="80" y="325" width="600" height="25"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11.5px; color: #2c3e50; text-align: center"
+          >
+            实验直线（蓝）由 RLCT $\textcolor{2c3e50}{\lambda}$ 决定，远缓于经典理论曲线（红）
+          </div></foreignObject
+        >
+      </svg>
+
+      <!-- ===== 第2节 ===== -->
+      <h2>2. SLT 解释：RLCT 决定指数</h2>
+
+      <div class="math-block theorem">
+        <h4>Watanabe 自由能展开</h4>
+        <p>
+          奇异模型上，当样本数 $n\to\infty$ 时，贝叶斯自由能 $F_n = -\log Z_n$
+          满足 $$ F_n \;=\; n L_\infty + \lambda \log n - (m-1)\log\log n +
+          O_p(1). $$ 其中 $\lambda$
+          是<strong>RLCT</strong>（实对数典则阈值，real log canonical
+          threshold），$m$ 是其重数。
+        </p>
+        <p>
+          直接推论：泛化误差 $$ G(n) - L_\infty \;\sim\; \frac{\lambda}{n}. $$
+          相应的参数-精度幂律指数 $\alpha_N \;\approx\;
+          \dfrac{\lambda}{\lambda+1}$。
+        </p>
       </div>
-    </foreignObject>
 
-    <!-- 对比箭头 -->
-    <rect x="200" y="348" width="280" height="25" rx="4" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <foreignObject x="205" y="349" width="270" height="22">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#2C3E50;text-align:center;font-weight:bold;">RLCT 越小 → 泛化越好 → Scaling 越有效</div>
-    </foreignObject>
-  </svg>
-</div>
-<div class="svg-caption">图 7.9.2 — 正则模型 vs 奇异模型：奇点使得有效维数远小于参数维数</div>
+      <p>
+        <strong>关键机制</strong
+        >：在<em>奇异参数空间</em>上，无穷小邻域里的"等效模型体积"按 $\sim
+        t^\lambda$ 衰减（Hironaka 消解定理）。这个 $\lambda$ 同时控制：
+      </p>
 
-<div class="math-block example">
-  <div class="block-title">例 7.9.1（简单神经网络的 RLCT）</div>
-  <p>考虑两层神经网络 $f(x; a, b) = \sum_{i=1}^{H} a_i \sigma(b_i x)$，其中真模型为 $f^*(x) = 0$。参数空间维数为 $d = 2H$。Aoyagi & Watanabe (2005) 证明：</p>
-  $$\lambda = \frac{H+1}{4} \ll \frac{2H}{2} = H = \frac{d}{2}$$
-  <p>当 $H$ 较大时，RLCT 约为参数维数的 $1/4$。这意味着模型的实际复杂度远低于参数计数所暗示的。</p>
-</div>
+      <ul>
+        <li>贝叶斯后验在最优点附近的体积；</li>
+        <li>有效参数数（参数复杂度，远小于名义参数数 $d$）；</li>
+        <li>泛化误差 $\sim \lambda/n$ 与 Scaling Law 指数 $\alpha$。</li>
+      </ul>
 
-<div class="side-note ag-link">
-  RLCT $\lambda$ 的计算依赖于<strong>奇点消解</strong>（Resolution of Singularities，阶段 5 / 7.2）。Hironaka 定理保证了奇点总可以被消解，而 RLCT 等于消解后的法余维数（log canonical threshold）。<strong>Krull 维数</strong>（阶段 4.4）则提供了相关代数簇维数的精确定义。
-</div>
+      <!-- SVG 2: RLCT 预测 Scaling 行为示意 -->
+      <h3>RLCT 决定 Scaling 斜率</h3>
+      <svg
+        viewBox="0 0 760 320"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <rect x="0" y="0" width="760" height="320" fill="#fafbfd" rx="12" />
 
-<!-- ========== 3. 过参数化 ========== -->
-<h2 id="overparameterization">过参数化的奇点解释</h2>
+        <!-- 坐标 -->
+        <line
+          x1="80"
+          y1="40"
+          x2="80"
+          y2="270"
+          stroke="#2c3e50"
+          stroke-width="1.4"
+        />
+        <line
+          x1="80"
+          y1="270"
+          x2="700"
+          y2="270"
+          stroke="#2c3e50"
+          stroke-width="1.4"
+        />
+        <foreignObject x="40" y="20" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #2c3e50"
+          >
+            $\textcolor{2c3e50}{\log G}$
+          </div></foreignObject
+        >
+        <foreignObject x="660" y="275" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #2c3e50"
+          >
+            $\textcolor{2c3e50}{\log n}$
+          </div></foreignObject
+        >
 
-<p>现代深度学习的一个核心谜题：为什么<strong>过参数化</strong>（Overparameterized）模型——参数数量远超训练样本数——仍然能泛化？</p>
+        <!-- 三条不同 lambda 的直线 -->
+        <line
+          x1="120"
+          y1="60"
+          x2="680"
+          y2="240"
+          stroke="#e74c3c"
+          stroke-width="2.4"
+        />
+        <foreignObject x="600" y="225" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10.5px; color: #e74c3c"
+          >
+            小 $\textcolor{e74c3c}{\lambda}$（陡峭）
+          </div></foreignObject
+        >
 
-<div class="math-block theorem">
-  <div class="block-title">定理 7.9.3（过参数化与奇点）</div>
-  <p>在过参数化神经网络中，损失函数 $L(w)$ 的最小值集 $W_0 = \{w \mid L(w) = L_{\min}\}$ 通常不是一个点，而是一个<strong>高维代数簇</strong>。这个簇在一般点处是光滑的，但通常包含<strong>奇点</strong>。</p>
-  <p>关键洞察：</p>
-  <ol>
-    <li>$W_0$ 的奇点对应参数空间中对称性更高的解（如权重为零的神经元）</li>
-    <li>贝叶斯后验在奇点附近集中更多概率质量（奇点处"体积"更大）</li>
-    <li>RLCT $\lambda$ 度量了奇点处的"复杂度"，$\lambda$ 越小意味着奇点越"尖锐"</li>
-    <li>泛化界由 $\lambda$ 控制，而非参数数量 $d$</li>
-  </ol>
-</div>
+        <line
+          x1="120"
+          y1="80"
+          x2="680"
+          y2="200"
+          stroke="#e67e22"
+          stroke-width="2.4"
+        />
+        <foreignObject x="600" y="183" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10.5px; color: #e67e22"
+          >
+            中等 $\textcolor{e67e22}{\lambda}$
+          </div></foreignObject
+        >
 
-<!-- SVG 3: 过参数化空间中的奇点结构 -->
-<div class="svg-container">
-  <svg width="680" height="380" viewBox="0 0 680 380" xmlns="http://www.w3.org/2000/svg">
-    <rect x="5" y="5" width="670" height="370" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="340" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">过参数化：参数空间中的奇点结构导致低有效维数</text>
+        <line
+          x1="120"
+          y1="100"
+          x2="680"
+          y2="170"
+          stroke="#27ae60"
+          stroke-width="2.4"
+        />
+        <foreignObject x="600" y="153" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10.5px; color: #27ae60"
+          >
+            大 $\textcolor{27ae60}{\lambda}$（平缓）
+          </div></foreignObject
+        >
 
-    <!-- 参数空间 -->
-    <rect x="30" y="50" width="620" height="300" rx="8" fill="#FAFBFD" stroke="#E8ECF1" stroke-width="1"/>
-    <foreignObject x="440" y="55" width="200" height="18">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#95A5A6;">参数空间 $\mathbb{R}^d$（$d \gg n$）</div>
-    </foreignObject>
+        <!-- 注释 -->
+        <foreignObject x="100" y="280" width="600" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #2c3e50; text-align: center"
+          >
+            斜率 $\textcolor{2c3e50}{= -\lambda}$（在 SLT 中是 RLCT）；过参数化 → 小 $\textcolor{2c3e50}{\lambda}$ →
+            更快收敛
+          </div></foreignObject
+        >
+      </svg>
 
-    <!-- 损失函数零点集（高维曲面/簇） -->
-    <path d="M 60,300 Q 120,180 200,150 Q 280,120 350,140 Q 420,160 480,130 Q 540,100 620,140" fill="#E8FEF0" fill-opacity="0.4" stroke="#27AE60" stroke-width="2.5"/>
-    <!-- 下方 -->
-    <path d="M 60,300 Q 120,260 200,240 Q 280,220 350,230 Q 420,240 480,220 Q 540,200 620,220" fill="none" stroke="#27AE60" stroke-width="2.5"/>
-    <!-- 填充 -->
-    <path d="M 60,300 Q 120,180 200,150 Q 280,120 350,140 Q 420,160 480,130 Q 540,100 620,140 L 620,220 Q 540,200 480,220 Q 420,240 350,230 Q 280,220 200,240 Q 120,260 60,300 Z" fill="#E8FEF0" fill-opacity="0.3"/>
-
-    <foreignObject x="250" y="170" width="200" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11px;color:#27AE60;font-weight:bold;text-align:center;">$W_0 = \{w : L(w) = L_{\min}\}$</div>
-    </foreignObject>
-
-    <!-- 光滑点 -->
-    <circle cx="200" cy="195" r="5" fill="#4A90D9" stroke="#fff" stroke-width="1.5"/>
-    <text x="160" y="195" font-size="9" fill="#4A90D9">光滑点</text>
-    <circle cx="480" cy="175" r="5" fill="#4A90D9" stroke="#fff" stroke-width="1.5"/>
-
-    <!-- 奇点（特殊标记） -->
-    <circle cx="350" cy="185" r="8" fill="#E74C3C" stroke="#fff" stroke-width="2"/>
-    <text x="355" y="210" font-size="10" fill="#E74C3C" font-weight="bold">奇点</text>
-
-    <!-- 奇点处的"体积集中" -->
-    <ellipse cx="350" cy="185" rx="50" ry="30" fill="#E74C3C" fill-opacity="0.1" stroke="#E74C3C" stroke-width="1" stroke-dasharray="3,3"/>
-    <text x="350" y="240" text-anchor="middle" font-size="9" fill="#E74C3C">后验概率在此集中</text>
-
-    <!-- 维数标注 -->
-    <rect x="50" y="80" width="200" height="55" rx="4" fill="#fff" fill-opacity="0.9" stroke="#E8ECF1"/>
-    <foreignObject x="55" y="82" width="190" height="50">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#2C3E50;">
-        <strong>维数对比：</strong><br/>
-        参数维数 $d$：可以是 $10^9$<br/>
-        有效维数 $2\lambda$：可以是 $10^3$
+      <div class="math-block example">
+        <h4>SLT 视角下的过参数化</h4>
+        <p>
+          一个普通正则模型 $\lambda = d/2$（$d$ 为参数数）。但奇异模型上
+          $\lambda$ 可以远小于 $d/2$——奇点处"参数自由度被压扁"。这就是为什么 LLM
+          的<em>有效</em>样本复杂度远小于其<em>名义</em>参数数。
+        </p>
       </div>
-    </foreignObject>
 
-    <!-- 切空间（在光滑点处） -->
-    <line x1="150" y1="215" x2="250" y2="180" stroke="#4A90D9" stroke-width="1" stroke-dasharray="3,2"/>
-    <text x="135" y="225" font-size="8" fill="#4A90D9">切空间</text>
+      <!-- ===== 第3节 ===== -->
+      <h2>3. 过参数化模型的奇点结构</h2>
 
-    <foreignObject x="120" y="340" width="440" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#5D6D7E;text-align:center;font-style:italic;">$W_0$ 是高维代数簇；奇点处贝叶斯后验集中 → 有效维数 $2\lambda \ll d$ → 好的泛化</div>
-    </foreignObject>
-  </svg>
-</div>
-<div class="svg-caption">图 7.9.3 — 过参数化的奇点解释：损失最小值集是含奇点的代数簇，贝叶斯后验在奇点处集中</div>
+      <p>
+        训练好的神经网络的损失景观（loss
+        landscape）几乎处处<strong>退化</strong>——Hessian 大量特征值为
+        0。这并非"病态"，而是结构必然：
+      </p>
 
-<div class="math-block example">
-  <div class="block-title">例 7.9.2（过参数化的具体计算）</div>
-  <p>考虑一个有 $d = 10^6$ 个参数的语言模型。经典统计学预测：至少需要 $n \gg d = 10^6$ 个样本才能避免过拟合。但 SLT 告诉我们：如果 $\lambda = 10^3$（即 RLCT 远小于 $d/2 = 5 \times 10^5$），则有效的复杂度只有 $2\lambda = 2000$，模型在 $n \gg 2000$ 个样本时就能良好泛化。</p>
-</div>
-
-<!-- ========== 4. Developmental Interpretability ========== -->
-<h2 id="developmental">Developmental Interpretability</h2>
-
-<p><strong>发展性可解释性</strong>（Developmental Interpretability）研究训练过程中模型能力的"涌现"（Emergence）。一个重要的经验现象是训练过程中的<strong>相变</strong>（Phase Transition）。</p>
-
-<div class="math-block definition">
-  <div class="block-title">定义 7.9.2（训练中的相变）</div>
-  <p>在训练过程中，损失函数有时会经历突然的下降——在长时间的"平台期"之后出现跳跃式的改善。从 SLT 的角度，这对应于参数从一个局部最小值（或鞍点）跳转到另一个，伴随着<strong>对称性破缺</strong>（Symmetry Breaking）。</p>
-</div>
-
-<!-- SVG 4: 训练过程中的相变 -->
-<div class="svg-container">
-  <svg width="700" height="360" viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <marker id="ph-arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <path d="M0,0 L8,3 L0,6" fill="none" stroke="#2C3E50" stroke-width="1"/>
-      </marker>
-    </defs>
-    <rect x="5" y="5" width="690" height="350" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <text x="350" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">训练过程中的相变（阶梯状损失下降）</text>
-
-    <!-- 坐标轴 -->
-    <line x1="70" y1="310" x2="660" y2="310" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#ph-arr)"/>
-    <line x1="70" y1="310" x2="70" y2="50" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#ph-arr)"/>
-    <foreignObject x="300" y="318" width="200" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#2C3E50;text-align:center;">训练步数</div>
-    </foreignObject>
-    <foreignObject x="25" y="150" width="40" height="50">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#2C3E50;text-align:center;writing-mode:vertical-rl;">损失 $L$</div>
-    </foreignObject>
-
-    <!-- 阶梯状损失曲线 -->
-    <path d="M 80,90 L 170,90 Q 180,90 185,130 L 190,170 L 320,170 Q 330,170 335,200 L 340,230 L 470,230 Q 480,230 485,255 L 490,280 L 640,280" fill="none" stroke="#4A90D9" stroke-width="3"/>
-
-    <!-- 小波动 -->
-    <path d="M 80,90 Q 90,85 100,92 Q 110,88 120,91 Q 130,87 140,90 Q 150,86 160,90 Q 170,88 180,115" fill="none" stroke="#4A90D9" stroke-width="1" opacity="0.3"/>
-    <path d="M 195,170 Q 210,165 230,172 Q 250,168 270,171 Q 290,167 310,170" fill="none" stroke="#4A90D9" stroke-width="1" opacity="0.3"/>
-
-    <!-- 相变标记 -->
-    <!-- Phase 1 -->
-    <rect x="170" y="80" width="25" height="105" rx="2" fill="#E74C3C" fill-opacity="0.15"/>
-    <line x1="183" y1="85" x2="183" y2="180" stroke="#E74C3C" stroke-width="1.5" stroke-dasharray="4,3"/>
-    <text x="183" y="200" text-anchor="middle" font-size="10" fill="#E74C3C" font-weight="bold">相变 1</text>
-
-    <!-- Phase 2 -->
-    <rect x="320" y="160" width="25" height="80" rx="2" fill="#E74C3C" fill-opacity="0.15"/>
-    <line x1="333" y1="165" x2="333" y2="245" stroke="#E74C3C" stroke-width="1.5" stroke-dasharray="4,3"/>
-    <text x="333" y="260" text-anchor="middle" font-size="10" fill="#E74C3C" font-weight="bold">相变 2</text>
-
-    <!-- Phase 3 -->
-    <rect x="470" y="222" width="25" height="65" rx="2" fill="#E74C3C" fill-opacity="0.15"/>
-    <line x1="483" y1="225" x2="483" y2="295" stroke="#E74C3C" stroke-width="1.5" stroke-dasharray="4,3"/>
-    <text x="483" y="305" text-anchor="middle" font-size="10" fill="#E74C3C" font-weight="bold">相变 3</text>
-
-    <!-- 平台期标注 -->
-    <text x="125" y="80" text-anchor="middle" font-size="9" fill="#95A5A6">平台期</text>
-    <text x="255" y="162" text-anchor="middle" font-size="9" fill="#95A5A6">平台期</text>
-    <text x="405" y="222" text-anchor="middle" font-size="9" fill="#95A5A6">平台期</text>
-    <text x="565" y="273" text-anchor="middle" font-size="9" fill="#95A5A6">平台期</text>
-
-    <!-- 能力涌现注释 -->
-    <rect x="100" y="43" width="540" height="28" rx="4" fill="#FFF9E8" stroke="#F39C12" stroke-width="1"/>
-    <foreignObject x="105" y="45" width="530" height="24">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#2C3E50;text-align:center;">
-        每次相变：对称性破缺 → 新能力涌现 → RLCT 变化 → 跳到新的奇点结构
+      <div class="math-block theorem">
+        <h4>过参数化 → 奇异性必然</h4>
+        <p>
+          设 $f(x;\theta)$ 是参数为 $\theta\in\mathbb{R}^d$ 的模型，真分布 $q$
+          可被表达为多种 $\theta$ 实现。则零损失集 $$ W^* = \{\theta :
+          f(\cdot;\theta) = q\} $$ 是<em>正维数</em>代数簇，沿 $W^*$ 的法向
+          Hessian 为零——奇异点遍布 $W^*$。
+        </p>
       </div>
-    </foreignObject>
 
-    <foreignObject x="130" y="335" width="440" height="18">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:10px;color:#5D6D7E;text-align:center;font-style:italic;">相变 = 参数越过鞍点/奇点，进入新的"盆地"（新的代数簇分支）</div>
-    </foreignObject>
-  </svg>
-</div>
-<div class="svg-caption">图 7.9.4 — 训练相变：损失的阶梯状下降对应参数空间中奇点结构的转变</div>
+      <p>在 LLM 中，三种最常见的奇异结构：</p>
 
-<div class="math-block theorem">
-  <div class="block-title">观察 7.9.1（SLT 视角下的相变）</div>
-  <p>从 SLT 的角度，训练中的每次相变可以理解为：</p>
-  <ol>
-    <li><strong>平台期</strong>：参数在当前损失函数零点集的一个分支上移动，RLCT 保持稳定</li>
-    <li><strong>相变</strong>：参数越过一个鞍点（奇点），跳到零点集的另一个分支</li>
-    <li><strong>新平台</strong>：在新分支上，RLCT 可能更小（更简单的奇点结构），对应更好的泛化</li>
-  </ol>
-  <p>这与代数几何中研究代数簇的<strong>不同分支</strong>（irreducible components）及其奇点结构一脉相承。</p>
-</div>
+      <ol>
+        <li>
+          <strong>排列对称</strong>：$h$ 个 attention head 的对称群 $S_h$ 给出
+          $h!$ 个等价参数；
+        </li>
+        <li>
+          <strong>低秩瓶颈</strong>：每个 $W_{QK}$ 是低秩矩阵，落在行列式簇
+          $\mathcal{R}_r$ 上（07 章）；
+        </li>
+        <li>
+          <strong>残差跨越</strong>：残差连接允许"加
+          0"——参数可在某子空间任意取值。
+        </li>
+      </ol>
 
-<div class="math-block example">
-  <div class="block-title">例 7.9.3（Grokking 现象）</div>
-  <p><strong>Grokking</strong>（Power et al., 2022）是一个极端的相变现象：模型在训练集上早已达到 100% 准确率，但泛化准确率在训练很久之后才突然跳升。SLT 解释：模型从一个"记忆"解（高 RLCT，复杂的奇点结构）转移到一个"泛化"解（低 RLCT，更简单的奇点结构）。</p>
-</div>
+      <!-- ===== 第4节 ===== -->
+      <h2>4. 为什么大模型能泛化？奇点的"有效正则化"</h2>
 
-<!-- ========== 5. 练习 ========== -->
-<h2 id="exercises">练习</h2>
+      <p>
+        贝叶斯后验在自由能最小处集中。<strong>Watanabe 的关键观察</strong
+        >：在奇异模型上，后验更偏好<em>RLCT 较小</em
+        >的奇异点——这些点周围的"等价模型体积"更大。
+      </p>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.9.1 <span class="badge basic">基础</span></div>
-  <p>如果模型的测试损失满足 $L(N) = 2.0 + 100 / N^{0.5}$，计算 $N = 10^6$ 和 $N = 10^9$ 时的损失。参数量增加 1000 倍，损失减少了多少？</p>
-</div>
+      <div class="math-block theorem">
+        <h4>奇异点 = 隐式正则化</h4>
+        <p>
+          后验 $p(\theta\mid D_n)\propto \exp\!\big(-n\,K(\theta) -
+          \beta\log\pi(\theta)\big)$ 集中于 $$ \theta^* = \arg\min_{W^*}
+          \lambda(\theta). $$ 即：在所有零误差点中，挑选 $\lambda$
+          最小者——它对应"最简单"或"最对称"的实现。这正是大模型为何不必显式正则化也能泛化。
+        </p>
+      </div>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.9.2 <span class="badge advanced">进阶</span></div>
-  <p>对于单隐藏层神经网络 $f(x; a, b) = \sum_{i=1}^H a_i \tanh(b_i x)$，当真模型为 $f^* \equiv 0$ 时，写出损失函数 $L(a, b)$ 的零点集 $W_0$。说明 $(a, b) = (0, 0)$ 为什么是 $W_0$ 的奇点。</p>
-</div>
+      <!-- ===== 第5节 ===== -->
+      <h2>5. Developmental Interpretability：训练中的相变</h2>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.9.3 <span class="badge advanced">进阶</span></div>
-  <p>Chinchilla 定律建议参数量和数据量等比例增长：$N^* \propto D^* \propto C^{0.5}$。如果计算预算翻倍（$C \to 2C$），最优的参数量和数据量各增加多少倍？</p>
-</div>
+      <p>
+        如果 Loss 总是平稳下降，怎么解释 GPT-3
+        在某些任务上"突然学会"？Hoogland、van Wingerden、Murfet
+        等（2023~24）提出 Developmental
+        Interpretability：训练过程是一系列<strong>RLCT 跃变</strong>的相变事件。
+      </p>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 7.9.4 <span class="badge challenge">挑战</span></div>
-  <p>考虑模型 $f(x; a, b) = ab \cdot x$（两参数模型近似 $f^*(x) = 0$）。</p>
-  <ol>
-    <li>写出 KL 散度损失 $K(a,b)$ 在高斯噪声下的表达式（它正比于 $(ab)^2$）</li>
-    <li>画出零点集 $W_0 = \{(a,b) : ab = 0\}$（两条交叉的直线）</li>
-    <li>说明原点 $(0,0)$ 是奇点</li>
-    <li>通过 blowup 消解奇点，计算 RLCT $\lambda$。（答案：$\lambda = 1/2$，而 $d/2 = 1$。）</li>
-  </ol>
-</div>
+      <div class="math-block definition">
+        <h4>Local Learning Coefficient (LLC) $\hat\lambda(\theta_t)$</h4>
+        <p>
+          在训练轨迹 $\theta_t$ 上估计局部 RLCT。$\hat\lambda$
+          不是单调下降的——它在某些 step
+          处<em>骤降</em>，对应模型从一个奇异结构跳到另一个、更对称的结构。
+        </p>
+      </div>
 
-</main>
+      <!-- SVG 3: 涌现能力的阶梯图 + 奇点消解对应 -->
+      <h3>涌现能力 = 奇点消解的阶梯</h3>
+      <svg
+        viewBox="0 0 760 360"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <rect x="0" y="0" width="760" height="360" fill="#fafbfd" rx="12" />
 
-<div class="chapter-nav">
-  <a href="07_compression_quantization.html">&larr; 7.8 模型压缩的代数视角</a>
-  <a href="09_tools_readings.html">7.10 计算工具与阅读指南 &rarr;</a>
-</div>
+        <!-- 上：能力阶梯 -->
+        <foreignObject x="60" y="20" width="200" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #2c3e50"
+          >
+            能力 $\textcolor{2c3e50}{A}$（task accuracy）
+          </div></foreignObject
+        >
 
-</div>
-</body>
+        <line
+          x1="80"
+          y1="40"
+          x2="80"
+          y2="180"
+          stroke="#2c3e50"
+          stroke-width="1.2"
+        />
+        <line
+          x1="80"
+          y1="180"
+          x2="700"
+          y2="180"
+          stroke="#2c3e50"
+          stroke-width="1.2"
+        />
+        <foreignObject x="660" y="183" width="80" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10.5px; color: #2c3e50"
+          >
+            $\textcolor{2c3e50}{\log N}$
+          </div></foreignObject
+        >
+
+        <!-- 阶梯 -->
+        <path
+          d="M 100,170 L 230,170 L 230,140 L 360,140 L 360,100 L 500,100 L 500,60 L 700,60"
+          fill="none"
+          stroke="#4a90d9"
+          stroke-width="2.6"
+        />
+
+        <!-- 标注涌现点 -->
+        <circle cx="230" cy="155" r="5" fill="#e67e22" />
+        <foreignObject x="180" y="115" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #e67e22"
+          >
+            induction head
+          </div></foreignObject
+        >
+        <circle cx="360" cy="120" r="5" fill="#8e44ad" />
+        <foreignObject x="330" y="78" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #8e44ad"
+          >
+            in-context learn
+          </div></foreignObject
+        >
+        <circle cx="500" cy="80" r="5" fill="#27ae60" />
+        <foreignObject x="470" y="38" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #27ae60"
+          >
+            arithmetic
+          </div></foreignObject
+        >
+
+        <!-- 中：分隔线 -->
+        <line
+          x1="60"
+          y1="200"
+          x2="700"
+          y2="200"
+          stroke="#d5dbe3"
+          stroke-width="1"
+          stroke-dasharray="3,4"
+        />
+
+        <!-- 下：奇点消解 -->
+        <foreignObject x="60" y="208" width="320" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #2c3e50"
+          >
+            参数空间奇点结构（消解前 → 消解后）
+          </div></foreignObject
+        >
+
+        <!-- 阶段1: 简单奇点 -->
+        <g transform="translate(120,260)">
+          <circle
+            r="22"
+            fill="rgba(74,144,217,0.15)"
+            stroke="#4a90d9"
+            stroke-width="1.6"
+          />
+          <circle r="3" fill="#e74c3c" />
+          <foreignObject x="-50" y="32" width="100" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #4a90d9; text-align: center"
+            >
+              阶段I：尖点
+            </div></foreignObject
+          >
+        </g>
+
+        <line
+          x1="155"
+          y1="260"
+          x2="220"
+          y2="260"
+          stroke="#5d6d7e"
+          stroke-width="1.4"
+          marker-end="url(#arrDk10)"
+        />
+
+        <g transform="translate(280,260)">
+          <ellipse
+            rx="32"
+            ry="20"
+            fill="rgba(230,126,34,0.15)"
+            stroke="#e67e22"
+            stroke-width="1.6"
+          />
+          <line
+            x1="-25"
+            y1="0"
+            x2="25"
+            y2="0"
+            stroke="#e74c3c"
+            stroke-width="1.6"
+          />
+          <foreignObject x="-50" y="32" width="100" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #e67e22; text-align: center"
+            >
+              II：1-维奇异
+            </div></foreignObject
+          >
+        </g>
+
+        <line
+          x1="320"
+          y1="260"
+          x2="385"
+          y2="260"
+          stroke="#5d6d7e"
+          stroke-width="1.4"
+          marker-end="url(#arrDk10)"
+        />
+
+        <g transform="translate(450,260)">
+          <ellipse
+            rx="40"
+            ry="22"
+            fill="rgba(142,68,173,0.15)"
+            stroke="#8e44ad"
+            stroke-width="1.6"
+          />
+          <path
+            d="M -28,-8 Q 0,8 28,-8"
+            fill="none"
+            stroke="#e74c3c"
+            stroke-width="1.6"
+          />
+          <foreignObject x="-60" y="32" width="120" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #8e44ad; text-align: center"
+            >
+              III：消解部分
+            </div></foreignObject
+          >
+        </g>
+
+        <line
+          x1="495"
+          y1="260"
+          x2="560"
+          y2="260"
+          stroke="#5d6d7e"
+          stroke-width="1.4"
+          marker-end="url(#arrDk10)"
+        />
+
+        <g transform="translate(630,260)">
+          <ellipse
+            rx="48"
+            ry="24"
+            fill="rgba(39,174,96,0.15)"
+            stroke="#27ae60"
+            stroke-width="1.6"
+          />
+          <path
+            d="M -34,2 Q -12,-8 0,4 Q 12,12 34,2"
+            fill="none"
+            stroke="#27ae60"
+            stroke-width="2"
+          />
+          <foreignObject x="-60" y="32" width="120" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #27ae60; text-align: center"
+            >
+              IV：完全消解
+            </div></foreignObject
+          >
+        </g>
+
+        <foreignObject x="60" y="335" width="640" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #2c3e50; text-align: center"
+          >
+            每次能力涌现 = 参数景观奇点结构的拓扑跃迁
+          </div></foreignObject
+        >
+
+        <defs>
+          <marker
+            id="arrDk10"
+            markerWidth="7"
+            markerHeight="5"
+            refX="7"
+            refY="2.5"
+            orient="auto"
+          >
+            <path d="M0,0 L7,2.5 L0,5" fill="#5d6d7e" />
+          </marker>
+        </defs>
+      </svg>
+
+      <!-- ===== 第6节 ===== -->
+      <h2>6. 涌现能力 = 拓扑相变</h2>
+
+      <p>
+        把 SLT 与 Developmental Interp 合起来，对"涌现"（emergent abilities, Wei
+        et al. 2022）就有了几何解释：
+      </p>
+
+      <div class="math-block theorem">
+        <h4>Emergence as topological phase transition</h4>
+        <p>
+          训练过程中的能力跃变对应参数空间临界子簇 $W^*_t$
+          的拓扑变化（连通分支合并 / 维数下降 / RLCT
+          跃迁）。这不是错觉、也非测量伪影——它是 Hironaka
+          消解过程的"动态可见版本"。
+        </p>
+      </div>
+
+      <!-- SVG 4: 训练过程中的相变图 -->
+      <h3>训练过程中的 RLCT 相变</h3>
+      <svg
+        viewBox="0 0 760 320"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <rect x="0" y="0" width="760" height="320" fill="#fafbfd" rx="12" />
+
+        <line
+          x1="80"
+          y1="40"
+          x2="80"
+          y2="270"
+          stroke="#2c3e50"
+          stroke-width="1.4"
+        />
+        <line
+          x1="80"
+          y1="270"
+          x2="720"
+          y2="270"
+          stroke="#2c3e50"
+          stroke-width="1.4"
+        />
+        <foreignObject x="20" y="20" width="80" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #2c3e50"
+          >
+            $\textcolor{2c3e50}{\hat\lambda(\theta_t)}$
+          </div></foreignObject
+        >
+        <foreignObject x="660" y="275" width="80" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #2c3e50"
+          >
+            训练步 $\textcolor{2c3e50}{t}$
+          </div></foreignObject
+        >
+
+        <!-- 阶梯式 LLC 曲线 -->
+        <path
+          d="M 90,80 L 200,82 L 220,150 L 320,150 L 340,200 L 460,200 L 480,235 L 720,235"
+          fill="none"
+          stroke="#4a90d9"
+          stroke-width="2.8"
+        />
+
+        <!-- 相变标记 -->
+        <line
+          x1="210"
+          y1="82"
+          x2="210"
+          y2="155"
+          stroke="#e74c3c"
+          stroke-width="1.4"
+          stroke-dasharray="3,3"
+        />
+        <foreignObject x="160" y="50" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10.5px; color: #e74c3c"
+          >
+            相变 1：induction
+          </div></foreignObject
+        >
+
+        <line
+          x1="330"
+          y1="150"
+          x2="330"
+          y2="205"
+          stroke="#e74c3c"
+          stroke-width="1.4"
+          stroke-dasharray="3,3"
+        />
+        <foreignObject x="280" y="120" width="120" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10.5px; color: #e74c3c"
+          >
+            相变 2：copy
+          </div></foreignObject
+        >
+
+        <line
+          x1="470"
+          y1="200"
+          x2="470"
+          y2="240"
+          stroke="#e74c3c"
+          stroke-width="1.4"
+          stroke-dasharray="3,3"
+        />
+        <foreignObject x="420" y="170" width="160" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10.5px; color: #e74c3c"
+          >
+            相变 3：reasoning
+          </div></foreignObject
+        >
+
+        <foreignObject x="80" y="285" width="640" height="25"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #2c3e50; text-align: center"
+          >
+            局部学习系数 LLC 阶梯下降——每一级对应一次结构涌现 (Hoogland et al.
+            2024)
+          </div></foreignObject
+        >
+      </svg>
+
+      <div class="math-block example">
+        <h4>实证：Toy model of superposition</h4>
+        <p>
+          Anthropic 的 toy 模型（Elhage et al. 2022）显示：随着特征数 /
+          维数比上升，模型经历多次"重排"相变，每次都伴随 LLC 跃变和能力
+          emergence。这是 Watanabe 1993 SLT 在 LLM 时代得到的最直接验证。
+        </p>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习</h4>
+        <ol>
+          <li>
+            对正则模型 $K(\theta) = \tfrac12\theta^\top A\theta$（$A$ 正定 $d$
+            维），证明 $\lambda = d/2$。
+          </li>
+          <li>
+            取 $K(w_1,w_2) = (w_1 w_2)^2$，画出零集；估算 RLCT
+            $\lambda$（提示：用 monomial blow-up）。
+          </li>
+          <li>
+            给定 $\alpha_N = 0.07$，反解 SLT 公式得到 $\lambda$。再对比 GPT-3
+            名义参数数 $1.75\times 10^{11}$，得有效参数比 $\lambda/d$ 是多少？
+          </li>
+          <li>
+            解释：为什么"涌现"在小模型上看不到、在大模型上突然出现？（提示：参数景观的奇点结构需要足够维数才能"展开"）
+          </li>
+          <li>
+            开放：若两个模型 RLCT 相等但奇点重数 $m$ 不同，Scaling
+            曲线如何区分？
+          </li>
+        </ol>
+      </div>
+    </main>
+
+    <aside class="connection-cards">
+      <h3>🔗 知识关联</h3>
+      <ul>
+        <li>
+          <strong>向后</strong>：Phase 14.01 SLT 给出 RLCT 与 Hironaka
+          消解的严格定义；本章是它的 LLM 版本。
+        </li>
+        <li>
+          <strong>横向</strong>：07 章压缩中的低秩 / 稀疏簇 = 这里的"奇异方向"。
+        </li>
+        <li>
+          <strong>向前</strong>：09 章给出研究 SLT
+          的工具（Geomstats、Macaulay2）与论文清单。
+        </li>
+        <li>
+          <strong>关键论文</strong>：Watanabe 2007/2009（SLT 教科书）；Kaplan et
+          al. 2020；Hoffmann et al. 2022 (Chinchilla)；Hoogland, van Wingerden &
+          Murfet 2024（LLC、Developmental Interp）。
+        </li>
+      </ul>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="07_compression_quantization.html"
+        ><small>上一章</small>模型压缩的代数视角</a
+      >
+      <a href="09_tools_readings.html" class="next"
+        ><small>下一章</small>计算工具与阅读指南</a
+      >
+    </nav>
+  </body>
 </html>

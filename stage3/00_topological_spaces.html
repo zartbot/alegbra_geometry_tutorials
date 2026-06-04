@@ -1,451 +1,1388 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>拓扑空间与开集 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>拓扑空间与开集 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段3: 拓扑学基础<span
+        class="breadcrumb__sep"
+        >›</span
+      >点集拓扑<span class="breadcrumb__sep">›</span>拓扑空间与开集
+    </nav>
 
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="../index.html#chapters">阶段3</a><span>›</span>拓扑空间与开集
-</div>
+    <header>
+      <h1>拓扑空间与开集（Topological Spaces &amp; Open Sets）</h1>
+      <p class="chapter-meta">
+        阶段3 · 点集拓扑 · 第1章 | 预计学习时间: 4小时 | 难度: 🟡 进阶
+      </p>
+    </header>
 
-<h1>3.1 拓扑空间与开集</h1>
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>集合论基础（阶段1 · 第11章 集合与逻辑）</li>
+        <li>实数与极限（阶段1 · 第6章 极限与连续）</li>
+        <li>多项式与零点（阶段0 · 第1章；阶段2 · 第6章）</li>
+      </ul>
+    </section>
 
-<div class="prerequisites">
-  <strong>前置知识：</strong>阶段1（集合论基础，特别是集合运算、映射），阶段2（抽象代数的基本思想——用公理定义结构）。
-</div>
+    <main>
+      <p>
+        在<em>实分析</em>里，"开集"被定义为"每个点都有一个完全包含在内的小邻域"——可这个定义其实<strong>依赖距离</strong>。如果一个空间没有距离呢？比如离散的点集、或<em>代数簇</em>这种代数对象，又或者无穷维的函数空间？
+      </p>
 
-<div class="toc"><h4>本章目录</h4><ol></ol></div>
+      <p>
+        20 世纪初，Hausdorff、Kuratowski
+        把"开集"<em>本身</em>作为<strong>原始概念</strong>提出来——拓扑成为脱离距离的"位置感"几何。一个空间是什么，由"哪些子集是开的"决定。从这一刻起，几何学摆脱了对度量的依赖，<em>代数几何</em>得以借用拓扑的语言讲述<strong>多项式零点的几何</strong>——这就是
+        <strong>Zariski 拓扑</strong>。
+      </p>
 
-<main>
+      <blockquote
+        style="
+          border-left: 3px solid var(--color-primary-light);
+          padding-left: 1em;
+          color: var(--color-text-light);
+          font-style: italic;
+          margin: 1em 0;
+        "
+      >
+        "几何学不再是关于'形状'，而是关于'开集'。" —— 拓扑学家眼中的世界
+      </blockquote>
 
-<!-- ============================================================ -->
-<h2 id="motivation">从度量空间到拓扑空间</h2>
+      <!-- ===== 第1节：拓扑公理 ===== -->
+      <h2>1. 拓扑空间的公理化定义</h2>
 
-<p>在微积分中，我们反复使用"连续"、"收敛"、"开区间"等概念，它们都依赖于<strong>距离</strong>。例如，$\mathbb{R}$ 上两点 $x, y$ 之间的距离是 $|x - y|$，基于此我们定义：</p>
-<ul>
-  <li>$\varepsilon$-邻域：$B(x, \varepsilon) = \{y \in \mathbb{R} : |x - y| < \varepsilon\}$</li>
-  <li>开集：集合 $U$ 是开集，当且仅当 $U$ 中每个点都有某个 $\varepsilon$-邻域完全包含在 $U$ 内</li>
-  <li>连续：$f$ 在 $x_0$ 处连续，当且仅当对每个 $\varepsilon > 0$，存在 $\delta > 0$ 使得……</li>
-</ul>
+      <div class="math-block definition">
+        <h4>拓扑（Topology）</h4>
+        <p>
+          设 $X$ 是非空集合。$X$ 上的<strong>拓扑</strong>是 $X$ 的一族子集
+          $\tau \subseteq
+          \mathcal{P}(X)$，称其元素为<em>开集</em>，并满足三条公理：
+        </p>
+        <ol>
+          <li>
+            <strong>(O1)</strong> $\varnothing \in \tau$，$X \in
+            \tau$（空集与全集都开）；
+          </li>
+          <li>
+            <strong>(O2)</strong> 任意有限交：若 $U_1, \ldots, U_n \in \tau$，则
+            $\bigcap_{i=1}^n U_i \in \tau$；
+          </li>
+          <li>
+            <strong>(O3)</strong> 任意并：若 $\{U_\alpha\}_{\alpha\in A}
+            \subseteq \tau$（指标集 $A$ 可任意大），则 $\bigcup_{\alpha\in A}
+            U_\alpha \in \tau$。
+          </li>
+        </ol>
+        <p>$(X, \tau)$ 称为<strong>拓扑空间</strong>，简记 $X$。</p>
+      </div>
 
-<p>但是数学家们发现一个深刻的事实：<strong>许多关于连续性和收敛性的定理，其实并不需要距离本身，只需要"开集"的概念就够了</strong>。例如，"连续函数的复合仍然连续"这个命题，只需要知道哪些集合是开集，完全不需要度量的具体公式。</p>
+      <p>
+        三条公理的<em>不对称</em>很关键：交是<strong>有限</strong>的，并是<strong>任意</strong>的。原因来自实数：开区间的任意并仍开（如
+        $\bigcup_n (-n,n) = \mathbb{R}$），但无穷个开区间的交可能塌缩为闭集（如
+        $\bigcap_n (-1/n, 1/n) = \{0\}$）。
+      </p>
 
-<p>这促使我们思考：能否跳过"距离"，直接定义"哪些集合是开集"？</p>
+      <!-- ===== 第2节：例子 ===== -->
+      <h2>2. 几个核心例子</h2>
 
-<div class="math-block definition">
-  <div class="block-title">定义 3.1.1（度量空间）</div>
-  <p>集合 $X$ 上的<strong>度量</strong>（Metric）是一个函数 $d: X \times X \to \mathbb{R}$，满足对所有 $x, y, z \in X$：</p>
-  <ol>
-    <li><strong>非负性</strong>：$d(x, y) \geq 0$，且 $d(x, y) = 0 \iff x = y$</li>
-    <li><strong>对称性</strong>：$d(x, y) = d(y, x)$</li>
-    <li><strong>三角不等式</strong>：$d(x, z) \leq d(x, y) + d(y, z)$</li>
-  </ol>
-  <p>$(X, d)$ 称为<strong>度量空间</strong>（Metric Space）。</p>
-</div>
+      <div class="math-block example">
+        <h4>例 1：离散拓扑（Discrete Topology）</h4>
+        <p>
+          $\tau = \mathcal{P}(X)$，即<em>每个</em>子集都是开集。任意函数 $f: X
+          \to Y$ 都连续；最"细"的拓扑。
+        </p>
+      </div>
 
-<p>度量空间自然地产生开集：$U \subseteq X$ 是<strong>开集</strong>，当且仅当对每个 $x \in U$，存在 $\varepsilon > 0$ 使得 $B(x, \varepsilon) = \{y \in X : d(x,y) < \varepsilon\} \subseteq U$。</p>
+      <div class="math-block example">
+        <h4>例 2：平凡拓扑（Indiscrete / Trivial Topology）</h4>
+        <p>
+          $\tau = \{\varnothing,
+          X\}$，只有空集与全集开。所有点"无法分辨"；最"粗"的拓扑。
+        </p>
+      </div>
 
-<p>关键观察：如果我们仔细检查度量空间中开集满足的性质，会发现它们恰好满足三条简洁的公理。拓扑空间的定义就是把这三条公理抽象出来。</p>
+      <div class="math-block example">
+        <h4>例 3：余有限拓扑（Cofinite Topology）</h4>
+        <p>
+          $\tau = \{\varnothing\} \cup \{U \subseteq X : X\setminus U \text{
+          有限}\}$。开集 = 空集，或补集有限。验证：有限交 ⇒ 补集是有限并 ⇒
+          仍有限；任意并 ⇒ 补集是有限的交 ⇒ 有限。
+        </p>
+        <p>
+          这正是 <strong>$\mathbb{A}^1$ 上的 Zariski 拓扑</strong>：闭集 =
+          多项式的零点 = 有限点集。
+        </p>
+      </div>
 
-<!-- ============================================================ -->
-<h2 id="definition">拓扑空间的定义</h2>
+      <div class="math-block example">
+        <h4>例 4：欧氏拓扑（Euclidean Topology）</h4>
+        <p>
+          在 $\mathbb{R}^n$ 上，称 $U$ 开 $\iff$ 对每个 $\mathbf{x}\in U$ 存在
+          $\varepsilon > 0$ 使开球 $B(\mathbf{x}, \varepsilon) \subseteq
+          U$。这是熟悉的"分析拓扑"。
+        </p>
+      </div>
 
-<div class="math-block definition">
-  <div class="block-title">定义 3.1.2（拓扑空间）</div>
-  <p>设 $X$ 是一个集合。$X$ 上的一个<strong>拓扑</strong>（Topology）是 $X$ 的子集族 $\mathcal{T} \subseteq \mathcal{P}(X)$，满足以下三条<strong>开集公理</strong>：</p>
-  <ol>
-    <li><strong>（O1）</strong>$\emptyset \in \mathcal{T}$ 且 $X \in \mathcal{T}$（空集和全集是开集）</li>
-    <li><strong>（O2）</strong>若 $U_1, U_2, \ldots, U_n \in \mathcal{T}$，则 $U_1 \cap U_2 \cap \cdots \cap U_n \in \mathcal{T}$（<strong>有限</strong>交封闭）</li>
-    <li><strong>（O3）</strong>若 $\{U_\alpha\}_{\alpha \in I} \subseteq \mathcal{T}$（$I$ 为任意指标集），则 $\bigcup_{\alpha \in I} U_\alpha \in \mathcal{T}$（<strong>任意</strong>并封闭）</li>
-  </ol>
-  <p>$(X, \mathcal{T})$ 称为<strong>拓扑空间</strong>（Topological Space），$\mathcal{T}$ 中的元素称为<strong>开集</strong>（Open Set）。</p>
-</div>
+      <div class="math-block theorem">
+        <h4>★ Zariski 拓扑（预告）</h4>
+        <p>
+          在 $\mathbb{A}^n_k = k^n$（$k$ 是域）上：定义闭集为<em>代数集</em>
+        </p>
+        <p>
+          $$ V(I) = \{\mathbf{x} \in k^n : f(\mathbf{x}) = 0 \text{ for all } f
+          \in I\}, \quad I \subseteq k[x_1, \ldots, x_n]. $$
+        </p>
+        <p>
+          其补集构成一个拓扑——<strong>Zariski 拓扑</strong
+          >。它<em>远比</em>欧氏拓扑粗糙：在 $\mathbb{A}^1$
+          上闭集只能是有限点集或全空间。但它<em>足以承载多项式的几何</em>，是代数几何的基本舞台。
+        </p>
+      </div>
 
-<p><strong>为什么是"有限交"而不是"任意交"？</strong>这个不对称性至关重要。考虑 $\mathbb{R}$ 中的例子：</p>
-$$\bigcap_{n=1}^{\infty} \left(-\frac{1}{n},\, \frac{1}{n}\right) = \{0\}$$
-<p>每个 $\left(-\frac{1}{n}, \frac{1}{n}\right)$ 都是开集，但它们的无穷交是单点集 $\{0\}$，在标准拓扑中不是开集。如果允许任意交，开集族将变得太大，以至于失去实用性。</p>
+      <!-- ===== SVG 1：四点集合上的三种拓扑 ===== -->
+      <h3>图解 1：同一个 4 点集合上的三种拓扑对比</h3>
+      <svg
+        viewBox="0 0 760 460"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <foreignObject x="0" y="6" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            $\textcolor{5d6d7e}{X = \{a, b, c, d\}}$ — 同一个集合，三种"开集族"
+          </div></foreignObject
+        >
 
-<div class="svg-container">
-  <svg width="700" height="320" viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg">
-    <!-- 有限交 -->
-    <g transform="translate(0,0)">
-      <rect x="5" y="5" width="330" height="300" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-      <text x="170" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">有限交 → 仍是开集</text>
-      <!-- 数轴 -->
-      <line x1="30" y1="180" x2="310" y2="180" stroke="#2C3E50" stroke-width="2"/>
-      <!-- U1 -->
-      <line x1="60" y1="90" x2="240" y2="90" stroke="#4A90D9" stroke-width="4" stroke-linecap="round"/>
-      <circle cx="60" cy="90" r="4" fill="white" stroke="#4A90D9" stroke-width="2"/>
-      <circle cx="240" cy="90" r="4" fill="white" stroke="#4A90D9" stroke-width="2"/>
-      <text x="150" y="80" text-anchor="middle" font-size="12" fill="#4A90D9" font-weight="bold">U₁ = (1, 5)</text>
-      <!-- U2 -->
-      <line x1="120" y1="120" x2="280" y2="120" stroke="#E67E22" stroke-width="4" stroke-linecap="round"/>
-      <circle cx="120" cy="120" r="4" fill="white" stroke="#E67E22" stroke-width="2"/>
-      <circle cx="280" cy="120" r="4" fill="white" stroke="#E67E22" stroke-width="2"/>
-      <text x="200" y="110" text-anchor="middle" font-size="12" fill="#E67E22" font-weight="bold">U₂ = (2, 7)</text>
-      <!-- Intersection -->
-      <line x1="120" y1="150" x2="240" y2="150" stroke="#27AE60" stroke-width="4" stroke-linecap="round"/>
-      <circle cx="120" cy="150" r="4" fill="white" stroke="#27AE60" stroke-width="2"/>
-      <circle cx="240" cy="150" r="4" fill="white" stroke="#27AE60" stroke-width="2"/>
-      <text x="180" y="170" text-anchor="middle" font-size="12" fill="#27AE60" font-weight="bold">U₁∩U₂ = (2, 5) ✓</text>
-      <!-- 数轴标注 -->
-      <text x="60" y="200" text-anchor="middle" font-size="11" fill="#2C3E50">1</text>
-      <text x="120" y="200" text-anchor="middle" font-size="11" fill="#2C3E50">2</text>
-      <text x="240" y="200" text-anchor="middle" font-size="11" fill="#2C3E50">5</text>
-      <text x="280" y="200" text-anchor="middle" font-size="11" fill="#2C3E50">7</text>
-      <line x1="60" y1="175" x2="60" y2="185" stroke="#2C3E50" stroke-width="1.5"/>
-      <line x1="120" y1="175" x2="120" y2="185" stroke="#2C3E50" stroke-width="1.5"/>
-      <line x1="240" y1="175" x2="240" y2="185" stroke="#2C3E50" stroke-width="1.5"/>
-      <line x1="280" y1="175" x2="280" y2="185" stroke="#2C3E50" stroke-width="1.5"/>
-    </g>
-    <!-- 任意并 -->
-    <g transform="translate(350,0)">
-      <rect x="5" y="5" width="330" height="300" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1"/>
-      <text x="170" y="30" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">任意并 → 仍是开集</text>
-      <!-- 多个小开集 -->
-      <line x1="40" y1="70" x2="90" y2="70" stroke="#9B59B6" stroke-width="3"/>
-      <text x="65" y="60" text-anchor="middle" font-size="10" fill="#9B59B6">U₁</text>
-      <line x1="70" y1="95" x2="140" y2="95" stroke="#9B59B6" stroke-width="3"/>
-      <text x="105" y="85" text-anchor="middle" font-size="10" fill="#9B59B6">U₂</text>
-      <line x1="120" y1="120" x2="200" y2="120" stroke="#9B59B6" stroke-width="3"/>
-      <text x="160" y="110" text-anchor="middle" font-size="10" fill="#9B59B6">U₃</text>
-      <line x1="180" y1="145" x2="260" y2="145" stroke="#9B59B6" stroke-width="3"/>
-      <text x="220" y="135" text-anchor="middle" font-size="10" fill="#9B59B6">U₄</text>
-      <line x1="240" y1="170" x2="300" y2="170" stroke="#9B59B6" stroke-width="3"/>
-      <text x="270" y="160" text-anchor="middle" font-size="10" fill="#9B59B6">U₅</text>
-      <text x="170" y="205" text-anchor="middle" font-size="11" fill="#2C3E50">⋮ (可以有无穷多个)</text>
-      <!-- 并集结果 -->
-      <line x1="40" y1="240" x2="300" y2="240" stroke="#27AE60" stroke-width="5" stroke-linecap="round"/>
-      <text x="170" y="270" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">⋃Uₐ = 仍是开集 ✓</text>
-    </g>
-  </svg>
-  <p class="svg-caption">图1: 开集公理——有限交和任意并都保持开集性</p>
-</div>
+        <!-- ====== 离散拓扑 ====== -->
+        <foreignObject x="0" y="36" width="250" height="24"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #3a7bc8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            ① 离散拓扑（最细）
+          </div></foreignObject
+        >
+        <rect
+          x="20"
+          y="68"
+          width="220"
+          height="320"
+          rx="14"
+          fill="rgba(74,144,217,0.06)"
+          stroke="#3A7BC8"
+          stroke-width="1.4"
+          stroke-dasharray="6 4"
+        />
 
-<!-- ============================================================ -->
-<h2 id="common-topologies">常见拓扑</h2>
+        <!-- 4 点 -->
+        <circle cx="80" cy="120" r="8" fill="#3A7BC8" />
+        <circle cx="180" cy="120" r="8" fill="#3A7BC8" />
+        <circle cx="80" cy="200" r="8" fill="#3A7BC8" />
+        <circle cx="180" cy="200" r="8" fill="#3A7BC8" />
+        <foreignObject x="60" y="92" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #1e5fa8; text-align: center"
+          >
+            $\textcolor{1e5fa8}{a}$
+          </div></foreignObject
+        >
+        <foreignObject x="160" y="92" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #1e5fa8; text-align: center"
+          >
+            $\textcolor{1e5fa8}{b}$
+          </div></foreignObject
+        >
+        <foreignObject x="60" y="208" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #1e5fa8; text-align: center"
+          >
+            $\textcolor{1e5fa8}{c}$
+          </div></foreignObject
+        >
+        <foreignObject x="160" y="208" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #1e5fa8; text-align: center"
+          >
+            $\textcolor{1e5fa8}{d}$
+          </div></foreignObject
+        >
 
-<p>同一个集合 $X$ 上可以定义不同的拓扑，就像同一块土地上可以铺设不同的道路系统。让我们看几个重要例子。</p>
+        <!-- 每个点用一个圈圈出（表示单点集开） -->
+        <circle
+          cx="80"
+          cy="120"
+          r="18"
+          fill="none"
+          stroke="#27AE60"
+          stroke-width="1.3"
+          stroke-dasharray="3 2"
+        />
+        <circle
+          cx="180"
+          cy="120"
+          r="18"
+          fill="none"
+          stroke="#27AE60"
+          stroke-width="1.3"
+          stroke-dasharray="3 2"
+        />
+        <circle
+          cx="80"
+          cy="200"
+          r="18"
+          fill="none"
+          stroke="#27AE60"
+          stroke-width="1.3"
+          stroke-dasharray="3 2"
+        />
+        <circle
+          cx="180"
+          cy="200"
+          r="18"
+          fill="none"
+          stroke="#27AE60"
+          stroke-width="1.3"
+          stroke-dasharray="3 2"
+        />
 
-<div class="math-block definition">
-  <div class="block-title">定义 3.1.3（常见拓扑）</div>
-  <p>设 $X$ 是一个集合：</p>
-  <ol>
-    <li><strong>离散拓扑</strong>（Discrete Topology）：$\mathcal{T}_{\mathrm{dis}} = \mathcal{P}(X)$，即 $X$ 的每个子集都是开集。这是最"精细"的拓扑。</li>
-    <li><strong>平凡拓扑</strong>（Trivial / Indiscrete Topology）：$\mathcal{T}_{\mathrm{triv}} = \{\emptyset, X\}$，只有空集和全集是开集。这是最"粗糙"的拓扑。</li>
-    <li><strong>欧氏拓扑</strong>（Euclidean Topology）：$\mathbb{R}^n$ 上由度量 $d(x,y) = \|x - y\|$ 诱导的拓扑。开集是所有开球的并。</li>
-    <li><strong>余有限拓扑</strong>（Cofinite Topology）：$\mathcal{T}_{\mathrm{cof}} = \{U \subseteq X : X \setminus U \text{ 是有限集}\} \cup \{\emptyset\}$，即一个非空集合是开集当且仅当它的补集是有限的。</li>
-  </ol>
-</div>
+        <foreignObject x="30" y="250" width="220" height="130"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #2c3e50; line-height: 1.7"
+          >
+            $\textcolor{2c3e50}{\tau = \mathcal{P}(X)}$ — 所有 $\textcolor{2c3e50}{2^4 = 16}$ 个子集都开。<br />
+            包括：$\textcolor{2c3e50}{\varnothing}$, $\textcolor{2c3e50}{\{a\}}$, $\textcolor{2c3e50}{\{b\}}$, $\textcolor{2c3e50}{\{c\}}$, $\textcolor{2c3e50}{\{d\}}$, $\textcolor{2c3e50}{\{a,b\},
+            \ldots, X}$。<br />
+            <em style="color: #27ae60">每个单点都是开集</em>。
+          </div></foreignObject
+        >
 
-<div class="math-block example">
-  <div class="block-title">例 3.1.1</div>
-  <p>设 $X = \{a, b, c\}$。以下都是 $X$ 上的合法拓扑：</p>
-  <ul>
-    <li>离散拓扑：$\mathcal{T}_{\mathrm{dis}} = \{\emptyset, \{a\}, \{b\}, \{c\}, \{a,b\}, \{a,c\}, \{b,c\}, \{a,b,c\}\}$，共 $2^3 = 8$ 个开集。</li>
-    <li>平凡拓扑：$\mathcal{T}_{\mathrm{triv}} = \{\emptyset, \{a,b,c\}\}$，仅 2 个开集。</li>
-    <li>一个介于两者之间的拓扑：$\mathcal{T} = \{\emptyset, \{a\}, \{a,b\}, \{a,b,c\}\}$。可以验证它满足开集公理。</li>
-  </ul>
-</div>
+        <!-- ====== 余有限拓扑（在4点集上 = 离散，所以举一个非平凡） ====== -->
+        <foreignObject x="255" y="36" width="250" height="24"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #e67e22;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            ② 一个非平凡拓扑
+          </div></foreignObject
+        >
+        <rect
+          x="275"
+          y="68"
+          width="220"
+          height="320"
+          rx="14"
+          fill="rgba(231,126,34,0.06)"
+          stroke="#E67E22"
+          stroke-width="1.4"
+          stroke-dasharray="6 4"
+        />
 
-<div class="math-block exercise">
-  <div class="block-title">练习 3.1.1</div>
-  <p>验证 $\mathcal{T} = \{\emptyset, \{a\}, \{a,b\}, \{a,b,c\}\}$ 确实是 $X = \{a,b,c\}$ 上的拓扑（逐条检查三个开集公理）。</p>
-</div>
+        <circle cx="335" cy="120" r="8" fill="#E67E22" />
+        <circle cx="435" cy="120" r="8" fill="#E67E22" />
+        <circle cx="335" cy="200" r="8" fill="#E67E22" />
+        <circle cx="435" cy="200" r="8" fill="#E67E22" />
+        <foreignObject x="315" y="92" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #b85c10; text-align: center"
+          >
+            $\textcolor{b85c10}{a}$
+          </div></foreignObject
+        >
+        <foreignObject x="415" y="92" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #b85c10; text-align: center"
+          >
+            $\textcolor{b85c10}{b}$
+          </div></foreignObject
+        >
+        <foreignObject x="315" y="208" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #b85c10; text-align: center"
+          >
+            $\textcolor{b85c10}{c}$
+          </div></foreignObject
+        >
+        <foreignObject x="415" y="208" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #b85c10; text-align: center"
+          >
+            $\textcolor{b85c10}{d}$
+          </div></foreignObject
+        >
 
-<div class="svg-container">
-  <svg width="700" height="350" viewBox="0 0 700 350" xmlns="http://www.w3.org/2000/svg">
-    <!-- 四种拓扑对比 -->
-    <!-- 离散拓扑 -->
-    <g transform="translate(0,0)">
-      <rect x="5" y="5" width="160" height="160" rx="6" fill="#E8FEF0" stroke="#27AE60" stroke-width="1.5"/>
-      <text x="85" y="25" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">离散拓扑</text>
-      <circle cx="50" cy="80" r="18" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-      <circle cx="85" cy="60" r="18" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-      <circle cx="120" cy="80" r="18" fill="#F0E8FE" stroke="#9B59B6" stroke-width="1.5"/>
-      <text x="50" y="84" text-anchor="middle" font-size="11" fill="#2C3E50">a</text>
-      <text x="85" y="64" text-anchor="middle" font-size="11" fill="#2C3E50">b</text>
-      <text x="120" y="84" text-anchor="middle" font-size="11" fill="#2C3E50">c</text>
-      <text x="85" y="125" text-anchor="middle" font-size="10" fill="#666">每个子集都是开集</text>
-      <text x="85" y="142" text-anchor="middle" font-size="10" fill="#27AE60" font-weight="bold">8 个开集</text>
-    </g>
-    <!-- 欧氏拓扑 (以R为例) -->
-    <g transform="translate(175,0)">
-      <rect x="5" y="5" width="160" height="160" rx="6" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-      <text x="85" y="25" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">欧氏拓扑 (ℝ)</text>
-      <line x1="20" y1="80" x2="150" y2="80" stroke="#2C3E50" stroke-width="1.5"/>
-      <!-- 开区间 -->
-      <line x1="45" y1="65" x2="100" y2="65" stroke="#4A90D9" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="45" cy="65" r="3" fill="white" stroke="#4A90D9" stroke-width="1.5"/>
-      <circle cx="100" cy="65" r="3" fill="white" stroke="#4A90D9" stroke-width="1.5"/>
-      <line x1="70" y1="50" x2="130" y2="50" stroke="#E67E22" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="70" cy="50" r="3" fill="white" stroke="#E67E22" stroke-width="1.5"/>
-      <circle cx="130" cy="50" r="3" fill="white" stroke="#E67E22" stroke-width="1.5"/>
-      <text x="85" y="110" text-anchor="middle" font-size="10" fill="#666">开区间的并</text>
-      <text x="85" y="127" text-anchor="middle" font-size="10" fill="#4A90D9" font-weight="bold">不可数个开集</text>
-    </g>
-    <!-- 余有限拓扑 -->
-    <g transform="translate(350,0)">
-      <rect x="5" y="5" width="160" height="160" rx="6" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-      <text x="85" y="25" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">余有限拓扑</text>
-      <ellipse cx="85" cy="75" rx="60" ry="35" fill="#FFF9E8" stroke="#E67E22" stroke-width="1.5"/>
-      <text x="50" y="70" font-size="9" fill="#2C3E50">a</text>
-      <text x="70" y="85" font-size="9" fill="#2C3E50">b</text>
-      <text x="95" y="65" font-size="9" fill="#E74C3C" font-weight="bold">×</text>
-      <text x="110" y="80" font-size="9" fill="#E74C3C" font-weight="bold">×</text>
-      <text x="85" y="120" text-anchor="middle" font-size="10" fill="#666">补集有限 → 开集</text>
-      <text x="85" y="137" text-anchor="middle" font-size="10" fill="#E67E22" font-weight="bold">去掉有限个点</text>
-    </g>
-    <!-- 平凡拓扑 -->
-    <g transform="translate(525,0)">
-      <rect x="5" y="5" width="160" height="160" rx="6" fill="#F0E8FE" stroke="#9B59B6" stroke-width="1.5"/>
-      <text x="85" y="25" text-anchor="middle" font-size="12" fill="#2C3E50" font-weight="bold">平凡拓扑</text>
-      <ellipse cx="85" cy="75" rx="60" ry="35" fill="#F0E8FE" stroke="#9B59B6" stroke-width="1.5" stroke-dasharray="4,3"/>
-      <text x="55" y="70" font-size="10" fill="#95A5A6">a</text>
-      <text x="85" y="85" font-size="10" fill="#95A5A6">b</text>
-      <text x="110" y="70" font-size="10" fill="#95A5A6">c</text>
-      <text x="85" y="120" text-anchor="middle" font-size="10" fill="#666">只有 ∅ 和 X</text>
-      <text x="85" y="137" text-anchor="middle" font-size="10" fill="#9B59B6" font-weight="bold">2 个开集</text>
-    </g>
-    <!-- 拓扑精细度箭头 -->
-    <g transform="translate(0,180)">
-      <line x1="85" y1="30" x2="610" y2="30" stroke="#95A5A6" stroke-width="2" marker-end="url(#arrow-gray)"/>
-      <defs>
-        <marker id="arrow-gray" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-          <path d="M0,0 L8,3 L0,6 Z" fill="#95A5A6"/>
-        </marker>
-      </defs>
-      <text x="350" y="20" text-anchor="middle" font-size="12" fill="#95A5A6">越来越粗糙（开集越少）</text>
-      <text x="85" y="55" text-anchor="middle" font-size="11" fill="#27AE60" font-weight="bold">离散</text>
-      <text x="260" y="55" text-anchor="middle" font-size="11" fill="#4A90D9" font-weight="bold">欧氏</text>
-      <text x="435" y="55" text-anchor="middle" font-size="11" fill="#E67E22" font-weight="bold">余有限</text>
-      <text x="610" y="55" text-anchor="middle" font-size="11" fill="#9B59B6" font-weight="bold">平凡</text>
-      <!-- 比较符号 -->
-      <text x="170" y="57" text-anchor="middle" font-size="14" fill="#95A5A6">⊃</text>
-      <text x="350" y="57" text-anchor="middle" font-size="14" fill="#95A5A6">⊃</text>
-      <text x="520" y="57" text-anchor="middle" font-size="14" fill="#95A5A6">⊃</text>
-    </g>
-  </svg>
-  <p class="svg-caption">图2: 同一集合上的不同拓扑——从最精细（离散）到最粗糙（平凡）</p>
-</div>
+        <!-- 圈出 {a}, {a,b}, {a,b,c} -->
+        <circle
+          cx="335"
+          cy="120"
+          r="18"
+          fill="none"
+          stroke="#27AE60"
+          stroke-width="1.4"
+        />
+        <ellipse
+          cx="385"
+          cy="120"
+          rx="78"
+          ry="28"
+          fill="none"
+          stroke="#27AE60"
+          stroke-width="1.4"
+          stroke-dasharray="3 2"
+        />
+        <ellipse
+          cx="385"
+          cy="160"
+          rx="88"
+          ry="64"
+          fill="none"
+          stroke="#27AE60"
+          stroke-width="1.4"
+          stroke-dasharray="5 3"
+        />
 
-<div class="side-note ag-link">
-  <strong>代数几何联系：Zariski 拓扑在哪里？</strong>
-  <p>在 $\mathbb{R}$ 上，余有限拓扑比欧氏拓扑粗糙得多。而代数几何中最核心的 <strong>Zariski 拓扑</strong>正是这种"粗糙"拓扑的代数版本！在仿射直线 $\mathbb{A}^1_k$ 上，Zariski 拓扑的闭集恰好是有限点集和全空间，所以 Zariski 拓扑 = 余有限拓扑。在高维仿射空间 $\mathbb{A}^n_k$ 上，Zariski 闭集是多项式方程的公共零点集 $V(I)$——即代数集（Algebraic Set）。Zariski 拓扑比欧氏拓扑粗糙得多，这种"粗糙"是代数几何中许多独特现象的根源。</p>
-</div>
+        <foreignObject x="295" y="250" width="220" height="130"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #2c3e50; line-height: 1.7"
+          >
+            $\textcolor{2c3e50}{\tau = \{\varnothing, \{a\}, \{a,b\}, \{a,b,c\}, X\}}$。<br />
+            链式拓扑：开集形成<em>嵌套链</em>。<br /> 交、并验证均封闭。<em
+              style="color: #e67e22"
+              >$\textcolor{2c3e50}{\{b\}}$ 不开</em
+            >。
+          </div></foreignObject
+        >
 
-<!-- ============================================================ -->
-<h2 id="basis">拓扑基</h2>
+        <!-- ====== 平凡拓扑 ====== -->
+        <foreignObject x="510" y="36" width="250" height="24"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 14px;
+              color: #8e44ad;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            ③ 平凡拓扑（最粗）
+          </div></foreignObject
+        >
+        <rect
+          x="530"
+          y="68"
+          width="220"
+          height="320"
+          rx="14"
+          fill="rgba(142,68,173,0.06)"
+          stroke="#8E44AD"
+          stroke-width="1.4"
+          stroke-dasharray="6 4"
+        />
 
-<p>手动列出所有开集通常是不可行的（它们往往有无穷多个）。类似于向量空间可以用基来生成，拓扑也可以用一个更小的集族——<strong>拓扑基</strong>——来生成。</p>
+        <circle cx="590" cy="120" r="8" fill="#8E44AD" />
+        <circle cx="690" cy="120" r="8" fill="#8E44AD" />
+        <circle cx="590" cy="200" r="8" fill="#8E44AD" />
+        <circle cx="690" cy="200" r="8" fill="#8E44AD" />
+        <foreignObject x="570" y="92" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #5b2c83; text-align: center"
+          >
+            $\textcolor{5b2c83}{a}$
+          </div></foreignObject
+        >
+        <foreignObject x="670" y="92" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #5b2c83; text-align: center"
+          >
+            $\textcolor{5b2c83}{b}$
+          </div></foreignObject
+        >
+        <foreignObject x="570" y="208" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #5b2c83; text-align: center"
+          >
+            $\textcolor{5b2c83}{c}$
+          </div></foreignObject
+        >
+        <foreignObject x="670" y="208" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #5b2c83; text-align: center"
+          >
+            $\textcolor{5b2c83}{d}$
+          </div></foreignObject
+        >
 
-<div class="math-block definition">
-  <div class="block-title">定义 3.1.4（拓扑基）</div>
-  <p>设 $(X, \mathcal{T})$ 是拓扑空间。$\mathcal{B} \subseteq \mathcal{T}$ 称为 $\mathcal{T}$ 的<strong>基</strong>（Basis），如果 $\mathcal{T}$ 中的每个开集都可以写成 $\mathcal{B}$ 中某些元素的并。</p>
-  <p>等价地，$\mathcal{B}$ 是基当且仅当：对每个 $U \in \mathcal{T}$ 和每个 $x \in U$，存在 $B \in \mathcal{B}$ 使得 $x \in B \subseteq U$。</p>
-</div>
+        <!-- 整体一个圈表示X -->
+        <ellipse
+          cx="640"
+          cy="160"
+          rx="98"
+          ry="74"
+          fill="none"
+          stroke="#27AE60"
+          stroke-width="1.5"
+        />
 
-<div class="math-block theorem">
-  <div class="block-title">定理 3.1.1（基的判定条件）</div>
-  <p>集合 $X$ 的子集族 $\mathcal{B}$ 是 $X$ 上某个拓扑的基，当且仅当：</p>
-  <ol>
-    <li>$\mathcal{B}$ 覆盖 $X$：$\bigcup_{B \in \mathcal{B}} B = X$</li>
-    <li>对任意 $B_1, B_2 \in \mathcal{B}$ 和任意 $x \in B_1 \cap B_2$，存在 $B_3 \in \mathcal{B}$ 使得 $x \in B_3 \subseteq B_1 \cap B_2$</li>
-  </ol>
-  <details><summary>展开证明</summary><div>
-    <p><strong>必要性：</strong>若 $\mathcal{B}$ 是拓扑 $\mathcal{T}$ 的基，则 (1) 成立，因为 $X \in \mathcal{T}$ 是 $\mathcal{B}$ 中元素的并。对于 (2)，$B_1 \cap B_2$ 是有限交，仍在 $\mathcal{T}$ 中，因此可以用 $\mathcal{B}$ 中的元素来表达。</p>
-    <p><strong>充分性：</strong>定义 $\mathcal{T}_\mathcal{B} = \{U \subseteq X : \forall x \in U, \exists B \in \mathcal{B}, x \in B \subseteq U\}$。验证 $\mathcal{T}_\mathcal{B}$ 满足开集三公理：</p>
-    <ul>
-      <li>$\emptyset \in \mathcal{T}_\mathcal{B}$（空条件自动满足），$X \in \mathcal{T}_\mathcal{B}$（由条件1）。</li>
-      <li>有限交：设 $U_1, U_2 \in \mathcal{T}_\mathcal{B}$，对 $x \in U_1 \cap U_2$，存在 $B_1, B_2 \in \mathcal{B}$ 使得 $x \in B_i \subseteq U_i$，由条件2存在 $B_3$ 使得 $x \in B_3 \subseteq B_1 \cap B_2 \subseteq U_1 \cap U_2$。</li>
-      <li>任意并：显然。</li>
-    </ul>
-  </div></details>
-</div>
+        <foreignObject x="550" y="250" width="220" height="130"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #2c3e50; line-height: 1.7"
+          >
+            $\textcolor{2c3e50}{\tau = \{\varnothing, X\}}$ — 只有空集与全集开。<br />
+            "所有点都黏在一起"，无法分辨。<br />
+            <em style="color: #8e44ad">最粗糙的拓扑</em>。
+          </div></foreignObject
+        >
 
-<div class="math-block example">
-  <div class="block-title">例 3.1.2</div>
-  <p>$\mathbb{R}$ 上欧氏拓扑的基：</p>
-  <ul>
-    <li>所有开区间 $\{(a,b) : a < b, \, a,b \in \mathbb{R}\}$ 构成一个基。</li>
-    <li>更经济的选择：所有有理端点的开区间 $\{(p,q) : p < q, \, p,q \in \mathbb{Q}\}$ 也构成一个基（$\mathbb{R}$ 上的欧氏拓扑是<strong>第二可数的</strong>）。</li>
-  </ul>
-</div>
+        <!-- 注脚 -->
+        <foreignObject x="20" y="406" width="720" height="46"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: #5d6d7e;
+              line-height: 1.7;
+              text-align: center;
+            "
+          >
+            <strong>关键观察</strong
+            >：同一个集合上可以放<em>不同</em>的拓扑——拓扑不是集合自身的性质，而是<em>额外结构</em>。
+            <br />"细"⇄"粗"：开集越多越细，越少越粗。
+          </div></foreignObject
+        >
+      </svg>
 
-<!-- ============================================================ -->
-<h2 id="subspace">子空间拓扑</h2>
+      <!-- ===== 第3节：拓扑基 ===== -->
+      <h2>3. 拓扑基（Basis）</h2>
 
-<div class="math-block definition">
-  <div class="block-title">定义 3.1.5（子空间拓扑）</div>
-  <p>设 $(X, \mathcal{T})$ 是拓扑空间，$A \subseteq X$。$A$ 上的<strong>子空间拓扑</strong>（Subspace Topology）或<strong>继承拓扑</strong>（Inherited Topology）定义为：</p>
-  $$\mathcal{T}_A = \{U \cap A : U \in \mathcal{T}\}$$
-  <p>即 $A$ 中的开集恰好是 $X$ 中开集与 $A$ 的交集。</p>
-</div>
+      <p>
+        当拓扑很大时，列出所有开集既冗长又无信息。我们用一个<strong>基</strong>来"生成"拓扑。
+      </p>
 
-<div class="math-block example">
-  <div class="block-title">例 3.1.3</div>
-  <p>$[0, 1]$ 在 $\mathbb{R}$ 的子空间拓扑中，$[0, \frac{1}{2})$ 是开集（因为 $(-1, \frac{1}{2}) \cap [0,1] = [0, \frac{1}{2})$），尽管 $[0, \frac{1}{2})$ 在 $\mathbb{R}$ 中既不是开集也不是闭集。</p>
-</div>
+      <div class="math-block definition">
+        <h4>拓扑基</h4>
+        <p>
+          $\mathcal{B} \subseteq \mathcal{P}(X)$ 是 $X$
+          上某拓扑的<strong>基</strong>，若：
+        </p>
+        <ol>
+          <li>$\bigcup_{B\in\mathcal{B}} B = X$（覆盖 $X$）；</li>
+          <li>
+            对 $B_1, B_2\in\mathcal{B}$，$x\in B_1\cap B_2$，存在
+            $B_3\in\mathcal{B}$ 使 $x\in B_3 \subseteq B_1\cap B_2$。
+          </li>
+        </ol>
+        <p>
+          由 $\mathcal{B}$ <em>生成</em>的拓扑：$U$ 开 $\iff$ $U$ 是
+          $\mathcal{B}$ 中元素的并。
+        </p>
+      </div>
 
-<div class="svg-container">
-  <svg width="600" height="220" viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg">
-    <!-- X 空间 -->
-    <rect x="20" y="20" width="250" height="180" rx="10" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2"/>
-    <text x="145" y="45" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">X (大空间)</text>
-    <!-- U 开集 -->
-    <ellipse cx="130" cy="115" rx="80" ry="50" fill="#FFF9E8" stroke="#E67E22" stroke-width="2" stroke-dasharray="5,3"/>
-    <text x="100" y="90" font-size="12" fill="#E67E22" font-weight="bold">U (X中的开集)</text>
-    <!-- A 子集 -->
-    <rect x="330" y="50" width="240" height="140" rx="8" fill="#E8FEF0" stroke="#27AE60" stroke-width="2"/>
-    <text x="450" y="75" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">A (子空间)</text>
-    <!-- U ∩ A -->
-    <ellipse cx="420" cy="130" rx="55" ry="35" fill="#FFF9E8" stroke="#E67E22" stroke-width="2"/>
-    <text x="420" y="135" text-anchor="middle" font-size="11" fill="#E67E22" font-weight="bold">U ∩ A</text>
-    <text x="420" y="155" text-anchor="middle" font-size="10" fill="#666">(A中的开集)</text>
-    <!-- 箭头 -->
-    <defs>
-      <marker id="arrow-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <path d="M0,0 L8,3 L0,6 Z" fill="#4A90D9"/>
-      </marker>
-    </defs>
-    <line x1="275" y1="115" x2="325" y2="115" stroke="#4A90D9" stroke-width="2" marker-end="url(#arrow-blue)"/>
-    <text x="300" y="105" text-anchor="middle" font-size="10" fill="#4A90D9">∩ A</text>
-  </svg>
-  <p class="svg-caption">图3: 子空间拓扑——X中的开集与A的交成为A中的开集</p>
-</div>
+      <div class="math-block example">
+        <h4>例 5：欧氏拓扑的基</h4>
+        <p>
+          $\mathcal{B} = \{B(\mathbf{x}, r) : \mathbf{x}\in\mathbb{R}^n, r >
+          0\}$（所有开球）是 $\mathbb{R}^n$
+          上欧氏拓扑的基。任何欧氏开集都可写成开球的并。
+        </p>
+        <p>
+          甚至更小：取 $\mathbf{x}\in\mathbb{Q}^n$、$r\in\mathbb{Q}_{>0}$
+          也够——这种"<em>可数基</em>"的存在称为<strong>第二可数</strong>。
+        </p>
+      </div>
 
-<!-- ============================================================ -->
-<h2 id="closed-sets">闭集、闭包、内部与边界</h2>
+      <!-- ===== SVG 2：欧氏 vs Zariski ===== -->
+      <h3>★ 图解 2：欧氏拓扑 vs Zariski 拓扑（视觉亮点）</h3>
+      <svg
+        viewBox="0 0 760 540"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <foreignObject x="0" y="6" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            "Zariski 拓扑远比欧氏拓扑粗糙" — 同一个空间，两种几何
+          </div></foreignObject
+        >
 
-<p>开集有了，闭集自然是它的"对偶"概念。</p>
+        <!-- 上半：R^1 对比 -->
+        <foreignObject x="0" y="36" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #2c3e50;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            上：$\textcolor{2c3e50}{\mathbb{R}^1}$ 上的开集
+          </div></foreignObject
+        >
 
-<div class="math-block definition">
-  <div class="block-title">定义 3.1.6（闭集）</div>
-  <p>设 $(X, \mathcal{T})$ 是拓扑空间。集合 $F \subseteq X$ 是<strong>闭集</strong>（Closed Set），如果它的补集 $X \setminus F$ 是开集。</p>
-</div>
+        <!-- 欧氏开集（左） -->
+        <foreignObject x="20" y="68" width="340" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 12px;
+              color: #3a7bc8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            欧氏开集 — 大量、细腻
+          </div></foreignObject
+        >
+        <line
+          x1="40"
+          y1="120"
+          x2="340"
+          y2="120"
+          stroke="#2c3e50"
+          stroke-width="1"
+        />
+        <!-- 多个开区间 -->
+        <line
+          x1="60"
+          y1="118"
+          x2="120"
+          y2="118"
+          stroke="#3A7BC8"
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+        <line
+          x1="135"
+          y1="118"
+          x2="180"
+          y2="118"
+          stroke="#3A7BC8"
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+        <line
+          x1="200"
+          y1="118"
+          x2="260"
+          y2="118"
+          stroke="#3A7BC8"
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+        <line
+          x1="275"
+          y1="118"
+          x2="320"
+          y2="118"
+          stroke="#3A7BC8"
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+        <!-- 微小区间 -->
+        <line
+          x1="80"
+          y1="135"
+          x2="92"
+          y2="135"
+          stroke="#6BA3E0"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+        <line
+          x1="150"
+          y1="135"
+          x2="160"
+          y2="135"
+          stroke="#6BA3E0"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+        <line
+          x1="210"
+          y1="135"
+          x2="225"
+          y2="135"
+          stroke="#6BA3E0"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+        <line
+          x1="290"
+          y1="135"
+          x2="305"
+          y2="135"
+          stroke="#6BA3E0"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+        <line
+          x1="62"
+          y1="148"
+          x2="68"
+          y2="148"
+          stroke="#6BA3E0"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+        <line
+          x1="115"
+          y1="148"
+          x2="121"
+          y2="148"
+          stroke="#6BA3E0"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+        <line
+          x1="200"
+          y1="148"
+          x2="206"
+          y2="148"
+          stroke="#6BA3E0"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+        <line
+          x1="270"
+          y1="148"
+          x2="277"
+          y2="148"
+          stroke="#6BA3E0"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
 
-<p><strong>注意：</strong>"开"和"闭"不是互斥的！空集 $\emptyset$ 和全集 $X$ 既是开集又是闭集（称为<strong>开闭集</strong>，Clopen Set）。在离散拓扑中，每个子集都是开闭集。</p>
+        <foreignObject x="20" y="170" width="340" height="40"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: #2c3e50;
+              line-height: 1.6;
+              text-align: center;
+            "
+          >
+            基 = $\textcolor{2c3e50}{\{(a,b) : a \lt b\}}$。可以"任意小"，<br />
+            可分辨任意两点。
+          </div></foreignObject
+        >
 
-<div class="math-block definition">
-  <div class="block-title">定义 3.1.7（闭包、内部、边界）</div>
-  <p>设 $(X, \mathcal{T})$ 是拓扑空间，$A \subseteq X$：</p>
-  <ul>
-    <li><strong>闭包</strong>（Closure）：$\overline{A} = \bigcap \{F : F \supseteq A, \, F \text{ 是闭集}\}$，即包含 $A$ 的最小闭集。</li>
-    <li><strong>内部</strong>（Interior）：$A^\circ = \bigcup \{U : U \subseteq A, \, U \text{ 是开集}\}$，即包含在 $A$ 中的最大开集。</li>
-    <li><strong>边界</strong>（Boundary）：$\partial A = \overline{A} \setminus A^\circ$。</li>
-  </ul>
-</div>
+        <!-- Zariski 开集（右） -->
+        <foreignObject x="400" y="68" width="340" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 12px;
+              color: #e67e22;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            Zariski 开集 — 几乎"所有点"
+          </div></foreignObject
+        >
+        <line
+          x1="420"
+          y1="120"
+          x2="720"
+          y2="120"
+          stroke="#2c3e50"
+          stroke-width="1"
+        />
+        <!-- 几乎整条线，挖掉几个点 -->
+        <line
+          x1="420"
+          y1="118"
+          x2="720"
+          y2="118"
+          stroke="#E67E22"
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+        <!-- 挖掉的点 -->
+        <circle
+          cx="490"
+          cy="118"
+          r="4"
+          fill="white"
+          stroke="#E67E22"
+          stroke-width="2"
+        />
+        <circle
+          cx="570"
+          cy="118"
+          r="4"
+          fill="white"
+          stroke="#E67E22"
+          stroke-width="2"
+        />
+        <circle
+          cx="650"
+          cy="118"
+          r="4"
+          fill="white"
+          stroke="#E67E22"
+          stroke-width="2"
+        />
 
-<div class="math-block example">
-  <div class="block-title">例 3.1.4</div>
-  <p>在 $\mathbb{R}$ 的标准拓扑中，设 $A = (0, 1]$：</p>
-  <ul>
-    <li>$A^\circ = (0, 1)$（最大的包含在 $A$ 中的开集）</li>
-    <li>$\overline{A} = [0, 1]$（最小的包含 $A$ 的闭集）</li>
-    <li>$\partial A = [0,1] \setminus (0,1) = \{0, 1\}$</li>
-  </ul>
-</div>
+        <foreignObject x="475" y="130" width="40" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #b85c10; text-align: center"
+          >
+            $\textcolor{b85c10}{x_1}$
+          </div></foreignObject
+        >
+        <foreignObject x="555" y="130" width="40" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #b85c10; text-align: center"
+          >
+            $\textcolor{b85c10}{x_2}$
+          </div></foreignObject
+        >
+        <foreignObject x="635" y="130" width="40" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #b85c10; text-align: center"
+          >
+            $\textcolor{b85c10}{x_3}$
+          </div></foreignObject
+        >
 
-<div class="svg-container">
-  <svg width="600" height="280" viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg">
-    <!-- 同心区域图 -->
-    <rect x="10" y="10" width="580" height="260" rx="8" fill="#FAFBFC" stroke="#E8ECF1" stroke-width="1"/>
-    <text x="300" y="35" text-anchor="middle" font-size="14" fill="#2C3E50" font-weight="bold">闭包、内部与边界</text>
-    <!-- 闭包 (最外层) -->
-    <ellipse cx="300" cy="155" rx="200" ry="90" fill="#FEF3E8" stroke="#E67E22" stroke-width="2.5"/>
-    <text x="490" y="100" font-size="13" fill="#E67E22" font-weight="bold">闭包 Ā</text>
-    <!-- 边界区域 (闭包 - 内部) -->
-    <!-- 集合 A -->
-    <ellipse cx="300" cy="155" rx="150" ry="65" fill="#E8F0FE" stroke="#4A90D9" stroke-width="2" stroke-dasharray="6,3"/>
-    <text x="445" y="135" font-size="12" fill="#4A90D9" font-weight="bold">A</text>
-    <!-- 内部 -->
-    <ellipse cx="300" cy="155" rx="100" ry="42" fill="#E8FEF0" stroke="#27AE60" stroke-width="2.5"/>
-    <text x="300" y="150" text-anchor="middle" font-size="13" fill="#27AE60" font-weight="bold">内部 A°</text>
-    <text x="300" y="168" text-anchor="middle" font-size="11" fill="#666">最大开集 ⊆ A</text>
-    <!-- 边界标注 -->
-    <path d="M 200 80 Q 170 120 160 155" fill="none" stroke="#E74C3C" stroke-width="1.5" stroke-dasharray="3,3"/>
-    <text x="155" y="75" font-size="12" fill="#E74C3C" font-weight="bold">边界 ∂A = Ā \ A°</text>
-    <!-- 标注 -->
-    <text x="300" y="260" text-anchor="middle" font-size="11" fill="#95A5A6">A° ⊆ A ⊆ Ā，边界 = 闭包去掉内部</text>
-  </svg>
-  <p class="svg-caption">图4: 闭包、内部与边界的关系——同心嵌套结构</p>
-</div>
+        <foreignObject x="400" y="170" width="340" height="40"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 11px;
+              color: #2c3e50;
+              line-height: 1.6;
+              text-align: center;
+            "
+          >
+            非空开集 = $\textcolor{2c3e50}{\mathbb{R}\setminus\{x_1,\ldots,x_n\}}$。<br />
+            <em>不能</em>"局部化"到一个有界区域。
+          </div></foreignObject
+        >
 
-<div class="math-block theorem">
-  <div class="block-title">定理 3.1.2（闭包的刻画）</div>
-  <p>$x \in \overline{A}$ 当且仅当 $x$ 的每个开邻域都与 $A$ 相交：即对每个包含 $x$ 的开集 $U$，$U \cap A \neq \emptyset$。</p>
-  <details><summary>展开证明</summary><div>
-    <p>($\Rightarrow$) 反证法：若存在包含 $x$ 的开集 $U$ 使得 $U \cap A = \emptyset$，则 $A \subseteq X \setminus U$，而 $X \setminus U$ 是闭集，因此 $\overline{A} \subseteq X \setminus U$，故 $x \notin \overline{A}$，矛盾。</p>
-    <p>($\Leftarrow$) 反证法：若 $x \notin \overline{A}$，则存在闭集 $F \supseteq A$ 使得 $x \notin F$。那么 $U = X \setminus F$ 是包含 $x$ 的开集，且 $U \cap A \subseteq U \cap F = \emptyset$，矛盾。</p>
-  </div></details>
-</div>
+        <!-- 分割线 -->
+        <line
+          x1="40"
+          y1="232"
+          x2="720"
+          y2="232"
+          stroke="#D5DBE3"
+          stroke-width="1"
+          stroke-dasharray="4 3"
+        />
 
-<!-- ============================================================ -->
-<h2 id="neighborhood">邻域</h2>
+        <!-- 下半：R^2 对比 -->
+        <foreignObject x="0" y="246" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #2c3e50;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            下：$\textcolor{2c3e50}{\mathbb{R}^2}$ 上的<em>闭</em>集（开集的补）
+          </div></foreignObject
+        >
 
-<div class="math-block definition">
-  <div class="block-title">定义 3.1.8（邻域）</div>
-  <p>设 $(X, \mathcal{T})$ 是拓扑空间，$x \in X$。集合 $N \subseteq X$ 是 $x$ 的一个<strong>邻域</strong>（Neighborhood），如果存在开集 $U$ 使得 $x \in U \subseteq N$。</p>
-  <p>$x$ 的所有邻域构成的集族记作 $\mathcal{N}(x)$，称为 $x$ 的<strong>邻域系</strong>（Neighborhood System）。</p>
-</div>
+        <!-- 欧氏闭集 -->
+        <foreignObject x="20" y="278" width="340" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 12px;
+              color: #3a7bc8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            欧氏闭集 — 任意"形状"
+          </div></foreignObject
+        >
+        <rect
+          x="40"
+          y="306"
+          width="320"
+          height="200"
+          rx="8"
+          fill="rgba(74,144,217,0.04)"
+          stroke="#3A7BC8"
+          stroke-width="1"
+          stroke-dasharray="4 3"
+        />
+        <!-- 一个不规则闭集 -->
+        <path
+          d="M 90 360 Q 110 320, 160 340 Q 220 320, 240 380 Q 280 410, 250 460 Q 200 480, 140 460 Q 80 440, 90 360 Z"
+          fill="rgba(74,144,217,0.30)"
+          stroke="#3A7BC8"
+          stroke-width="2"
+        />
+        <!-- 一个分形状闭集 -->
+        <circle
+          cx="300"
+          cy="370"
+          r="18"
+          fill="rgba(74,144,217,0.30)"
+          stroke="#3A7BC8"
+          stroke-width="1.5"
+        />
+        <circle
+          cx="320"
+          cy="430"
+          r="10"
+          fill="rgba(74,144,217,0.30)"
+          stroke="#3A7BC8"
+          stroke-width="1.5"
+        />
+        <circle
+          cx="285"
+          cy="460"
+          r="6"
+          fill="rgba(74,144,217,0.30)"
+          stroke="#3A7BC8"
+          stroke-width="1.5"
+        />
 
-<p>邻域不要求是开集！开集是一种特殊的邻域——它是自身每个点的邻域。实际上，$U$ 是开集当且仅当 $U$ 是其中每个点的邻域。</p>
+        <foreignObject x="20" y="510" width="340" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #2c3e50; text-align: center"
+          >
+            可以是云朵、海岸、Cantor 集……<em>无穷多种几何</em>。
+          </div></foreignObject
+        >
 
-<div class="math-block example">
-  <div class="block-title">例 3.1.5</div>
-  <p>在 $\mathbb{R}$ 的标准拓扑中：</p>
-  <ul>
-    <li>$[0, 1]$ 是 $\frac{1}{2}$ 的邻域（因为 $(0,1) \subseteq [0,1]$ 且 $\frac{1}{2} \in (0,1)$）</li>
-    <li>$[0, 1]$ 不是 $0$ 的邻域（不存在包含 $0$ 的开集 $U \subseteq [0,1]$，因为 $0$ 的任何开邻域都包含负数）</li>
-  </ul>
-</div>
+        <!-- Zariski 闭集 -->
+        <foreignObject x="400" y="278" width="340" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 12px;
+              color: #e67e22;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            Zariski 闭集 — 只能是"代数"
+          </div></foreignObject
+        >
+        <rect
+          x="420"
+          y="306"
+          width="320"
+          height="200"
+          rx="8"
+          fill="rgba(231,126,34,0.04)"
+          stroke="#E67E22"
+          stroke-width="1"
+          stroke-dasharray="4 3"
+        />
 
-<div class="side-note ag-link">
-  <strong>代数几何联系：Zariski 拓扑中的闭包</strong>
-  <p>在 Zariski 拓扑中，闭集是代数集 $V(I) = \{P \in \mathbb{A}^n : f(P) = 0, \forall f \in I\}$。一个代数集的闭包在 Zariski 拓扑中就是它的 <strong>Zariski 闭包</strong>——包含它的最小代数集。对于仿射簇上的点 $P$，它的 Zariski 邻域 $U$ 通常是"去掉有限多个超曲面"后的集合，形如 $D(f) = \{Q : f(Q) \neq 0\}$。这些 $D(f)$ 构成了 Zariski 拓扑的一组基。</p>
-</div>
+        <!-- 抛物线 y = x^2 -->
+        <path
+          d="M 460 480 Q 580 280, 700 480"
+          fill="none"
+          stroke="#E67E22"
+          stroke-width="2.2"
+        />
+        <!-- 直线 -->
+        <line
+          x1="430"
+          y1="370"
+          x2="730"
+          y2="430"
+          stroke="#E67E22"
+          stroke-width="2"
+        />
+        <!-- 单点 -->
+        <circle cx="500" cy="330" r="4" fill="#E67E22" />
+        <circle cx="650" cy="350" r="4" fill="#E67E22" />
 
-<div class="side-note dl-link">
-  <strong>深度学习联系：拓扑数据分析</strong>
-  <p><strong>拓扑数据分析</strong>（Topological Data Analysis, TDA）利用拓扑不变量分析数据的"形状"。核心思想是：在不同的尺度 $\varepsilon$ 下构建数据点的邻域图（Vietoris-Rips 复形），然后追踪随 $\varepsilon$ 变化而出现和消失的拓扑特征（连通分量、环、空腔），形成<strong>持续图</strong>（Persistence Diagram）。这需要本章学习的开集、邻域、闭包等基础概念。</p>
-</div>
+        <foreignObject x="470" y="460" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #b85c10; text-align: center"
+          >
+            $\textcolor{b85c10}{y=x^2}$
+          </div></foreignObject
+        >
+        <foreignObject x="700" y="430" width="36" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #b85c10; text-align: center"
+          >
+            $\textcolor{b85c10}{L}$
+          </div></foreignObject
+        >
 
-<div class="math-block exercise">
-  <div class="block-title">练习 3.1.2</div>
-  <p>设 $X = \{1, 2, 3, 4, 5\}$，$\mathcal{T}_{\mathrm{cof}}$ 是 $X$ 上的余有限拓扑。</p>
-  <ol>
-    <li>列出 $\mathcal{T}_{\mathrm{cof}}$ 的所有开集。</li>
-    <li>$\{1, 2, 3\}$ 是否是开集？是否是闭集？</li>
-    <li>求 $A = \{1, 2\}$ 的闭包和内部。</li>
-  </ol>
-</div>
+        <foreignObject x="400" y="510" width="340" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #2c3e50; text-align: center"
+          >
+            只能是 $\textcolor{2c3e50}{V(f) = \{f = 0\}}$：曲线、点、有限并。
+          </div></foreignObject
+        >
+      </svg>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 3.1.3</div>
-  <p>证明：在任意拓扑空间 $(X, \mathcal{T})$ 中，$A$ 是闭集当且仅当 $A = \overline{A}$。</p>
-</div>
+      <!-- ===== 第4节：子空间、闭集、内部、闭包 ===== -->
+      <h2>4. 子空间拓扑、闭集、内部与闭包</h2>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 3.1.4</div>
-  <p>设 $(X, \mathcal{T})$ 是拓扑空间，$A, B \subseteq X$。证明：$\overline{A \cup B} = \overline{A} \cup \overline{B}$。（提示：用闭包的定义——包含某集合的最小闭集。）</p>
-</div>
+      <div class="math-block definition">
+        <h4>子空间拓扑（Subspace Topology）</h4>
+        <p>
+          若 $(X, \tau)$ 是拓扑空间，$Y \subseteq X$。$Y$
+          上的<em>子空间拓扑</em>定义为
+        </p>
+        <p>$$ \tau_Y = \{U \cap Y : U \in \tau\}. $$</p>
+        <p>
+          例：$[0,1]$ 上 $[0, 1/2)$ 是子空间开集（虽然在 $\mathbb{R}$
+          中不开）——它 = $(-1, 1/2)\cap [0,1]$。
+        </p>
+      </div>
 
-</main>
+      <div class="math-block definition">
+        <h4>闭集（Closed Set）</h4>
+        <p>
+          $C \subseteq X$ 称<strong>闭</strong>，若其补 $X\setminus C$
+          开。等价地：闭集族满足"任意交、有限并、含 $\varnothing,
+          X$"——<em>与开集对偶</em>。
+        </p>
+      </div>
 
-<div class="chapter-nav">
-  <a href="../stage2/07_fields.html">← 上一章: 域与域扩张</a>
-  <a href="01_continuity_homeomorphism.html">下一章: 连续映射与同胚 →</a>
-</div>
+      <div class="math-block definition">
+        <h4>内部 / 闭包 / 边界</h4>
+        <p>对 $A \subseteq X$，定义</p>
+        <ul>
+          <li>
+            <strong>内部</strong> $\mathrm{Int}(A) = A^\circ =
+            \bigcup\{U\subseteq A : U \text{ 开}\}$ — 含于 $A$ 的最大开集。
+          </li>
+          <li>
+            <strong>闭包</strong> $\overline{A} = \bigcap\{C\supseteq A : C
+            \text{ 闭}\}$ — 含 $A$ 的最小闭集。
+          </li>
+          <li>
+            <strong>边界</strong> $\partial A = \overline{A}\setminus A^\circ$。
+          </li>
+        </ul>
+        <p>
+          例：$\mathbb{R}$ 中 $A = (0,1]\cup\{2\}$。$A^\circ =
+          (0,1)$，$\overline A = [0,1]\cup\{2\}$，$\partial A = \{0, 1, 2\}$。
+        </p>
+      </div>
 
-</div>
-</body>
+      <!-- ===== SVG 3：基生成拓扑 ===== -->
+      <h3>图解 3：拓扑基生成开集</h3>
+      <svg
+        viewBox="0 0 760 380"
+        xmlns="http://www.w3.org/2000/svg"
+        style="
+          width: 100%;
+          max-width: 760px;
+          display: block;
+          margin: 1.5em auto;
+        "
+      >
+        <foreignObject x="0" y="6" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #5d6d7e;
+              text-align: center;
+              letter-spacing: 0.05em;
+            "
+          >
+            $\textcolor{5d6d7e}{\mathbb{R}^2}$ 中：开球 $\textcolor{5d6d7e}{B(\mathbf x, r)}$ 作为基；任何开集 =
+            基元素的并
+          </div></foreignObject
+        >
+
+        <!-- 框 -->
+        <rect
+          x="40"
+          y="50"
+          width="680"
+          height="280"
+          rx="14"
+          fill="rgba(74,144,217,0.04)"
+          stroke="#3A7BC8"
+          stroke-width="1"
+          stroke-dasharray="6 4"
+        />
+
+        <!-- 一个不规则开集 U，由若干开球的并构成 -->
+        <!-- 用一条曲线包围 -->
+        <path
+          d="M 130 130 Q 240 80, 360 110 Q 480 90, 580 140 Q 640 200, 580 260 Q 480 310, 350 280 Q 200 290, 130 230 Q 90 180, 130 130 Z"
+          fill="rgba(74,144,217,0.10)"
+          stroke="#3A7BC8"
+          stroke-width="2"
+          stroke-dasharray="5 3"
+        />
+        <foreignObject x="500" y="100" width="80" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #1e5fa8;
+              font-weight: 700;
+              text-align: center;
+            "
+          >
+            $\textcolor{1e5fa8}{U}$ 开
+          </div></foreignObject
+        >
+
+        <!-- 多个开球填充 -->
+        <circle
+          cx="200"
+          cy="170"
+          r="38"
+          fill="rgba(231,126,34,0.18)"
+          stroke="#E67E22"
+          stroke-width="1.4"
+        />
+        <circle
+          cx="260"
+          cy="200"
+          r="42"
+          fill="rgba(231,126,34,0.18)"
+          stroke="#E67E22"
+          stroke-width="1.4"
+        />
+        <circle
+          cx="330"
+          cy="170"
+          r="40"
+          fill="rgba(231,126,34,0.18)"
+          stroke="#E67E22"
+          stroke-width="1.4"
+        />
+        <circle
+          cx="400"
+          cy="200"
+          r="44"
+          fill="rgba(231,126,34,0.18)"
+          stroke="#E67E22"
+          stroke-width="1.4"
+        />
+        <circle
+          cx="470"
+          cy="180"
+          r="42"
+          fill="rgba(231,126,34,0.18)"
+          stroke="#E67E22"
+          stroke-width="1.4"
+        />
+        <circle
+          cx="540"
+          cy="220"
+          r="40"
+          fill="rgba(231,126,34,0.18)"
+          stroke="#E67E22"
+          stroke-width="1.4"
+        />
+        <circle
+          cx="380"
+          cy="240"
+          r="36"
+          fill="rgba(231,126,34,0.18)"
+          stroke="#E67E22"
+          stroke-width="1.4"
+        />
+        <circle
+          cx="240"
+          cy="240"
+          r="34"
+          fill="rgba(231,126,34,0.18)"
+          stroke="#E67E22"
+          stroke-width="1.4"
+        />
+
+        <!-- 中心点 + 半径 -->
+        <circle cx="200" cy="170" r="3" fill="#E67E22" />
+        <line
+          x1="200"
+          y1="170"
+          x2="232"
+          y2="190"
+          stroke="#E67E22"
+          stroke-width="1"
+          stroke-dasharray="3 2"
+        />
+        <foreignObject x="208" y="148" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #b85c10; text-align: center"
+          >
+            $\textcolor{b85c10}{\mathbf x_1}$
+          </div></foreignObject
+        >
+        <foreignObject x="220" y="180" width="36" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 10px; color: #b85c10"
+          >
+            $\textcolor{b85c10}{r_1}$
+          </div></foreignObject
+        >
+
+        <!-- 公式条 -->
+        <g transform="translate(40,346)">
+          <rect
+            x="0"
+            y="0"
+            width="680"
+            height="28"
+            rx="10"
+            fill="rgba(231,126,34,0.10)"
+            stroke="#E67E22"
+            stroke-width="1.2"
+            stroke-dasharray="4 3"
+          />
+          <foreignObject x="20" y="4" width="640" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 12px;
+                color: #b85c10;
+                font-weight: 700;
+                text-align: center;
+              "
+            >
+              $\textcolor{b85c10}{U = \bigcup_{i\in I} B(\mathbf x_i, r_i)}$ — 任何开集 = 基元素的并
+            </div></foreignObject
+          >
+        </g>
+      </svg>
+
+      <!-- ===== 第5节：生活实例 ===== -->
+      <h2>5. 生活实例：地铁路线图 = 拓扑视角</h2>
+
+      <p>
+        北京、东京、伦敦的<strong>地铁路线图</strong>都不按真实地理画——它们扭曲了距离与方向，但<em>保留</em>了"哪条线连哪条"、"哪些站换乘"。乘客只关心<strong>连接关系</strong>，不关心几公里。
+      </p>
+
+      <p>
+        这就是拓扑学的精神：<em>距离不重要，"位置"关系才重要</em>。换言之，真实地图与简化图<strong>同胚</strong>（下一章定义）。同样的精神在<em>电路图</em>、<em>蛋白质折叠分类</em>、<em>数据可视化</em>中都在出现。
+      </p>
+
+      <!-- ===== 练习 ===== -->
+      <h2>6. 练习</h2>
+
+      <div class="math-block exercise">
+        <h4>练习 1（构造拓扑）</h4>
+        <p>
+          在 $X = \{1, 2, 3\}$ 上写出所有可能的拓扑（共有 $9$ 个，同构意义下 $4$
+          类）。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              先列出包含 $\varnothing, X$ 的子集族；验证
+              (O2)、(O3)。例：$\{\varnothing, X\}, \{\varnothing, \{1\}, X\},
+              \{\varnothing, \{1,2\}, X\}, \{\varnothing, \{1\}, \{1,2\}, X\},
+              \ldots$ 不要忘记 Sierpiński 拓扑 $\{\varnothing, \{1\}, X\}$，它在
+              schemes 中扮演重要角色（一个闭点 + 一个开点）。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 2（Zariski 拓扑验证）</h4>
+        <p>
+          证明 $\mathbb{A}^1_k$（$k$
+          是无限域）上"补集为空或有限的子集构成开集"满足三条公理；并说明这与 $k$
+          上多项式零点结构一致。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              非零多项式 $f\in k[x]$ 在 $\mathbb{A}^1$ 上的零点至多 $\deg f$
+              个，故有限。$V(f) = \{x : f(x) = 0\}$ 闭。$V(I) = \bigcap_{f\in
+              I}V(f)$ 仍是有限点集（除非 $I = (0)$，则 $V = \mathbb{A}^1$
+              全空间）。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 3（闭包计算）</h4>
+        <p>
+          $\mathbb{Q} \subset \mathbb{R}$（欧氏拓扑）。求
+          $\overline{\mathbb{Q}}$、$\mathrm{Int}(\mathbb{Q})$、$\partial\mathbb{Q}$。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $\overline{\mathbb{Q}} =
+              \mathbb{R}$（有理数稠密）；$\mathrm{Int}(\mathbb{Q}) =
+              \varnothing$（任何区间都含无理数）；$\partial\mathbb{Q} =
+              \mathbb{R}$。这就是为什么 $\mathbb{Q}$
+              是<em>稠密但内部空</em>的典型例子。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 4（基的判定）</h4>
+        <p>
+          说明 $\{[a, b) : a \lt b\}$ 是 $\mathbb{R}$
+          上某拓扑的基（称<em>下极限拓扑</em>或 Sorgenfrey
+          直线）。它与欧氏拓扑相比"更细"还是"更粗"？
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              验证两条基公理。Sorgenfrey 拓扑严格<em>更细</em>：每个 $[a,b)$
+              在该拓扑下开（取本身），但在欧氏拓扑下不开（$a$ 处）。反之欧氏开集
+              $(a,b) = \bigcup_{n\ge 1}[a + 1/n, b)$ 也在 Sorgenfrey 中开。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 5（子空间）</h4>
+        <p>
+          $S^1 \subset \mathbb{R}^2$ 配子空间拓扑。"圆弧 $\{(\cos\theta,
+          \sin\theta) : 0 < \theta < \pi/2\}$"是 $S^1$ 中的开集吗？画图说明。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              是。它 = $S^1 \cap U$，其中 $U$ 是包含该弧的某个 $\mathbb{R}^2$
+              开集（如开扇形）。但<em>不是</em> $\mathbb{R}^2$
+              的开集（任何包含弧的 $\mathbb{R}^2$ 开邻域都"鼓"出 $S^1$
+              之外）。这说明"开"是相对于谁讲的。
+            </p>
+          </div>
+        </details>
+      </div>
+    </main>
+
+    <aside class="connection-cards">
+      <h3>与后续知识的联系</h3>
+      <div class="math-block theorem">
+        <h4>🔗 通往代数几何</h4>
+        <p>
+          <strong>Zariski 拓扑</strong>是代数几何的核心拓扑：闭集 =
+          多项式的零点集 = <em>代数簇</em>。在仿射空间 $\mathbb{A}^n$ 上由理想
+          $I$ 给出 $V(I)$，在<em>素谱</em> $\mathrm{Spec}(R)$ 上由 $V(I) =
+          \{\mathfrak{p} : I\subseteq\mathfrak{p}\}$
+          给出。它远比欧氏拓扑粗糙——但正因如此，它能在<em>任意域</em>（包括
+          $\mathbb{F}_p$、$\bar{\mathbb{Q}}$）上工作，连"距离"都不需要。Grothendieck
+          进一步把"基"的思想抽象为<strong>格罗滕迪克拓扑</strong>，把开集替换成<em>覆盖族</em>，奠定
+          étale 上同调与 schemes 论的基础。
+        </p>
+      </div>
+      <div class="math-block theorem">
+        <h4>🧠 通往深度学习</h4>
+        <p>
+          数据的<em>拓扑结构</em>（连通分支、洞、空腔）会深刻影响神经网络的决策边界。<strong>拓扑数据分析（TDA）</strong>用<em>持续同调</em>从点云中提取拓扑特征（Betti
+          数、persistence
+          diagrams），用于药物分子分类、脑网络、时序信号识别。研究显示：网络越深，越能"展平"数据流形的拓扑——把<em>多连通分支</em>合并为单连通线性可分区域。"开集"的语言提供了从原始数据走向流形假设的统一框架。
+        </p>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="../stage2/07_fields.html" class="prev">
+        <small>上一章 (Phase 5)</small>
+        ← 域论与 Galois
+      </a>
+      <a href="../index.html" class="home">
+        <small>导航</small>
+        目录
+      </a>
+      <a href="01_continuity_homeomorphism.html" class="next">
+        <small>下一章</small>
+        连续映射与同胚 →
+      </a>
+    </nav>
+  </body>
 </html>

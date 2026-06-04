@@ -1,363 +1,1477 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>积分学 — 从高中数学到代数几何</title>
-  <link rel="stylesheet" href="../assets/styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="../assets/common.js"></script>
-</head>
-<body>
-<div class="page-wrapper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>积分学 — 从高中数学到代数几何</title>
+    <link rel="stylesheet" href="../assets/styles.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    ></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    ></script>
+    <script defer src="../assets/common.js"></script>
+    <style>
+      .prerequisites {
+        background: var(--color-bg-tint);
+        border: 1px solid var(--color-border);
+        border-left: 3px solid var(--color-primary);
+        padding: 14px 20px;
+        margin: 18px 0 28px;
+        border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      }
+      .prerequisites h3 {
+        margin: 0 0 6px;
+        font-size: 0.92rem;
+        color: var(--color-text-light);
+        font-weight: 600;
+      }
+      .prerequisites ul {
+        margin: 4px 0;
+        font-size: 0.92rem;
+        color: var(--color-text-light);
+      }
+      .connection-cards {
+        margin: 36px 0 16px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      @media (max-width: 720px) {
+        .connection-cards {
+          grid-template-columns: 1fr;
+        }
+      }
+      .connection-card {
+        padding: 18px 20px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--color-border);
+        background: var(--color-bg-tint);
+        position: relative;
+        overflow: hidden;
+      }
+      .connection-card h4 {
+        margin: 0 0 6px;
+        font-size: 1rem;
+      }
+      .connection-card p {
+        margin: 0;
+        font-size: 0.92rem;
+        color: var(--color-text-light);
+        line-height: 1.7;
+      }
+      .connection-card.ag-connection {
+        border-left: 3px solid var(--color-theorem);
+      }
+      .connection-card.ag-connection h4 {
+        color: var(--color-theorem);
+      }
+      .connection-card.dl-connection {
+        border-left: 3px solid var(--color-example);
+      }
+      .connection-card.dl-connection h4 {
+        color: var(--color-example);
+      }
+      .chapter-meta {
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        color: var(--color-text-light);
+        letter-spacing: 0.02em;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="breadcrumb">
+      <a href="../index.html">首页</a
+      ><span class="breadcrumb__sep">›</span> 阶段1: 大学数学基础<span
+        class="breadcrumb__sep"
+        >›</span
+      >
+      微积分<span class="breadcrumb__sep">›</span>积分学
+    </nav>
 
-<div class="breadcrumb">
-  <a href="../index.html">首页</a><span>›</span><a href="#">阶段1</a><span>›</span>积分学
-</div>
+    <header>
+      <h1>积分学（Integral Calculus）</h1>
+      <p class="chapter-meta">
+        阶段1 · 微积分与分析 · 第9章 | 预计学习时间: 4小时 | 难度: 🟢 基础
+      </p>
+    </header>
 
-<h1>1.9 积分学</h1>
+    <section class="prerequisites">
+      <h3>📋 前置知识</h3>
+      <ul>
+        <li>极限与连续（第7章）</li>
+        <li>导数与求导法则（第8章）</li>
+        <li>对面积、体积的几何直觉</li>
+      </ul>
+    </section>
 
-<div class="toc"><h4>本章目录</h4><ol></ol></div>
+    <main>
+      <p>
+        如果说微分是"<strong>切片</strong>"——把一段曲线在无穷小尺度下看成直线、把变化率在一点钉住——那么积分就是"<strong>装回去</strong>"——把无穷多个无穷小切片汇总成一个整体的量。它度量<em>面积、体积、总功、总能量、总概率</em>。微分与积分通过一个意味深长的等式连接，称为<strong>微积分基本定理</strong>（Fundamental
+        Theorem of Calculus）。
+      </p>
 
-<div class="prerequisites">
-  <strong>前置知识：</strong>1.8 微分学（导数定义、求导法则、微分中值定理）。
-</div>
+      <blockquote
+        style="
+          border-left: 3px solid var(--color-primary-light);
+          padding-left: 1em;
+          color: var(--color-text-light);
+          font-style: italic;
+        "
+      >
+        积分 =
+        "无穷多个细薄长条"的面积之和。这个"和"通过越分越细的极限严格定义出来。
+      </blockquote>
 
-<p>如果说微分学研究函数的"局部变化率"，那么积分学（Integral Calculus）研究的就是"累积效应"。积分最直观的理解是求曲线下的面积，但它的应用远不止于此——从计算弧长、体积、功，到概率分布、信号处理，积分无处不在。本章将严格定义黎曼积分，证明微积分基本定理，并介绍两种核心的积分技巧。</p>
+      <!-- ====== 第1节：黎曼和 + SVG 1 ====== -->
+      <h2>1. 黎曼积分：从分割到极限</h2>
 
-<!-- ============================================================ -->
-<h2>1.9.1 黎曼积分的定义</h2>
+      <div class="math-block definition">
+        <h4>分割（Partition）与黎曼和</h4>
+        <p>
+          给定区间 $[a,b]$，一个<strong>分割</strong> $P$ 就是一组分点 $a = x_0
+          \lt x_1 < \cdots \lt x_n = b$。在每个子区间 $[x_{i-1}, x_i]$
+          中任取代表点 $x_i^*$。<strong>黎曼和</strong>（Riemann sum）定义为
+        </p>
+        <p>
+          $$S(f, P) \;=\; \sum_{i=1}^n f(x_i^*)\,\Delta x_i, \qquad \Delta x_i =
+          x_i - x_{i-1}.$$
+        </p>
+        <p>
+          每一项 $f(x_i^*)\Delta x_i$ 是一根矩形条的面积（高 $\times$ 宽）。
+        </p>
+      </div>
 
-<p>如何精确定义"曲线 $y = f(x)$ 下方的面积"？直觉告诉我们：用越来越窄的矩形去逼近。这正是<strong>黎曼和</strong>（Riemann sum）的思想。</p>
+      <div class="math-block definition">
+        <h4>黎曼可积与定积分</h4>
+        <p>
+          若当分割<strong>细度</strong> $\|P\| = \max_i \Delta x_i \to 0$
+          时，黎曼和有极限（且与代表点 $x_i^*$ 的取法无关），称 $f$ 在 $[a,b]$
+          上<strong>黎曼可积</strong>，并定义
+        </p>
+        <p>
+          $$\int_a^b f(x)\,dx \;=\; \lim_{\|P\|\to 0}\sum_{i=1}^n
+          f(x_i^*)\,\Delta x_i.$$
+        </p>
+        <p>
+          <strong>充分条件</strong
+          >：连续函数在闭区间上必可积；只有有限多个间断点的有界函数也可积。
+        </p>
+      </div>
 
-<div class="math-block definition">
-  <div class="block-title">定义 1.9.1（分割与黎曼和）</div>
-  <p>设 $f$ 在 $[a, b]$ 上有界。$[a, b]$ 的一个<strong>分割</strong>（partition）$P$ 是一组点 $a = x_0 < x_1 < x_2 < \cdots < x_n = b$。在每个子区间 $[x_{i-1}, x_i]$ 上选取采样点 $c_i \in [x_{i-1}, x_i]$，令 $\Delta x_i = x_i - x_{i-1}$，则<strong>黎曼和</strong>为</p>
-  <p>$$S(f, P) = \sum_{i=1}^{n} f(c_i) \Delta x_i$$</p>
-  <p>分割的<strong>网格宽度</strong>（mesh）为 $\|P\| = \max_{1 \le i \le n} \Delta x_i$。</p>
-</div>
+      <!-- SVG 1：黎曼和逼近 -->
+      <h3>图解 1：分得越细，逼近越准</h3>
+      <svg
+        viewBox="0 0 820 320"
+        xmlns="http://www.w3.org/2000/svg"
+        style="width: 100%; max-width: 820px; display: block; margin: 0 auto"
+      >
+        <defs>
+          <marker
+            id="rs-arr"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#5D6D7E" />
+          </marker>
+        </defs>
 
-<div class="math-block definition">
-  <div class="block-title">定义 1.9.2（黎曼积分）</div>
-  <p>若存在实数 $I$，使得对任意 $\varepsilon > 0$，存在 $\delta > 0$，只要 $\|P\| < \delta$，无论采样点 $c_i$ 如何选取，都有 $|S(f, P) - I| < \varepsilon$，则称 $f$ 在 $[a, b]$ 上<strong>黎曼可积</strong>（Riemann integrable），$I$ 称为 $f$ 在 $[a, b]$ 上的<strong>定积分</strong>（definite integral），记作</p>
-  <p>$$\int_a^b f(x)\,dx = I$$</p>
-</div>
+        <!-- ============= Panel 1: n=4 ============= -->
+        <g>
+          <foreignObject x="20" y="14" width="240" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #2c3e50;
+                font-weight: 600;
+                text-align: center;
+              "
+            >
+              $\textcolor{2c3e50}{n=4}$（粗）
+            </div></foreignObject
+          >
+          <!-- 矩形条（用相同曲线 y=4-((x-2)^2)/2 在 [0,4]） -->
+          <!-- 坐标系：左下角 (40,260)，右上 (240, 60)。x∈[0,4]→x_pix=40+50*x；y∈[0,4]→y_pix=260-50*y -->
+          <!-- 矩形 1：x∈[0,1] x*=0.5 高 4-0.5*0.5/2*... 用 y=4-(x-2)^2/2 算: x=0.5 → y=3.875；y_pix≈66.25 -->
+          <rect
+            x="40"
+            y="66"
+            width="50"
+            height="194"
+            fill="rgba(74,144,217,0.20)"
+            stroke="#3A7BC8"
+            stroke-width="1"
+          />
+          <rect
+            x="90"
+            y="40"
+            width="50"
+            height="220"
+            fill="rgba(74,144,217,0.20)"
+            stroke="#3A7BC8"
+            stroke-width="1"
+          />
+          <rect
+            x="140"
+            y="40"
+            width="50"
+            height="220"
+            fill="rgba(74,144,217,0.20)"
+            stroke="#3A7BC8"
+            stroke-width="1"
+          />
+          <rect
+            x="190"
+            y="66"
+            width="50"
+            height="194"
+            fill="rgba(74,144,217,0.20)"
+            stroke="#3A7BC8"
+            stroke-width="1"
+          />
+          <!-- 曲线 y=4-(x-2)^2/2 → 顶点 (140, 60)：在像素 -->
+          <path
+            d="M 40 110 Q 140 -20 240 110"
+            fill="none"
+            stroke="#E67E22"
+            stroke-width="2.4"
+          />
+          <!-- 坐标轴 -->
+          <line
+            x1="30"
+            y1="260"
+            x2="260"
+            y2="260"
+            stroke="#5D6D7E"
+            stroke-width="1"
+            marker-end="url(#rs-arr)"
+          />
+          <line
+            x1="40"
+            y1="280"
+            x2="40"
+            y2="40"
+            stroke="#5D6D7E"
+            stroke-width="1"
+            marker-end="url(#rs-arr)"
+          />
+          <foreignObject x="34" y="262" width="20" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #5d6d7e"
+            >
+              $\textcolor{5d6d7e}{a}$
+            </div></foreignObject
+          >
+          <foreignObject x="232" y="262" width="20" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #5d6d7e"
+            >
+              $\textcolor{5d6d7e}{b}$
+            </div></foreignObject
+          >
+          <foreignObject x="20" y="282" width="240" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #e74c3c; text-align: center"
+            >
+              误差较大
+            </div></foreignObject
+          >
+        </g>
 
-<p><strong>直觉：</strong>把区间 $[a, b]$ 切成很多小段，每段上用矩形面积 $f(c_i)\Delta x_i$ 近似。当分割越来越细时（$\|P\| \to 0$），所有矩形面积之和趋近一个确定的值——这就是积分。</p>
+        <!-- ============= Panel 2: n=8 ============= -->
+        <g transform="translate(280, 0)">
+          <foreignObject x="20" y="14" width="240" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #2c3e50;
+                font-weight: 600;
+                text-align: center;
+              "
+            >
+              $\textcolor{2c3e50}{n=8}$（中）
+            </div></foreignObject
+          >
+          <!-- 8 矩形：宽25，从x=40起 -->
+          <rect
+            x="40"
+            y="80"
+            width="25"
+            height="180"
+            fill="rgba(74,144,217,0.20)"
+            stroke="#3A7BC8"
+            stroke-width="0.8"
+          />
+          <rect
+            x="65"
+            y="60"
+            width="25"
+            height="200"
+            fill="rgba(74,144,217,0.20)"
+            stroke="#3A7BC8"
+            stroke-width="0.8"
+          />
+          <rect
+            x="90"
+            y="46"
+            width="25"
+            height="214"
+            fill="rgba(74,144,217,0.20)"
+            stroke="#3A7BC8"
+            stroke-width="0.8"
+          />
+          <rect
+            x="115"
+            y="40"
+            width="25"
+            height="220"
+            fill="rgba(74,144,217,0.20)"
+            stroke="#3A7BC8"
+            stroke-width="0.8"
+          />
+          <rect
+            x="140"
+            y="40"
+            width="25"
+            height="220"
+            fill="rgba(74,144,217,0.20)"
+            stroke="#3A7BC8"
+            stroke-width="0.8"
+          />
+          <rect
+            x="165"
+            y="46"
+            width="25"
+            height="214"
+            fill="rgba(74,144,217,0.20)"
+            stroke="#3A7BC8"
+            stroke-width="0.8"
+          />
+          <rect
+            x="190"
+            y="60"
+            width="25"
+            height="200"
+            fill="rgba(74,144,217,0.20)"
+            stroke="#3A7BC8"
+            stroke-width="0.8"
+          />
+          <rect
+            x="215"
+            y="80"
+            width="25"
+            height="180"
+            fill="rgba(74,144,217,0.20)"
+            stroke="#3A7BC8"
+            stroke-width="0.8"
+          />
+          <path
+            d="M 40 110 Q 140 -20 240 110"
+            fill="none"
+            stroke="#E67E22"
+            stroke-width="2.4"
+          />
+          <line
+            x1="30"
+            y1="260"
+            x2="260"
+            y2="260"
+            stroke="#5D6D7E"
+            stroke-width="1"
+            marker-end="url(#rs-arr)"
+          />
+          <line
+            x1="40"
+            y1="280"
+            x2="40"
+            y2="40"
+            stroke="#5D6D7E"
+            stroke-width="1"
+            marker-end="url(#rs-arr)"
+          />
+          <foreignObject x="34" y="262" width="20" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #5d6d7e"
+            >
+              $\textcolor{5d6d7e}{a}$
+            </div></foreignObject
+          >
+          <foreignObject x="232" y="262" width="20" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #5d6d7e"
+            >
+              $\textcolor{5d6d7e}{b}$
+            </div></foreignObject
+          >
+          <foreignObject x="20" y="282" width="240" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #e67e22; text-align: center"
+            >
+              误差减半
+            </div></foreignObject
+          >
+        </g>
 
-<div class="svg-container">
-  <svg width="600" height="300" viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg">
-    <!-- Left panel: coarse partition -->
-    <g transform="translate(0,0)">
-      <text x="140" y="20" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="600">粗分割（4段）</text>
-      <!-- Axes -->
-      <line x1="40" y1="260" x2="270" y2="260" stroke="#2C3E50" stroke-width="1.5"/>
-      <line x1="40" y1="30" x2="40" y2="260" stroke="#2C3E50" stroke-width="1.5"/>
-      <!-- Rectangles -->
-      <rect x="60" y="120" width="45" height="140" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-      <rect x="105" y="80" width="45" height="180" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-      <rect x="150" y="60" width="45" height="200" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-      <rect x="195" y="100" width="45" height="160" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1"/>
-      <!-- Curve -->
-      <path d="M 60,160 Q 105,90 150,65 Q 195,60 240,110"
-            stroke="#E74C3C" stroke-width="2.5" fill="none"/>
-      <!-- Labels -->
-      <foreignObject x="50" y="265" width="20" height="20">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#2C3E50;">$a$</div>
-      </foreignObject>
-      <foreignObject x="230" y="265" width="20" height="20">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#2C3E50;">$b$</div>
-      </foreignObject>
-    </g>
-    <!-- Right panel: fine partition -->
-    <g transform="translate(300,0)">
-      <text x="140" y="20" text-anchor="middle" font-size="13" fill="#2C3E50" font-weight="600">细分割（12段）</text>
-      <!-- Axes -->
-      <line x1="40" y1="260" x2="270" y2="260" stroke="#2C3E50" stroke-width="1.5"/>
-      <line x1="40" y1="30" x2="40" y2="260" stroke="#2C3E50" stroke-width="1.5"/>
-      <!-- Many thin rectangles -->
-      <rect x="60" y="155" width="15" height="105" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
-      <rect x="75" y="130" width="15" height="130" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
-      <rect x="90" y="108" width="15" height="152" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
-      <rect x="105" y="90" width="15" height="170" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
-      <rect x="120" y="75" width="15" height="185" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
-      <rect x="135" y="65" width="15" height="195" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
-      <rect x="150" y="60" width="15" height="200" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
-      <rect x="165" y="62" width="15" height="198" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
-      <rect x="180" y="70" width="15" height="190" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
-      <rect x="195" y="80" width="15" height="180" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
-      <rect x="210" y="93" width="15" height="167" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
-      <rect x="225" y="105" width="15" height="155" fill="#E8FEF0" stroke="#27AE60" stroke-width="0.8"/>
-      <!-- Curve -->
-      <path d="M 60,160 Q 105,90 150,65 Q 195,60 240,110"
-            stroke="#E74C3C" stroke-width="2.5" fill="none"/>
-      <foreignObject x="50" y="265" width="20" height="20">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#2C3E50;">$a$</div>
-      </foreignObject>
-      <foreignObject x="230" y="265" width="20" height="20">
-        <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#2C3E50;">$b$</div>
-      </foreignObject>
-    </g>
-  </svg>
-</div>
-<p class="svg-caption">图 1.9.1 — 黎曼和逼近面积：左图用 4 个矩形逼近（误差较大），右图用 12 个矩形逼近（更接近真实面积）。分割越细，逼近越精确。</p>
+        <!-- ============= Panel 3: n=16 ============= -->
+        <g transform="translate(560, 0)">
+          <foreignObject x="20" y="14" width="240" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="
+                font-size: 13px;
+                color: #2c3e50;
+                font-weight: 600;
+                text-align: center;
+              "
+            >
+              $\textcolor{2c3e50}{n=16}$（细）
+            </div></foreignObject
+          >
+          <!-- 16 矩形：宽12.5 -->
+          <g fill="rgba(74,144,217,0.22)" stroke="#3A7BC8" stroke-width="0.6">
+            <rect x="40" y="92" width="12.5" height="168" />
+            <rect x="52.5" y="76" width="12.5" height="184" />
+            <rect x="65" y="64" width="12.5" height="196" />
+            <rect x="77.5" y="54" width="12.5" height="206" />
+            <rect x="90" y="48" width="12.5" height="212" />
+            <rect x="102.5" y="44" width="12.5" height="216" />
+            <rect x="115" y="42" width="12.5" height="218" />
+            <rect x="127.5" y="40" width="12.5" height="220" />
+            <rect x="140" y="40" width="12.5" height="220" />
+            <rect x="152.5" y="42" width="12.5" height="218" />
+            <rect x="165" y="44" width="12.5" height="216" />
+            <rect x="177.5" y="48" width="12.5" height="212" />
+            <rect x="190" y="54" width="12.5" height="206" />
+            <rect x="202.5" y="64" width="12.5" height="196" />
+            <rect x="215" y="76" width="12.5" height="184" />
+            <rect x="227.5" y="92" width="12.5" height="168" />
+          </g>
+          <path
+            d="M 40 110 Q 140 -20 240 110"
+            fill="none"
+            stroke="#E67E22"
+            stroke-width="2.4"
+          />
+          <line
+            x1="30"
+            y1="260"
+            x2="260"
+            y2="260"
+            stroke="#5D6D7E"
+            stroke-width="1"
+            marker-end="url(#rs-arr)"
+          />
+          <line
+            x1="40"
+            y1="280"
+            x2="40"
+            y2="40"
+            stroke="#5D6D7E"
+            stroke-width="1"
+            marker-end="url(#rs-arr)"
+          />
+          <foreignObject x="34" y="262" width="20" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #5d6d7e"
+            >
+              $\textcolor{5d6d7e}{a}$
+            </div></foreignObject
+          >
+          <foreignObject x="232" y="262" width="20" height="20"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 10px; color: #5d6d7e"
+            >
+              $\textcolor{5d6d7e}{b}$
+            </div></foreignObject
+          >
+          <foreignObject x="20" y="282" width="240" height="22"
+            ><div
+              xmlns="http://www.w3.org/1999/xhtml"
+              style="font-size: 11px; color: #27ae60; text-align: center"
+            >
+              已逼近真实面积
+            </div></foreignObject
+          >
+        </g>
+      </svg>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 1.9.1（可积性条件）</div>
-  <p>若 $f$ 在 $[a, b]$ 上连续，则 $f$ 在 $[a, b]$ 上黎曼可积。更一般地，有界函数在 $[a, b]$ 上黎曼可积当且仅当其不连续点的集合是零测集（Lebesgue 准则）。</p>
-</div>
+      <div class="math-block example">
+        <h4>例 1：用黎曼和算 $\int_0^1 x^2\,dx$</h4>
+        <p>取等距分割 $x_i = i/n$、代表点 $x_i^* = i/n$、$\Delta x = 1/n$：</p>
+        <p>
+          $$S_n = \sum_{i=1}^n \left(\frac{i}{n}\right)^2 \cdot \frac{1}{n} =
+          \frac{1}{n^3}\sum_{i=1}^n i^2 = \frac{n(n+1)(2n+1)}{6n^3} \to
+          \frac{1}{3}.$$
+        </p>
+        <p>所以 $\int_0^1 x^2\,dx = 1/3$。</p>
+      </div>
 
-<div class="math-block example">
-  <div class="block-title">例 1.9.1</div>
-  <p>用定义计算 $\int_0^1 x\,dx$。</p>
-  <p>取等距分割：$x_i = i/n$，$\Delta x_i = 1/n$，取右端点 $c_i = i/n$。</p>
-  <p>$$S_n = \sum_{i=1}^{n} \frac{i}{n} \cdot \frac{1}{n} = \frac{1}{n^2}\sum_{i=1}^{n} i = \frac{1}{n^2} \cdot \frac{n(n+1)}{2} = \frac{n+1}{2n}$$</p>
-  <p>$\lim_{n \to \infty} \frac{n+1}{2n} = \frac{1}{2}$。所以 $\int_0^1 x\,dx = \frac{1}{2}$。</p>
-</div>
+      <!-- ====== 第2节：FTC + SVG 3 ====== -->
+      <h2>2. 微积分基本定理（FTC）</h2>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 1.9.1</div>
-  <p>用黎曼和的定义计算 $\int_0^1 x^2\,dx$。</p>
-  <p><em>提示：$\sum_{i=1}^n i^2 = \frac{n(n+1)(2n+1)}{6}$。</em></p>
-</div>
+      <p>
+        这是把"积分等于无穷多矩形之和"这件计算上几乎不可能的事，化归为"找一个原函数"的奇迹。
+      </p>
 
-<!-- ============================================================ -->
-<h2>1.9.2 微积分基本定理</h2>
+      <div class="math-block theorem">
+        <h4>FTC（第二形式）—— Newton–Leibniz 公式</h4>
+        <p>
+          若 $f$ 在 $[a,b]$ 上连续，$F$ 是 $f$ 的<strong>原函数</strong>（即
+          $F'(x) = f(x)$），则
+        </p>
+        <p>$$\int_a^b f(x)\,dx \;=\; F(b) - F(a).$$</p>
+        <p>
+          常记作 $\big[F(x)\big]_a^b$。<strong>积分被压缩成两个值的差</strong>。
+        </p>
+      </div>
 
-<p>微积分基本定理（Fundamental Theorem of Calculus）是数学史上最深刻的发现之一——它揭示了微分和积分是<strong>互逆运算</strong>。这个看似直觉的事实，将两个看起来毫不相关的问题（求切线斜率和求面积）统一起来。</p>
+      <div class="math-block theorem">
+        <h4>FTC（第一形式）—— 变上限积分</h4>
+        <p>
+          设 $f$ 在 $[a,b]$ 连续。定义 $G(x) = \int_a^x f(t)\,dt$。则 $G$
+          可微，且 $G'(x) = f(x)$。
+        </p>
+        <p>
+          <em>含义</em
+          >：积分与求导是<strong>互逆</strong>的运算。先积再导，回到自己；先导再积，回到自己（差一常数）。
+        </p>
+      </div>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 1.9.2（微积分基本定理第一部分）</div>
-  <p>设 $f$ 在 $[a, b]$ 上连续。定义 $F(x) = \int_a^x f(t)\,dt$，$x \in [a, b]$。则 $F$ 在 $(a, b)$ 上可微，且</p>
-  <p>$$F'(x) = f(x)$$</p>
-  <p>即"先积后微，得到原函数"。</p>
-</div>
+      <!-- SVG 3 (第3张图，按用户要求顺序：本节展示 FTC) 但用户要求 SVG 3 是 FTC，先放在这里 -->
+      <h3>图解 2：微积分基本定理 = "面积 = 原函数高度差"</h3>
+      <svg
+        viewBox="0 0 760 460"
+        xmlns="http://www.w3.org/2000/svg"
+        style="width: 100%; max-width: 760px; display: block; margin: 0 auto"
+      >
+        <defs>
+          <marker
+            id="ftc-arr"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#5D6D7E" />
+          </marker>
+          <pattern
+            id="ftc-fill"
+            x="0"
+            y="0"
+            width="6"
+            height="6"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M-1,1 l2,-2 M0,6 l6,-6 M5,7 l2,-2"
+              stroke="#3A7BC8"
+              stroke-width="0.6"
+              opacity="0.4"
+            />
+          </pattern>
+        </defs>
 
-<details><summary>展开证明</summary><div>
-  <p>$$F'(x) = \lim_{h \to 0}\frac{F(x+h) - F(x)}{h} = \lim_{h \to 0}\frac{1}{h}\int_x^{x+h} f(t)\,dt$$</p>
-  <p>由积分中值定理，$\int_x^{x+h} f(t)\,dt = f(\xi_h) \cdot h$，其中 $\xi_h$ 在 $x$ 与 $x+h$ 之间。</p>
-  <p>当 $h \to 0$ 时，$\xi_h \to x$，由 $f$ 的连续性，$f(\xi_h) \to f(x)$。所以 $F'(x) = f(x)$。$\square$</p>
-</div></details>
+        <!-- =========== 上图：f(x) 与曲线下面积 =========== -->
+        <foreignObject x="40" y="10" width="680" height="44"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #2c3e50;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            上图：$\textcolor{2c3e50}{f(x)}$ 在 $\textcolor{2c3e50}{[a,b]}$
+            上的曲线下面积 $\textcolor{2c3e50}{= \displaystyle\int_a^b
+            f(x)\,dx}$
+          </div></foreignObject
+        >
+        <!-- 坐标轴 -->
+        <line
+          x1="60"
+          y1="180"
+          x2="720"
+          y2="180"
+          stroke="#5D6D7E"
+          stroke-width="1.2"
+          marker-end="url(#ftc-arr)"
+        />
+        <line
+          x1="100"
+          y1="200"
+          x2="100"
+          y2="50"
+          stroke="#5D6D7E"
+          stroke-width="1.2"
+          marker-end="url(#ftc-arr)"
+        />
+        <foreignObject x="708" y="184" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{x}$
+          </div></foreignObject
+        >
+        <foreignObject x="76" y="40" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{y}$
+          </div></foreignObject
+        >
 
-<div class="math-block theorem">
-  <div class="block-title">定理 1.9.3（Newton-Leibniz 公式）</div>
-  <p>设 $f$ 在 $[a, b]$ 上连续，$F$ 是 $f$ 的一个原函数（即 $F' = f$），则</p>
-  <p>$$\int_a^b f(x)\,dx = F(b) - F(a) = \Big[F(x)\Big]_a^b$$</p>
-</div>
+        <!-- 曲线 f(x)：(200,150)→(400,80)→(600,120) -->
+        <path
+          d="M 200 180 L 200 150 Q 300 100 400 80 Q 500 70 600 120 L 600 180 Z"
+          fill="url(#ftc-fill)"
+          stroke="none"
+        />
+        <path
+          d="M 140 165 Q 200 150 280 110 Q 400 80 520 95 Q 600 120 680 145"
+          fill="none"
+          stroke="#E67E22"
+          stroke-width="2.6"
+        />
+        <foreignObject x="640" y="135" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #e67e22; font-weight: 600"
+          >
+            $\textcolor{e67e22}{f(x)}$
+          </div></foreignObject
+        >
 
-<details><summary>展开证明</summary><div>
-  <p>令 $G(x) = \int_a^x f(t)\,dt$。由第一部分，$G'(x) = f(x) = F'(x)$。</p>
-  <p>所以 $(F - G)'(x) = 0$ 在 $(a, b)$ 上成立，由 Lagrange 中值定理推论，$F(x) - G(x) = C$（常数）。</p>
-  <p>$G(a) = 0$，故 $C = F(a)$。于是 $G(b) = F(b) - F(a)$。$\square$</p>
-</div></details>
+        <!-- a, b -->
+        <line
+          x1="200"
+          y1="180"
+          x2="200"
+          y2="190"
+          stroke="#3A7BC8"
+          stroke-width="1.4"
+        />
+        <line
+          x1="600"
+          y1="180"
+          x2="600"
+          y2="190"
+          stroke="#3A7BC8"
+          stroke-width="1.4"
+        />
+        <foreignObject x="190" y="190" width="20" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #3a7bc8"
+          >
+            $\textcolor{3a7bc8}{a}$
+          </div></foreignObject
+        >
+        <foreignObject x="590" y="190" width="20" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #3a7bc8"
+          >
+            $\textcolor{3a7bc8}{b}$
+          </div></foreignObject
+        >
 
-<div class="math-block example">
-  <div class="block-title">例 1.9.2</div>
-  <p>计算 $\int_0^{\pi} \sin x\,dx$。</p>
-  <p>$\sin x$ 的原函数为 $-\cos x$。</p>
-  <p>$$\int_0^{\pi} \sin x\,dx = [-\cos x]_0^{\pi} = -\cos\pi - (-\cos 0) = -(-1) + 1 = 2$$</p>
-</div>
+        <!-- 面积标签 -->
+        <foreignObject x="320" y="115" width="160" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #3a7bc8;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            面积
+          </div></foreignObject
+        >
 
-<!-- ============================================================ -->
-<h2>1.9.3 换元积分法</h2>
+        <!-- =========== 下图：F(x) 与端点高度差 =========== -->
+        <foreignObject x="40" y="220" width="680" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #2c3e50;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            下图：$\textcolor{2c3e50}{F(x)}$（$\textcolor{2c3e50}{f}$
+            的原函数）的端点高度差
+          </div></foreignObject
+        >
+        <line
+          x1="60"
+          y1="420"
+          x2="720"
+          y2="420"
+          stroke="#5D6D7E"
+          stroke-width="1.2"
+          marker-end="url(#ftc-arr)"
+        />
+        <line
+          x1="100"
+          y1="440"
+          x2="100"
+          y2="240"
+          stroke="#5D6D7E"
+          stroke-width="1.2"
+          marker-end="url(#ftc-arr)"
+        />
+        <foreignObject x="708" y="424" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{x}$
+          </div></foreignObject
+        >
+        <foreignObject x="76" y="240" width="40" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{y}$
+          </div></foreignObject
+        >
 
-<p>换元积分法（Substitution / Change of Variables）是链式法则的"逆运算"，也是最常用的积分技巧之一。</p>
+        <!-- F 是单增的（因为 f>0）：从 (a, 380) 到 (b, 270) -->
+        <path
+          d="M 140 410 Q 200 380 280 350 Q 400 305 520 280 Q 600 270 680 260"
+          fill="none"
+          stroke="#27AE60"
+          stroke-width="2.6"
+        />
+        <foreignObject x="640" y="240" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #27ae60; font-weight: 600"
+          >
+            $\textcolor{27ae60}{F(x)}$
+          </div></foreignObject
+        >
 
-<div class="math-block theorem">
-  <div class="block-title">定理 1.9.4（换元积分公式）</div>
-  <p>设 $f$ 连续，$\varphi$ 可微且 $\varphi'$ 连续。则</p>
-  <p>$$\int f(\varphi(t))\varphi'(t)\,dt = \int f(u)\,du \quad \text{（其中 } u = \varphi(t)\text{）}$$</p>
-  <p>定积分版本：$\int_a^b f(\varphi(t))\varphi'(t)\,dt = \int_{\varphi(a)}^{\varphi(b)} f(u)\,du$。</p>
-</div>
+        <!-- a, b 投影 -->
+        <line
+          x1="200"
+          y1="420"
+          x2="200"
+          y2="430"
+          stroke="#3A7BC8"
+          stroke-width="1.4"
+        />
+        <line
+          x1="600"
+          y1="420"
+          x2="600"
+          y2="430"
+          stroke="#3A7BC8"
+          stroke-width="1.4"
+        />
+        <foreignObject x="190" y="430" width="20" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #3a7bc8"
+          >
+            $\textcolor{3a7bc8}{a}$
+          </div></foreignObject
+        >
+        <foreignObject x="590" y="430" width="20" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #3a7bc8"
+          >
+            $\textcolor{3a7bc8}{b}$
+          </div></foreignObject
+        >
 
-<div class="svg-container">
-  <svg width="500" height="240" viewBox="0 0 500 240" xmlns="http://www.w3.org/2000/svg">
-    <!-- t-axis domain -->
-    <rect x="30" y="80" width="180" height="60" rx="8" fill="#E8F0FE" stroke="#4A90D9" stroke-width="1.5"/>
-    <foreignObject x="60" y="90" width="120" height="45">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50;">$t$-空间<br/>$[a, b]$</div>
-    </foreignObject>
-    <!-- u-axis domain -->
-    <rect x="290" y="80" width="180" height="60" rx="8" fill="#FEF3E8" stroke="#E67E22" stroke-width="1.5"/>
-    <foreignObject x="310" y="90" width="140" height="45">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#2C3E50;">$u$-空间<br/>$[\varphi(a), \varphi(b)]$</div>
-    </foreignObject>
-    <!-- Arrow -->
-    <line x1="210" y1="110" x2="285" y2="110" stroke="#2C3E50" stroke-width="1.5" marker-end="url(#arrowS)"/>
-    <defs>
-      <marker id="arrowS" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-        <path d="M0,0 L8,3 L0,6" fill="#2C3E50"/>
-      </marker>
-    </defs>
-    <foreignObject x="215" y="85" width="70" height="25">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center;color:#27AE60;">$u = \varphi(t)$</div>
-    </foreignObject>
-    <!-- Integral expressions -->
-    <foreignObject x="15" y="165" width="220" height="50">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#4A90D9;">$\displaystyle\int_a^b f(\varphi(t))\varphi'(t)\,dt$</div>
-    </foreignObject>
-    <foreignObject x="285" y="165" width="200" height="50">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;text-align:center;color:#E67E22;">$\displaystyle\int_{\varphi(a)}^{\varphi(b)} f(u)\,du$</div>
-    </foreignObject>
-    <!-- Equal sign -->
-    <text x="250" y="190" text-anchor="middle" font-size="20" fill="#2C3E50" font-weight="bold">=</text>
-  </svg>
-</div>
-<p class="svg-caption">图 1.9.2 — 换元积分的几何意义：通过变量替换 $u = \varphi(t)$，将 $t$-空间的积分变换为 $u$-空间的积分，两者的值相等。</p>
+        <!-- F(a), F(b) 端点 -->
+        <circle cx="200" cy="380" r="4.5" fill="#27AE60" />
+        <circle cx="600" cy="270" r="4.5" fill="#27AE60" />
+        <line
+          x1="100"
+          y1="380"
+          x2="200"
+          y2="380"
+          stroke="#27AE60"
+          stroke-width="0.8"
+          stroke-dasharray="3 3"
+        />
+        <line
+          x1="100"
+          y1="270"
+          x2="600"
+          y2="270"
+          stroke="#27AE60"
+          stroke-width="0.8"
+          stroke-dasharray="3 3"
+        />
+        <foreignObject x="50" y="370" width="50" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #27ae60"
+          >
+            $\textcolor{27ae60}{F(a)}$
+          </div></foreignObject
+        >
+        <foreignObject x="50" y="260" width="50" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #27ae60"
+          >
+            $\textcolor{27ae60}{F(b)}$
+          </div></foreignObject
+        >
 
-<div class="math-block example">
-  <div class="block-title">例 1.9.3</div>
-  <p>计算 $\int_0^1 2x \cdot e^{x^2}\,dx$。</p>
-  <p>令 $u = x^2$，$du = 2x\,dx$。当 $x = 0$ 时 $u = 0$，$x = 1$ 时 $u = 1$。</p>
-  <p>$$\int_0^1 2x e^{x^2}\,dx = \int_0^1 e^u\,du = [e^u]_0^1 = e - 1$$</p>
-</div>
+        <!-- 高度差标记 -->
+        <line
+          x1="640"
+          y1="270"
+          x2="640"
+          y2="380"
+          stroke="#E67E22"
+          stroke-width="2"
+        />
+        <line
+          x1="635"
+          y1="270"
+          x2="645"
+          y2="270"
+          stroke="#E67E22"
+          stroke-width="2"
+        />
+        <line
+          x1="635"
+          y1="380"
+          x2="645"
+          y2="380"
+          stroke="#E67E22"
+          stroke-width="2"
+        />
+        <foreignObject x="650" y="310" width="100" height="40"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #e67e22; font-weight: 600"
+          >
+            $\textcolor{e67e22}{F(b)-F(a)}$
+          </div></foreignObject
+        >
 
-<div class="math-block example">
-  <div class="block-title">例 1.9.4</div>
-  <p>计算 $\int \frac{1}{\sqrt{1-x^2}}\,dx$。</p>
-  <p>令 $x = \sin\theta$，$dx = \cos\theta\,d\theta$。</p>
-  <p>$$\int\frac{1}{\sqrt{1-\sin^2\theta}}\cos\theta\,d\theta = \int\frac{\cos\theta}{\cos\theta}\,d\theta = \theta + C = \arcsin x + C$$</p>
-</div>
+        <!-- 等式 -->
+        <foreignObject x="60" y="375" width="680" height="44"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #3a7bc8;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            $\textcolor{3a7bc8}{\displaystyle\int_a^b f(x)\,dx \;=\; F(b)-F(a)}$
+            —— 上图面积 = 下图高度差
+          </div></foreignObject
+        >
+      </svg>
 
-<!-- ============================================================ -->
-<h2>1.9.4 分部积分法</h2>
+      <div class="math-block example">
+        <h4>例 2：再算 $\int_0^1 x^2\,dx$</h4>
+        <p>
+          取原函数 $F(x) = x^3/3$。$\int_0^1 x^2\,dx = F(1) - F(0) = 1/3 - 0 =
+          1/3$。<strong>同样答案，秒解。</strong>
+        </p>
+      </div>
 
-<p>分部积分法（Integration by Parts）是乘积法则的"逆运算"。</p>
+      <!-- ====== 第3节：换元 + SVG 2 ====== -->
+      <h2>3. 换元积分（Substitution / Change of Variables）</h2>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 1.9.5（分部积分公式）</div>
-  <p>设 $u(x), v(x)$ 可微，则</p>
-  <p>$$\int u\,dv = uv - \int v\,du$$</p>
-  <p>定积分版本：$\int_a^b u\,dv = [uv]_a^b - \int_a^b v\,du$。</p>
-</div>
+      <div class="math-block theorem">
+        <h4>第一类换元（链式法则的逆）</h4>
+        <p>若 $u = g(x)$ 连续可微、$f$ 连续，则</p>
+        <p>
+          $$\int f\big(g(x)\big)\,g'(x)\,dx \;=\; \int f(u)\,du, \qquad \int_a^b
+          f(g(x))g'(x)\,dx = \int_{g(a)}^{g(b)} f(u)\,du.$$
+        </p>
+        <p>
+          <em>来源</em>：把链式法则 $\big(F\circ g\big)'(x) = F'(g(x))g'(x)$
+          反向积出来。<strong>换元</strong>就是<strong>链式法则的逆操作</strong>。
+        </p>
+      </div>
 
-<p><strong>口诀：</strong>"反对幂指三"——选取 $u$ 的优先顺序：反三角函数 > 对数 > 幂函数 > 指数 > 三角函数。让优先级高的当 $u$（被微分），优先级低的当 $dv$（被积分）。</p>
+      <!-- SVG：换元的几何 -->
+      <h3>图解 3：换元 $u=g(x)$ 的几何意义 —— 面积守恒</h3>
+      <svg
+        viewBox="0 0 800 320"
+        xmlns="http://www.w3.org/2000/svg"
+        style="width: 100%; max-width: 800px; display: block; margin: 0 auto"
+      >
+        <defs>
+          <marker
+            id="sub-arr"
+            markerWidth="9"
+            markerHeight="7"
+            refX="8"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0,0 L9,3.5 L0,7 Z" fill="#5D6D7E" />
+          </marker>
+          <marker
+            id="sub-blue"
+            markerWidth="11"
+            markerHeight="9"
+            refX="10"
+            refY="4.5"
+            orient="auto"
+          >
+            <path d="M0,0 L11,4.5 L0,9 Z" fill="#3A7BC8" />
+          </marker>
+          <pattern
+            id="sub-fill1"
+            x="0"
+            y="0"
+            width="6"
+            height="6"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M-1,1 l2,-2 M0,6 l6,-6 M5,7 l2,-2"
+              stroke="#3A7BC8"
+              stroke-width="0.6"
+              opacity="0.5"
+            />
+          </pattern>
+          <pattern
+            id="sub-fill2"
+            x="0"
+            y="0"
+            width="6"
+            height="6"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M-1,1 l2,-2 M0,6 l6,-6 M5,7 l2,-2"
+              stroke="#27AE60"
+              stroke-width="0.6"
+              opacity="0.5"
+            />
+          </pattern>
+        </defs>
 
-<div class="math-block example">
-  <div class="block-title">例 1.9.5</div>
-  <p>计算 $\int x e^x\,dx$。</p>
-  <p>令 $u = x$，$dv = e^x dx$，则 $du = dx$，$v = e^x$。</p>
-  <p>$$\int x e^x\,dx = xe^x - \int e^x\,dx = xe^x - e^x + C = (x-1)e^x + C$$</p>
-</div>
+        <!-- 左图 -->
+        <foreignObject x="20" y="14" width="320" height="42"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #2c3e50;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            $\textcolor{2c3e50}{x}$
+            域：$\textcolor{2c3e50}{\displaystyle\int_a^b f(g(x))g'(x)\,dx}$
+          </div></foreignObject
+        >
+        <line
+          x1="40"
+          y1="240"
+          x2="340"
+          y2="240"
+          stroke="#5D6D7E"
+          stroke-width="1.2"
+          marker-end="url(#sub-arr)"
+        />
+        <line
+          x1="60"
+          y1="260"
+          x2="60"
+          y2="60"
+          stroke="#5D6D7E"
+          stroke-width="1.2"
+          marker-end="url(#sub-arr)"
+        />
+        <foreignObject x="328" y="244" width="20" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{x}$
+          </div></foreignObject
+        >
+        <!-- 弯曲且窄一点的曲线 + 填色 -->
+        <path
+          d="M 110 240 L 110 180 Q 180 100 240 90 L 280 90 L 280 240 Z"
+          fill="url(#sub-fill1)"
+          stroke="none"
+        />
+        <path
+          d="M 80 200 Q 120 175 180 110 Q 240 90 320 145"
+          fill="none"
+          stroke="#3A7BC8"
+          stroke-width="2.4"
+        />
+        <foreignObject x="245" y="155" width="90" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #3a7bc8"
+          >
+            $\textcolor{3a7bc8}{f(g(x))g'(x)}$
+          </div></foreignObject
+        >
+        <!-- a, b -->
+        <line
+          x1="110"
+          y1="240"
+          x2="110"
+          y2="250"
+          stroke="#3A7BC8"
+          stroke-width="1.4"
+        />
+        <line
+          x1="280"
+          y1="240"
+          x2="280"
+          y2="250"
+          stroke="#3A7BC8"
+          stroke-width="1.4"
+        />
+        <foreignObject x="100" y="252" width="20" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #3a7bc8"
+          >
+            $\textcolor{3a7bc8}{a}$
+          </div></foreignObject
+        >
+        <foreignObject x="270" y="252" width="20" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #3a7bc8"
+          >
+            $\textcolor{3a7bc8}{b}$
+          </div></foreignObject
+        >
 
-<div class="math-block example">
-  <div class="block-title">例 1.9.6</div>
-  <p>计算 $\int \ln x\,dx$。</p>
-  <p>令 $u = \ln x$，$dv = dx$，则 $du = \frac{1}{x}dx$，$v = x$。</p>
-  <p>$$\int \ln x\,dx = x\ln x - \int x \cdot \frac{1}{x}\,dx = x\ln x - x + C$$</p>
-</div>
+        <!-- 中间箭头 + 变换 -->
+        <line
+          x1="360"
+          y1="150"
+          x2="450"
+          y2="150"
+          stroke="#3A7BC8"
+          stroke-width="2.4"
+          marker-end="url(#sub-blue)"
+        />
+        <foreignObject x="350" y="90" width="120" height="52"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #3a7bc8;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            $\textcolor{3a7bc8}{u=g(x)}$<br />$\textcolor{3a7bc8}{du=g'(x)\,dx}$
+          </div></foreignObject
+        >
+        <foreignObject x="350" y="170" width="120" height="32"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #27ae60; text-align: center"
+          >
+            面积相等
+          </div></foreignObject
+        >
 
-<div class="math-block exercise">
-  <div class="block-title">练习 1.9.2</div>
-  <p>计算以下积分：</p>
-  <ol>
-    <li>$\int x^2 e^x\,dx$（需两次分部积分）</li>
-    <li>$\int e^x \sin x\,dx$（需技巧性地两次分部积分后解方程）</li>
-  </ol>
-</div>
+        <!-- 右图 -->
+        <foreignObject x="460" y="14" width="320" height="42"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="
+              font-size: 13px;
+              color: #2c3e50;
+              font-weight: 600;
+              text-align: center;
+            "
+          >
+            $\textcolor{2c3e50}{u}$
+            域：$\textcolor{2c3e50}{\displaystyle\int_{g(a)}^{g(b)} f(u)\,du}$
+          </div></foreignObject
+        >
+        <line
+          x1="480"
+          y1="240"
+          x2="780"
+          y2="240"
+          stroke="#5D6D7E"
+          stroke-width="1.2"
+          marker-end="url(#sub-arr)"
+        />
+        <line
+          x1="500"
+          y1="260"
+          x2="500"
+          y2="60"
+          stroke="#5D6D7E"
+          stroke-width="1.2"
+          marker-end="url(#sub-arr)"
+        />
+        <foreignObject x="768" y="244" width="20" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 12px; color: #5d6d7e"
+          >
+            $\textcolor{5d6d7e}{u}$
+          </div></foreignObject
+        >
+        <!-- 较平坦曲线（同样面积）-->
+        <path
+          d="M 540 240 L 540 160 Q 620 105 720 130 L 720 240 Z"
+          fill="url(#sub-fill2)"
+          stroke="none"
+        />
+        <path
+          d="M 510 200 Q 580 170 660 110 Q 720 100 770 140"
+          fill="none"
+          stroke="#27AE60"
+          stroke-width="2.4"
+        />
+        <foreignObject x="730" y="100" width="60" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #27ae60"
+          >
+            $\textcolor{27ae60}{f(u)}$
+          </div></foreignObject
+        >
+        <line
+          x1="540"
+          y1="240"
+          x2="540"
+          y2="250"
+          stroke="#27AE60"
+          stroke-width="1.4"
+        />
+        <line
+          x1="720"
+          y1="240"
+          x2="720"
+          y2="250"
+          stroke="#27AE60"
+          stroke-width="1.4"
+        />
+        <foreignObject x="510" y="252" width="60" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #27ae60"
+          >
+            $\textcolor{27ae60}{g(a)}$
+          </div></foreignObject
+        >
+        <foreignObject x="700" y="252" width="60" height="20"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 11px; color: #27ae60"
+          >
+            $\textcolor{27ae60}{g(b)}$
+          </div></foreignObject
+        >
 
-<!-- ============================================================ -->
-<h2>1.9.5 广义积分</h2>
+        <!-- 等式 -->
+        <foreignObject x="20" y="290" width="760" height="22"
+          ><div
+            xmlns="http://www.w3.org/1999/xhtml"
+            style="font-size: 13px; color: #2c3e50; text-align: center"
+          >
+            变量替换不改变总面积——只是从一种"标度"换到另一种，$\textcolor{2c3e50}{g'(x)}$
+            是<strong>局部拉伸因子</strong>（Jacobian 一维版）
+          </div></foreignObject
+        >
+      </svg>
 
-<p>当积分区间无界或被积函数无界时，我们需要扩展定积分的概念，引入<strong>广义积分</strong>（Improper integral）/ 反常积分。</p>
+      <div class="math-block example">
+        <h4>例 3：换元实例</h4>
+        <p>
+          $\displaystyle\int_0^1 2x \cos(x^2)\,dx$。设 $u = x^2$，$du =
+          2x\,dx$。当 $x=0$ 时 $u=0$；$x=1$ 时 $u=1$。原积分 $= \int_0^1 \cos
+          u\,du = [\sin u]_0^1 = \sin 1$。
+        </p>
+      </div>
 
-<div class="math-block definition">
-  <div class="block-title">定义 1.9.3（无穷积分）</div>
-  <p>若 $f$ 在 $[a, +\infty)$ 上可积，定义</p>
-  <p>$$\int_a^{+\infty} f(x)\,dx = \lim_{b \to +\infty} \int_a^b f(x)\,dx$$</p>
-  <p>若此极限存在，称广义积分<strong>收敛</strong>（convergent）；否则称<strong>发散</strong>（divergent）。</p>
-</div>
+      <!-- ====== 第4节：分部积分 ====== -->
+      <h2>4. 分部积分（Integration by Parts）</h2>
 
-<div class="math-block example">
-  <div class="block-title">例 1.9.7</div>
-  <p>判断 $\int_1^{+\infty} \frac{1}{x^p}\,dx$ 的收敛性。</p>
-  <p>当 $p \ne 1$ 时：$\int_1^b \frac{1}{x^p}\,dx = \left[\frac{x^{1-p}}{1-p}\right]_1^b = \frac{b^{1-p} - 1}{1-p}$。</p>
-  <ul>
-    <li>若 $p > 1$：$b^{1-p} \to 0$，积分收敛，$= \frac{1}{p-1}$。</li>
-    <li>若 $p < 1$：$b^{1-p} \to +\infty$，积分发散。</li>
-  </ul>
-  <p>当 $p = 1$：$\int_1^b \frac{1}{x}\,dx = \ln b \to +\infty$，发散。</p>
-  <p><strong>结论：</strong>$\int_1^{+\infty} \frac{1}{x^p}\,dx$ 收敛 $\iff$ $p > 1$。这是判断级数和积分收敛性的重要参考。</p>
-</div>
+      <div class="math-block theorem">
+        <h4>分部积分公式</h4>
+        <p>
+          若 $u, v$ 连续可微：$\displaystyle\int u\,dv \;=\; uv - \int
+          v\,du$。等价形式：
+        </p>
+        <p>
+          $$\int_a^b u(x) v'(x)\,dx \;=\; \big[u(x)v(x)\big]_a^b - \int_a^b
+          u'(x) v(x)\,dx.$$
+        </p>
+        <p>
+          <em>来源</em>：积法则 $(uv)' = u'v + uv'$
+          取定积分即得。<strong>分部积分</strong>是<strong>积法则的逆</strong>。
+        </p>
+      </div>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 1.9.3</div>
-  <p>计算 $\int_0^{+\infty} e^{-x}\,dx$。</p>
-</div>
+      <div class="math-block example">
+        <h4>例 4：经典套路</h4>
+        <p>
+          $\displaystyle\int x e^x\,dx$。取 $u=x$（求导变简单）、$dv =
+          e^x\,dx$（积分容易）。则 $du = dx$、$v = e^x$。
+        </p>
+        <p>
+          $\int xe^x\,dx = xe^x - \int e^x\,dx = xe^x - e^x + C = (x-1)e^x +
+          C$。
+        </p>
+      </div>
 
-<div class="math-block exercise">
-  <div class="block-title">练习 1.9.4</div>
-  <p>判断 $\int_0^1 \frac{1}{\sqrt{x}}\,dx$ 是否收敛（这是一个瑕积分——被积函数在 $x = 0$ 处无界）。</p>
-</div>
+      <!-- ====== 第5节：反常积分 ====== -->
+      <h2>5. 反常积分（Improper Integrals）</h2>
 
-<!-- ============================================================ -->
-<h2>1.9.6 积分的基本性质</h2>
+      <div class="math-block definition">
+        <h4>无穷区间</h4>
+        <p>
+          $\displaystyle\int_a^{\infty} f(x)\,dx \;:=\;
+          \lim_{R\to\infty}\int_a^R
+          f(x)\,dx$。若极限存在则称<strong>收敛</strong>。
+        </p>
+      </div>
 
-<div class="math-block theorem">
-  <div class="block-title">定理 1.9.6（积分的性质）</div>
-  <p>设 $f, g$ 在 $[a, b]$ 上可积，则：</p>
-  <ol>
-    <li><strong>线性性：</strong>$\int_a^b [\alpha f + \beta g]\,dx = \alpha\int_a^b f\,dx + \beta\int_a^b g\,dx$</li>
-    <li><strong>区间可加性：</strong>$\int_a^b f\,dx = \int_a^c f\,dx + \int_c^b f\,dx$（$a < c < b$）</li>
-    <li><strong>保序性：</strong>若 $f(x) \le g(x)$，则 $\int_a^b f\,dx \le \int_a^b g\,dx$</li>
-    <li><strong>三角不等式：</strong>$\left|\int_a^b f\,dx\right| \le \int_a^b |f|\,dx$</li>
-  </ol>
-</div>
+      <div class="math-block definition">
+        <h4>无界被积函数</h4>
+        <p>
+          若 $f$ 在 $b$ 附近无界（如 $1/\sqrt{b-x}$），定义
+          $\displaystyle\int_a^b f \;:=\; \lim_{\varepsilon\to
+          0^+}\int_a^{b-\varepsilon} f(x)\,dx$。
+        </p>
+      </div>
 
-<div class="svg-container">
-  <svg width="420" height="280" viewBox="0 0 420 280" xmlns="http://www.w3.org/2000/svg">
-    <!-- Axes -->
-    <line x1="40" y1="240" x2="400" y2="240" stroke="#2C3E50" stroke-width="1.5"/>
-    <line x1="40" y1="20" x2="40" y2="240" stroke="#2C3E50" stroke-width="1.5"/>
-    <!-- Filled area under curve -->
-    <path d="M 80,240 L 80,180 Q 140,100 200,80 Q 260,60 320,120 L 360,160 L 360,240 Z"
-          fill="#F0E8FE" opacity="0.6"/>
-    <!-- Curve -->
-    <path d="M 80,180 Q 140,100 200,80 Q 260,60 320,120 Q 350,145 360,160"
-          stroke="#8E44AD" stroke-width="2.5" fill="none"/>
-    <!-- Split at c -->
-    <line x1="220" y1="75" x2="220" y2="240" stroke="#E74C3C" stroke-width="1.5" stroke-dasharray="5,4"/>
-    <!-- Left fill highlight -->
-    <path d="M 80,240 L 80,180 Q 140,100 200,80 L 220,75 L 220,240 Z"
-          fill="#E8F0FE" opacity="0.4"/>
-    <!-- Labels -->
-    <foreignObject x="70" y="245" width="20" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#2C3E50;">$a$</div>
-    </foreignObject>
-    <foreignObject x="213" y="245" width="20" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#E74C3C;">$c$</div>
-    </foreignObject>
-    <foreignObject x="352" y="245" width="20" height="20">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#2C3E50;">$b$</div>
-    </foreignObject>
-    <foreignObject x="120" y="175" width="80" height="30">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#4A90D9;">$\int_a^c f$</div>
-    </foreignObject>
-    <foreignObject x="260" y="175" width="80" height="30">
-      <div xmlns="http://www.w3.org/1999/xhtml" style="font-size:12px;color:#8E44AD;">$\int_c^b f$</div>
-    </foreignObject>
-  </svg>
-</div>
-<p class="svg-caption">图 1.9.3 — 区间可加性：$\int_a^b f = \int_a^c f + \int_c^b f$，曲线下面积可以沿任意中间点 $c$ 拆分。</p>
+      <div class="math-block example">
+        <h4>例 5：两个对照</h4>
+        <ul>
+          <li>
+            $\displaystyle\int_1^\infty \frac{dx}{x^2} =
+            \lim_{R\to\infty}\Big[-\tfrac{1}{x}\Big]_1^R =
+            1$。<strong>收敛</strong>。
+          </li>
+          <li>
+            $\displaystyle\int_1^\infty \frac{dx}{x} = \lim_{R\to\infty}[\ln
+            x]_1^R = +\infty$。<strong>发散</strong>。
+          </li>
+        </ul>
+        <p>
+          临界指数是 $p=1$：$\int_1^\infty x^{-p}\,dx$ 收敛 $\Leftrightarrow$
+          $p>1$。这是无穷小级数与积分判别法的核心。
+        </p>
+      </div>
 
-<!-- ============================================================ -->
-<h2>1.9.7 与后续学习的联系</h2>
+      <!-- ====== 第6节：几何意义 ====== -->
+      <h2>6. 积分的几何与物理</h2>
 
-<div class="side-note ag-link">
-  积分理论在代数几何中有深刻的推广。在代数曲线上沿路径对<strong>微分形式</strong>（differential form）$\omega = f(x,y)\,dx + g(x,y)\,dy$ 进行积分，产生了<strong>阿贝尔积分</strong>（Abelian integral）。这些积分的性质——特别是它们对路径的依赖方式——揭示了曲线的拓扑和代数结构，是代数几何中 Jacobian 簇理论的起点。
-</div>
+      <ul>
+        <li>
+          <strong>面积</strong>：$\displaystyle A = \int_a^b
+          f(x)\,dx$（曲线下方与 $x$ 轴之间）。
+        </li>
+        <li>
+          <strong>两曲线之间的面积</strong>：$\displaystyle\int_a^b \big(f(x) -
+          g(x)\big)\,dx$（$f \ge g$）。
+        </li>
+        <li>
+          <strong>旋转体体积</strong>（disk 法）：$\displaystyle V = \pi\int_a^b
+          f(x)^2\,dx$。
+        </li>
+        <li>
+          <strong>弧长</strong>：$\displaystyle L = \int_a^b \sqrt{1 +
+          f'(x)^2}\,dx$。
+        </li>
+        <li>
+          <strong>变力做功</strong>：$\displaystyle W = \int_a^b F(x)\,dx$。
+        </li>
+        <li>
+          <strong>概率</strong>：$P(a\le X\le b) = \int_a^b p(x)\,dx$（$p$ =
+          概率密度）。
+        </li>
+      </ul>
 
-<div class="side-note dl-link">
-  在深度学习的理论分析中，积分出现在许多关键场景：概率分布的归一化（$\int p(x)\,dx = 1$）、期望值的计算（$\mathbb{E}[f(X)] = \int f(x)p(x)\,dx$）、以及变分推断（Variational Inference）中的 ELBO 界。广义积分的收敛性也与正则化技术密切相关。
-</div>
+      <h3>现实世界：手机充电 = 功率的积分</h3>
+      <div class="math-block example">
+        <h4>从瓦特到瓦时</h4>
+        <p>
+          充电器输出的功率 $P(t)$（瓦特）随时间变化——开始可能 30
+          W、电池接近满时降到 5 W。<strong>总充电量</strong>（焦耳）=
+          $\displaystyle E = \int_0^T
+          P(t)\,dt$。如果用瓦时（Wh）作单位、时间用小时，结果就是显示在电池管理芯片里的"已充入
+          mAh"。
+        </p>
+        <p>
+          同样的逻辑统治：里程表 = 速度的积分；血压计 =
+          压力随时间的积分；图像传感器曝光 = 入射光通量随时间的积分。<strong
+            >"累积"，就是积分的灵魂。</strong
+          >
+        </p>
+      </div>
 
-<div class="chapter-nav">
-  <a href="07_derivatives.html">← 上一章：微分学</a>
-  <a href="09_multivariable.html">下一章：多元微积分 →</a>
-</div>
+      <!-- ====== 练习 ====== -->
+      <h2>7. 练习</h2>
 
-</div>
-</body>
+      <div class="math-block exercise">
+        <h4>练习 1（用 FTC 求值）</h4>
+        <p>
+          计算 $\displaystyle\int_0^{\pi/2} \cos x\,dx$ 与
+          $\displaystyle\int_1^e \frac{1}{x}\,dx$。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              原函数 $\sin x$、$\ln x$。$[\sin x]_0^{\pi/2} = 1$；$[\ln x]_1^e =
+              1$。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 2（换元）</h4>
+        <p>$\displaystyle\int_0^{\sqrt\pi} x \sin(x^2)\,dx$。</p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $u=x^2$，$du=2x\,dx$。原积分 $=\tfrac12\int_0^\pi \sin u\,du =
+              \tfrac12[-\cos u]_0^\pi = \tfrac12(1-(-1)) = 1$。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 3（分部积分）</h4>
+        <p>$\displaystyle\int x^2 \ln x\,dx$。</p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $u=\ln x$、$dv=x^2\,dx$；$du=dx/x$、$v=x^3/3$。$=\tfrac{x^3}{3}\ln
+              x - \int \tfrac{x^2}{3}\,dx = \tfrac{x^3}{3}\ln x - \tfrac{x^3}{9}
+              + C$。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 4（反常积分）</h4>
+        <p>
+          判断 $\displaystyle\int_0^1 \frac{dx}{\sqrt x}$ 是否收敛，并求其值。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              $\int_\varepsilon^1 x^{-1/2}\,dx = [2\sqrt x]_\varepsilon^1 = 2 -
+              2\sqrt\varepsilon \to 2$。收敛，值为 2。一般地 $\int_0^1
+              x^{-p}\,dx$ 收敛 $\Leftrightarrow$ $p<1$。
+            </p>
+          </div>
+        </details>
+      </div>
+
+      <div class="math-block exercise">
+        <h4>练习 5（几何应用）</h4>
+        <p>
+          求曲线 $y = \sqrt x$ 与 $y = x$ 在 $[0,1]$
+          之间所围区域的面积，并算其绕 $x$ 轴旋转所得体积。
+        </p>
+        <details>
+          <summary>提示</summary>
+          <div class="details-body">
+            <p>
+              面积 $\int_0^1(\sqrt x - x)\,dx = \tfrac23 - \tfrac12 =
+              \tfrac16$。体积 $\pi\int_0^1(x - x^2)\,dx = \pi(\tfrac12 -
+              \tfrac13) = \tfrac{\pi}{6}$。
+            </p>
+          </div>
+        </details>
+      </div>
+    </main>
+
+    <aside class="connection-cards">
+      <div class="connection-card ag-connection">
+        <h4>🔗 与代数几何的联系</h4>
+        <p>
+          代数曲线上的积分 $\displaystyle\int\frac{dx}{\sqrt{x^3+ax+b}}$
+          称为<strong>椭圆积分</strong>——它无法用初等函数表达。19 世纪
+          Abel、Jacobi
+          通过研究其反函数（<em>椭圆函数</em>）发现了一片崭新的几何疆域：<strong>椭圆曲线</strong>（一种亏格
+          1 的代数曲线，自带 Abel 群结构）。这条线索一路延伸到 Wiles
+          证明费马大定理与现代密码学（ECC, BLS 签名）。<em
+            >"算不出来的积分"，反而催生了整个数论几何。</em
+          >
+        </p>
+      </div>
+      <div class="connection-card dl-connection">
+        <h4>🧠 与深度学习的联系</h4>
+        <p>
+          期望值 $\displaystyle \mathbb{E}[f(X)] = \int f(x)p(x)\,dx$
+          是<strong>所有损失函数的理论形式</strong>——交叉熵、MSE、负对数似然都是某种期望积分。训练时我们用<strong>蒙特卡洛积分</strong>（小批量平均）来近似它：$\tfrac{1}{N}\sum_i
+          f(x_i) \approx \int
+          f(x)p(x)\,dx$。<strong>变分自编码器（VAE）、扩散模型、归一化流</strong>更是直接以连续随机变量积分为基本语言——重参数化技巧、ELBO、score
+          matching 全部建立在 FTC + 换元 + 分部积分上。
+        </p>
+      </div>
+    </aside>
+
+    <nav class="chapter-nav">
+      <a href="07_derivatives.html" class="prev">
+        <small>上一章</small>
+        ← 微分学
+      </a>
+      <a href="../index.html" class="home">
+        <small>导航</small>
+        目录
+      </a>
+      <a href="09_multivariable.html" class="next">
+        <small>下一章</small>
+        多元微积分 →
+      </a>
+    </nav>
+  </body>
 </html>
